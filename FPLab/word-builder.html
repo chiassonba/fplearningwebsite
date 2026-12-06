@@ -12,7 +12,7 @@ header p{margin:0 0 6px;color:#b7d9fa;font-weight:700;letter-spacing:.03em}h1{ma
 a{color:#c4e3ff}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #ffce78;outline-offset:3px}
 nav{margin-bottom:14px}.deck,.tools,.slots,.tiles{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:center}.deck{justify-content:flex-start;margin:0 0 12px}
 button{font:inherit;font-weight:700;background:#213d55;color:#eef7ff;border:1px solid #7d9ebc;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
-button:disabled{opacity:.6;cursor:default}
+ .picture .emoji{font-size:clamp(3rem,12vw,5rem);line-height:1.25;font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif}.round{margin:0 0 9px;color:#d0e9ff}.pool{max-width:100%}button:disabled{opacity:.6;cursor:default}
 button[aria-pressed=true],button.primary{background:#cdf3b4;color:#142b1b;border-color:#b4f18c}
 .picture{display:grid;place-items:center;background:#eef8fd;color:#164158;border-radius:16px;min-height:148px;margin:0 auto 14px}
 .picture p{text-align:center;margin:12px}.picture svg{width:130px;height:120px;vertical-align:middle}
@@ -30,9 +30,13 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <header><p>FPLab · Literacy</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Word Builder</h1></header>
 <p>Listen to the word. Say it slowly, then tap the letters you hear. Build it to unlock a picture!</p>
 <div class="deck" role="group" aria-label="Practice set">
-<button type="button" data-set="0" aria-pressed="true">Start here</button>
-<button type="button" data-set="1" aria-pressed="false">More to try</button>
+<button type="button" data-set="0" aria-pressed="true">Short A</button>
+<button type="button" data-set="1" aria-pressed="false">Short I</button>
+<button type="button" data-set="2" aria-pressed="false">Short O</button>
+<button type="button" data-set="3" aria-pressed="false">Short E</button>
+<button type="button" data-set="4" aria-pressed="false">Short U</button>
 </div>
+<p class="round" id="round"></p>
 <section class="picture" id="picture" aria-label="Picture clue"></section>
 <h2>Build the word</h2>
 <div class="slots" role="group" aria-label="Your letters" id="slots"></div>
@@ -49,8 +53,9 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <details class="grownup" id="grownup"><summary>Grown-up controls and cue</summary>
 <p id="teacher"></p>
 <fieldset><legend>Letters to practise</legend><div class="pool" id="pool"></div></fieldset>
+<div class="tools"><button type="button" id="all-letters">All letters for this set</button><button type="button" id="familiar-letters">Familiar letters only</button></div>
 <p><label>Choose a word <select id="target"></select></label></p>
-<p class="note">Use the set buttons to switch between the two groups. Keep this panel closed while the learner builds the word.</p>
+<p class="note">Pick a short vowel above. Letter checkboxes limit which words can appear. Each word shows up to four tiles. Keep this panel closed while the learner builds the word.</p>
 </details>
 </main>
 <script>
@@ -71,9 +76,26 @@ FAN:['a table fan','fish','Start with the long breath sound fff, then the short 
 PAN:['a frying pan','pig','Start with a quick p, then the short a in apple, then nnn.'],
 NAP:['a person having a nap','nose','Start with nnn, then the short a in apple, then a quick p.']
 };
-const sets=[['MAP','MAT','TAP'],['FAN','PAN','NAP']];
+const extra={"CAT":["a cat","🐱","cookie"],"BAT":["a bat with spread wings","🦇","ball"],"HAT":["a hat","👒","house"],"RAT":["a rat","🐀","rain"],"HAM":["a slice of ham","🍖","house"],"JAM":["a jar of strawberry jam","🫙🍓","jump"],"BAG":["a bag","👜","ball"],"TAG":["a tag with a string","🏷️","top"],"CAP":["a baseball cap","🧢","cookie"],"VAN":["a van","🚐","vanilla"],"PIG":["a pig","🐷","piglet"],"PIN":["a pushpin","📌","pig"],"BIN":["a rubbish bin","🗑️","ball"],"FIN":["a shark fin above the water","","fish"],"LID":["a lid with a handle","","leaf"],"KIT":["a first aid kit","","kite"],"LIP":["a pair of lips","👄","leaf"],"DOG":["a dog","🐶","door"],"POT":["a cooking pot","🍲","pig"],"DOT":["a purple dot","","door"],"MOP":["a mop","","moon"],"TOP":["a spinning toy top","","turtle"],"LOG":["a log","🪵","leaf"],"HEN":["a hen","🐔","house"],"PEN":["a pen","🖊️","pig"],"NET":["a net","","nose"],"PET":["a pet dog with a heart","🐶💛","pig"],"BED":["a bed","🛏️","ball"],"WEB":["a spider web","🕸️","water"],"SUN":["the sun","☀️","sock"],"CUP":["a cup","☕","cookie"],"BUS":["a bus","🚌","ball"],"BUG":["a bug","🐞","ball"],"MUG":["a mug with a star","","moon"],"RUG":["a striped rug","","rain"]};
+Object.assign(svg,{"FIN":"<path d=\"M12 76q12-8 24 0t24 0t24 0t24 0v22H12z\" fill=\"#8bddfb\"/><path d=\"M39 73q8-35 44-47-14 27-2 47\" fill=\"#9caac8\"/>","LID":"<path d=\"M18 74q7-24 42-24t42 24z\" fill=\"#8abed9\"/><path d=\"M54 50v-9h12v9M14 75h92\"/>","KIT":"<rect x=\"16\" y=\"39\" width=\"88\" height=\"59\" rx=\"12\" fill=\"#fd8c81\"/><path d=\"M44 39V27h32v12\" fill=\"none\"/><path d=\"M54 48h12v13h13v12H66v13H54V73H41V61h13z\" fill=\"#fff\"/>","DOT":"<circle cx=\"60\" cy=\"60\" r=\"23\" fill=\"#a476e3\"/>","MOP":"<path d=\"M63 66l23-45\" stroke-width=\"7\"/><path d=\"M59 61q14-2 17 9l-5 26-13-5-9 4-12-7z\" fill=\"#92d2e5\"/><path d=\"m58 72-9 16m17-14-6 17\"/>","TOP":"<path d=\"M56 40V24h8v16m-43 8q0-10 39-10t39 10Q87 74 60 93 33 74 21 48z\" fill=\"#f28a8e\"/><ellipse cx=\"60\" cy=\"49\" rx=\"39\" ry=\"10\" fill=\"#ffce78\"/><path d=\"M10 90q31 20 95 4\" fill=\"none\"/>","NET":"<ellipse cx=\"64\" cy=\"41\" rx=\"37\" ry=\"18\" transform=\"rotate(-22 64 41)\" fill=\"#9cd8ee\"/><path d=\"m32 57 15 39q35 2 49-65M38 65l45-17M43 82l31-14M49 53l13 37M64 47l9 29M27 56l-14 39\" fill=\"none\"/>","MUG":"<path d=\"M83 45h9q21 0 15 24-5 11-24 9\" fill=\"none\" stroke-width=\"7\"/><path d=\"M25 36h60l-4 48q0 11-11 11H42q-12 0-13-11z\" fill=\"#a5dfb6\"/><path d=\"m54 48 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z\" fill=\"#ffce78\"/>","RUG":"<path d=\"m27 36 75 4-10 47-75-4z\" fill=\"#cba9ef\"/><path d=\"m30 45 68 4M26 60l68 4M22 74l69 4M23 37l1-8m11 8 1-8m11 9 1-8m11 9 1-8m11 9 1-8m11 9 1-8m11 9 1-8M20 84l-2 8m14-7-2 8m14-7-2 8m14-8-2 8m14-7-2 8m14-7-2 8m14-7-2 8\" fill=\"none\"/>"});
+for(const [word,[description,,firstHint]] of Object.entries(extra)){
+  wordbank[word]=[description,firstHint,'Stretch the word. Listen for the short vowel in '+{"A":"apple","I":"insect","O":"octopus","E":"egg","U":"umbrella"}[word[1]]+' and the final sound.'];
+}
+const sets=[["MAP","CAT","PAN","TAP","HAT","FAN","MAT","BAG","BAT","NAP","CAP","JAM","RAT","TAG","HAM","VAN"],["PIG","BIN","FIN","LID","PIN","KIT","LIP"],["DOG","POT","LOG","DOT","MOP","TOP"],["HEN","PEN","NET","BED","PET","WEB"],["SUN","CUP","BUG","BUS","MUG","RUG"]];
+const vowelCue={"A":"apple","I":"insect","O":"octopus","E":"egg","U":"umbrella"};
+const contrasts={MAP:'T',TAP:'M',MAT:'P',FAN:'P',PAN:'F',NAP:'M',CAT:'B',BAT:'C',HAT:'C',RAT:'H',HAM:'J',JAM:'H',BAG:'T',TAG:'B',CAP:'T',VAN:'F',PIN:'B',BIN:'P',FIN:'P',PIG:'N',LID:'P',KIT:'L',LIP:'D',DOG:'L',LOG:'D',DOT:'P',POT:'T',TOP:'P',MOP:'T',HEN:'P',PEN:'H',NET:'P',PET:'N',BED:'W',WEB:'D',SUN:'B',CUP:'M',BUS:'G',BUG:'S',MUG:'R',RUG:'M'};
 const $=id=>document.getElementById(id);
-const defaults=['MAPT','PANF'];
+const defaults=sets.map(group=>[...new Set(group.join(''))].sort().join(''));
+const familiar=new Set('MAPTFNSRLJ');
+function choices(word){
+  if(!word)return [];
+  const letters=new Set(word);
+  for(const letter of [contrasts[word],...pools[set]]){
+    if(letters.size>=4)break;
+    if(pools[set].has(letter))letters.add(letter);
+  }
+  return [...letters].sort();
+}
 let pools=defaults.map(group=>new Set(group));
 let set=0,target='MAP', built=[], solved=false, hint=0, voice=null;
 const eligible=()=>sets[set].filter(word=>[...word].every(letter=>pools[set].has(letter)));
@@ -91,11 +113,18 @@ function paintBoard(){
   $('undo').disabled=!built.length;
   $('reset').disabled=!built.length;
   $('hint').disabled=solved||!answer();
-  $('next').disabled=eligible().length<2;
+  const words=eligible();
+  $('next').disabled=words.length<2;
+  $('next').textContent=words.length>1&&words.indexOf(target)===words.length-1?'Start new round':'Next word';
+  $('round').textContent=target?'Word '+(words.indexOf(target)+1)+' of '+words.length:'No words match these letters';
   const word=answer();
   if(solved){
     const [desc]=wordbank[word];
-    $('picture').innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="'+desc+'" stroke="#183f55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+svg[word]+'</svg>';
+    if(!svg[word]){
+      const clip=document.createElement('span');
+      clip.className='emoji'; clip.setAttribute('role','img'); clip.setAttribute('aria-label',desc);
+      clip.textContent=extra[word][1]; $('picture').replaceChildren(clip);
+    }else $('picture').innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="'+desc+'" stroke="#183f55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+svg[word]+'</svg>';
   }else{
     $('picture').innerHTML='<p>'+(word?'Build the word to see its picture.':'A grown-up can add letters for a new word.')+'</p>';
   }
@@ -126,7 +155,7 @@ function load(closeCue=true){
     const node=document.createElement('option');node.value=option;node.textContent=option||'No eligible words';return node;
   }));
   $('target').value=word;$('target').disabled=!word;
-  $('tiles').replaceChildren(...[...pools[set]].sort().map(letter=>{
+  $('tiles').replaceChildren(...choices(word).map(letter=>{
     const button=document.createElement('button');
     button.type='button'; button.className='tile'; button.textContent=letter;
     button.disabled=!word;
@@ -155,9 +184,12 @@ function changeSet(n){
 document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>changeSet(Number(b.dataset.set))));
 $('next').addEventListener('click',()=>{
   const words=eligible();
+  if(words.length<2)return;
   target=words[(words.indexOf(target)+1)%words.length];
   load();
 });
+$('all-letters').addEventListener('click',()=>{pools[set]=new Set(defaults[set]);target='';teacherControls();load(false);});
+$('familiar-letters').addEventListener('click',()=>{pools[set]=new Set([...defaults[set]].filter(letter=>familiar.has(letter)));target='';teacherControls();load(false);});
 $('target').addEventListener('change',()=>{target=$('target').value;load(false);});
 $('undo').addEventListener('click',()=>{if(!built.length)return;built.pop();solved=false;hint=0;paintBoard();$('tiles').firstElementChild.focus();say('Listen again for sound '+(built.length+1)+'.');});
 $('reset').addEventListener('click',()=>{load();$('tiles').firstElementChild.focus();});
@@ -166,10 +198,10 @@ $('hint').addEventListener('click',()=>{
   const word=answer();
   hint++;
   if(built.length===0){say(hint%2?'Say '+wordbank[word][1]+'. This word starts with the same sound.':'The first letter is '+word[0]+'. Say its sound before tapping.');return;}
-  say(built.length===1?'Say apple. Listen to its first sound: that sound goes in the middle.':'Say the whole word slowly. What sound do you hear just before your voice stops?');
+  say(built.length===1?'Say '+vowelCue[word[1]]+'. Its first sound goes in the middle.':'Say the whole word slowly. What sound do you hear just before your voice stops?');
 });
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.matches('input,textarea,[contenteditable]'))return;
+  if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.matches('input,textarea,select,[contenteditable]'))return;
   if(/^[a-z]$/i.test(e.key)){
     const letter=e.key.toUpperCase();
     const tile=Array.from($('tiles').children).find(b=>b.textContent===letter);
