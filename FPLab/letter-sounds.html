@@ -6,7 +6,7 @@
 <title>Letter Sounds | FPLaboratory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:clamp(16px,4vw,42px);font-family:system-ui,sans-serif;background:#edf5fb;color:#162843}main{max-width:760px;margin:auto;background:#fff;padding:clamp(16px,4vw,38px);border:1px solid #cedfeb;border-radius:24px;box-shadow:0 8px 26px #192f5319}a{color:#184d9b}h1{font-size:clamp(2rem,6vw,3.3rem);margin:16px 0 4px}p{line-height:1.5}.controls,.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.controls label{font-weight:700}.controls{padding:12px 0}.controls select,button{font:inherit;color:inherit;background:#fff;border:2px solid #adc7e3;border-radius:12px;padding:.65em .95em;min-height:44px}button{cursor:pointer;font-weight:700}button:hover:not(:disabled){background:#e9f3ff}button:disabled{cursor:default}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid #125aa4;outline-offset:3px}.stage{background:#f5f9ff;border:1px solid #d7e6f4;border-radius:18px;padding:clamp(14px,3vw,26px);margin-top:12px}h2{font-size:clamp(1.35rem,4vw,2rem);margin:0 0 8px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,20px);margin:16px 0 12px}.choice{min-height:114px;display:grid;place-items:center;min-width:0}.letter{font-family:Verdana,system-ui,sans-serif;font-size:clamp(2.6rem,10vw,4.8rem);line-height:1}.choice img,.choice svg,.prompt svg{width:min(100%,94px);height:84px}.prompt:empty{display:none}.correct{background:#e4f7e9;border-color:#387448}.primary{background:#174e91;color:#fff;border-color:#174e91}.primary:hover:not(:disabled){background:#123d71}.status,.audioStatus{min-height:1.5em;margin:8px 0}.status{font-weight:650}.audioStatus{font-size:.92rem;color:#304e70}.teacher{margin-top:16px;padding-top:10px;border-top:1px solid #d7e6f4}.teacher summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}.word-picture{display:block;margin:auto}.prompt{text-align:center;width:fit-content;padding:4px 10px;border-radius:12px}.actions button{margin:0}footer{margin-top:16px;color:#415876;font-size:.92rem}
-</style>
+.emoji-picture{font:clamp(3.4rem,13vw,5.5rem)/1.25 "Segoe UI Emoji","Apple Color Emoji",sans-serif}.actions{flex-wrap:wrap}.sample{display:grid;justify-items:center;gap:.2rem}.sample .word-picture{width:2.4rem;height:2.4rem}.sample .emoji-picture{font-size:1.7rem}#sound-tabs button[aria-pressed=true]{outline:3px solid #ffce78}</style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
 <body>
 <main>
@@ -14,19 +14,20 @@
 <img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Letter Sounds</h1>
 <p>Look, listen, and pick one. Take as long as you need.</p>
 <div class="controls">
-<label>Letter set <select id="pack"><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
+<label>Letter set <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
 <label>Activity <select id="mode"><option value="sounds">Beginning sounds</option><option value="names">Letter names</option><option value="ears">Fan or pan?</option></select></label>
 </div>
+<details class="teacher" id="explore"><summary>Explore sounds</summary><p>Try the sounds yourself. No right or wrong answers here.</p><div id="sound-tabs" class="actions"></div><p id="mouth" aria-live="polite"></p><div id="examples" class="actions"></div></details>
 <section class="stage" aria-labelledby="question">
 <h2 id="question" tabindex="-1"></h2>
 <div class="prompt" id="picture"></div>
 <p id="instruction"></p>
-<div class="actions"><button type="button" id="listen">Hear the word</button></div>
+<div class="actions"><button type="button" id="listen">Hear the word</button><label>Voice speed <select id="speed"><option value=".624">Slow</option><option value=".50">Slower</option><option value=".40">Slowest</option></select></label></div>
 <p class="audioStatus" id="audioStatus" role="status"></p>
 <div class="choices" id="choices"></div>
 <p class="status" id="feedback" role="status"></p>
-<button type="button" class="primary" id="next">Another one</button>
+<button type="button" class="primary" id="next">Skip to next</button>
 <details class="teacher" id="teacher"><summary>Grown-up cue</summary><p id="cue"></p></details>
 </section>
 <footer>First Principles Learning • Early Literacy</footer>
@@ -44,10 +45,11 @@ const drawings={
  nest:'<ellipse cx="48" cy="63" rx="37" ry="21" fill="#a86e43" stroke="#72452c" stroke-width="4"/><ellipse cx="48" cy="57" rx="33" ry="11" fill="#674935"/><ellipse cx="36" cy="48" rx="11" ry="15" fill="#bedfff"/><ellipse cx="59" cy="47" rx="12" ry="17" fill="#a6cdee"/><path d="M16 65l23 13m-7-16 29 17m-6-18 19 9m-5-13 14 5" stroke="#e9af77" stroke-width="3" stroke-linecap="round"/>',
  jelly:'<path d="M20 58C1 42 27 16 41 29c9 9-3 13-8 22-4 7-5 13-13 7z" fill="#c85ebb" stroke="#783177" stroke-width="3"/><path d="M44 76c-10-19 24-33 34-22 8 9-3 15-13 17-9 2-14 14-21 5z" fill="#e57a4d" stroke="#9b4325" stroke-width="3"/><path d="M59 40c-9-11 4-27 17-23 9 2 11 10 3 15-7 4-11 19-20 8z" fill="#52ac78" stroke="#287553" stroke-width="3"/>'
 };
-const words={F:'fan',M:'map',A:'apple',T:'tap',S:'sun',P:'pan',N:'nest',J:'jelly beans'};
-const keys={starter:['F','M','A','T'],review:['S','P','N','J']};
+const groups={"F":[["fan",""],["fish","🐟"],["frog","🐸"],["fox","🦊"],["foot","🦶"],["fork","🍴"],["fire","🔥"],["flower","🌷"]],"P":[["pan",""],["pig","🐷"],["pear","🍐"],["pizza","🍕"],["pen","🖊️"],["panda","🐼"],["penguin","🐧"],["peach","🍑"]],"M":[["map",""],["moon","🌙"],["mouse","🐭"],["milk","🥛"],["monkey","🐒"],["melon","🍈"],["mushroom","🍄"]],"A":[["apple",""],["ant","🐜"],["ax","🪓"],["alphabet","🔤"],["alligator","🐊"],["animal","🐕🐈🐁"],["astronaut","🧑‍🚀"]],"T":[["tap",""],["tiger","🐯"],["tent","⛺"],["turtle","🐢"],["tooth","🦷"],["taco","🌮"],["tomato","🍅"]],"S":[["sun",""],["sock","🧦"],["soap","🧼"],["soup","🥣"],["seal","🦭"],["sandwich","🥪"],["sailboat","⛵"]],"N":[["nest",""],["nose","👃"],["nine","9️⃣"],["nail","🔨"],["noodles","🍜"],["notebook","📓"],["net","🥅"]],"J":[["jelly beans",""],["jam","🫙🍓"],["juice","🧃"],["jacket","🧥"],["jeans","👖"],["jellyfish","🪼"],["jigsaw","🧩"]]};
+const cards=Object.fromEntries(Object.values(groups).flat());
+const keys={all:['F','P','M','A','T','S','N','J'],starter:['F','M','A','T'],review:['S','P','N','J']};
 const wordArt=word=>drawings[word==='jelly beans'?'jelly':word];
-const svg=(word,decorative=false)=>'<svg class="word-picture" viewBox="0 0 96 96" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+wordArt(word)+'</svg>';
+const svg=(word,decorative=false)=>cards[word]?'<span class="emoji-picture" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+cards[word]+'</span>':'<svg class="word-picture" viewBox="0 0 96 96" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+wordArt(word)+'</svg>';
 const spellName={F:'eff',M:'em',A:'ay',T:'tee',S:'ess',P:'pee',N:'en',J:'jay'};
 const promptVoice={F:'The letter eff.',M:'The letter em.',A:'The letter ay.',T:'The letter tee.',S:'The letter ess.',P:'The letter pee.',N:'The letter en.',J:'The letter jay.'};
 const offset={};
@@ -62,7 +64,7 @@ function play(){
  if(!voice){el('audioStatus').textContent='No local English voice is available. Use the grown-up cue below.';return}
  const current=round;
  api.cancel();
- const u=new window.SpeechSynthesisUtterance(round.text);u.voice=voice;u.lang=voice.lang;u.rate=.78;
+ const u=new window.SpeechSynthesisUtterance(round.text);u.voice=voice;u.lang=voice.lang;u.rate=Number(el('speed').value);
  u.onerror=e=>{if(round===current&&!['canceled','interrupted'].includes(e.error))el('audioStatus').textContent='Audio didn’t play. A grown-up can read the cue below.'};
  el('audioStatus').textContent='';
  api.speak(u);
@@ -71,7 +73,7 @@ function render(focus){
  cancel();
  const mode=el('mode').value, pack=el('pack').value;
  el('pack').disabled=mode==='ears';el('letterCase').disabled=mode==='ears';
- answered=false;
+ answered=false;el('next').textContent='Skip to next';
  el('feedback').textContent='';el('audioStatus').textContent='';el('picture').innerHTML='';
  el('teacher').open=false;el('choices').replaceChildren();
  if(mode==='ears'){
@@ -81,8 +83,11 @@ function render(focus){
   el('instruction').textContent='Listen to the whole word. Then pick the picture.';
   el('cue').textContent='Say “'+pick+'” once, naturally. Let the learner look at both pictures before choosing.';
  }else{
-  const items=keys[pack],pick=chooseItem(items,mode+pack),base=items.indexOf(pick),other=items[(base+1+Math.floor((offset[mode+pack]-1)/items.length)%3)%items.length];
-  const word=words[pick];
+  const items=keys[pack];
+  const deck=Array.from({length:8},(_,i)=>items.flatMap(letter=>groups[letter][i]?[[letter,groups[letter][i][0]]]:[])).flat();
+  const [pick,word]=mode==='names'?[chooseItem(items,mode+pack),'']:chooseItem(deck,mode+pack);
+  const others={F:'P',P:'F'};
+  const base=items.indexOf(pick),other=items.includes(others[pick])?others[pick]:items[(base+1+Math.floor((offset[mode+pack]-1)/items.length)%(items.length-1))%items.length];
   round={pick,text:mode==='names'?promptVoice[pick]:word,options:Math.random()<.5?[pick,other]:[other,pick]};
   if(mode==='names'){
    el('question').textContent='Find the letter';
@@ -105,11 +110,11 @@ function render(focus){
   b.addEventListener('click',()=>{
    if(answered)return;
    if(item===round.pick){
-    answered=true;b.classList.add('correct');
+    answered=true;el('next').textContent='Next word';b.classList.add('correct');
     for(const choice of el('choices').children)choice.setAttribute('aria-disabled','true');
     if(mode==='ears')el('feedback').textContent='You heard '+item+'.';
     else if(mode==='names')el('feedback').textContent='You found '+(lower?item.toLowerCase():item)+'.';
-    else el('feedback').textContent=(lower?item.toLowerCase():item)+' is the first letter in '+words[item]+'.';
+    else el('feedback').textContent=(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.';
    }else el('feedback').textContent='Not quite. Take another listen or try the other choice.';
   });
   el('choices').append(b);
@@ -121,8 +126,31 @@ el('letterCase').addEventListener('change',()=>{
  // Preserve the exercise when changing case.
  const lower=el('letterCase').value==='lower';
  [...el('choices').children].forEach((b,i)=>{const item=round.options[i];b.firstChild.textContent=lower?item.toLowerCase():item;b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)});
- if(answered){const item=round.pick;el('feedback').textContent=el('mode').value==='names'?'You found '+(lower?item.toLowerCase():item)+'.':(lower?item.toLowerCase():item)+' is the first letter in '+words[item]+'.'}
+ if(answered){const item=round.pick;el('feedback').textContent=el('mode').value==='names'?'You found '+(lower?item.toLowerCase():item)+'.':(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.'}
 });
+const mouth={
+ F:'Rest your top teeth on your lower lip and blow gently: ffff. The air keeps going.',
+ P:'Close both lips, then pop them open once. Feel the little puff on your hand. Try it after F.',
+ M:'Close both lips and hum: mmm. Can you feel the buzz?',
+ A:'Open your mouth and make the short a in apple. Try holding that sound.',
+ T:'Touch your tongue just behind your top teeth, then let go quickly. Keep it short.',
+ S:'Bring your teeth close and let the air hiss: ssss.',
+ N:'Touch your tongue just behind your top teeth and hum: nnn. Compare with M.',
+ J:'Start the sound in jam. Feel your voice buzz as you let the air go.'
+};
+function explore(key){
+ el('mouth').textContent=mouth[key];
+ el('examples').replaceChildren(...groups[key].map(([word])=>{
+  const e=document.createElement('div');e.className='sample';
+  e.innerHTML=svg(word,true)+'<span>'+word+'</span>';return e;
+ }));
+ for(const b of el('sound-tabs').children)b.setAttribute('aria-pressed',String(b.textContent===key));
+}
+for(const key of keys.all){
+ const b=document.createElement('button');b.type='button';b.textContent=key;
+ b.addEventListener('click',()=>explore(key));el('sound-tabs').append(b);
+}
+explore('F');
 el('listen').addEventListener('click',play);
 el('next').addEventListener('click',()=>render(true));
 window.addEventListener('pagehide',cancel);
