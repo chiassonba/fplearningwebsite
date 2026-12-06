@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letter Sounds | FPLaboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:clamp(16px,4vw,42px);font-family:system-ui,sans-serif;background:#edf5fb;color:#162843}main{max-width:760px;margin:auto;background:#fff;padding:clamp(16px,4vw,38px);border:1px solid #cedfeb;border-radius:24px;box-shadow:0 8px 26px #192f5319}a{color:#184d9b}h1{font-size:clamp(2rem,6vw,3.3rem);margin:16px 0 4px}p{line-height:1.5}.controls,.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.controls label{font-weight:700}.controls{padding:12px 0}.controls select,button{font:inherit;color:inherit;background:#fff;border:2px solid #adc7e3;border-radius:12px;padding:.65em .95em;min-height:44px}button{cursor:pointer;font-weight:700}button:hover:not(:disabled){background:#e9f3ff}button:disabled{cursor:default}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid #125aa4;outline-offset:3px}.stage{background:#f5f9ff;border:1px solid #d7e6f4;border-radius:18px;padding:clamp(14px,3vw,26px);margin-top:12px}h2{font-size:clamp(1.35rem,4vw,2rem);margin:0 0 8px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,20px);margin:16px 0 12px}.choice{min-height:114px;display:grid;place-items:center;min-width:0}.letter{font-family:Verdana,system-ui,sans-serif;font-size:clamp(2.6rem,10vw,4.8rem);line-height:1}.choice img,.choice svg,.prompt svg{width:min(100%,94px);height:84px}.prompt:empty{display:none}.correct{background:#e4f7e9;border-color:#387448}.primary{background:#174e91;color:#fff;border-color:#174e91}.primary:hover:not(:disabled){background:#123d71}.status,.audioStatus{min-height:1.5em;margin:8px 0}.status{font-weight:650}.audioStatus{font-size:.92rem;color:#304e70}.teacher{margin-top:16px;padding-top:10px;border-top:1px solid #d7e6f4}.teacher summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}.word-picture{display:block;margin:auto}.prompt{text-align:center;width:fit-content;padding:4px 10px;border-radius:12px}.actions button{margin:0}footer{margin-top:16px;color:#415876;font-size:.92rem}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
+<body>
+<main>
+<a href="./index.html">← Back to FPLab</a>
+<img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Letter Sounds</h1>
+<p>Look, listen, and pick one. Take as long as you need.</p>
+<div class="controls">
+<label>Letter set <select id="pack"><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
+<label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
+<label>Activity <select id="mode"><option value="sounds">Beginning sounds</option><option value="names">Letter names</option><option value="ears">Fan or pan?</option></select></label>
+</div>
+<section class="stage" aria-labelledby="question">
+<h2 id="question" tabindex="-1"></h2>
+<div class="prompt" id="picture"></div>
+<p id="instruction"></p>
+<div class="actions"><button type="button" id="listen">Hear the word</button></div>
+<p class="audioStatus" id="audioStatus" role="status"></p>
+<div class="choices" id="choices"></div>
+<p class="status" id="feedback" role="status"></p>
+<button type="button" class="primary" id="next">Another one</button>
+<details class="teacher" id="teacher"><summary>Grown-up cue</summary><p id="cue"></p></details>
+</section>
+<footer>First Principles Learning • Early Literacy</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const drawings={
+ fan:'<circle cx="48" cy="46" r="35" fill="#e0f1ff" stroke="#23496a" stroke-width="4"/><path d="M48 44C22 46 24 25 39 26c12 2 10 13 9 18m2 2c7-25 27-16 21-2-5 10-17 4-21 2m-2 2c17 18-1 31-9 19-6-9 5-16 9-19" fill="#508bcd"/><circle cx="48" cy="46" r="5" fill="#173e68"/><path d="M48 82v12m-18 0h36" stroke="#23496a" stroke-width="4" stroke-linecap="round"/>',
+ pan:'<path d="M55 50l33-24" stroke="#283850" stroke-width="13" stroke-linecap="round"/><ellipse cx="38" cy="59" rx="28" ry="23" fill="#6b8096" stroke="#283850" stroke-width="5"/><ellipse cx="38" cy="54" rx="22" ry="16" fill="#9cafc4" stroke="#283850" stroke-width="2"/>',
+ map:'<path d="M10 23l23-8 31 9 22-8v57l-22 8-31-9-23 8z" fill="#f6e3a6" stroke="#435874" stroke-width="3"/><path d="M33 15v57M64 24v57" stroke="#b8a06b" stroke-width="2"/><path d="M18 61q43 1 26-24t28 18" fill="none" stroke="#3677b8" stroke-width="3" stroke-dasharray="5 4"/><path d="M69 49l10 10m0-10L69 59" stroke="#a4283a" stroke-width="4" stroke-linecap="round"/>',
+ apple:'<path d="M48 28c-28-20-42 7-31 35 7 20 19 25 31 17 12 8 24 3 31-17 11-28-3-55-31-35" fill="#ed5264" stroke="#842942" stroke-width="3"/><path d="M48 30q-5-15 5-22" fill="none" stroke="#63432d" stroke-width="5"/><path d="M50 22q8-17 23-11-4 16-23 11" fill="#227c50"/><path d="M27 43q-4 6-1 13" fill="none" stroke="#ffc2c9" stroke-width="4" stroke-linecap="round"/>',
+ tap:'<path d="M22 73V47q0-13 13-13h36q14 0 14 14v9H70v-8H39v24z" fill="#a5c8dd" stroke="#31556d" stroke-width="4" stroke-linejoin="round"/><path d="M56 34V20M44 20h24" stroke="#31556d" stroke-width="5" stroke-linecap="round"/><path d="M78 62q-12 14 0 17 12-3 0-17" fill="#297fc4"/>',
+ sun:'<circle cx="48" cy="48" r="23" fill="#ffc346" stroke="#ad6021" stroke-width="3"/><path d="M48 5v13m0 60v13M5 48h13m60 0h13M17 17l10 10m42 42 10 10m0-62L69 27M27 69 17 79" stroke="#d68020" stroke-width="5" stroke-linecap="round"/>',
+ nest:'<ellipse cx="48" cy="63" rx="37" ry="21" fill="#a86e43" stroke="#72452c" stroke-width="4"/><ellipse cx="48" cy="57" rx="33" ry="11" fill="#674935"/><ellipse cx="36" cy="48" rx="11" ry="15" fill="#bedfff"/><ellipse cx="59" cy="47" rx="12" ry="17" fill="#a6cdee"/><path d="M16 65l23 13m-7-16 29 17m-6-18 19 9m-5-13 14 5" stroke="#e9af77" stroke-width="3" stroke-linecap="round"/>',
+ jelly:'<path d="M20 58C1 42 27 16 41 29c9 9-3 13-8 22-4 7-5 13-13 7z" fill="#c85ebb" stroke="#783177" stroke-width="3"/><path d="M44 76c-10-19 24-33 34-22 8 9-3 15-13 17-9 2-14 14-21 5z" fill="#e57a4d" stroke="#9b4325" stroke-width="3"/><path d="M59 40c-9-11 4-27 17-23 9 2 11 10 3 15-7 4-11 19-20 8z" fill="#52ac78" stroke="#287553" stroke-width="3"/>'
+};
+const words={F:'fan',M:'map',A:'apple',T:'tap',S:'sun',P:'pan',N:'nest',J:'jelly beans'};
+const keys={starter:['F','M','A','T'],review:['S','P','N','J']};
+const wordArt=word=>drawings[word==='jelly beans'?'jelly':word];
+const svg=(word,decorative=false)=>'<svg class="word-picture" viewBox="0 0 96 96" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+wordArt(word)+'</svg>';
+const spellName={F:'eff',M:'em',A:'ay',T:'tee',S:'ess',P:'pee',N:'en',J:'jay'};
+const promptVoice={F:'The letter eff.',M:'The letter em.',A:'The letter ay.',T:'The letter tee.',S:'The letter ess.',P:'The letter pee.',N:'The letter en.',J:'The letter jay.'};
+const offset={};
+let round,answered=false;
+function chooseItem(list, key){if(!(key in offset))offset[key]=0;return list[offset[key]++ % list.length]}
+function speech(){return ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance==='function')?window.speechSynthesis:null}
+function cancel(){const api=speech();if(api)api.cancel()}
+function play(){
+ const api=speech();
+ if(!api){el('audioStatus').textContent='Browser audio isn’t available. A grown-up can read the cue below.';return}
+ const voice=api.getVoices().find(v=>v.localService && /^en-CA$/i.test(v.lang))||api.getVoices().find(v=>v.localService && /^en(?:[-_]|$)/i.test(v.lang));
+ if(!voice){el('audioStatus').textContent='No local English voice is available. Use the grown-up cue below.';return}
+ const current=round;
+ api.cancel();
+ const u=new window.SpeechSynthesisUtterance(round.text);u.voice=voice;u.lang=voice.lang;u.rate=.78;
+ u.onerror=e=>{if(round===current&&!['canceled','interrupted'].includes(e.error))el('audioStatus').textContent='Audio didn’t play. A grown-up can read the cue below.'};
+ el('audioStatus').textContent='';
+ api.speak(u);
+}
+function render(focus){
+ cancel();
+ const mode=el('mode').value, pack=el('pack').value;
+ el('pack').disabled=mode==='ears';el('letterCase').disabled=mode==='ears';
+ answered=false;
+ el('feedback').textContent='';el('audioStatus').textContent='';el('picture').innerHTML='';
+ el('teacher').open=false;el('choices').replaceChildren();
+ if(mode==='ears'){
+  const items=['fan','pan'], pick=chooseItem(items,'ears');
+  round={pick,text:pick,options:Math.random()<.5?items:items.slice().reverse()};
+  el('question').textContent='Fan or pan?';
+  el('instruction').textContent='Listen to the whole word. Then pick the picture.';
+  el('cue').textContent='Say “'+pick+'” once, naturally. Let the learner look at both pictures before choosing.';
+ }else{
+  const items=keys[pack],pick=chooseItem(items,mode+pack),base=items.indexOf(pick),other=items[(base+1+Math.floor((offset[mode+pack]-1)/items.length)%3)%items.length];
+  const word=words[pick];
+  round={pick,text:mode==='names'?promptVoice[pick]:word,options:Math.random()<.5?[pick,other]:[other,pick]};
+  if(mode==='names'){
+   el('question').textContent='Find the letter';
+   el('instruction').textContent='Listen to the letter name. Then pick the letter.';
+   el('cue').textContent='Say the letter name “'+spellName[pick]+'”, not its sound.';
+  }else{
+   el('question').textContent='What sound comes first?';
+   el('picture').innerHTML=svg(word);
+   el('instruction').textContent='Say the picture’s word or listen to it. Pick the letter that makes the first sound.';
+   el('cue').textContent='Say “'+word+'.” If needed, model only its first sound without adding “uh”.'+(pick==='A'?' Use the short a at the start of “apple”.':'');
+  }
+ }
+ el('listen').textContent=mode==='names'?'Hear the letter name':'Hear the word';
+ if(!speech())el('audioStatus').textContent='No browser audio. Use the grown-up cue below.';
+ for(const item of round.options){
+  const b=document.createElement('button');b.type='button';b.className='choice';
+  const lower=el('letterCase').value==='lower';
+  if(mode==='ears'){b.innerHTML=svg(item,true);b.setAttribute('aria-label',item)}
+  else{const span=document.createElement('span');span.className='letter';span.textContent=lower?item.toLowerCase():item;b.append(span);b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)}
+  b.addEventListener('click',()=>{
+   if(answered)return;
+   if(item===round.pick){
+    answered=true;b.classList.add('correct');
+    for(const choice of el('choices').children)choice.setAttribute('aria-disabled','true');
+    if(mode==='ears')el('feedback').textContent='You heard '+item+'.';
+    else if(mode==='names')el('feedback').textContent='You found '+(lower?item.toLowerCase():item)+'.';
+    else el('feedback').textContent=(lower?item.toLowerCase():item)+' is the first letter in '+words[item]+'.';
+   }else el('feedback').textContent='Not quite. Take another listen or try the other choice.';
+  });
+  el('choices').append(b);
+ }
+ if(focus)el('question').focus();
+}
+for(const id of ['mode','pack'])el(id).addEventListener('change',()=>render(false));
+el('letterCase').addEventListener('change',()=>{
+ // Preserve the exercise when changing case.
+ const lower=el('letterCase').value==='lower';
+ [...el('choices').children].forEach((b,i)=>{const item=round.options[i];b.firstChild.textContent=lower?item.toLowerCase():item;b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)});
+ if(answered){const item=round.pick;el('feedback').textContent=el('mode').value==='names'?'You found '+(lower?item.toLowerCase():item)+'.':(lower?item.toLowerCase():item)+' is the first letter in '+words[item]+'.'}
+});
+el('listen').addEventListener('click',play);
+el('next').addEventListener('click',()=>render(true));
+window.addEventListener('pagehide',cancel);
+render(false);
+</script>
+</html>

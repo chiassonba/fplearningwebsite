@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory · VSEPR Shapes</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--deep:#0f1b2b;--line:#30435e;--text:#f3f7ff;--muted:#b3c4da;--mint:#8be5cf;--violet:#c9b5ff;--sky:#a2cfff;--rose:#ffbfac}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.53 system-ui,sans-serif}main{max-width:86rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:.9rem;margin-bottom:1.1rem}a{color:var(--mint)}.back{font-size:.9rem}
+.brand{color:var(--mint);font-size:.83rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:.6rem 0 .16rem}h1{font-size:clamp(2.15rem,6vw,3.55rem);line-height:1.06;margin:.2rem 0 .42rem}h2{font-size:1.18rem;margin:0 0 .54rem}p{margin:.27rem 0}.hint,.muted{color:var(--muted)}.hint{font-size:.9rem}.error{color:var(--rose)}
+.panel{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:.72rem;padding:clamp(.75rem,2vw,1.1rem)}
+.layout{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:1rem;align-items:start}.stack{display:grid;gap:1rem}
+.row{display:flex;gap:.45rem .72rem;align-items:center;flex-wrap:wrap}.field{display:grid;gap:.22rem;min-width:0}.field>span{font-size:.88rem;color:var(--muted)}
+button,select,input:not([type=range],[type=checkbox]){font:inherit;color:var(--text);background:var(--deep);border:1px solid var(--line);border-radius:.42rem;padding:.34rem .52rem;max-width:100%}button,select{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}[aria-invalid=true]{border-color:var(--rose)!important}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.65rem 0}.controls select{width:100%}.controls .wide{grid-column:span 2}
+.rotate{display:grid;grid-template-columns:1fr 1fr auto;gap:.6rem;margin:.65rem 0 .4rem;align-items:end}.rotate input{margin:0;width:100%;accent-color:var(--mint)}
+figure{margin:.55rem 0 .2rem}svg{display:block;border:1px solid var(--line);border-radius:.55rem;background:var(--deep);width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}svg:active{cursor:grabbing}
+svg text{fill:var(--text);font:700 15px system-ui,sans-serif;paint-order:stroke;stroke:var(--deep);stroke-width:3.3;stroke-linejoin:round;pointer-events:none}
+svg .atom-centre{fill:#2c5574;stroke:#cae7ff;stroke-width:2.15}svg .atom-bond{fill:#244050;stroke:#a2ebd8;stroke-width:1.8}
+svg .bond{stroke:#8be5cf;stroke-width:3.2;stroke-linecap:round}svg .bond.near{stroke-width:4;stroke-dasharray:none}svg .bond.far{stroke-width:2.6;stroke-dasharray:5 4;opacity:.68}
+svg .domain-mark{fill:none;stroke:#c9b5ff;stroke-width:1.45;stroke-dasharray:3.8 4.6;opacity:.65}
+svg .lp-aura{fill:#c9b5ff;fill-opacity:.14;stroke:#c9b5ff;stroke-opacity:.56;stroke-width:1.35}
+svg .lp-electron{fill:#e4d5ff}svg .axis-line{stroke:#7d9cbe;stroke-dasharray:5 7;stroke-width:1.2;opacity:.62}svg .equator{fill:#65a7da;fill-opacity:.08;stroke:#8ab1d8;stroke-width:1.15;stroke-opacity:.55;stroke-dasharray:5 6}
+svg .position-label{fill:#b9ccdf;font:12px system-ui,sans-serif}svg .pair-label{fill:#e5d7ff;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:.2rem .95rem;margin:.45rem 0;color:var(--muted);font-size:.89rem}.bonded{color:var(--mint)}.lone{color:var(--violet)}.hint-note{border-left:2px solid var(--mint);padding-left:.63rem;margin-top:.67rem}
+.readout{font-size:1.17rem;color:var(--mint);font-weight:750;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:minmax(8rem,10.35rem) minmax(0,1fr);gap:.27rem .48rem;margin:.52rem 0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.table-wrap{overflow:auto}.domains{border-collapse:collapse;width:100%;font-size:.9rem;text-align:left}.domains th,.domains td{border-bottom:1px solid var(--line);padding:.27rem .37rem;white-space:nowrap}.domains th[scope=col]{color:var(--muted)}.status{font-size:.9rem;color:var(--sky)}.status:empty{display:none}
+footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.stack{display:contents}.model{grid-row:2}}@media(max-width:385px){.rotate{grid-template-columns:1fr 1fr}.rotate button{grid-column:span 2;justify-self:start}dl{grid-template-columns:minmax(6.7rem,7.35rem) minmax(0,1fr)}}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
+<body>
+<main>
+<header><a class="back" href="./index.html">Back to the applet index</a>
+<div class="brand">First Principles Learning · FPLaboratory</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>VSEPR Shapes Lab</h1>
+<p class="muted">Count the electron domains, then rotate the model and hide the lone pairs to see the molecular shape.</p></header>
+<div class="layout">
+<section class="panel model" aria-labelledby="model-heading">
+<h2 id="model-heading">Rotate the model</h2>
+<div class="rotate">
+<label class="field" for="turn"><span>Turn <output id="turn-label"></output></span><input id="turn" type="range" min="-180" max="180" step="1" value="32"></label>
+<label class="field" for="tilt"><span>Tilt <output id="tilt-label"></output></span><input id="tilt" type="range" min="-85" max="85" step="1" value="25"></label>
+<button type="button" id="reset-view">Reset view</button>
+</div>
+<div class="row"><label><input type="checkbox" id="lone" checked> Show lone pairs</label><label><input type="checkbox" id="guides" checked> Show axial / equatorial guides</label></div>
+<p class="hint">Drag the model or use the turn and tilt sliders. With the model focused, arrow keys rotate it.</p>
+<figure><svg id="plot" viewBox="0 0 600 430" role="img" tabindex="0" aria-labelledby="plot-title plot-description"></svg>
+<figcaption class="legend"><span class="bonded">━━ Bonded atom</span><span class="lone">•• Lone pair</span><span>Dashed bond: farther away</span></figcaption></figure>
+<p id="guide-note" class="hint"></p>
+</section>
+<div class="stack">
+<section class="panel" aria-labelledby="domains-heading">
+<h2 id="domains-heading">Build the electron domains</h2>
+<div class="controls">
+<label class="field wide" for="preset"><span>Classroom example</span><select id="preset">
+<option value="co2">CO₂ · carbon dioxide</option><option value="bf3">BF₃ · boron trifluoride</option><option value="ch4">CH₄ · methane</option><option value="nh3">NH₃ · ammonia</option><option value="h2o">H₂O · water</option>
+<option value="pcl5">PCl₅ · phosphorus pentachloride</option><option value="sf4">SF₄ · sulphur tetrafluoride</option><option value="clf3">ClF₃ · chlorine trifluoride</option><option value="xef2">XeF₂ · xenon difluoride</option>
+<option value="sf6">SF₆ · sulphur hexafluoride</option><option value="brf5">BrF₅ · bromine pentafluoride</option><option value="xef4">XeF₄ · xenon tetrafluoride</option><option value="custom" disabled>Custom model</option></select></label>
+<label class="field" for="total"><span>Total electron domains</span><select id="total"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+<label class="field" for="pairs"><span>Lone-pair domains</span><select id="pairs"></select></label>
+</div>
+<p class="hint">Bonding domains = total minus lone pairs. A single, double, or triple bond each occupies <strong>one</strong> domain.</p>
+<p class="status" id="import-status" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="shape-heading">
+<h2 id="shape-heading">Read the geometry</h2>
+<div aria-live="polite">
+<p class="readout" id="notation"></p>
+<dl>
+<dt>Central atom</dt><dd id="central"></dd>
+<dt>Electron-domain geometry</dt><dd id="domain-shape"></dd>
+<dt>Molecular shape</dt><dd id="molecule-shape"></dd>
+<dt>Ideal bond angles</dt><dd id="angles"></dd>
+</dl>
+<p id="placement" class="hint hint-note"></p>
+<p class="hint">These are ideal angles between the bonded positions in the drawing, not measured angles for a real molecule. Lone pairs, multiple bonds and unequal ligands can change actual angles.</p>
+</div>
+</section>
+<section class="panel" aria-labelledby="slot-heading">
+<h2 id="slot-heading">Inspect each slot</h2>
+<div class="table-wrap"><table class="domains"><thead><tr><th scope="col">Position</th><th scope="col">Domain</th><th scope="col">Bond order</th></tr></thead><tbody id="decomp"></tbody></table></div>
+</section>
+</div>
+</div>
+<footer><p class="hint">VSEPR is a qualitative model. It predicts an idealized arrangement from electron domains and does not verify that a species exists or has the exact geometry shown. <a href="https://openstax.org/books/chemistry-2e/pages/7-6-molecular-structure-and-polarity">Background: OpenStax Chemistry 2e</a>.</p></footer>
+</main>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const k=Math.sqrt(3)/2, t=1/Math.sqrt(3);
+const trig=[[1,0,0],[-.5,k,0],[-.5,-k,0]];
+const geometries={
+ 2:{name:'Linear',v:[[1,0,0],[-1,0,0]],places:['Opposite 1','Opposite 2'],lone:[1]},
+ 3:{name:'Trigonal planar',v:trig,places:['Planar 1','Planar 2','Planar 3'],lone:[2,1]},
+ 4:{name:'Tetrahedral',v:[[t,t,t],[t,-t,-t],[-t,t,-t],[-t,-t,t]],places:['Tetrahedral 1','Tetrahedral 2','Tetrahedral 3','Tetrahedral 4'],lone:[3,2,1]},
+ 5:{name:'Trigonal bipyramidal',v:[[0,0,1],[0,0,-1],...trig],places:['Axial 1','Axial 2','Equatorial 1','Equatorial 2','Equatorial 3'],lone:[2,3,4,1]},
+ 6:{name:'Octahedral',v:[[0,0,1],[0,0,-1],[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]],places:['Axial 1','Axial 2','Equatorial 1','Equatorial 2','Equatorial 3','Equatorial 4'],lone:[0,1,2,4,3]}
+};
+const predicted={
+ 2:{2:'Linear'},
+ 3:{3:'Trigonal planar',2:'Bent'},
+ 4:{4:'Tetrahedral',3:'Trigonal pyramidal',2:'Bent'},
+ 5:{5:'Trigonal bipyramidal',4:'Seesaw',3:'T-shaped',2:'Linear'},
+ 6:{6:'Octahedral',5:'Square pyramidal',4:'Square planar',3:'T-shaped (idealized arrangement)',2:'Linear (idealized arrangement)'}
+};
+const bonded=(symbol,n,order=1)=>Array.from({length:n},()=>({symbol,order}));
+const presets={
+ co2:{label:'CO₂',center:'C',groups:bonded('O',2,2),lonePairs:0},
+ bf3:{label:'BF₃',center:'B',groups:bonded('F',3),lonePairs:0},
+ ch4:{label:'CH₄',center:'C',groups:bonded('H',4),lonePairs:0},
+ nh3:{label:'NH₃',center:'N',groups:bonded('H',3),lonePairs:1},
+ h2o:{label:'H₂O',center:'O',groups:bonded('H',2),lonePairs:2},
+ pcl5:{label:'PCl₅',center:'P',groups:bonded('Cl',5),lonePairs:0},
+ sf4:{label:'SF₄',center:'S',groups:bonded('F',4),lonePairs:1},
+ clf3:{label:'ClF₃',center:'Cl',groups:bonded('F',3),lonePairs:2},
+ xef2:{label:'XeF₂',center:'Xe',groups:bonded('F',2),lonePairs:3},
+ sf6:{label:'SF₆',center:'S',groups:bonded('F',6),lonePairs:0},
+ brf5:{label:'BrF₅',center:'Br',groups:bonded('F',5),lonePairs:1},
+ xef4:{label:'XeF₄',center:'Xe',groups:bonded('F',4),lonePairs:2}
+};
+const sub='₀₁₂₃₄₅₆', names={1:'Single',2:'Double',3:'Triple'}, sym=/^[A-Z][a-z]?$/;
+const sameKeys=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(obj,k));
+let current=presets.ch4, example='ch4',yaw=32,pitch=25,drag=null;
+function decodeModel(hash){
+ if(!hash.startsWith('#model='))return null;
+ if(hash.length>2190)throw Error('The imported model link is too long.');
+ let m;
+ try{m=JSON.parse(decodeURIComponent(hash.slice(7)));}catch{throw Error('The imported model link could not be read.');}
+ if(!sameKeys(m,['center','groups','lonePairs'])||typeof m.center!=='string'||!sym.test(m.center)||
+    !Array.isArray(m.groups)||m.groups.length<1||m.groups.length>6||
+    !Number.isInteger(m.lonePairs)||m.lonePairs<0||m.lonePairs>5||
+    m.groups.some(g=>!sameKeys(g,['symbol','order'])||typeof g.symbol!=='string'||!sym.test(g.symbol)||!Number.isInteger(g.order)||g.order<1||g.order>3))
+  throw Error('Use atom symbols, bond orders 1–3, and a whole-number lone-pair count.');
+ const total=m.groups.length+m.lonePairs;
+ if(total<2||total>6)throw Error('This lab needs two to six total electron domains and at least one bonded atom.');
+ return {center:m.center,groups:m.groups.map(g=>({symbol:g.symbol,order:g.order})),lonePairs:m.lonePairs};
+}
+function arrangement(model){
+ const m=model.groups.length,e=model.lonePairs,n=m+e,g=geometries[n];
+ const lone=new Set(g.lone.slice(0,e));let next=0;
+ return {m,e,n,g,shape:m===1?'Linear (two atoms)':predicted[n][m],slots:g.v.map((vector,i)=>({vector,place:g.places[i],group:lone.has(i)?null:model.groups[next++]}))};
+}
+function idealAngles(slots){
+ const b=slots.filter(s=>s.group), out=new Set();
+ for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){
+  const dot=b[i].vector.reduce((sum,v,k)=>sum+v*b[j].vector[k],0);
+  out.add(Math.round(Math.acos(Math.min(1,Math.max(-1,dot)))*1800/Math.PI)/10);
+ }
+ return [...out].sort((a,b)=>a-b);
+}
+function placementText(config){
+ const {n,e,m}=config;
+ if(e===0)return 'No lone pairs. All electron domains are bonding domains, so the two geometry names match.';
+ if(m===1)return 'This model shows only two atoms, so there is no bond angle at the central atom.';
+ if(n===5&&e<=3)return 'Lone pairs occupy equatorial sites first. An equatorial site has fewer 90° neighbours than an axial site.';
+ if(n===6&&e===2)return 'The two lone pairs are opposite (trans). The four bonded atoms occupy a square plane.';
+ if(n===6&&e===1)return 'One lone pair replaces an octahedral vertex, leaving four bonded atoms in a square base and one above or below it.';
+ if(n===6&&e>2)return 'An idealized arrangement with opposite lone-pair sites where possible. This is not a prediction that an unusual species with these counts will exist.';
+ return 'Electron-domain geometry counts the lone pairs. Molecular shape names the arrangement of bonded atoms only. Toggle lone pairs to see the difference.';
+}
+const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
+function setControls(config){
+ $('total').value=String(config.n);$('preset').value=example;
+ const options=Array.from({length:config.n},(_,i)=>{const el=make('option',String(i));el.value=String(i);return el;});
+ $('pairs').replaceChildren(...options);$('pairs').value=String(config.e);
+}
+function info(config){
+ const {m,e,n,g,slots,shape}=config, degrees=idealAngles(slots);
+ $('notation').textContent=(current.label?current.label+' · ':'')+'AX'+sub[m]+(e?'E'+(e===1?'':sub[e]):'')+' · '+n+' domains';
+ $('central').textContent=current.center==='A'?'A (generic central atom)':current.center;
+ $('domain-shape').textContent=g.name;$('molecule-shape').textContent=shape;
+ $('angles').textContent=degrees.length?degrees.map(x=>x+'°').join(', ')+' (idealized)':'None (requires two bonded directions)';
+ $('placement').textContent=placementText(config);
+ const tbody=document.createDocumentFragment();
+ for(const slot of slots){
+  const tr=make('tr'),th=make('th',slot.place);
+  th.scope='row';
+  tr.append(th,make('td',slot.group?'Bond to '+slot.group.symbol:'Lone pair'),make('td',slot.group?names[slot.group.order]:'Not a bond'));
+  tbody.append(tr);
+ }
+ $('decomp').replaceChildren(tbody);
+}
+function rotatePoint([x,y,z],azimuth,elevation){
+ const a=azimuth*Math.PI/180,b=elevation*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ const xx=ca*x-sa*y, yy=sa*x+ca*y;
+ return [xx,-sb*yy+cb*z,cb*yy+sb*z];
+}
+const ns='http://www.w3.org/2000/svg';
+function svg(name,attributes,content){
+ const e=document.createElementNS(ns,name);
+ for(const [k,v] of Object.entries(attributes))e.setAttribute(k,String(v));
+ if(content!==undefined)e.textContent=content;
+ return e;
+}
+function draw(model=arrangement(current)){
+ const plot=$('plot'), centre=[300,216], zoom=148;
+ const children=[svg('title',{id:'plot-title'},'Rotatable VSEPR molecular model'),svg('desc',{id:'plot-description'},model.g.name+' electron-domain geometry; '+model.shape+' molecular shape. '+model.m+' bonded domains, '+model.e+' lone pairs. Use arrow keys to rotate.')];
+ const project=(v,factor=1)=>{const [x,y,z]=rotatePoint(v,yaw,pitch);return [centre[0]+x*zoom*factor,centre[1]-y*zoom*factor,z];};
+ const drawSegment=(a,b,attrs)=>svg('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],...attrs});
+ const showGuide=$('guides').checked&&model.n>=5;
+ if(showGuide){
+  const points=Array.from({length:33},(_,i)=>project([Math.cos(i*Math.PI/16),Math.sin(i*Math.PI/16),0],1.08)).map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ');
+  children.push(svg('polygon',{points,class:'equator'}),drawSegment(project([0,0,1],1.12),project([0,0,-1],1.12),{class:'axis-line'}));
+ }
+ const ordered=model.slots.map(slot=>({...slot,tip:project(slot.vector)})).sort((a,b)=>a.tip[2]-b.tip[2]);
+ function appendSlot(slot){
+  const [x,y,z]=slot.tip,dx=x-centre[0],dy=y-centre[1],len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len,ny=dx/len;
+  if(slot.group){
+   const order=slot.group.order, atomR=17+z*2, close=z>=0;
+   for(let i=0;i<order;i++){
+    const off=(i-(order-1)/2)*5;
+    children.push(drawSegment([centre[0]+nx*off,centre[1]+ny*off],[x+nx*off,y+ny*off],{class:'bond '+(close?'near':'far')}));
+   }
+   children.push(svg('circle',{cx:x,cy:y,r:atomR,class:'atom-bond'}),svg('text',{x,y:y+5,'text-anchor':'middle'},slot.group.symbol));
+  }else if($('lone').checked){
+   const l=.78, px=centre[0]+dx*l,py=centre[1]+dy*l;
+   children.push(drawSegment(centre,[px,py],{class:'domain-mark'}),svg('ellipse',{cx:px,cy:py,rx:18,ry:12,class:'lp-aura'}));
+   children.push(svg('circle',{cx:px-4.4,cy:py,r:2.7,class:'lp-electron'}),svg('circle',{cx:px+4.4,cy:py,r:2.7,class:'lp-electron'}),svg('text',{x:px,y:py+25,'text-anchor':'middle',class:'pair-label'},'LP'));
+  }
+ }
+ // Make back bonds and atoms sit behind the central atom. Draw front atoms above it.
+ for(const slot of ordered.filter(s=>s.tip[2]<=0))appendSlot(slot);
+ for(const slot of ordered.filter(s=>s.tip[2]>0))appendSlot(slot);
+ children.push(svg('circle',{cx:centre[0],cy:centre[1],r:24,class:'atom-centre'}),svg('text',{x:centre[0],y:centre[1]+5,'text-anchor':'middle'},current.center));
+ // At edge-on orientations a front atom can overlap the centre; show its atom above the hub.
+ for(const slot of ordered.filter(s=>s.tip[2]>0&&s.group&&Math.hypot(s.tip[0]-centre[0],s.tip[1]-centre[1])<40)){
+  const [x,y,z]=slot.tip;
+  children.push(svg('circle',{cx:x,cy:y,r:17+z*2,class:'atom-bond'}),svg('text',{x,y:y+5,'text-anchor':'middle'},slot.group.symbol));
+ }
+ plot.replaceChildren(...children);
+ $('guide-note').textContent=showGuide?
+  (model.n===5?'The outlined plane holds three equatorial sites. Axial sites are above and below it.':'The outlined plane illustrates four equatorial positions in this orientation. In the full octahedral geometry all six sites are equivalent before ligands or lone pairs are assigned.'):
+  'Bond lengths and atom sizes are schematic. Angles remain the same as you rotate the model.';
+}
+function setModel(model,preset='custom'){
+ current=model;example=preset;const c=arrangement(current);setControls(c);info(c);draw(c);
+}
+function custom(n,e){
+ const m=n-e, retained=current.groups.slice(0,m).map(g=>({...g}));
+ while(retained.length<m)retained.push({symbol:'X',order:1});
+ return {center:current.center,groups:retained,lonePairs:e};
+}
+function rotate(azimuth,elevation){
+ let a=Math.round(azimuth);
+ if(a>180||a<-180)a=((a+180)%360+360)%360-180;
+ yaw=a;pitch=Math.max(-85,Math.min(85,Math.round(elevation)));
+ $('turn').value=String(yaw);$('tilt').value=String(pitch);$('turn-label').textContent=yaw+'°';$('tilt-label').textContent=pitch+'°';
+ draw();
+}
+$('preset').addEventListener('change',()=>{
+ const key=$('preset').value;if(!presets[key])return;
+ $('import-status').textContent='';setModel(presets[key],key);
+});
+$('total').addEventListener('change',()=>{
+ const n=Number($('total').value),e=Math.min(current.lonePairs,n-1);setModel(custom(n,e));$('import-status').textContent='';
+});
+$('pairs').addEventListener('change',()=>{
+ const n=Number($('total').value),e=Number($('pairs').value);setModel(custom(n,e));$('import-status').textContent='';
+});
+$('turn').addEventListener('input',()=>rotate(Number($('turn').value),pitch));
+$('tilt').addEventListener('input',()=>rotate(yaw,Number($('tilt').value)));
+$('reset-view').addEventListener('click',()=>rotate(32,25));
+for(const id of ['lone','guides'])$(id).addEventListener('change',()=>draw());
+const modelPlot=$('plot');
+modelPlot.addEventListener('pointerdown',e=>{
+ if(drag||e.button!==0)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};modelPlot.setPointerCapture(e.pointerId);
+});
+modelPlot.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ rotate(drag.yaw+(e.clientX-drag.x)*.68,drag.pitch+(e.clientY-drag.y)*.58);
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])modelPlot.addEventListener(type,e=>{if(drag&&e.pointerId===drag.id)drag=null;});
+modelPlot.addEventListener('keydown',e=>{
+ const by={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];
+ if(!by)return;e.preventDefault();rotate(yaw+by[0],pitch+by[1]);
+});
+function loadHash(){
+ try{
+  const incoming=decodeModel(location.hash);
+  if(!incoming)return false;
+  setModel(incoming);$('import-status').className='status';
+  $('import-status').textContent='Loaded the atom labels, bond orders and lone-pair count from Molecule Builder.';
+  return true;
+ }catch(error){
+  $('import-status').className='status error';$('import-status').textContent=error.message+' The current model remains available.';
+  return false;
+ }
+}
+setModel(presets.ch4,'ch4');rotate(32,25);
+loadHash();
+window.addEventListener('hashchange',loadHash);
+})();
+</script>
+</body>
+</html>

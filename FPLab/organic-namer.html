@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en-CA">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organic Namer | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#435772;--fg:#ecf4fc;--dim:#c0cddd;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1160px;margin:auto;padding:1rem clamp(1rem,3vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.1;margin:.3rem 0}h2{margin:0 0 .55rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.15em;font-size:.74rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.muted{color:var(--dim)}button,select{max-width:100%;background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.48}.primary,button[aria-pressed=true]{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}button:hover:not(:disabled){border-color:var(--accent)}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}.viewport{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px;background:#131e2d}svg{display:block;min-width:100%;height:auto;touch-action:none}.atom{cursor:pointer}.atom:focus-visible circle{stroke:var(--warm);stroke-width:5}.atom text{pointer-events:none}.key{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.answer{font-size:clamp(1.3rem,4vw,2.2rem);font-weight:750;color:var(--accent);overflow-wrap:anywhere}.warn{color:var(--warm)}ol{padding-left:1.3rem}li{margin:.35rem 0}@media(max-width:790px){.grid{display:block}}
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
+<body><header><a href="./index.html">← FPLaboratory index</a><p class="eyebrow">FPLaboratory / Chemistry</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Organic Namer</h1><p>Grow a carbon chain, add branches, and see which path becomes the parent in its systematic name.</p></header>
+<main>
+<section class="panel"><div class="bar"><label for="preset">Try a molecule</label><select id="preset">
+<option value="start">Propane · ready to branch</option><option value="isobutane">2-Methylpropane</option><option value="dimethyl">2,3-Dimethylbutane</option><option value="ethyl">3-Ethyl-2-methylpentane</option><option value="tie">3-Ethyl-4-methylhexane · numbering tie</option><option value="ene">But-1-ene</option><option value="yne">Pent-2-yne</option><option value="alcohol">Propan-2-ol</option><option value="chloro">2-Chloropropane</option><option value="aldehyde">Butanal</option><option value="acid">Butanoic acid</option><option value="methane">Methane · fresh start</option>
+</select><button id="load">Load example</button></div></section>
+<div class="grid"><div><section class="panel" aria-labelledby="canvasTitle"><h2 id="canvasTitle">Carbon skeleton</h2>
+<div class="viewport" tabindex="0" aria-label="Scrollable carbon diagram"><svg id="diagram" role="group" aria-label="Carbon skeleton; choose a carbon to edit"></svg></div>
+<p class="key">Mint bonds and numbered badges mark the parent chain. C labels are stable editing IDs, not position numbers. Hydrogen counts fill each carbon’s four bonds. Drag carbon nodes to rearrange the whiteboard. Use Place loose carbon to add a node on blank space, then choose two carbons and connect them. This is a connectivity diagram, not a 3D or stereochemical drawing.</p>
+<div class="bar" id="choices" aria-label="Select carbon by ID"></div></section>
+<section class="panel"><h2>How the name was chosen</h2><div id="verdict"><p id="name" class="answer"></p><p id="formula"></p></div><ol id="explanation"></ol></section></div>
+<div><section class="panel"><h2>Build your molecule</h2><p id="selected" role="status"></p>
+<div class="bar"><button id="add" class="primary">Add carbon here</button><button id="remove">Remove selected leaf</button></div>
+<p class="muted">Choose a carbon to build from. Choose a second carbon to connect them or change their bond. Only leaf or loose carbons can be removed.</p>
+<div class="bar"><button id="loose" aria-pressed="false">Place loose carbon</button><button id="arrange">Auto-arrange</button></div>
+<div class="bar"><button data-order="1">Single</button><button data-order="2">Double</button><button data-order="3">Triple</button><button id="disconnect">Disconnect bond</button></div>
+<h2>Functional groups</h2><div class="bar"><label for="group">Add to selected carbon</label><select id="group"><option value="OH">−OH · hydroxyl</option><option value="Cl">−Cl · chloro</option><option value="Br">−Br · bromo</option><option value="CHO">−CHO · formyl</option><option value="COOH">−COOH · carboxyl</option></select><button id="setGroup">Attach</button><button id="removeGroup">Remove group</button></div>
+<p class="muted">Each selected carbon supports one group. Formyl and carboxyl each attach one additional carbon.</p>
+<p id="notice" role="status"></p><div class="bar"><button id="reset">Reset to one carbon</button></div></section>
+<section class="panel"><h2>What this app names</h2><p>Open carbon chains of up to 20 carbons. For alkanes, each branch off the parent must be a straight alkyl group. For alkenes and alkynes, only an unbranched chain with one double or triple bond is supported. The app also names straight saturated chains bearing one hydroxyl, chloro, bromo, formyl or carboxyl group. Other combinations can be drawn but aren’t named.</p><p class="muted">No rings or stereochemical descriptors. An alkene name describes connectivity only; possible E/Z configurations are not assigned. A name does not establish stability or safety.</p><p><a href="https://iupac.qmul.ac.uk/BlueBook/P4.html">IUPAC Blue Book: parent selection and numbering</a><br><a href="https://iupac.qmul.ac.uk/BlueBook/P3.html">IUPAC Blue Book: unsaturation and alkyl prefixes</a></p></section></div></div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',limit=20;
+const stems=['','meth','eth','prop','but','pent','hex','hept','oct','non','dec','undec','dodec','tridec','tetradec','pentadec','hexadec','heptadec','octadec','nonadec','eicos'];
+const mult=['','','di','tri','tetra','penta','hexa','hepta','octa','nona','deca','undeca','dodeca','trideca','tetradeca','pentadeca','hexadeca','heptadeca','octadeca','nonadeca','icosa'];
+// Branches specify [one-based position on the original chain, branch length].
+const presets={start:[3,[],[]],isobutane:[3,[[2,1]],[]],dimethyl:[4,[[2,1],[3,1]],[]],ethyl:[5,[[3,2],[2,1]],[]],tie:[6,[[3,2],[4,1]],[]],ene:[4,[],[[1,2]]],yne:[5,[],[[2,3]]],methane:[1,[],[]]};
+const groupNames={OH:'hydroxyl',Cl:'chloro',Br:'bromo',CHO:'formyl',COOH:'carboxyl'};
+const groupPresets={alcohol:[3,2,'OH'],chloro:[3,2,'Cl'],aldehyde:[3,1,'CHO'],acid:[3,1,'COOH']};
+let atoms=[],bonds=[],picked=[],nextId=1,groups=new Map(),manual=new Map(),placing=false,drag=null,suppressClick=0;
+const matches=(b,a,c)=>(b.a===a&&b.b===c)||(b.a===c&&b.b===a);
+const edge=(a,b)=>bonds.find(e=>matches(e,a,b));
+const alpha=(a,b)=>a<b?-1:a>b?1:0;
+const asc=(a,b)=>a-b;
+function lex(a,b){for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]!==b[i])return a[i]-b[i];return a.length-b.length;}
+function adjacency(ids,edges){
+ const out=new Map(ids.map(id=>[id,[]]));
+ for(const e of edges){out.get(e.a)?.push({to:e.b,order:e.order});out.get(e.b)?.push({to:e.a,order:e.order});}
+ return out;
+}
+function bondSum(adj,id){return adj.get(id).reduce((sum,e)=>sum+e.order,0);}
+function paths(adj){
+ const result=[];
+ // Enumerate both directions for each terminal-to-terminal path (a one-carbon case has one path).
+ for(const start of [...adj.keys()].filter(id=>adj.get(id).length<=1)){
+  (function visit(id,parent,path){
+   const rest=adj.get(id).filter(e=>e.to!==parent);
+   if(!rest.length){result.push([...path,id]);return;}
+   for(const e of rest)visit(e.to,id,[...path,id]);
+  })(start,null,[]);
+ }
+ return result;
+}
+function describe(path,adj){
+ const included=new Set(path),subs=[];
+ for(const [i,id] of path.entries())for(const e of adj.get(id)){
+  if(included.has(e.to))continue;
+  let prev=id,at=e.to,len=0,simple=true;
+  while(at!==undefined){
+   len++;const next=adj.get(at).filter(n=>n.to!==prev);
+   if(next.length>1){simple=false;break;}
+   prev=at;at=next[0]?.to;
+  }
+  subs.push({loc:i+1,name:stems[len]+'yl',simple});
+ }
+ return {path,subs,locants:subs.map(s=>s.loc).sort(asc)};
+}
+function byCitation(c,names){return names.flatMap(name=>c.subs.filter(s=>s.name===name).map(s=>s.loc).sort(asc));}
+function naming(ids,edges,attached=new Map()){
+ const fail=(error,adj=null,path=[])=>({error,adj,path});
+ if(!ids.length||new Set(ids).size!==ids.length||ids.length>limit)return fail('Use one connected structure with 1 to '+limit+' unique carbons.');
+ if(edges.some(e=>e.a===e.b||!ids.includes(e.a)||!ids.includes(e.b)||![1,2,3].includes(e.order)))return fail('Invalid carbon bond.');
+ if(edges.some((e,i)=>edges.slice(0,i).some(b=>matches(b,e.a,e.b))))return fail('Duplicate carbon bond.');
+ const adj=adjacency(ids,edges),visited=new Set(),queue=[ids[0]];
+ while(queue.length){const id=queue.pop();if(visited.has(id))continue;visited.add(id);queue.push(...adj.get(id).map(e=>e.to));}
+ if(visited.size!==ids.length)return fail('The structure must be connected.',adj);
+ if(edges.length!==ids.length-1)return fail('Rings are outside this tool’s naming scope.',adj);
+ if(ids.some(id=>bondSum(adj,id)+(attached.has(id)?1:0)>4))return fail('A carbon cannot have more than four bonds, counting bond order.',adj);
+ const candidates=paths(adj),longest=Math.max(...candidates.map(p=>p.length));
+ const longs=candidates.filter(p=>p.length===longest),multiple=edges.filter(e=>e.order>1);
+ const h=ids.reduce((n,id)=>n+4-bondSum(adj,id),0),formula='C'+(ids.length===1?'':ids.length)+'H'+h;
+ if(attached.size){
+  let carbon=ids.length,hydrogen=h,oxygen=0,chlorine=0,bromine=0;
+  for(const type of attached.values()){
+   hydrogen--; // The group replaces one H on the attachment carbon.
+   if(type==='OH'){hydrogen++;oxygen++;}
+   if(type==='Cl')chlorine++;
+   if(type==='Br')bromine++;
+   if(type==='CHO'||type==='COOH'){carbon++;hydrogen++;oxygen+=type==='CHO'?1:2;}
+  }
+  const print=(symbol,n)=>n?symbol+(n===1?'':n):'';
+  const finalFormula=print('C',carbon)+print('H',hydrogen)+print('Br',bromine)+print('Cl',chlorine)+print('O',oxygen);
+  const no=error=>({...fail(error,adj),formula:finalFormula});
+  if(attached.size!==1||multiple.length||longest!==ids.length)return no('Naming functional groups is limited to one group on a straight, saturated carbon chain.');
+  const [[id,type]]=attached;
+  const ordered=longs.map(path=>({path,locant:path.indexOf(id)+1})).sort((a,b)=>a.locant-b.locant);
+  const {path,locant}=ordered[0];
+  const reasons=['All '+longest+' carbons in the original chain are connected in one unbranched path.'];
+  let name;
+  if(type==='OH'){
+   name=longest<=2?stems[longest]+'anol':stems[longest]+'an-'+locant+'-ol';
+   reasons.push('Number from the end that gives the hydroxyl group the lower position: '+locant+'. Use the suffix -ol.');
+  }else if(type==='Cl'||type==='Br'){
+   name=(longest===1?'':locant+'-')+groupNames[type]+stems[longest]+'ane';
+   reasons.push('Number from the end that gives the '+groupNames[type]+' substituent the lower position: '+locant+'. Cite it as a prefix.');
+  }else{
+   if(locant!==1)return no('To use the aldehyde or carboxylic acid suffix in this tool, attach the group to a terminal carbon.');
+   if(carbon>limit)return no('The parent including the group’s carbon exceeds '+limit+' carbons.');
+   name=stems[carbon]+(type==='CHO'?'anal':'anoic acid');
+   reasons.push('The carbon in '+(type==='CHO'?'−CHO':'−COOH')+' is included in the parent: '+carbon+' carbons total. Its carbon is position 1; the first original carbon is position 2.');
+  }
+  return {adj,path,formula:finalFormula,name,reasons,extraParent:type==='CHO'||type==='COOH'};
+ }
+ if(multiple.length){
+  if(longs[0].length!==ids.length||multiple.length!==1)return {...fail('This tool only names an unbranched alkene or alkyne with one multiple bond.',adj),formula};
+  const [b]=multiple,ordered=longs.map(path=>({path,locant:Math.min(path.indexOf(b.a),path.indexOf(b.b))+1})).sort((a,b)=>a.locant-b.locant);
+  const {path,locant}=ordered[0],reverse=ordered.at(-1).locant,suffix=b.order===2?'ene':'yne';
+  const short=longest<=3;
+  return {adj,path,formula,name:stems[longest]+(short?'':'-'+locant+'-')+suffix,reasons:[
+   'All '+longest+' carbons lie on the unbranched parent chain.',
+   'The '+(b.order===2?'double':'triple')+' bond starts at position '+locant+(reverse!==locant?' rather than '+reverse+'.': ' from either end.'),
+   short?'The bond has only one distinct position, so no locant is needed in the name.':'Place the multiple-bond locant immediately before the suffix '+suffix+'.'
+  ]};
+ }
+ const descriptions=longs.map(p=>describe(p,adj)),branchMax=Math.max(...descriptions.map(c=>c.subs.length));
+ const maximal=descriptions.filter(c=>c.subs.length===branchMax).sort((a,b)=>lex(a.locants,b.locants));
+ const locantWinners=maximal.filter(c=>lex(c.locants,maximal[0].locants)===0);
+ // Avoid inventing a name when a competitive parent uses a branched alkyl substituent.
+ if(locantWinners.some(c=>c.subs.some(s=>!s.simple)))return {...fail('A leading parent-chain choice has a branched alkyl substituent; this structure is outside the naming scope.',adj),formula};
+ // All contenders have the same overall locant list. Compare their locants in order of citation.
+ // A differing set of substituent identities is not guessed within this teaching scope.
+ const identities=c=>c.subs.map(s=>s.name).sort(alpha).join('|');
+ if(locantWinners.some(c=>identities(c)!==identities(locantWinners[0])))return {...fail('These tied parent chains leave different kinds of substituents. That tie is outside this tool’s naming scope.',adj),formula};
+ const names=[...new Set(locantWinners[0].subs.map(s=>s.name))].sort(alpha);
+ locantWinners.sort((a,b)=>lex(byCitation(a,names),byCitation(b,names)));
+ const result=locantWinners[0],other=maximal.find(a=>lex(a.locants,result.locants)>0);
+ const citationOther=locantWinners.find(a=>lex(byCitation(a,names),byCitation(result,names))>0);
+ let prefix='';
+ for(const name of names){
+  const ls=result.subs.filter(s=>s.name===name).map(s=>s.loc).sort(asc);
+  prefix+=(prefix?'-':'')+ls.join(',')+'-'+mult[ls.length]+name;
+ }
+ const reasons=['The longest continuous carbon path has '+longest+(longest===1?' carbon.':' carbons.')];
+ if(branchMax){
+  if(descriptions.some(c=>c.subs.length<branchMax))reasons.push('Of the equally long paths, this one leaves the most substituent groups ('+branchMax+').');
+  reasons.push('Substituent locants: '+result.locants.join(', ')+(other?' beats '+other.locants.join(', ')+' at the first difference.':'.'));
+  if(citationOther)reasons.push('The sorted locants tie. Comparing in alphabetical name order ('+names.join(', ')+'), '+byCitation(result,names).join(', ')+' beats '+byCitation(citationOther,names).join(', ')+'.');
+  reasons.push('Branches: '+result.subs.map(s=>s.name+' at '+s.loc).join('; ')+'. Cite different branch names alphabetically, ignoring count prefixes like di-.');
+ }else reasons.push('No carbon branches remain off the parent chain.');
+ return {adj,path:result.path,formula,name:prefix+stems[longest]+'ane',reasons};
+}
+function svg(parent,tag,attrs,text){
+ const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+ if(text!==undefined)n.textContent=text;parent.append(n);return n;
+}
+function txt(root,x,y,t,attrs={}){return svg(root,'text',{x,y,fill:'#ecf4fc','font-size':14,'text-anchor':'middle','dominant-baseline':'middle',...attrs},t);}
+function layout(adj,path){
+ // Put the parent on a horizontal spine; reserve a row below for each generation of branches.
+ const spine=path.length?path:[...adj.keys()].slice(0,1),set=new Set(spine),nodes=new Map(),step=84;
+ let columns=0,levels=0,x0=42;
+ function tree(id,parent,y){
+  const rest=adj.get(id).filter(e=>e.to!==parent&&!set.has(e.to));
+  const xs=rest.map(e=>tree(e.to,id,y+1));
+  const x=xs.length?(xs[0]+xs.at(-1))/2:columns++;
+  levels=Math.max(levels,y);nodes.set(id,[x0+x*step,54+y*94]);return x;
+ }
+ for(const id of spine){
+  const rest=adj.get(id).filter(e=>!set.has(e.to));
+  const xs=rest.map(e=>tree(e.to,id,1));
+  const x=xs.length?(xs[0]+xs.at(-1))/2:columns++;
+  nodes.set(id,[x0+x*step,54]);
+ }
+ for(const id of adj.keys())if(!nodes.has(id))tree(id,null,0);
+ for(const [id,xy] of manual)if(nodes.has(id))nodes.set(id,xy);
+ return {nodes,w:Math.max(520,...[...nodes.values()].map(a=>a[0]+76)),h:Math.max(290,...[...nodes.values()].map(a=>a[1]+100))};
+}
+function draw(data){
+ const root=$('diagram');root.replaceChildren();
+ const adj=data.adj,path=data.path??[],nums=new Map(path.map((id,i)=>[id,i+(data.extraParent?2:1)]));
+ if(!adj)return;
+ const {nodes,w,h}=layout(adj,path);
+ root.setAttribute('viewBox','0 0 '+Math.max(292,w)+' '+h);
+ root.setAttribute('width',Math.max(292,w));root.setAttribute('height',h);
+ const shift=Math.max(0,(292-w)/2);
+ for(const e of bonds){
+  const pairA=nodes.get(e.a),pairB=nodes.get(e.b);if(!pairA||!pairB)continue;
+  const [x,y]=pairA,[u,v]=pairB,dx=u-x,dy=v-y,d=Math.hypot(dx,dy),parent=nums.has(e.a)&&nums.has(e.b);
+  const selected=picked.length===2&&matches(e,...picked);
+  for(let k=0;k<e.order;k++){
+   const off=(k-(e.order-1)/2)*6;
+   svg(root,'line',{x1:x+shift-dy/d*off,y1:y+dx/d*off,x2:u+shift-dy/d*off,y2:v+dx/d*off,stroke:selected?'#ffcf87':parent?'#88ead7':'#9baec6','stroke-width':parent?3.5:2.5});
+  }
+ }
+ for(const [id,[x,y]] of nodes){
+  const h=4-bondSum(adj,id)-(groups.has(id)?1:0),sel=picked.includes(id),num=nums.get(id);
+  const g=svg(root,'g',{class:'atom',role:'button',tabindex:'0','aria-pressed':sel,'aria-label':'Carbon '+id+', '+h+' hydrogens'+(num?', parent position '+num:''),'data-atom':id});
+  svg(g,'circle',{cx:x+shift,cy:y,r:22,fill:'#1d3045',stroke:sel?'#ffcf87':num?'#88ead7':'#92a7bd','stroke-width':sel?4:2});
+  txt(g,x+shift,y,'C'+id,{'font-weight':800});
+  txt(g,x+shift,y+34,h?'H × '+h:'no H',{'font-size':13,fill:'#c0cddd'});
+  if(num){svg(g,'rect',{x:x+shift-13,y:y-45,width:26,height:18,rx:8,fill:'#88ead7'});txt(g,x+shift,y-36,num,{fill:'#122725','font-size':12,'font-weight':800});}
+  if(groups.has(id)){
+   const type=groups.get(id); const tag='−'+type;
+   const gx=x+shift+41,gy=y-28;
+   // Show the attachment; terminal aldehyde/acid groups supply parent position 1.
+   svg(g,'line',{x1:x+shift+16,y1:y-15,x2:gx-9,y2:gy+7,stroke:'#ffcf87','stroke-width':2});
+   svg(g,'rect',{x:gx-28,y:gy-9,width:56,height:18,rx:8,fill:'#324152',stroke:'#ffcf87'});
+   txt(g,gx,gy,tag+(data.extraParent?' (1)':''),{'font-size':11,fill:'#ffcf87'});
+  }
+  g.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id,x:e.clientX,y:e.clientY,start:[x,y],moved:false};});
+  g.addEventListener('click',()=>{if(Date.now()>suppressClick)choose(id,true);});g.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();choose(id,true);}});
+ }
+}
+function choose(id,inSvg=false){
+ const previous=picked.at(-1);
+ placing=false;
+ if(id===previous)picked=[id];
+ else if(previous!==undefined)picked=[previous,id];
+ else picked=[id];
+ status('');render();
+ $(inSvg?'diagram':'choices').querySelector('[data-atom="'+id+'"]')?.focus();
+}
+function status(msg){$('notice').textContent=msg;$('notice').className=msg?'warn':'';}
+function render(){
+ const data=naming(atoms,bonds,groups),id=picked.at(-1),adj=data.adj||adjacency(atoms,bonds);
+ draw(data);
+ $('name').textContent=data.name||'Outside naming scope';$('name').className=data.error?'answer warn':'answer';
+ $('formula').textContent=data.formula?'Molecular formula: '+data.formula.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]):'';
+ const ol=$('explanation');ol.replaceChildren();
+ for(const t of data.reasons||[data.error]){const li=document.createElement('li');li.textContent=t;ol.append(li);}
+ const active=picked.length===2?edge(...picked):null;
+ const used=id===undefined?0:bondSum(adj,id)+(groups.has(id)?1:0);
+ $('selected').textContent=id===undefined?'No carbon selected.':(picked.length===2?'C'+picked[0]+' and C'+id+' selected'+(active?' (bond order '+active.order+')':' (not connected)')+'. ':'')+'Building at C'+id+' · '+(4-used)+' attached H'+(groups.has(id)?' · attached '+groups.get(id):'')+'.';
+ $('add').disabled=id===undefined||atoms.length>=limit||used>=4;
+ $('remove').disabled=id===undefined||atoms.length<=1||adj.get(id).length>1;
+ $('disconnect').disabled=!active;
+ $('loose').disabled=atoms.length>=limit;$('loose').setAttribute('aria-pressed',placing);
+ $('setGroup').disabled=id===undefined||(used>=4&&!groups.has(id));$('removeGroup').disabled=!groups.has(id);
+ for(const b of document.querySelectorAll('[data-order]')){
+  const order=Number(b.dataset.order);b.disabled=picked.length!==2||picked.some(a=>bondSum(adj,a)+(groups.has(a)?1:0)-(active?.order||0)+order>4);
+  b.setAttribute('aria-pressed',!!active&&active.order===order);
+ }
+ const host=$('choices');host.replaceChildren();
+ for(const atom of atoms){const b=document.createElement('button');b.type='button';b.dataset.atom=atom;b.textContent='C'+atom;b.setAttribute('aria-pressed',picked.includes(atom));b.onclick=()=>choose(atom);host.append(b);}
+}
+function load(key){
+ const gp=groupPresets[key], [count,branches,multiples]=gp?[gp[0],[],[]]:presets[key];
+ groups=new Map(gp?[[gp[1],gp[2]]]:[]);manual.clear();placing=false;
+ atoms=Array.from({length:count},(_,i)=>i+1);bonds=atoms.slice(1).map(id=>({a:id-1,b:id,order:1}));nextId=count+1;
+ for(const [i,order] of multiples)bonds[i-1].order=order;
+ for(const [attach,len] of branches){let a=attach;for(let i=0;i<len;i++){const b=nextId++;atoms.push(b);bonds.push({a,b,order:1});a=b;}}
+ picked=[key==='start'?2:atoms[0]];status('');render();
+}
+$('load').onclick=()=>load($('preset').value);
+$('reset').onclick=()=>{$('preset').value='methane';load('methane');};
+$('add').onclick=()=>{
+ const a=picked.at(-1);if(a===undefined||atoms.length>=limit||bondSum(adjacency(atoms,bonds),a)+(groups.has(a)?1:0)>=4)return;
+ const b=nextId++;atoms.push(b);bonds.push({a,b,order:1});picked=[b];status('');render();
+};
+$('remove').onclick=()=>{
+ const a=picked.at(-1),neighbours=adjacency(atoms,bonds).get(a);
+ if(atoms.length<=1||!neighbours||neighbours.length>1)return;
+ atoms=atoms.filter(id=>id!==a);bonds=bonds.filter(b=>b.a!==a&&b.b!==a);groups.delete(a);manual.delete(a);picked=[neighbours[0]?.to??atoms[0]];status('');render();
+};
+for(const b of document.querySelectorAll('[data-order]'))b.onclick=()=>{
+ if(picked.length!==2)return;
+ const e=edge(...picked),order=Number(b.dataset.order),adj=adjacency(atoms,bonds);
+ if(picked.some(id=>bondSum(adj,id)+(groups.has(id)?1:0)-(e?.order||0)+order>4)){status('That bond order would give carbon more than four bonds.');return;}
+ if(e)e.order=order;
+ else {
+  const [a,z]=picked,seen=new Set(),stack=[a];
+  while(stack.length){const id=stack.pop();if(seen.has(id))continue;seen.add(id);stack.push(...adj.get(id).map(n=>n.to));}
+  if(seen.has(z)){status('That connection would close a ring. This whiteboard builds open chains only.');return;}
+  bonds.push({a,b:z,order});
+ }
+ status('');render();
+};
+$('disconnect').onclick=()=>{
+ if(picked.length!==2)return;
+ bonds=bonds.filter(b=>!matches(b,...picked));status('');render();
+};
+$('setGroup').onclick=()=>{
+ const id=picked.at(-1);if(id===undefined)return;
+ if(bondSum(adjacency(atoms,bonds),id)>=4){status('Choose a carbon with room for one more bond.');return;}
+ groups.set(id,$('group').value);status('');render();
+};
+$('removeGroup').onclick=()=>{groups.delete(picked.at(-1));status('');render();};
+$('arrange').onclick=()=>{manual.clear();placing=false;status('');render();};
+$('loose').onclick=()=>{placing=!placing;status(placing?'Click empty diagram space to place a carbon. To place one by keyboard, focus the diagram frame and press Enter.':'');render();};
+function svgPoint(x,y){
+ const el=$('diagram'),pt=el.createSVGPoint();pt.x=x;pt.y=y;
+ return pt.matrixTransform(el.getScreenCTM().inverse());
+}
+function placeLoose(x,y){
+ if(!placing||atoms.length>=limit)return;
+ const id=nextId++;atoms.push(id);picked=[id];manual.set(id,[Math.max(32,x),Math.max(76,y)]);placing=false;status('');render();
+}
+$('diagram').addEventListener('click',e=>{
+ if(!placing||Date.now()<=suppressClick||e.target.closest?.('.atom'))return;
+ const pt=svgPoint(e.clientX,e.clientY);placeLoose(pt.x,pt.y);
+});
+$('diagram').parentElement.addEventListener('keydown',e=>{
+ if(e.target!==$('diagram').parentElement||!placing||e.key!=='Enter')return;
+ e.preventDefault();placeLoose(56+((nextId-1)%6)*70,230);
+});
+window.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+ drag.moved=true;
+ const from=svgPoint(drag.x,drag.y),to=svgPoint(e.clientX,e.clientY);
+ manual.set(drag.id,[Math.max(32,drag.start[0]+to.x-from.x),Math.max(76,drag.start[1]+to.y-from.y)]);render();
+});
+function endDrag(){
+ if(drag?.moved)suppressClick=Date.now()+320;
+ drag=null;
+}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+load('start');
+</script></body></html>

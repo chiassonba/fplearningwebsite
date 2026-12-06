@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Builder | FPLaboratory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(12px,4vw,40px);background:#0c1824;color:#f1f6fd;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;background:#14263a;border:1px solid #4c657b;border-radius:24px;padding:clamp(14px,4vw,32px)}
+header p{margin:0 0 6px;color:#b7d9fa;font-weight:700;letter-spacing:.03em}h1{margin:0;font-size:clamp(2rem,6vw,3.3rem);line-height:1.15}
+a{color:#c4e3ff}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #ffce78;outline-offset:3px}
+nav{margin-bottom:14px}.deck,.tools,.slots,.tiles{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:center}.deck{justify-content:flex-start;margin:0 0 12px}
+button{font:inherit;font-weight:700;background:#213d55;color:#eef7ff;border:1px solid #7d9ebc;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button[aria-pressed=true],button.primary{background:#cdf3b4;color:#142b1b;border-color:#b4f18c}
+.picture{display:grid;place-items:center;background:#eef8fd;color:#164158;border-radius:16px;min-height:148px;margin:0 auto 14px}
+.picture p{text-align:center;margin:12px}.picture svg{width:130px;height:120px;vertical-align:middle}
+h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
+.slot,.tile{display:grid;place-items:center;font-size:clamp(1.9rem,9vw,3rem);width:clamp(55px,15vw,88px);height:clamp(61px,16vw,88px);line-height:1;font-weight:700}
+.slot{border:2px dashed #a4c2dc;border-radius:14px;background:#091929}
+.slot.active{border-color:#ffce78}.slot.filled{border-style:solid;color:#d5f4b9}.tile{background:#d3eaff;color:#132e47}
+.live{text-align:center;min-height:3em;margin:10px 0;color:#d0e9ff}.note{margin:6px 0 12px;color:#d0e9ff}.audio,.grownup{margin-top:14px;border-top:1px solid #55728a;padding-top:12px}
+.pool{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}.pool label{padding:6px 0}.pool input{width:17px;height:17px}.grownup select{font:inherit;min-height:40px;max-width:100%}summary{cursor:pointer;color:#d0e9ff;min-height:30px}.audio label{display:inline-flex;align-items:center;gap:8px;min-height:44px}.audio input{width:20px;height:20px}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
+<body>
+<main>
+<nav><a href="./index.html">← Back to FPLab</a></nav>
+<header><p>FPLab · Literacy</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Word Builder</h1></header>
+<p>Listen to the word. Say it slowly, then tap the letters you hear. Build it to unlock a picture!</p>
+<div class="deck" role="group" aria-label="Practice set">
+<button type="button" data-set="0" aria-pressed="true">Start here</button>
+<button type="button" data-set="1" aria-pressed="false">More to try</button>
+</div>
+<section class="picture" id="picture" aria-label="Picture clue"></section>
+<h2>Build the word</h2>
+<div class="slots" role="group" aria-label="Your letters" id="slots"></div>
+<div class="tiles" role="group" aria-label="Letter choices" id="tiles"></div>
+<p class="live" id="feedback" role="status" aria-atomic="true"></p>
+<div class="tools">
+<button type="button" id="undo">Undo</button><button type="button" id="reset">Start over</button><button type="button" id="hint">Sound hint</button><button type="button" id="next" class="primary">Next word</button>
+</div>
+<div class="audio">
+<label><input type="checkbox" id="allow"> Use on-device voice</label>
+<button type="button" id="hear" disabled>Hear word</button>
+<p class="note" id="audio-note">Voice is optional. Have a grown-up read the cue if voice is off.</p>
+</div>
+<details class="grownup" id="grownup"><summary>Grown-up controls and cue</summary>
+<p id="teacher"></p>
+<fieldset><legend>Letters to practise</legend><div class="pool" id="pool"></div></fieldset>
+<p><label>Choose a word <select id="target"></select></label></p>
+<p class="note">Use the set buttons to switch between the two groups. Keep this panel closed while the learner builds the word.</p>
+</details>
+</main>
+<script>
+'use strict';
+const svg={
+MAP:'<path d="m18 33 28-8 28 9 28-8v62l-28 8-28-9-28 8z" fill="#83cf9c"/><path d="M46 25v62m28-53v62M28 72q19-26 34-16t26-13" fill="none" stroke-dasharray="5 6"/><circle cx="88" cy="43" r="5" fill="#ef8a66"/>',
+MAT:'<rect x="15" y="32" width="90" height="55" rx="8" fill="#ffba80"/><path d="M24 43h72v33H24zM32 66l10-13 12 12 13-12 12 13 10-13" fill="none"/>',
+TAP:'<path d="M15 48h40V34h-9v-9h30v9h-9v14h20q17 0 17 17v8H86v-7H15z" fill="#a0b7cb"/><path d="M96 78q-16 21 0 21t0-21z" fill="#70cff6"/>',
+FAN:'<circle cx="60" cy="49" r="36" fill="#b5dded"/><path d="M60 49q-19-24-4-26 17-2 10 23 29-10 27 5-3 14-26 5-6 29-18 20-12-10 6-23z" fill="#79bcd1"/><circle cx="60" cy="49" r="6" fill="#ffcd89"/><path d="M60 85v15m-21 1h42"/>',
+PAN:'<path d="M75 60l30-16q8-3 9 4t-6 10L78 72" fill="#ffe0a0"/><ellipse cx="47" cy="65" rx="34" ry="20" fill="#94aabc"/><ellipse cx="47" cy="61" rx="30" ry="13" fill="#cfdae4"/>',
+NAP:'<path d="M12 41v52m95-27v27M12 82h95V69q0-6-6-6H48v-5q0-10-10-10H23v15H12z" fill="#b3a1d8"/><circle cx="38" cy="52" r="10" fill="#f7c4a0"/><path d="M64 40h12l-12 12h12m10-32h14L86 34h14" fill="none"/>'
+};
+const wordbank={
+MAP:['a folded map with a trail','moon','Drag out the first sound: mmm. Then say the short a in apple, then close your lips for the p.'],
+MAT:['a small mat with a pattern','moon','Drag out the first sound: mmm. Then say the short a in apple, then make a quick t.'],
+TAP:['a water tap with a drop','top','Make a quick t, then the short a in apple, then p. Here, tap means a water tap.'],
+FAN:['a table fan','fish','Start with the long breath sound fff, then the short a in apple, then nnn.'],
+PAN:['a frying pan','pig','Start with a quick p, then the short a in apple, then nnn.'],
+NAP:['a person having a nap','nose','Start with nnn, then the short a in apple, then a quick p.']
+};
+const sets=[['MAP','MAT','TAP'],['FAN','PAN','NAP']];
+const $=id=>document.getElementById(id);
+const defaults=['MAPT','PANF'];
+let pools=defaults.map(group=>new Set(group));
+let set=0,target='MAP', built=[], solved=false, hint=0, voice=null;
+const eligible=()=>sets[set].filter(word=>[...word].every(letter=>pools[set].has(letter)));
+const answer=()=>target;
+const say=text=>{$('feedback').textContent=text;};
+function paintBoard(){
+  const slots=Array.from({length:3},(_,i)=>{
+    const el=document.createElement('span');
+    el.className='slot'+(built[i]?' filled':i===built.length?' active':'');
+    el.textContent=built[i]||'';
+    el.setAttribute('aria-label','Letter '+(i+1)+': '+(built[i]||'blank'));
+    return el;
+  });
+  $('slots').replaceChildren(...slots);
+  $('undo').disabled=!built.length;
+  $('reset').disabled=!built.length;
+  $('hint').disabled=solved||!answer();
+  $('next').disabled=eligible().length<2;
+  const word=answer();
+  if(solved){
+    const [desc]=wordbank[word];
+    $('picture').innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="'+desc+'" stroke="#183f55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+svg[word]+'</svg>';
+  }else{
+    $('picture').innerHTML='<p>'+(word?'Build the word to see its picture.':'A grown-up can add letters for a new word.')+'</p>';
+  }
+}
+function teacherControls(){
+  $('pool').replaceChildren(...[...defaults[set]].map(letter=>{
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    input.type='checkbox';input.checked=pools[set].has(letter);
+    input.addEventListener('change',()=>{
+      if(input.checked)pools[set].add(letter);
+      else pools[set].delete(letter);
+      load(false);
+    });
+    label.append(input,letter);
+    return label;
+  }));
+}
+function load(closeCue=true){
+  if('speechSynthesis'in window)window.speechSynthesis.cancel();
+  const words=eligible();
+  if(!words.includes(target))target=words[0]||'';
+  built=[]; solved=false; hint=0;
+  const word=answer();
+  $('teacher').textContent=word?'Say “'+word.toLowerCase()+'.” '+wordbank[word][2]+' Let the learner choose each letter and then blend the whole word.':'No practice words use only these letters. Switch on more letters or choose another set.';
+  if(closeCue)$('grownup').open=false;
+  $('target').replaceChildren(...(words.length?words:['']).map(option=>{
+    const node=document.createElement('option');node.value=option;node.textContent=option||'No eligible words';return node;
+  }));
+  $('target').value=word;$('target').disabled=!word;
+  $('tiles').replaceChildren(...[...pools[set]].sort().map(letter=>{
+    const button=document.createElement('button');
+    button.type='button'; button.className='tile'; button.textContent=letter;
+    button.disabled=!word;
+    button.addEventListener('click',()=>pick(letter));return button;
+  }));
+  paintBoard(); updateVoice();
+  say(word?'Tap the first letter you hear.':'No words fit this letter pool yet.');
+}
+function pick(letter){
+  if(solved||!answer())return;
+  const word=answer();
+  if(letter!==word[built.length]){
+    const tried=letter;
+    say('Try again. Say the word slowly and listen for sound '+(built.length+1)+'. You tried '+tried+'.');
+    return;
+  }
+  built.push(letter); solved=built.length===3; paintBoard();
+  say(solved?'You built '+word+'! Point to each letter and blend the sounds.':'That fits. Listen for the '+(built.length===1?'middle':'last')+' sound.');
+}
+function changeSet(n){
+  if(set===n)return;
+  set=n;target='';teacherControls();
+  document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.set)===set));
+  load();
+}
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>changeSet(Number(b.dataset.set))));
+$('next').addEventListener('click',()=>{
+  const words=eligible();
+  target=words[(words.indexOf(target)+1)%words.length];
+  load();
+});
+$('target').addEventListener('change',()=>{target=$('target').value;load(false);});
+$('undo').addEventListener('click',()=>{if(!built.length)return;built.pop();solved=false;hint=0;paintBoard();$('tiles').firstElementChild.focus();say('Listen again for sound '+(built.length+1)+'.');});
+$('reset').addEventListener('click',()=>{load();$('tiles').firstElementChild.focus();});
+$('hint').addEventListener('click',()=>{
+  if(solved||!answer())return;
+  const word=answer();
+  hint++;
+  if(built.length===0){say(hint%2?'Say '+wordbank[word][1]+'. This word starts with the same sound.':'The first letter is '+word[0]+'. Say its sound before tapping.');return;}
+  say(built.length===1?'Say apple. Listen to its first sound: that sound goes in the middle.':'Say the whole word slowly. What sound do you hear just before your voice stops?');
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.matches('input,textarea,[contenteditable]'))return;
+  if(/^[a-z]$/i.test(e.key)){
+    const letter=e.key.toUpperCase();
+    const tile=Array.from($('tiles').children).find(b=>b.textContent===letter);
+    if(tile){e.preventDefault();tile.click();}
+  }
+});
+function updateVoice(){
+  try {voice='speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='function'&&window.speechSynthesis.getVoices().find(v=>v.localService&&/^en(?:[-_]|$)/i.test(v.lang));}catch{voice=null;}
+  const enabled=$('allow').checked;
+  $('hear').disabled=!(enabled&&voice&&answer());
+  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?'Tap Hear word to hear the whole word.':'No on-device English voice was found. Open the grown-up cue to read the word aloud.';
+  if(!enabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();
+}
+$('allow').addEventListener('change',updateVoice);
+try{window.speechSynthesis?.addEventListener('voiceschanged',updateVoice);}catch{}
+$('hear').addEventListener('click',()=>{
+  if(!$('allow').checked||!voice)return;
+  const fallback=()=>{$('audio-note').textContent='The on-device voice could not play. Open the grown-up cue to read the word aloud.';};
+  try{
+    window.speechSynthesis.cancel();
+    const line=new SpeechSynthesisUtterance(answer().toLowerCase());
+    line.lang=voice.lang;line.voice=voice;line.rate=.8;
+    line.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')fallback();};window.speechSynthesis.speak(line);
+  }catch{fallback();}
+});
+teacherControls();load();
+</script>
+</body>
+</html>

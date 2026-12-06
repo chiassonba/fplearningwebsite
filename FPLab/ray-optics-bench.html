@@ -85,7 +85,7 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <div class="callout small" id="ray-guide"></div>
 <details><summary>Sign convention and model assumptions</summary>
 <p>Light comes from the left and the object is real, so dₒ is positive. Positive dᵢ means the image is in the direction light leaves the element: right of a lens, left of a mirror. Negative dᵢ means the rays only appear to come from that point: left of a lens, behind a mirror.</p>
-<p>A converging lens or concave mirror has positive f. A diverging lens or convex mirror has negative f. For a mirror, C is the centre of curvature at twice the focal distance. Thin-lens and spherical-mirror equations use the paraxial approximation. The bench ignores aperture limits and aberrations; steep rays are illustrative.</p>
+<p>A converging lens or concave mirror has positive f. A diverging lens or convex mirror has negative f. For a mirror, C is the centre of curvature at twice the focal distance. Thin-lens and spherical-mirror equations use the paraxial approximation. The device drawing changes height to show the traced rays. It is not a fixed physical aperture: the ideal model does not calculate aperture limits or aberrations, and steep rays are illustrative.</p>
 </details>
 </section>
 </div>
@@ -129,6 +129,12 @@ function chartWindow(state,res,fit){
  }else if(finiteImage&&!fit&&Math.abs(res.x)<=Math.max(d,Math.abs(f))*2.25){
   l=Math.min(l,res.x);r=Math.max(r,res.x);
  }
+ // Frame the ray/plane interactions as well as the object and foci. Avoid chasing the
+ // focus-aimed ray's intercept to infinity when the object is extremely close to F.
+ const limit=fit?560:Math.max(3*h,(r-l)*.28);
+ const planeHeights=raySet(d,h,f).filter(ray=>ray.available&&Number.isFinite(ray.hp)&&Math.abs(ray.hp)<=limit).map(ray=>Math.abs(ray.hp));
+ const framingHeight=Math.max(h,...planeHeights)*2.24;
+ l=Math.min(l,-framingHeight);r=Math.max(r,framingHeight);
  const padding=Math.max(2,(r-l)*.12);
  return [l-padding,r+padding];
 }
@@ -208,7 +214,12 @@ function draw(res){
  for(const {x,label} of marks){
   if(x>=x0&&x<=x1)p.push(circle(X(x),C,4,'mark-focus'),t(X(x),C+19,label,'label','middle'));
  }
- const bx=X(0),half=Math.min(115,Math.max(73,Math.abs(h*sx)*1.33));
+ const bx=X(0), maxHalf=(B-T)/2-15, apertureMargin=12;
+ const rays=raySet(d,h,f);
+ const fitsDevice=ray=>ray.available&&Number.isFinite(ray.hp)&&Math.abs(ray.hp*sx)<=maxHalf-apertureMargin;
+ // Use one symmetric aperture, centred on the principal axis, for all drawable rays.
+ // Toggling individual rays does not change the shape of the device.
+ const half=Math.min(maxHalf,Math.max(73,...rays.filter(fitsDevice).map(ray=>Math.abs(ray.hp*sx)+apertureMargin)));
  if(kind==='lens'){
   if(f>0)p.push('<path class="element" d="M'+fixed(bx)+','+fixed(C-half)+' Q'+fixed(bx-24)+','+fixed(C)+' '+fixed(bx)+','+fixed(C+half)+' Q'+fixed(bx+24)+','+fixed(C)+' '+fixed(bx)+','+fixed(C-half)+' Z"/>');
   else p.push('<path class="element" d="M'+fixed(bx-12)+','+fixed(C-half)+' H'+fixed(bx+12)+' Q'+fixed(bx-6)+','+fixed(C)+' '+fixed(bx+12)+','+fixed(C+half)+' H'+fixed(bx-12)+' Q'+fixed(bx+6)+','+fixed(C)+' '+fixed(bx-12)+','+fixed(C-half)+' Z"/>');
@@ -222,10 +233,9 @@ function draw(res){
  const uFar=res.s===1?x1:-x0, opposite=res.s===1?x0:-x1;
  let omitted=false;
  p.push('<g clip-path="url(#bench-clip)">');
- for(const ray of raySet(d,h,f)){
+ for(const ray of rays){
   if(!$(rayControls[ray.i]).checked)continue;
-  if(!ray.available){omitted=true;continue;}
-  if(Math.abs(ray.hp)>yr*1.02){omitted=true;continue;}
+  if(!fitsDevice(ray)){omitted=true;continue;}
   const {i,hp,m}=ray, xf=res.s*uFar, yf=hp+m*uFar, cls='ray r'+i;
   p.push(line(X(-d),Y(h),bx,Y(hp),cls),line(bx,Y(hp),X(xf),Y(yf),cls));
   p.push(direction(X(-d),Y(h),bx,Y(hp),i,.56),direction(bx,Y(hp),X(xf),Y(yf),i,.6));
@@ -239,10 +249,10 @@ function draw(res){
  if(!res.infinite&&res.x>=x0&&res.x<=x1)p.push(arrow(res.x,res.hi,'image'+(res.real?'':' virtual'),imageVisible?(res.real?'Real image':'Virtual image'):'Image tip offscreen'));
  p.push('</g>');
  $('graph').innerHTML=p.join('');
- const notes=['Horizontal and vertical drawing scales are equal. The x-axis is position relative to the element, not the signed dᵢ.'];
+ const notes=['Horizontal and vertical drawing scales are equal. The x-axis is position relative to the element, not the signed dᵢ. The device height is schematic.'];
  if(res.infinite)notes.push('No finite image arrow: the outgoing rays are parallel.');
  else if(!imageVisible)notes.push(camera==='fit'?'The image is beyond the fit limit. Its equation values remain available.':'Part of the image is offscreen. Try Fit image and object.');
- if(omitted)notes.push(d===f?'At dₒ = f, no distinct focus-aimed ray from the object tip reaches the plane.':'A selected ray meets the element outside the displayed bench.');
+ if(omitted)notes.push(d===f?'At dₒ = f, no distinct focus-aimed ray from the object tip reaches the plane.':'A selected ray would meet the ideal element beyond this drawing, so that ray is omitted. Try fitting the image or moving away from F.');
  $('graph-note').textContent=notes.join(' ');
  $('ray-guide').textContent=kind==='lens'?
   'Parallel ray: exits through the outgoing focus or as if from the incoming-side focus. Centre ray: continues straight. Focus-aimed ray: exits parallel to the axis.':
