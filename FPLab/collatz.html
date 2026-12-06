@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory · Collatz Conjecture</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#344a65;--ink:#f3f7ff;--muted:#bdcde1;--even:#8be5cf;--odd:#ffbd8b;--secondary:#c4a5fa;--key:#fff3aa;--error:#ffaea3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--even);padding-top:1rem}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.06;letter-spacing:-.04em;margin:.22em 0}h2,h3{line-height:1.2;margin:0 0 .55em}p{margin:.45rem 0}a{color:var(--even)}small,.muted{color:var(--muted)}.brand{color:var(--even);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;margin:.65rem 0 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.85rem,2vw,1.3rem);min-width:0}.work{margin-top:1.2rem;display:grid;grid-template-columns:minmax(16rem,.8fr) minmax(0,1.8fr);gap:1rem}.extra{margin-top:1rem}.group,.legend,.presets{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.stack{display:grid;gap:.35rem}label{font-weight:650}input,select,button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:.4rem;padding:.42rem .62rem;font:inherit}input{min-width:0}input[type=checkbox],input[type=range]{accent-color:var(--even)}button{cursor:pointer}button:hover{border-color:var(--even)}button:disabled{cursor:default;opacity:.5}button.primary{background:var(--even);color:var(--bg);font-weight:700;border-color:transparent}:focus-visible{outline:3px solid var(--even);outline-offset:3px}input[type=range]{width:100%;padding:0}.presets{margin:.35rem 0 .65rem}.presets button{padding:.28em .57em;font-size:.9rem}.orbits{margin:.85rem 0}.compare{margin-top:.7rem;color:var(--muted)}#compareFields{margin-top:.55rem}#error,#speedError{color:var(--error);font-size:.9rem}.stats{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.7rem 0}.stat{background:var(--bg);border-radius:.48rem;padding:.5rem .6rem;overflow-wrap:anywhere}.stat strong{display:block}.status{border-left:3px solid var(--even);padding:.5rem .65rem;background:#172b3a;overflow-wrap:anywhere}.status.limit{border-color:var(--odd);background:#2f2635}.view{justify-content:space-between}.view label{font-size:.9rem}.graph{max-width:100%;overflow:hidden;background:#0a1424;border-radius:.5rem;margin:.55rem 0}.graph svg{display:block;width:100%;height:auto;cursor:crosshair}.grid{stroke:#2b4059;stroke-width:1}.axis{stroke:#7b92ae;stroke-width:1.2}.axisText{font:12px system-ui;fill:#d5e3f6}.legend{column-gap:.9rem;font-size:.89rem;color:var(--muted)}.legend i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.3em}.ruleEven,.even{color:var(--even)}.ruleOdd,.odd{color:var(--odd)}.track{margin-top:.75rem}.track .group{justify-content:space-between}.actions{margin-top:.5rem}.speedLabel{margin-left:auto;font-size:.9rem}#seconds{width:5.3rem}.stepNow{margin:.7rem 0 0;padding:.55rem .7rem;background:var(--bg);border-radius:.45rem;font:1.13rem/1.5 "Cambria Math",system-ui,sans-serif;overflow-wrap:anywhere}.secondary{color:var(--secondary)}.stepGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.85rem}.window{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:690;margin-bottom:.25em}th,td{padding:.26em .4em;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}td button{padding:.1em .35em}tr[aria-current=true]{background:#223650}details{margin-top:.75rem}summary{cursor:pointer;color:var(--even)}[hidden]{display:none!important}@media(max-width:810px){.work{grid-template-columns:1fr}}@media(max-width:435px){.speedLabel{margin:0}.axisText{font-size:14px}}
+</style>
+</head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><div class="brand">First Principles Learning · Number Theory</div><h1>Collatz Conjecture</h1><p class="muted">Pick a positive whole number, follow the same two rules, and see how far its sequence climbs before it reaches 1.</p></header>
+<div class="work">
+<section class="panel" aria-labelledby="inputHead">
+<h2 id="inputHead">Choose a starting value</h2>
+<p><strong class="ruleEven">Even:</strong> divide by 2. <strong class="ruleOdd">Odd:</strong> multiply by 3, then add 1.</p>
+<form id="seedForm">
+<div class="stack"><label for="seed">Starting integer</label><input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="27" maxlength="80"></div>
+<div class="presets" aria-label="Starting integer examples"><button type="button" data-seed="1">1</button><button type="button" data-seed="6">6</button><button type="button" data-seed="26">26</button><button type="button" data-seed="27">27</button><button type="button" data-seed="28">28</button><button type="button" data-seed="97">97</button></div>
+<label class="compare"><input type="checkbox" id="compareToggle"> Compare with a second starting value</label>
+<div class="stack" id="compareFields" hidden><label for="seedB">Second starting integer</label><input id="seedB" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="28" maxlength="80"></div>
+<p id="error" role="status" hidden></p>
+<button type="submit" class="primary">Calculate trajectory</button>
+</form>
+<div class="orbits"><h3 id="headingA">Trajectory</h3><div class="stats">
+<div class="stat"><strong>Steps</strong><output id="steps"></output></div><div class="stat"><strong>Highest value</strong><output id="peak"></output></div>
+</div><p class="status" id="status"></p></div>
+<div class="orbits" id="resultsB" hidden><h3 class="secondary" id="headingB"></h3><div class="stats">
+<div class="stat"><strong>Steps</strong><output id="stepsB"></output></div><div class="stat"><strong>Highest value</strong><output id="peakB"></output></div></div>
+<p class="status" id="statusB"></p><p id="join"></p></div>
+</section>
+<section class="panel" aria-labelledby="graphHead">
+<div class="group view"><h2 id="graphHead">Trajectory</h2><div><label for="scale">Vertical scale</label> <select id="scale"><option value="linear">Linear</option><option value="log">Logarithmic</option></select></div></div>
+<div class="graph" id="graph"></div>
+<div class="legend"><span><i style="background:var(--even)"></i>Even step</span><span><i style="background:var(--odd)"></i>Odd step</span><span><i style="background:var(--key)"></i>Selected value</span><span id="compareLegend" hidden><i style="background:var(--secondary)"></i>Second orbit</span></div>
+<p class="muted" id="graphHint"></p>
+<div class="track">
+<div class="group"><label for="scrub">Drag to a step</label><output id="position" for="scrub"></output></div>
+<input id="scrub" type="range" min="0" value="0" max="0" step="1">
+<div class="group actions"><button type="button" id="start" aria-label="First step">Start</button><button type="button" id="previous" aria-label="Previous step">Back</button><button type="button" id="play" class="primary">Play</button><button type="button" id="next" aria-label="Next step">Forward</button><button type="button" id="finish" aria-label="Last step">End</button><label class="speedLabel" for="seconds">Seconds per step</label><input id="seconds" type="number" min=".2" max="10" step="any" value=".75"></div>
+<p id="speedError" role="status" hidden></p><p class="stepNow" id="equation"></p><p class="stepNow secondary" id="equationB" hidden></p>
+</div>
+</section>
+</div>
+<section class="panel extra" aria-labelledby="stepHead"><h2 id="stepHead">Read the nearby steps</h2><div class="stepGrid"><div class="window" id="table"></div><div class="window" id="tableB" hidden></div></div></section>
+<section class="panel extra" aria-labelledby="proofHead"><h2 id="proofHead">Observation is not proof</h2><p>The conjecture says that <strong>every positive integer</strong> reaches 1. This applet stops at the first 1. If you continued, the rules would cycle <strong>1 → 4 → 2 → 1</strong>.</p><p>Testing particular starting numbers cannot rule out a different cycle or a sequence that never reaches 1. A calculation stopped by a safety limit is inconclusive.</p><details><summary>Calculation and graph limits</summary><p>Seeds may have up to 64 digits. Each run stops after at most 20,000 steps or before accepting a value over 256 digits. Integer arithmetic, peaks and displayed step values are exact; SVG plot positions are approximate. Long graphs retain local extremes but omit some intermediate points.</p></details></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const STEP_CAP=20000, DIGIT_CAP=256, POSITIVE_CAP=10n**256n;
+const odd=n=>(n&1n)===1n;
+function parseSeed(value) {
+ const s=value.trim();
+ if(!/^\d+$/.test(s))throw Error('Enter a positive whole number using digits only.');
+ if(s.length>64)throw Error('Use at most 64 digits.');
+ const n=BigInt(s);
+ if(n<1n)throw Error('The starting value must be at least 1.');
+ return n;
+}
+function trajectory(seed,limit=STEP_CAP,max=POSITIVE_CAP){
+ const values=[seed];
+ let n=seed, peak=seed, atPeak=0;
+ for(let i=0;i<limit&&n!==1n;i++){
+  const next=odd(n)?3n*n+1n:n/2n;
+  if(next>=max)return {values,peak,atPeak,reason:'digits'};
+  values.push(next);n=next;
+  if(n>peak){peak=n;atPeak=values.length-1;}
+ }
+ return {values,peak,atPeak,reason:n===1n?'one':'steps'};
+}
+function firstJoin(a,b){
+ const visits=new Map();
+ b.forEach((n,i)=>{if(!visits.has(n))visits.set(n,i)});
+ for(let i=0;i<a.length;i++){const j=visits.get(a[i]);if(j!==undefined)return {value:a[i],i,j};}
+ return null;
+}
+function format(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+const steps=r=>r.values.length-1;
+function operation(r,i){
+ if(i>steps(r))return null;
+ const n=r.values[i];
+ if(i===steps(r))return {value:n,rule:r.reason==='one'?'Reached 1; stop.':'Last computed value.'};
+ const next=r.values[i+1],isOdd=odd(n);
+ return {value:n,rule:isOdd?'3 × '+format(n)+' + 1 = '+format(next):format(n)+' ÷ 2 = '+format(next),isOdd};
+}
+const W=790,H=405,L=83,R=22,T=24,B=45,PW=W-L-R,PH=H-T-B;
+function axisStep(width,count){
+ const raw=width/count,p=10**Math.floor(Math.log10(raw)),u=raw/p;
+ return (u<=1?1:u<=2?2:u<=5?5:10)*p;
+}
+function axisLabel(n){
+ if(n===0)return '0';
+ if(n<1e6)return Math.round(n).toLocaleString('en-CA');
+ return n.toExponential(1).replace('.0e','e').replace('e+','e');
+}
+function sampleIndices(values){
+ const total=values.length;
+ if(total<=1400)return Array.from({length:total},(_,i)=>i);
+ const picked=[0],chunk=Math.ceil((total-2)/650);
+ for(let s=1;s<total-1;s+=chunk){
+  const end=Math.min(s+chunk,total-1);
+  let low=s,high=s;
+  for(let i=s+1;i<end;i++){
+   if(values[i]<values[low])low=i;
+   if(values[i]>values[high])high=i;
+  }
+  if(low===high)picked.push(low);
+  else picked.push(Math.min(low,high),Math.max(low,high));
+ }
+ picked.push(total-1);return picked;
+}
+const precision=n=>Math.round(n*100)/100;
+const point=(x,y)=>precision(x)+','+precision(y);
+const line=(x,y,a,b,cls)=>'<line x1="'+precision(x)+'" y1="'+precision(y)+'" x2="'+precision(a)+'" y2="'+precision(b)+'" class="'+cls+'"/>';
+const label=(x,y,s,a='middle')=>'<text x="'+precision(x)+'" y="'+precision(y)+'" text-anchor="'+a+'" class="axisText">'+s+'</text>';
+function chart(a,b,log){
+ const maxSteps=Math.max(1,steps(a),b?steps(b):0);
+ const maxVal=Number(b&&b.peak>a.peak?b.peak:a.peak);
+ const cap=log?Math.max(1,Math.ceil(Math.log10(maxVal))):Math.max(2,maxVal)*1.04;
+ const X=i=>L+PW*i/maxSteps;
+ const Y=n=>T+PH*(1-(log?Math.log10(Number(n)):Number(n))/cap);
+ const drawY=v=>T+PH*(1-v/cap);
+ let g=line(L,T,L,T+PH,'axis')+line(L,T+PH,W-R,T+PH,'axis');
+ for(let i=0,delta=Math.max(1,axisStep(maxSteps,9));i<=maxSteps;i+=delta){
+  const x=X(i);g+=line(x,T,x,T+PH,'grid')+label(x,T+PH+20,i);
+ }
+ for(let v=0,delta=log?Math.max(1,Math.ceil(cap/6)):Math.max(1,axisStep(cap,6));v<=cap;v+=delta){
+  const sy=drawY(v);g+=line(L,sy,W-R,sy,'grid')+label(L-9,sy+4,log?(v===0?'1':'10^'+v):axisLabel(v),'end');
+ }
+ g+=label(W/2,H-8,'Step index (start = 0)')+label(L-6,T-7,log?'Value · log scale':'Value','end');
+ function graphA(values){
+  const keep=sampleIndices(values);
+  const paths={even:'',odd:'',skip:''};
+  for(let j=1;j<keep.length;j++){
+   const i=keep[j-1],k=keep[j],name=k!==i+1?'skip':odd(values[i])?'odd':'even';
+   paths[name]+='M'+point(X(i),Y(values[i]))+'L'+point(X(k),Y(values[k]));
+  }
+  return Object.entries(paths).map(([key,path])=>'<path d="'+path+'" fill="none" stroke="'+({even:'#8be5cf',odd:'#ffbd8b',skip:'#8ba3bb'}[key])+'" stroke-width="1.8" stroke-linejoin="round"/>').join('');
+ }
+ function graphB(values){
+  const p=sampleIndices(values).map(i=>point(X(i),Y(values[i]))).join(' ');
+  return '<polyline points="'+p+'" fill="none" stroke="#c4a5fa" stroke-width="2" stroke-dasharray="6 4"/>';
+ }
+ const marker=(id,colour,r)=>'<circle id="'+id+'" r="'+r+'" fill="'+colour+'" stroke="#101c2a" stroke-width="1.5" visibility="hidden"/>';
+ const drawing=graphA(a.values)+(b?graphB(b.values):'')+marker('markerA','#fff3aa',6)+marker('markerB','#c4a5fa',5);
+ return {X,Y,maxSteps,svg:'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Collatz trajectories; step indices on horizontal axis and values on vertical axis"><defs><clipPath id="collatz-view"><rect x="'+(L-6)+'" y="'+(T-2)+'" width="'+(PW+12)+'" height="'+(PH+9)+'"/></clipPath></defs>'+g+'<g clip-path="url(#collatz-view)">'+drawing+'</g></svg>'};
+}
+let a=null,b=null,cursor=0,plot=null,timer=null,playing=false,seconds=.75;
+function msg(id,value){const el=$(id);el.textContent=value;el.hidden=!value}
+function outcome(r){
+ if(r.reason==='one')return 'Reached 1 after '+format(steps(r))+' '+(steps(r)===1?'step':'steps')+'.';
+ if(r.reason==='digits')return 'Paused before a value would exceed '+DIGIT_CAP+' digits. No conclusion for this seed.';
+ return 'Stopped at '+format(steps(r))+' steps without reaching 1. No conclusion for this seed.';
+}
+function report(r,suffix){
+ $('steps'+suffix).textContent=format(steps(r));
+ $('peak'+suffix).textContent=format(r.peak);
+ $('peak'+suffix).title='First reached at step '+r.atPeak;
+ $('status'+suffix).textContent=outcome(r);
+ $('status'+suffix).classList.toggle('limit',r.reason!=='one');
+}
+function prepare(){
+ let u,v;
+ try{u=parseSeed($('seed').value);v=$('compareToggle').checked?parseSeed($('seedB').value):null;}
+ catch(error){msg('error',error.message+' The displayed trajectory is unchanged.');return false;}
+ stop();msg('error','');a=trajectory(u);b=v===null?null:trajectory(v);cursor=0;
+ $('seed').value=u.toString();if(v!==null)$('seedB').value=v.toString();
+ $('headingA').textContent='Start '+format(u);
+ report(a,'');$('resultsB').hidden=!b;$('compareLegend').hidden=!b;$('tableB').hidden=!b;$('equationB').hidden=!b;
+ if(b){
+  $('headingB').textContent='Second start '+format(v);report(b,'B');
+  const j=firstJoin(a.values,b.values);
+  $('join').textContent=j?'First shared value along the first orbit: '+format(j.value)+' (first orbit step '+j.i+'; second orbit step '+j.j+'). From this value, the same rule gives the same following terms.':'No shared value was found in the two portions calculated.';
+ }
+ $('scrub').max=maxStep();draw();showStep();return true;
+}
+function maxStep(){return Math.max(steps(a),b?steps(b):0)}
+function draw(){
+ plot=chart(a,b,$('scale').value==='log');
+ $('graph').innerHTML=plot.svg;
+ const total=Math.max(a.values.length,b?b.values.length:0);
+ $('graphHint').textContent=($('scale').value==='log'?'Equal vertical distances represent equal ratios. ':'Equal vertical distances represent equal differences. ')+(total>1400?'Faint blue segments skip intermediate steps. ':'')+'Click the graph to jump to a step.';
+}
+function tableMarkup(r,labelText,active){
+ const end=steps(r),centre=Math.min(active,end),start=Math.max(0,centre-3),stopAt=Math.min(end,centre+3);
+ let rows='';
+ for(let i=start;i<=stopAt;i++){
+  const n=r.values[i],o=odd(n),isNow=i===active;
+  rows+='<tr'+(isNow?' aria-current="true"':'')+'><td><button type="button" data-jump="'+i+'" aria-label="Go to step '+i+'">'+i+'</button></td><td class="'+(o?'odd':'even')+'">'+format(n)+'</td><td>'+(i===end?r.reason==='one'?'First 1':'Limit':o?'Odd · 3n + 1':'Even · n ÷ 2')+'</td></tr>';
+ }
+ return '<table><caption>'+labelText+'</caption><thead><tr><th scope="col">Step</th><th scope="col">Value</th><th scope="col">Next action</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function mark(id,r){
+ const marker=$(id);
+ if(!r||cursor>steps(r)){marker.setAttribute('visibility','hidden');return;}
+ marker.setAttribute('cx',plot.X(cursor));marker.setAttribute('cy',plot.Y(r.values[cursor]));marker.setAttribute('visibility','visible');
+}
+function showStep(){
+ const last=maxStep();
+ $('scrub').value=cursor;
+ $('position').textContent='Step '+format(cursor)+' of '+format(last);
+ $('scrub').setAttribute('aria-valuetext','Step '+cursor+' of '+last);
+ $('start').disabled=cursor===0;$('previous').disabled=cursor===0;
+ $('next').disabled=cursor===last;$('finish').disabled=cursor===last;
+ $('play').disabled=last===0;$('play').textContent=playing?'Pause':cursor===last&&last>0?'Replay':'Play';
+ $('play').setAttribute('aria-pressed',String(playing));
+ for(const [r,id] of [[a,'equation'],[b,'equationB']]){
+  if(!r)continue;
+  const o=operation(r,cursor);
+  $(id).textContent=o?'Step '+format(cursor)+' · '+(o.isOdd===undefined?format(o.value)+' · ':'')+o.rule:'This orbit already stopped at step '+format(steps(r))+'.';
+  if(id==='equation')$(id).className='stepNow'+(o&&o.isOdd!==undefined?(o.isOdd?' odd':' even'):'');
+ }
+ mark('markerA',a);mark('markerB',b);
+ $('table').innerHTML=tableMarkup(a,b?'First orbit':'Computed values',cursor);
+ if(b)$('tableB').innerHTML=tableMarkup(b,'Second orbit',cursor);
+}
+function stop(){if(timer!==null)clearTimeout(timer);timer=null;playing=false}
+function jump(step){stop();cursor=Math.max(0,Math.min(maxStep(),step));showStep()}
+function schedule(){
+ if(timer!==null)clearTimeout(timer);
+ timer=setTimeout(()=>{
+  timer=null;if(!playing)return;
+  cursor++;
+  if(cursor>=maxStep())stop();
+  showStep();if(playing)schedule();
+ },seconds*1000);
+}
+$('seedForm').addEventListener('submit',e=>{e.preventDefault();prepare()});
+$('compareToggle').addEventListener('change',()=>{$('compareFields').hidden=!$('compareToggle').checked;prepare()});
+document.querySelectorAll('[data-seed]').forEach(button=>button.addEventListener('click',()=>{$('seed').value=button.dataset.seed;prepare()}));
+$('scale').addEventListener('change',()=>{draw();showStep()});
+$('scrub').addEventListener('input',e=>jump(Number(e.currentTarget.value)));
+$('start').addEventListener('click',()=>jump(0));
+$('previous').addEventListener('click',()=>jump(cursor-1));
+$('next').addEventListener('click',()=>jump(cursor+1));
+$('finish').addEventListener('click',()=>jump(maxStep()));
+$('play').addEventListener('click',()=>{
+ if(playing){stop();showStep();return;}
+ if(maxStep()===0)return;
+ if(cursor===maxStep())cursor=0;
+ playing=true;showStep();schedule();
+});
+$('seconds').addEventListener('input',()=>{
+ const s=$('seconds').valueAsNumber;
+ if(!Number.isFinite(s)||s<.2||s>10){msg('speedError','Choose a delay from 0.2 to 10 seconds. Playback keeps the prior delay.');return;}
+ seconds=s;msg('speedError','');if(playing)schedule();
+});
+$('graph').addEventListener('click',e=>{
+ const rect=$('graph').firstElementChild.getBoundingClientRect();
+ if(!rect.width)return;
+ const x=(e.clientX-rect.left)*W/rect.width;
+ jump(Math.round((x-L)*plot.maxSteps/PW));
+});
+for(const id of ['table','tableB'])$(id).addEventListener('click',e=>{
+ const button=e.target.closest('[data-jump]');
+ if(button){
+  const index=button.dataset.jump;
+  jump(Number(index));
+  const replacement=$(id).querySelector('[data-jump="'+index+'"]');
+  if(replacement)replacement.focus();
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();showStep()}});
+prepare();
+</script></body></html>
