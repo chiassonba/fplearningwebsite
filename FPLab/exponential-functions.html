@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPLaboratory · Exponential Functions</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--ink:#f3f7ff;--muted:#bbcbe0;--line:#344a65;--mint:#8be5cf;--blue:#9fc5ff;--amber:#ffd493;--err:#ffb1a5}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.55 system-ui,sans-serif}main{max-width:79rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1rem}.brand{color:var(--mint);font-size:.88rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin:.6rem 0}h1{font-size:clamp(2.1rem,5vw,3.5rem);letter-spacing:-.04em;line-height:1.1;margin:.2rem 0 .4rem}h2,h3{line-height:1.2;margin:.15em 0 .5em}p{margin:.45em 0}.muted,small{color:var(--muted)}a{color:var(--mint)}.work{display:grid;grid-template-columns:minmax(16rem,.83fr) minmax(0,1.65fr);gap:1rem;margin-top:1.1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.85rem,2vw,1.3rem);min-width:0}.analysis{margin-top:1rem}.control{display:grid;grid-template-columns:1fr 5.4rem;gap:.15rem .6rem;align-items:center;margin:.65rem 0}.control label{font-weight:670;line-height:1.2}.control small{grid-column:1/-1}.control input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--mint);margin:.45rem 0 .1rem}.control input[type=number]{width:100%}input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.45rem;padding:.35rem .5rem}input[type=range]{padding:0}button{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.48;cursor:default}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}label[for=example],label[for=equation]{font-weight:670}.group,.view,.legend{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.group select{flex:1;min-width:9rem}.typed{margin-top:.85rem;border-top:1px solid var(--line);padding-top:.65rem}.typed .group{flex-wrap:nowrap}.typed input{flex:1;width:100%;min-width:0}.error{color:var(--err);min-height:1.5em;font-size:.9rem}.equations{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;align-items:baseline}.equations p{margin:.1em 0 .45em}.formula{font:1.35rem/1.3 "Cambria Math",Georgia,serif;overflow-wrap:anywhere}.formula sup{font-size:.68em}.parent{color:var(--blue)}.transformed{color:var(--mint)}.asymptote{color:var(--amber)}.plot svg{display:block;width:100%;height:auto;background:#0a1424;border-radius:.5rem;margin:.6rem 0}.legend{column-gap:1.2rem;font-size:.9rem}.legend span::before{content:"";width:1.4em;border-top:2px solid;display:inline-block;vertical-align:middle;margin-right:.35em}.legend .parent::before,.legend .asymptote::before{border-top-style:dashed}.view{margin:.2rem 0}.view small{flex:1;min-width:9rem}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem;margin:.8rem 0 1rem}.fact{background:var(--bg);border-radius:.5rem;padding:.55rem .7rem;overflow-wrap:anywhere}.fact strong{display:block}.fact output{font-variant-numeric:tabular-nums}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:680;margin-bottom:.25rem}th,td{text-align:left;padding:.3rem .45rem;border-bottom:1px solid var(--line)}td{font-variant-numeric:tabular-nums}.axis{stroke:#8195af;stroke-width:1.2}.grid{stroke:#2a415b;stroke-width:1}.tick{fill:#d8e6f5;font:12px system-ui}.tag{fill:#d8e6f5;font:13px system-ui}details{margin-top:.75rem}summary{cursor:pointer;color:var(--mint)}[hidden]{display:none!important}@media(max-width:820px){.work{grid-template-columns:1fr}}@media(max-width:390px){.typed .group{flex-wrap:wrap}.typed input{min-width:100%}}
+</style>
+</head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><div class="brand">First Principles Learning · Parent Functions</div><h1>Exponential Functions</h1><p class="muted">Change the base, stretch or reflect the curve, then move it without changing its shape.</p></header>
+<div class="work">
+<section class="panel" aria-labelledby="controlsHeading">
+<h2 id="controlsHeading">Build the function</h2>
+<div class="group"><label for="example">Example</label><select id="example">
+<option value="parent">Parent growth</option><option value="decay">Parent decay</option><option value="shift">Shift right and up</option><option value="reflect">Reflect and stretch</option><option value="decayReflect">Reflected decay</option><option value="custom">Custom</option>
+</select><button type="button" id="reset">Reset</button></div>
+<div class="control"><label for="b">Base <i>b</i></label><input id="b" type="number" min=".05" max="20" step="any" value="2"><input id="bSlider" type="range" min="-4.32" max="4.32" step=".01" value="1" aria-label="Base b slider (logarithmic)"><small>Between 0 and 1: decay. Above 1: growth. The base cannot be 1.</small></div>
+<div class="control"><label for="a">Vertical factor <i>a</i></label><input id="a" type="number" min="-20" max="20" step="any" value="1"><input id="aSlider" type="range" min="-20" max="20" step=".25" value="1" aria-label="Vertical factor a slider"><small>The size stretches or compresses; a negative sign reflects.</small></div>
+<div class="control"><label for="h">Horizontal shift <i>h</i></label><input id="h" type="number" min="-20" max="20" step="any" value="0"><input id="hSlider" type="range" min="-20" max="20" step=".25" value="0" aria-label="Horizontal shift h slider"><small>Positive moves right; negative moves left.</small></div>
+<div class="control"><label for="k">Vertical shift <i>k</i></label><input id="k" type="number" min="-20" max="20" step="any" value="0"><input id="kSlider" type="range" min="-20" max="20" step=".25" value="0" aria-label="Vertical shift k slider"><small>The dashed asymptote moves to <i>y</i> = <i>k</i>.</small></div>
+<p id="paramError" class="error" role="status" hidden></p>
+<form class="typed" id="typed"><label for="equation">Or type an equation</label><div class="group"><input id="equation" spellcheck="false" autocomplete="off" value="y = 2^x" aria-describedby="syntax"><button type="submit">Apply</button></div><small id="syntax">Examples: <code>y=2^x</code>, <code>y=-3(0.5)^(x+2)-1</code>, <code>2*3^(x-1)+4</code>. Use parentheses around x shifts.</small><p id="syntaxError" class="error" role="status" hidden></p></form>
+</section>
+<section class="panel" aria-labelledby="graphHeading">
+<h2 id="graphHeading">Compare the curves</h2>
+<div class="equations"><p id="parentEquation" class="formula parent"></p><p id="curveEquation" class="formula transformed"></p></div>
+<div id="graph" class="plot"></div>
+<div class="legend"><span class="parent">Parent</span><span class="transformed">Transformed curve</span><span class="asymptote">Transformed asymptote</span></div>
+<div class="view"><small id="graphNote"></small><button type="button" id="zoomIn" aria-label="Zoom graph in">Zoom in</button><button type="button" id="zoomOut" aria-label="Zoom graph out">Zoom out</button><button type="button" id="fit">Fit view</button></div>
+</section></div>
+<section class="panel analysis" aria-labelledby="factsHeading">
+<h2 id="factsHeading">Read the transformed curve</h2>
+<div class="facts">
+<div class="fact"><strong>Domain</strong><output id="domain">(−∞, ∞)</output></div>
+<div class="fact"><strong>Range</strong><output id="range"></output></div>
+<div class="fact"><strong>Horizontal asymptote</strong><output id="asymptote"></output></div>
+<div class="fact"><strong><i>y</i>-intercept</strong><output id="intercept"></output></div>
+<div class="fact"><strong>Direction</strong><output id="direction"></output></div>
+</div>
+<div class="steps"><div><h3>Long-run behaviour</h3><p id="ends"></p><details><summary>Why it approaches the asymptote</summary><p>At one end, the exponential factor approaches 0 but never equals 0. Multiplying by <i>a</i> keeps it nonzero; adding <i>k</i> shifts its limiting value to <i>k</i>.</p></details></div>
+<div><table><caption>Transform three parent points</caption><thead><tr><th scope="col">Parent (<i>x</i>, <i>y</i>)</th><th scope="col">Transformed (<i>x</i>, <i>y</i>)</th></tr></thead><tbody id="points"></tbody></table><p class="muted">Add <i>h</i> to the parent <i>x</i>. Multiply the parent <i>y</i> by <i>a</i>, then add <i>k</i>.</p></div></div>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const format=x=>{
+ if (x===0) return '0';
+ const a=Math.abs(x);
+ return (a>=1e6||a<1e-4?x.toExponential(4).replace(/\.?0+e/,'e'):Number(x.toPrecision(7)).toString()).replace(/-/g,'−');
+};
+const exact=x=>String(x);
+const exactLabel=x=>exact(x).replace(/-/g,'−');
+const types=['b','a','h','k'];
+const presets={parent:{a:1,b:2,h:0,k:0},decay:{a:1,b:.5,h:0,k:0},shift:{a:1,b:2,h:2,k:3},reflect:{a:-2,b:2,h:1,k:4},decayReflect:{a:-1.5,b:.5,h:-2,k:1}};
+function check(q) {
+ if (!Number.isFinite(q.b)||q.b<.05||q.b>20||q.b===1) throw Error('Use a base from 0.05 to 20, excluding 1.');
+ if (!Number.isFinite(q.a)||Math.abs(q.a)>20||q.a===0) throw Error('Use a nonzero vertical factor from −20 to 20.');
+ if (!Number.isFinite(q.h)||Math.abs(q.h)>20||!Number.isFinite(q.k)||Math.abs(q.k)>20) throw Error('Use shifts from −20 to 20.');
+ return q;
+}
+function parseEquation(raw){
+ const s=raw.trim().toLowerCase().replace(/−/g,'-').replace(/×|·/g,'*').replace(/\s/g,'').replace(/^y=/,'');
+ const number=String.raw`(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?\d+)?`;
+ const notation=new RegExp('^(?:([+-]?(?:'+number+')?)\\*|([+-]?(?:'+number+')?)(?=\\()|([+-]?))(?:\\(('+number+')\\)|('+number+'))\\^(?:\\(x([+-]'+number+')?\\)|x)([+-]'+number+')?$','i');
+ const m=notation.exec(s);
+ if(!m)throw Error('Use a form like y = -3(0.5)^(x+2)-1, with parentheses around x shifts.');
+ const prefix=m[1]??m[2]??m[3];
+ const a=prefix==='-'?-1:prefix===''||prefix==='+'?1:Number(prefix);
+ return check({a,b:Number(m[4]||m[5]),h:m[6]?-Number(m[6]):0,k:m[7]?Number(m[7]):0});
+}
+function coordinate(q,x){return q.a*q.b**(x-q.h)+q.k}
+function features(q){
+ const decays=q.b<1;
+ return {intercept:coordinate(q,0),increasing:(q.a>0)!==decays,
+   range:q.a>0?'('+format(q.k)+', ∞)':'(−∞, '+format(q.k)+')',
+   approachEnd:decays?'∞':'−∞',escapeEnd:decays?'−∞':'∞',escape:q.a>0?'∞':'−∞',side:q.a>0?'above':'below'};
+}
+function signed(x){return (x<0?' − ':' + ')+format(Math.abs(x))}
+function formula(q){
+ return 'y = '+(q.a===1?'':q.a===-1?'−':exactLabel(q.a)+' · ')+exactLabel(q.b)+'<sup>'+(q.h===0?'x':'x'+signed(-q.h))+'</sup>'+(q.k===0?'':signed(q.k));
+}
+function asText(q){
+ const coefficient=q.a===1?'':q.a===-1?'-':exact(q.a)+'*';
+ const x=q.h===0?'x':'(x'+(q.h>0?'-':'+')+exact(Math.abs(q.h))+')';
+ return 'y = '+coefficient+exact(q.b)+'^'+x+(q.k===0?'':(q.k>0?'+':'-')+exact(Math.abs(q.k)));
+}
+let state={...presets.parent},zoom=1;
+function stateToControls(typed){
+ for(const key of types){
+  $(key).value=exact(state[key]);
+  $(key+'Slider').value=key==='b'?Math.log2(state.b):state[key];
+ }
+ if(typed) $('equation').value=asText(state);
+}
+function textError(id,message){
+ const e=$(id);e.hidden=!message;e.textContent=message||'';
+}
+function apply(q,example,typed){
+ state=check(q);
+ $('example').value=example;
+ textError('paramError');textError('syntaxError');
+ stateToControls(typed);render();
+}
+$('typed').addEventListener('submit',event=>{
+ event.preventDefault();
+ try{apply(parseEquation($('equation').value),'custom',false)}
+ catch(e){textError('syntaxError',e.message)}
+});
+$('example').addEventListener('change',()=>{
+ const key=$('example').value;
+ if(presets[key]){zoom=1;apply({...presets[key]},key,true)}
+});
+$('reset').addEventListener('click',()=>{zoom=1;apply({...presets.parent},'parent',true)});
+for(const key of types){
+ const input=$(key);
+ input.addEventListener('input',()=>{
+  const val=input.valueAsNumber;
+  try { apply({...state,[key]:val},'custom',true) }
+  catch(e){textError('paramError',e.message+' The graph still shows the last valid setting.')}
+ });
+ $(key+'Slider').addEventListener('input',event=>{
+  const r=Number(event.currentTarget.value);
+  let val=key==='b'?Number((2**r).toFixed(4)):r;
+  if (key==='b')val=r===0?(state.b<1?1.007:.993):Math.min(20,Math.max(.05,val));
+  if (key==='a'&&val===0)val=state.a>0?-.25:.25;
+  apply({...state,[key]:val},'custom',true);
+ });
+}
+$('fit').addEventListener('click',()=>{zoom=1;render()});
+$('zoomIn').addEventListener('click',()=>{zoom=Math.max(.35,zoom/1.4);render()});
+$('zoomOut').addEventListener('click',()=>{zoom=Math.min(3,zoom*1.4);render()});
+const W=700,H=435,L=69,R=26,T=23,B=44,PW=W-L-R,PH=H-T-B;
+function windowOf(q,z){
+ const x0=Math.min(-4,q.h-4),x1=Math.max(6,q.h+4),centerX=(x0+x1)/2;
+ const landmarks=[0,1,Math.min(5,q.b),q.k,q.a+q.k,q.a*Math.min(5,q.b)+q.k];
+ const min=Math.min(...landmarks),max=Math.max(...landmarks);
+ const centerY=(min+max)/2,halfY=Math.max(5,(max-min)*.66);
+ return {xmin:centerX-(x1-x0)*z/2,xmax:centerX+(x1-x0)*z/2,ymin:centerY-halfY*z,ymax:centerY+halfY*z};
+}
+function tickStep(span,count){
+ const approximate=span/count,p=10**Math.floor(Math.log10(approximate)),n=approximate/p;
+ return (n<=1?1:n<=2?2:n<=5?5:10)*p;
+}
+function ticks(min,max,count){
+ const step=tickStep(max-min,count),start=Math.ceil(min/step)*step;
+ const list=[];
+ for(let i=0;i<40;i++){
+  const t=start+step*i;
+  if(t>max+step*1e-8)break;
+  list.push(Number(t.toPrecision(9)));
+ }
+ return list;
+}
+const line=(x,y,u,v,cl)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" class="'+cl+'"/>';
+const tick=(x,y,s,anchor='middle',cl='tick')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+anchor+'">'+s+'</text>';
+function drawGraph(q,z){
+ const {xmin,xmax,ymin,ymax}=windowOf(q,z);
+ const X=x=>L+PW*(x-xmin)/(xmax-xmin),Y=y=>T+PH*(ymax-y)/(ymax-ymin);
+ let grid='';
+ for(const x of ticks(xmin,xmax,10)){const sx=X(x);grid+=line(sx,T,sx,T+PH,x===0?'axis':'grid')+tick(sx,T+PH+20,format(x))}
+ for(const y of ticks(ymin,ymax,8)){const sy=Y(y);grid+=line(L,sy,W-R,sy,y===0?'axis':'grid')+tick(L-8,sy+4,format(y),'end')}
+ function path(fn){
+  let d='';
+  for(let i=0;i<=480;i++){
+   const x=xmin+(xmax-xmin)*i/480,px=X(x),py=Math.max(-2*H,Math.min(3*H,Y(fn(x))));
+   d+=(i?'L':'M')+px.toFixed(2)+' '+py.toFixed(2)+' ';
+  }
+  return d;
+ }
+ const asym='<line x1="'+L+'" y1="'+Y(q.k)+'" x2="'+(W-R)+'" y2="'+Y(q.k)+'" stroke="#ffd493" stroke-dasharray="5 5" stroke-width="1.8"><title>Asymptote y = '+format(q.k)+'</title></line>';
+ const marker=(x,y,r,c,label)=>x<xmin||x>xmax||y<ymin||y>ymax?'':'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r+'" fill="'+c+'" stroke="#0a1424" stroke-width="1.5"><title>'+label+'</title></circle>';
+ const intercept=coordinate(q,0), visibleIntercept=0>=xmin&&0<=xmax&&intercept>=ymin&&intercept<=ymax;
+ const symbols=marker(0,1,6,'#9fc5ff','Parent y-intercept (0, 1)')+
+ marker(q.h,q.a+q.k,4,'#8be5cf','Transformed parent point (0, 1)')+
+ marker(0,intercept,4,'#ffd493','Transformed y-intercept (0, '+format(intercept)+')');
+ const curves=asym+'<path d="'+path(x=>q.b**x)+'" fill="none" stroke="#9fc5ff" stroke-width="4.4" stroke-dasharray="10 7"/><path d="'+path(x=>coordinate(q,x))+'" fill="none" stroke="#8be5cf" stroke-width="2.4"/>'+symbols;
+ return {svg:'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Parent and transformed exponential curves, with the transformed horizontal asymptote"><defs><clipPath id="plotClip"><rect x="'+L+'" y="'+T+'" width="'+PW+'" height="'+PH+'"/></clipPath></defs>'+grid+'<g clip-path="url(#plotClip)">'+curves+'</g>'+tick(W-12,T+PH+21,'x','middle','tag')+tick(L-14,T-5,'y','middle','tag')+'</svg>',visibleIntercept};
+}
+function render(){
+ const q=state,f=features(q),plot=drawGraph(q,zoom);
+ $('parentEquation').innerHTML='Parent: y = '+exactLabel(q.b)+'<sup>x</sup>';
+ $('curveEquation').innerHTML='Transformed: '+formula(q);
+ $('graph').innerHTML=plot.svg;
+ $('graphNote').textContent=(q.a===1&&q.h===0&&q.k===0?'The curves coincide. ':'')+(plot.visibleIntercept?'Amber point marks the transformed y-intercept.':'The y-intercept is outside this view; its value is shown below.');
+ $('zoomIn').disabled=zoom<=.35;$('zoomOut').disabled=zoom>=3;
+ $('range').textContent=f.range;
+ $('asymptote').textContent='y = '+format(q.k);
+ $('intercept').textContent='(0, '+format(f.intercept)+')';
+ $('direction').textContent=(f.increasing?'Increasing':'Decreasing')+'; parent '+(q.b>1?'growth':'decay');
+ $('ends').textContent='As x → '+f.approachEnd+', y → '+format(q.k)+' from '+f.side+'. As x → '+f.escapeEnd+', y → '+f.escape+'.';
+ $('points').innerHTML=[-1,0,1].map(x=>'<tr><td>('+x+', '+format(q.b**x)+')</td><td>('+format(x+q.h)+', '+format(q.a*q.b**x+q.k)+')</td></tr>').join('');
+}
+apply({...presets.parent},'parent',true);
+</script></body></html>

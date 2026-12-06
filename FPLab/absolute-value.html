@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory · Absolute Value</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--inset:#101c2d;--line:#30435e;--fg:#f3f7ff;--muted:#b3c4da;--mint:#8be5cf;--blue:#8cc6ff;--amber:#ffbf88}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}main{width:min(100%,84rem);margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1rem;margin-bottom:1.25rem}.back{color:var(--mint);font-size:.9rem}.brand{margin:.7rem 0 .2rem;color:var(--mint);font-size:.8rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.07;margin:.2rem 0 .4rem}h2{font-size:1.25rem;margin:0 0 .55rem}p{margin:.3rem 0}.muted,.hint{color:var(--muted)}.hint{font-size:.9rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:1rem;align-items:start}.stack{display:grid;gap:1rem}.panel{padding:clamp(.8rem,2vw,1.15rem);background:var(--panel);border:1px solid var(--line);border-radius:.75rem;min-width:0}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+button,select,input:not([type=range],[type=checkbox]){background:var(--inset);color:var(--fg);border:1px solid var(--line);border-radius:.42rem;font:inherit;padding:.35rem .5rem}button,select{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.eq{display:block;font-weight:650;margin-top:.7rem}.eq input{display:block;width:100%;margin:.25rem 0;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:6.9rem minmax(0,1fr) 5.15rem;gap:.45rem;align-items:center;margin:.75rem 0}.row label{font-size:.91rem}.row input{width:100%;margin:0;accent-color:var(--mint)}.row input[type=number]{font-variant-numeric:tabular-nums}
+.error{color:var(--amber);font-size:.89rem}.error:empty{display:none}[aria-invalid=true]{border-color:var(--amber)!important}
+.formula{font-size:clamp(1.35rem,4vw,1.75rem);color:var(--mint);font-weight:750;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:minmax(5.8rem,8.1rem) minmax(0,1fr);gap:.25rem .55rem;margin:.8rem 0}dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{padding-left:.6rem;border-left:2px solid var(--mint);margin:.8rem 0 0}
+figure{margin:.65rem auto;max-width:41rem}
+svg{display:block;width:100%;height:auto;border-radius:.55rem;background:var(--inset);border:1px solid var(--line)}
+svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}svg .flag{fill:var(--fg);font-weight:750;paint-order:stroke;stroke:var(--inset);stroke-width:4;stroke-linejoin:round}svg .axis-name{font-size:14px}.graph-toggles{margin:.5rem 0;font-size:.9rem}
+.legend{font-size:.92rem;display:flex;gap:.35rem 1rem;flex-wrap:wrap;margin:.55rem 0;color:var(--muted)}.parent-key{color:var(--blue)}.main-key{color:var(--mint)}.intercept-key{color:var(--amber)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;font-size:.92rem}th,td{padding:.28rem .4rem;border-bottom:1px solid var(--line)}th{color:var(--muted)}.vertex-row{color:var(--mint);font-weight:750}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stack{display:contents}.graph{grid-row:2}}@media(max-width:380px){.row{grid-template-columns:5.65rem minmax(0,1fr) 4.6rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a href="./index.html" class="back">Back to the applet index</a>
+<div class="brand">First Principles Learning · FPLaboratory</div>
+<h1>Absolute Value</h1>
+<p class="muted">Start with y = |x|. Shift, stretch, or reflect the V and see which features change.</p>
+</header>
+<div class="layout">
+<div class="stack">
+<section class="panel" aria-labelledby="controls-title">
+<h2 id="controls-title">Build a transformation</h2>
+<div class="bar"><label for="preset">Classroom example</label><select id="preset">
+<option value="parent">Parent function</option><option value="shift">Right 3, up 2</option><option value="reflect">Reflect and stretch</option><option value="compress">Wider V</option><option value="cross">Two x-intercepts</option><option value="none">No x-intercepts</option><option value="flat">Collapse to a line</option><option value="custom" disabled>Custom</option></select>
+<button type="button" id="reset">Reset</button></div>
+<label class="eq" for="entry">Type an equation<input id="entry" type="text" value="y = |x|" placeholder="y = −2|x − 3| + 4" autocomplete="off" spellcheck="false" aria-describedby="eq-hint error"></label>
+<p class="hint" id="eq-hint">Try y = −2|x − 3| + 4 or y = (1/2)|x + 2| − 1. Press Enter or Apply.</p>
+<div class="bar"><button type="button" id="apply">Apply equation</button><p class="error" id="error" role="status"></p></div>
+<div class="row"><label for="a">Scale <strong>a</strong></label><input id="aRange" type="range" min="-6" max="6" step="any" aria-label="Scale a slider"><input id="a" type="number" min="-25" max="25" step="any" value="1"></div>
+<div class="row"><label for="h">Horizontal <strong>h</strong></label><input id="hRange" type="range" min="-10" max="10" step="any" aria-label="Horizontal shift h slider"><input id="h" type="number" min="-100" max="100" step="any" value="0"></div>
+<div class="row"><label for="k">Vertical <strong>k</strong></label><input id="kRange" type="range" min="-10" max="10" step="any" aria-label="Vertical shift k slider"><input id="k" type="number" min="-100" max="100" step="any" value="0"></div>
+<p class="error" id="number-error" role="status"></p>
+<p class="hint note"><strong>Predict before moving:</strong> What changes when a switches sign? Why does |x + 3| move the vertex to the left?</p>
+</section>
+<section class="panel" aria-labelledby="readout-title">
+<h2 id="readout-title">Read the function</h2>
+<div aria-live="polite">
+<div id="formula" class="formula">y = |x|</div>
+<dl>
+<dt>Vertex</dt><dd id="vertex"></dd>
+<dt>Symmetry</dt><dd id="symmetry"></dd>
+<dt>Domain</dt><dd id="domain">ℝ (all real x)</dd>
+<dt>Range</dt><dd id="range"></dd>
+<dt>y-intercept</dt><dd id="yIntercept"></dd>
+<dt>x-intercepts</dt><dd id="xIntercept"></dd>
+</dl>
+<p class="hint" id="effectA"></p><p class="hint" id="effectH"></p><p class="hint" id="effectK"></p>
+<p class="hint note" id="working"></p>
+</div>
+</section>
+</div>
+<section class="panel graph" aria-labelledby="graph-title">
+<h2 id="graph-title">Graph and values</h2>
+<div class="legend"><span class="parent-key">┄┄ Parent: y = |x|</span><span class="main-key">━━ Transformation</span><span class="intercept-key">● Intercepts</span></div>
+<div class="bar graph-toggles"><label><input type="checkbox" id="parentLine" checked> Show parent</label><label><input type="checkbox" id="axisLine" checked> Show symmetry axis</label><button id="fit" type="button">Fit marked points</button><button id="resetZoom" type="button">Reset view</button></div>
+<figure><svg id="plot" viewBox="0 0 500 500" role="img" aria-labelledby="svg-title svg-desc"></svg><figcaption class="hint" id="viewNote"></figcaption></figure>
+<div class="table-wrap"><table aria-label="Sample values near the vertex"><thead><tr><th scope="col">Position</th><th scope="col">x</th><th scope="col">Parent |x|</th><th scope="col">Transformed y</th></tr></thead><tbody id="values"></tbody></table></div>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const keys=['a','h','k'], bounds={a:25,h:100,k:100}, base={a:6,h:10,k:10};
+const presets={parent:[1,0,0],shift:[1,3,2],reflect:[-2,1,4],compress:[.5,-2,-1],cross:[1,2,-3],none:[1,2,3],flat:[0,2,-2]};
+let state=[1,0,0], view='default';
+const fmt=x=>Object.is(x,-0)||x===0?'0':(Math.abs(x)>=1e7||Math.abs(x)<1e-6?x.toExponential(4).replace(/\.?0+e/,'e'):String(Number(x.toPrecision(9)))).replace(/^-/, '−');
+const point=(x,y)=>'('+fmt(x)+', '+fmt(y)+')';
+const shiftTerm=(value)=>value===0?'':value<0?' + '+fmt(-value):' − '+fmt(value);
+const lastTerm=(value)=>value===0?'':value<0?' − '+fmt(-value):' + '+fmt(value);
+function equation(a,h,k,simplify=true){
+ if(a===0&&simplify)return 'y = '+fmt(k);
+ return 'y = '+(a===1?'':a===-1?'−':fmt(a))+'|x'+shiftTerm(h)+'|'+lastTerm(k);
+}
+const numberPiece='(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
+const unsigned=numberPiece+'(?:/'+numberPiece+')?';
+const signed='[+-]?'+unsigned;
+const absPattern=new RegExp('^([+-]?(?:\\('+signed+'\\)|'+unsigned+')?)\\*?\\|([+-]?x)(?:([+-]'+unsigned+'))?\\|([+-]'+unsigned+')?$');
+function fraction(s){
+ const parts=s.split('/');
+ if(parts.length===1)return Number(s);
+ const divisor=Number(parts[1]);if(divisor===0)throw Error('A fraction cannot have a denominator of zero.');
+ return Number(parts[0])/divisor;
+}
+function parseEquation(input){
+ if(/\d\s+\d/.test(input))throw Error('Use a sign or fraction bar between numbers.');
+ const s=input.toLowerCase().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/·|×/g,'*').replace(/÷/g,'/')
+   .replace(/^(y|f\(x\))=/,'').replace(/abs\(([^()]*)\)/g,'|$1|');
+ const constant=new RegExp('^'+signed+'$');
+ if(constant.test(s))return [0,0,fraction(s)];
+ const m=absPattern.exec(s);
+ if(!m)throw Error('Use a form like y = −2|x − 3| + 4.');
+ let coefficient=m[1], a;
+ if(coefficient===''||coefficient==='+')a=1;
+ else if(coefficient==='-')a=-1;
+ else if(coefficient.includes('(')){
+  const factor=coefficient[0]==='-'?-1:1;a=factor*fraction(coefficient.slice(coefficient.indexOf('(')+1,-1));
+ }else a=fraction(coefficient);
+ const c=m[3]?fraction(m[3]):0;
+ return [a,m[2][0]==='-'?c:-c,m[4]?fraction(m[4]):0];
+}
+function analysis(a,h,k){
+ const y0=a*Math.abs(h)+k;
+ if(a===0)return {y0,range:'{'+fmt(k)+'}', roots:[],count:k===0?'all':0};
+ const dist=-k/a;
+ const roots=dist<0?[]:dist===0?[h]:[h-dist,h+dist];
+ return {y0,range:a>0?'['+fmt(k)+', ∞)':'(−∞, '+fmt(k)+']',roots,count:roots.length,dist};
+}
+function check(v){
+ return v.every((x,i)=>Number.isFinite(x)&&Math.abs(x)<=bounds[keys[i]]);
+}
+function setStatus(message){
+ $('error').textContent=message;
+ if(message)$('entry').setAttribute('aria-invalid','true');
+ else $('entry').removeAttribute('aria-invalid');
+}
+function syncInputs(updateText){
+ keys.forEach((key,i)=>{
+  const val=state[i], slider=$(key+'Range');
+  $(key).value=String(val);
+  const extent=Math.max(base[key],Math.ceil(Math.abs(val)));
+  slider.min=String(-extent);slider.max=String(extent);slider.value=String(val);
+ });
+ if(updateText){$('entry').value=equation(...state,false);setStatus('');}
+ $('number-error').textContent='';
+}
+function updatePreset(){
+ const pair=Object.entries(presets).find(([,v])=>v.every((x,i)=>x===state[i]));
+ $('preset').value=pair?pair[0]:'custom';
+}
+function setState(values,{updateText=true,reframe=false}={}){
+ state=values.map(x=>Object.is(x,-0)?0:x);
+ if(reframe)view='default';
+ syncInputs(updateText);updatePreset();render();
+}
+function applyEquation(){
+ try{
+  const values=parseEquation($('entry').value);
+  if(!check(values))throw Error('Keep a between −25 and 25, and h and k between −100 and 100.');
+  setState(values,{updateText:false});setStatus('');
+ }catch(error){setStatus(error.message+' The graph is unchanged.');}
+}
+function graph(a,h,k,info){
+ const defaultExtent=10;
+ const peak=Math.max(8,Math.abs(h),Math.abs(k),Math.abs(info.y0),...info.roots.map(Math.abs));
+ const power=10**Math.floor(Math.log10(Math.min(peak*1.17,1e8)/5));
+ const q=Math.min(peak*1.17,1e8)/5/power;
+ const step=view==='fit'?power*(q<=1?1:q<=2?2:q<=5?5:10):2;
+ const e=view==='fit'?Math.ceil(Math.min(peak*1.17,1e8)/step)*step:defaultExtent;
+ const radius=204,O=250,L=46,R=454;
+ const X=x=>O+x/e*radius,Y=y=>O-y/e*radius;
+ const svgLine=(x1,y1,x2,y2,attrs)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" '+attrs+'/>';
+ const txt=(x,y,t,attrs='')=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+t+'</text>';
+ const inside=(x,y)=>Math.abs(x)<=e&&Math.abs(y)<=e;
+ const circles=[];
+ const chunks=['<title id="svg-title">Parent and transformed absolute value functions</title>','<desc id="svg-desc">'+equation(a,h,k)+'. '+(a===0?'Constant function.':'Vertex '+point(h,k)+'.')+'</desc>','<defs><clipPath id="grid-clip"><rect x="46" y="46" width="408" height="408"/></clipPath></defs>'];
+ const ticks=Math.min(12,Math.round(e/step));
+ for(let i=-ticks;i<=ticks;i++){
+  if(!i)continue;
+  const v=i*step;if(Math.abs(v)>e)continue;
+  chunks.push(svgLine(X(v),L,X(v),R,'stroke="#263951"'),svgLine(L,Y(v),R,Y(v),'stroke="#263951"'));
+  chunks.push(txt(X(v),R+16,fmt(v),'text-anchor="middle"'),txt(L-5,Y(v)+4,fmt(v),'text-anchor="end"'));
+ }
+ chunks.push(svgLine(L,O,R,O,'stroke="#91aaca" stroke-width="1.25"'),svgLine(O,L,O,R,'stroke="#91aaca" stroke-width="1.25"'));
+ chunks.push(txt(R+13,O-6,'x','class="flag axis-name"'),txt(O+9,L-8,'y','class="flag axis-name"'),txt(O-8,O+16,'0','class="flag" text-anchor="end"'),'<g clip-path="url(#grid-clip)">');
+ if(a!==0&&$('axisLine').checked&&Math.abs(h)<=e)chunks.push(svgLine(X(h),L,X(h),R,'stroke="#8be5cf" opacity=".6" stroke-dasharray="4 6"'));
+ if($('parentLine').checked)chunks.push('<path d="M'+X(-e)+','+Y(e)+' L'+X(0)+','+Y(0)+' L'+X(e)+','+Y(e)+'" fill="none" stroke="#8cc6ff" stroke-dasharray="9 7" stroke-width="5" stroke-linecap="round"/>');
+ const f=x=>a*Math.abs(x-h)+k;
+ const argumentsX=Math.abs(h)<e?[-e,h,e]:[-e,e];
+ const ds=argumentsX.map((x,i)=>(i?'L':'M')+X(x)+','+Y(f(x))).join(' ');
+ chunks.push('<path d="'+ds+'" fill="none" stroke="#8be5cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
+ const mark=(x,y,fill,r)=>{
+  if(!inside(x,y))return;
+  chunks.push('<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r+'" fill="'+fill+'" stroke="#101c2d" stroke-width="1.8"/>');
+ };
+ info.roots.forEach(x=>mark(x,0,'#ffbf88',5));
+ mark(0,info.y0,'#ffbf88',5);
+ if(a!==0){
+  mark(h,k,'#8be5cf',5.5);
+  if(inside(h,k)){
+   const right=X(h)<R-100,offset=right?10:-10;
+   chunks.push(txt(X(h)+offset,Y(k)<L+20?Y(k)+16:Y(k)-9,point(h,k),'class="flag" text-anchor="'+(right?'start':'end')+'"'));
+  }
+ }
+ chunks.push('</g>');
+ $('plot').innerHTML=chunks.join('');
+ const unseen=(a!==0&&!inside(h,k))||!inside(0,info.y0)||info.roots.some(x=>!inside(x,0));
+ $('viewNote').textContent='Equal axis scale. Each axis runs from '+fmt(-e)+' to '+fmt(e)+'.'+
+  (unseen?(view==='default'?' Some marked points are offscreen; use Fit marked points.':' Very distant points are outside the maximum view.'):'');
+}
+function render(){
+ const [a,h,k]=state,info=analysis(...state);
+ $('formula').textContent=equation(...state);
+ $('vertex').textContent=a===0?'None (the graph is flat)':point(h,k);
+ $('symmetry').textContent=a===0?'Every vertical line':'x = '+fmt(h);
+ $('range').textContent=info.range;
+ $('yIntercept').textContent=point(0,info.y0);
+ $('xIntercept').textContent=info.count==='all'?'Every point on the x-axis':info.count===0?'None':info.roots.map(x=>point(x,0)).join('; ');
+ const magnitude=Math.abs(a);
+ $('effectA').textContent=a===0?'a = 0 collapses the V to a horizontal line.': 
+ 'a = '+fmt(a)+': '+(a<0?'opens downward':'opens upward')+'; '+(magnitude>1?'steeper (vertical stretch)':magnitude<1?'wider (vertical compression)':'same steepness as the parent')+'.';
+ $('effectH').textContent=a===0?'h has no effect when a = 0.':h===0?'h = 0: no horizontal shift.':'h = '+fmt(h)+': shift '+fmt(Math.abs(h))+' '+(h<0?'left':'right')+'.';
+ $('effectK').textContent=k===0?'k = 0: no vertical shift.':'k = '+fmt(k)+': shift '+fmt(Math.abs(k))+' '+(k<0?'down':'up')+'.';
+ $('working').textContent=a===0?(k===0?'x-intercepts: y is always zero, so every real x works.':'x-intercepts: a nonzero constant never equals zero.'):
+ 'For an x-intercept, set y = 0: |x'+shiftTerm(h)+'| = −k/a = '+fmt(info.dist)+'. '+(info.dist<0?'Absolute value cannot be negative.':info.dist===0?'The vertex touches the x-axis.':'Move that distance left and right from x = '+fmt(h)+'.');
+ const rows=document.createDocumentFragment();
+ for(let d=-2;d<=2;d++){
+  const x=h+d, tr=document.createElement('tr');
+  if(d===0&&a!==0)tr.className='vertex-row';
+  const fields=[d===0?'h':'h'+lastTerm(d),fmt(x),fmt(Math.abs(x)),fmt(a*Math.abs(d)+k)];
+  fields.forEach((value,i)=>{const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=value;tr.append(cell);});
+  rows.append(tr);
+ }
+ $('values').replaceChildren(rows);
+ graph(...state,info);
+}
+for(const [i,key] of keys.entries()){
+ $(key).addEventListener('input',()=>{
+  const values=keys.map(id=>$(id).valueAsNumber);
+  if(check(values))setState(values);
+  else $('number-error').textContent='Enter finite numbers: |a| ≤ 25 and |h|, |k| ≤ 100. The graph is unchanged.';
+ });
+ $(key+'Range').addEventListener('input',()=>{
+  const values=state.slice(), raw=Number($(key+'Range').value);
+  values[i]=Math.round(raw*4)/4;setState(values);
+ });
+}
+$('preset').addEventListener('change',()=>{const values=presets[$('preset').value];if(values)setState(values,{reframe:true});});
+$('reset').addEventListener('click',()=>setState(presets.parent,{reframe:true}));
+$('apply').addEventListener('click',applyEquation);
+$('entry').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyEquation();}});
+$('parentLine').addEventListener('change',render);
+$('axisLine').addEventListener('change',render);
+$('fit').addEventListener('click',()=>{view='fit';render();});
+$('resetZoom').addEventListener('click',()=>{view='default';render();});
+setState(presets.parent);
+</script>
+</body>
+</html>
