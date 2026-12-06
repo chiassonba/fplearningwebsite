@@ -1,0 +1,112 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Fastest Slide | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f6ff;--muted:#bad0e2;--line:#3c5671;--a:#87ceff;--b:#f9cc78;--c:#99ecbd}*{box-sizing:border-box}body{margin:0;background:#101a29;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:67rem;margin:auto;padding:clamp(.7rem,4vw,2rem)}a{color:#a9dfed}header{border-top:3px solid #8be5cf;margin-top:1rem;padding:.5rem 0 1rem}small,.note{color:var(--muted)}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:.25rem 0}h2{font-size:1.16rem;margin:.15rem 0 .5rem}p{margin:.45rem 0}.panel{border:1px solid var(--line);background:#15263b;border-radius:1rem;padding:clamp(.65rem,2vw,1rem);margin-bottom:1rem}.flex{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}.workspace{display:grid;gap:.9rem;grid-template-columns:minmax(0,2fr) minmax(15rem,1fr)}@media(max-width:720px){.workspace{grid-template-columns:1fr}}button,select{font:inherit;min-height:44px;border:1px solid #7b98b6;border-radius:.5rem;background:#213d58;padding:.42rem .65rem;color:var(--ink)}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}.primary{background:#9ce7d2;color:#142d33;border-color:#9ce7d2;font-weight:750}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd77b;outline-offset:3px}.real{white-space:nowrap}svg{display:block;width:100%;background:#0d1929;border:1px solid #3c5671;border-radius:.6rem;margin:.65rem 0}svg text{fill:#cee2f5;font:17px system-ui,sans-serif}.path{fill:none;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.handle{cursor:ns-resize;touch-action:none}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.summary section{background:#0e1b2c;border-radius:.5rem;padding:.42rem .6rem}.summary strong{display:block}.summary span{font-variant-numeric:tabular-nums}.blue{color:var(--a)}.gold{color:var(--b)}.green{color:var(--c)}.slider{margin:.6rem 0}.slider label{display:flex;justify-content:space-between;align-items:center;gap:.3rem}.slider input{width:100%;height:32px;margin:0;accent-color:#99ecbd}.math{font-family:Cambria Math,Georgia,serif}summary{cursor:pointer;color:#b3f0df}.banner{min-height:2.2em}.legend{margin:.55rem 0}.legend i{font-style:normal;font-weight:750}.chooser{margin-bottom:.75rem}.chooser label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main>
+<a href="./index.html">← Back to FPLab</a>
+<header><small>FPLAB · MATHEMATICS</small><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>The Fastest Slide</h1><p class="note">Same start, same finish. Is the shortest route the fastest way down?</p></header>
+<div class="workspace"><section class="panel" aria-labelledby="race-title">
+<h2 id="race-title">Race three tracks</h2><div class="flex chooser"><label>Your prediction <select id="guess"><option value="">Choose a track</option><option value="0">Straight ramp</option><option value="1">Cycloid</option><option value="2">Your track</option></select></label></div>
+<div class="flex"><button type="button" id="race" class="primary">Start race</button><button type="button" id="pause" disabled>Pause</button><button type="button" id="reset">Reset race</button><label class="real">Playback <select id="playback"><option value=".35">Slow motion</option><option value="1">Real time</option><option value=".15">Extra slow</option></select></label></div>
+<svg id="plot" viewBox="0 0 640 497" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">Gravity race between three tracks</title><desc id="plot-desc">The curves share a start and a finish 10 metres to the right and 4 metres lower. Drag green handles vertically, or use the depth sliders, to bend the custom track.</desc>
+<defs><pattern id="grid" x="51" y="57" width="53" height="53" patternUnits="userSpaceOnUse"><path d="M53 0H0V53" fill="none" stroke="#34506e" stroke-width="1.5"/></pattern></defs>
+<rect x="51" y="57" width="530" height="371" fill="url(#grid)" stroke="#34506e"/><text x="51" y="33">Start</text><text x="581" y="244" text-anchor="end">Finish</text><text x="566" y="462" text-anchor="end">10 m across</text><text x="44" y="426" text-anchor="end">7 m</text>
+<g id="paths"></g><g id="markers"></g><g id="handles" aria-hidden="true"></g></svg>
+<div class="summary" aria-label="Finish times"><section><strong class="blue">Straight</strong><span id="time0">—</span></section><section><strong class="gold">Cycloid</strong><span id="time1">—</span></section><section><strong class="green">Your track</strong><span id="time2">—</span></section></div>
+<p id="clock" class="note">Race clock: 0.00 s</p><p class="banner" id="message" role="status">Make a prediction, then start the race.</p></section>
+<div><section class="panel" aria-labelledby="build-title"><h2 id="build-title">Build your own track</h2><p class="note">Drag the three green handles or adjust their depths. Can you beat the straight ramp?</p>
+<div id="sliders"></div><div class="flex"><button type="button" id="early">Drop early</button><button type="button" id="late">Drop late</button><button type="button" id="straight">Match the ramp</button></div>
+<p class="note">Depth is measured down from the start. Changing a track puts the racers back at the start.</p></section>
+<section class="panel"><details><summary>Why can the longer track win?</summary><p>Starting from rest, a racer gains speed as it loses height. The cycloid drops steeply at first, so the racer travels much of the distance at high speed. It can even climb a little near the finish and still win.</p><p>For a straight segment with length <span class="math">L</span>, the time is <span class="math">2L/(v₀ + v₁)</span>, where each endpoint speed is <span class="math">v = √(2gh)</span>. The cycloid uses its exact travel time. The model is a bead held to a frictionless track: no rolling, drag or mass effect.</p></details></section></div></div></main>
+<script>
+'use strict';
+const g=9.81, end=[10,4], $=id=>document.getElementById(id), color=['#87ceff','#f9cc78','#99ecbd'], names=['Straight ramp','Cycloid','Your track'];
+const start=[0,0], knots=[2.5,5,7.5], depths=[3.5,5.1,4.8];
+const svg='http://www.w3.org/2000/svg', make=(tag,attrs)=>{const e=document.createElementNS(svg,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
+const px=([x,y])=>[51+53*x,57+53*y];
+const speed=h=>Math.sqrt(2*g*h);
+const polyline=points=>{
+ let total=0;
+ const seg=points.slice(1).map((b,i)=>{
+  const a=points[i], len=Math.hypot(b[0]-a[0],b[1]-a[1]), v0=speed(a[1]), v1=speed(b[1]);
+  const duration=(v0+v1)>0?2*len/(v0+v1):Infinity;
+  const s={a,b,len,v0,v1,duration,begin:total};total+=duration;return s;
+ });
+ return {time:total,path:points,at(t){
+  if(t<=0)return points[0];if(t>=total)return points.at(-1);
+  const s=seg.find(s=>t<=s.begin+s.duration);
+  if(!s||!Number.isFinite(s.duration))return s?.a??points[0];
+  const u=Math.max(0,Math.min(1,(t-s.begin)/s.duration));
+  const frac=Math.max(0,Math.min(1,s.duration*u*(s.v0+(s.v1-s.v0)*u/2)/s.len));
+  return s.a.map((a,i)=>a+(s.b[i]-a)*frac);
+ }};
+};
+function cycloid(){
+ let lo=.0001,hi=2*Math.PI-.0001;
+ for(let i=0;i<70;i++){const t=(lo+hi)/2;if((t-Math.sin(t))/(1-Math.cos(t))<end[0]/end[1])lo=t;else hi=t;}
+ const theta=(lo+hi)/2, R=end[1]/(1-Math.cos(theta)), time=theta*Math.sqrt(R/g);
+ const point=t=>[R*(t-Math.sin(t)),R*(1-Math.cos(t))];
+ return {time,at:t=>t>=time?end:point(theta*Math.max(0,t)/time),path:Array.from({length:161},(_,i)=>i===160?end:point(theta*i/160))};
+}
+const tracks=[polyline([start,end]),cycloid(),null];
+const lines=[], marks=[], handles=[], sliders=[], depthLabels=[];
+for(let i=0;i<3;i++){
+ lines.push(make('polyline',{stroke:color[i],class:'path','stroke-dasharray':['','7 4',''][i]}));$('paths').append(lines[i]);
+ marks.push(make('circle',{r:[8,11,14][i],fill:'#0d1929','fill-opacity':.7,stroke:color[i],'stroke-width':3}));$('markers').prepend(marks[i]);
+ const node=make('circle',{r:11,fill:color[2],stroke:'#102630','stroke-width':3,class:'handle','data-point':i});$('handles').append(node);handles.push(node);
+ const div=document.createElement('div');div.className='slider';
+ const label=document.createElement('label');label.htmlFor='depth'+i;label.textContent=knots[i]+' m across';
+ const output=document.createElement('output');output.htmlFor='depth'+i;label.append(output);depthLabels.push(output);
+ const range=document.createElement('input');Object.assign(range,{id:'depth'+i,type:'range',min:'0',max:'7',step:'.1',value:String(depths[i])});range.setAttribute('aria-label','Track depth at '+knots[i]+' metres across');range.addEventListener('input',()=>setDepth(i,Number(range.value)));sliders.push(range);
+ div.append(label,range);$('sliders').append(div);
+ let pid=null;
+ node.addEventListener('pointerdown',e=>{if(e.button!==0||pid!==null)return;pid=e.pointerId;node.setPointerCapture(pid);e.preventDefault();});
+ node.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pid)return;
+  const y=new DOMPoint(e.clientX,e.clientY).matrixTransform($('plot').getScreenCTM().inverse()).y;
+  setDepth(i,Math.max(0,Math.min(7,Math.round((y-57)/5.3)/10)));
+ });
+ node.addEventListener('lostpointercapture',()=>{pid=null;});
+}
+let running=false,elapsed=0,last=null,request=0;
+function put(e,point){const [x,y]=px(point);e.setAttribute('cx',x);e.setAttribute('cy',y);}
+function display(){
+ tracks.forEach((t,i)=>{put(marks[i],t.at(elapsed));$('time'+i).textContent=Number.isFinite(t.time)?(elapsed>=t.time?t.time.toFixed(3)+' s':'—'):'Stalled';});
+ $('clock').textContent='Race clock: '+elapsed.toFixed(2)+' s';
+}
+function draw(){
+ tracks[2]=polyline([start,...knots.map((x,i)=>[x,depths[i]]),end]);
+ tracks.forEach((track,i)=>lines[i].setAttribute('points',track.path.map(p=>px(p).join(',')).join(' ')));
+ depths.forEach((y,i)=>{put(handles[i],[knots[i],y]);sliders[i].value=y;sliders[i].setAttribute('aria-valuetext',y.toFixed(1)+' metres below start');depthLabels[i].textContent=y.toFixed(1)+' m';});
+}
+function stop(){running=false;last=null;cancelAnimationFrame(request);$('pause').disabled=true;$('pause').textContent='Pause';}
+function reset(message='Make a prediction, then start the race.'){stop();elapsed=0;display();$('message').textContent=message;}
+function setDepth(i,value){if(depths[i]===value)return;depths[i]=value;draw();reset(Number.isFinite(tracks[2].time)?'Track changed. Ready to race.':'Your track starts flat. Released from rest, it will not move without a drop.');}
+function outcome(){
+ const best=Math.min(...tracks.map(t=>t.time));
+ const winners=tracks.flatMap((t,i)=>Math.abs(t.time-best)<.0005?[i]:[]);
+ const own=tracks[2].time, line=tracks[0].time;
+ const custom=Number.isFinite(own)?(Math.abs(own-line)<.0005?' Your track ties the straight ramp.':own<line?' Your track beats the straight ramp.':' The straight ramp beats your track.'):' Your track stalls on its flat start.';
+ const guess=$('guess').value;
+ $('message').textContent=names[winners[0]]+(winners.length>1?' ties for first.':' wins!')+custom+(guess!==''?(winners.includes(Number(guess))?' Your prediction was right.':' Compare the times, then try another prediction.'):'');
+}
+function step(now){
+ if(!running)return;
+ if(last!==null)elapsed+=Math.min(.1,(now-last)/1000)*Number($('playback').value);
+ last=now;
+ const finish=Math.max(...tracks.filter(t=>Number.isFinite(t.time)).map(t=>t.time));
+ if(elapsed>=finish){elapsed=finish;display();stop();outcome();return;}
+ display();request=requestAnimationFrame(step);
+}
+$('race').addEventListener('click',()=>{
+ stop();elapsed=0;running=true;display();$('pause').disabled=false;$('message').textContent='Racing…';request=requestAnimationFrame(step);
+});
+$('pause').addEventListener('click',()=>{
+ if(running){running=false;last=null;cancelAnimationFrame(request);$('pause').textContent='Resume';$('message').textContent='Paused.';}
+ else{running=true;last=null;$('pause').textContent='Pause';$('message').textContent='Racing…';request=requestAnimationFrame(step);}
+});
+$('reset').addEventListener('click',()=>reset());
+for(const [id,values] of Object.entries({early:[3.5,5.1,4.8],late:[.4,1,2],straight:[1,2,3]}))$(id).addEventListener('click',()=>{depths.splice(0,3,...values);draw();reset('Preset loaded. Ready to race.');});
+draw();reset();
+</script></body></html>

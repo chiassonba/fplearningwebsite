@@ -1,0 +1,109 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simpson’s Paradox | FPLaboratory</title><meta name="description" content="Change basketball shooting records and watch group comparisons reverse when the games are pooled.">
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#415873;--ink:#f2f6ff;--muted:#bed0e3;--a:#85e0cb;--b:#ffd284}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(.8rem,4vw,2.4rem)}a{color:var(--a)}header{border-top:3px solid var(--a);margin-top:1rem;padding:.65rem 0 1rem}.eyebrow{font-size:.8rem;font-weight:750;letter-spacing:.15em;color:var(--a);margin:.3rem 0}h1{font-size:clamp(2rem,6vw,3.4rem);margin:0;line-height:1.1}h2,h3{line-height:1.23;margin:.1rem 0 .65rem}p{margin:.5rem 0}.lead,.note{color:var(--muted)}.lead{max-width:63ch}.panel,.game{border:1px solid var(--line);border-radius:1rem;padding:clamp(.72rem,2.8vw,1.15rem);background:var(--panel);margin:0 0 .9rem}.game{background:#101c2e;margin:0}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.8rem}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.6rem 0}button{min-height:44px;padding:.45rem .7rem;border:1px solid #6d89a4;border-radius:.55rem;background:#213750;color:#f4f7ff;font:inherit;cursor:pointer}button[aria-pressed=true],.primary{background:var(--a);color:#132931;border-color:#a9f2dc;font-weight:750}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff0ae;outline-offset:2px}[hidden]{display:none!important}.record{display:grid;grid-template-columns:minmax(3rem,1fr) minmax(3.4rem,1fr) minmax(3.4rem,1fr);align-items:end;gap:.38rem;margin:.55rem 0}.record strong{align-self:center}.record label{display:grid;gap:.2rem;font-size:.82rem;color:var(--muted)}input{width:100%;min-width:0;min-height:44px;padding:.3rem .38rem;border:1px solid #6d89a4;border-radius:.35rem;background:#0b1726;color:var(--ink);font:inherit}input[aria-invalid=true]{border:2px solid #ffaca3}.a{color:var(--a)}.b{color:var(--b)}.meterrow{margin:.65rem 0}.metertext{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .5rem;font-size:.91rem;font-variant-numeric:tabular-nums}.track{height:.52rem;background:#344b65;border-radius:1rem;overflow:hidden}.bar{height:100%;width:0;background:var(--fill)}.bar.a{--fill:var(--a)}.bar.b{--fill:var(--b)}.verdict{min-height:1.65em;font-weight:750;color:#e3f0ff}.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.55rem}.mix-card{border:1px solid #445f7c;border-radius:.55rem;padding:.6rem;background:#101b2d}.mix-track{display:flex;border-radius:.4rem;overflow:hidden;height:1rem;background:#344b65;margin:.5rem 0}.mix1{background:#abadeb}.mix2{background:#64aada}.legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;color:var(--muted);font-size:.9rem}.legend i{display:inline-block;width:.8em;height:.8em;border-radius:.2em;margin-right:.25em}.error{color:#ffb3a9;margin:.5rem 0;min-height:1.5em}.formula{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
+</head><body><main>
+<nav><a href="./index.html">← Back to FPLab</a></nav>
+<header><p class="eyebrow">FPLAB · MATHEMATICS</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Simpson’s Paradox</h1><p class="lead">Two players, two games. Can someone shoot better in each game and still lose when you combine them?</p></header>
+<section class="panel" aria-labelledby="compare"><h2 id="compare">Compare the games</h2>
+<p>Change any record. A make is a shot that went in. Attempts include makes and misses.</p>
+<div class="controls" aria-label="Example records"><button type="button" data-preset="original">Classic setup</button><button type="button" data-preset="equal">Equal attempts</button><button type="button" data-preset="mirror">Swap the players</button></div>
+<div class="games" id="games"></div><p class="error" id="error" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="predict"><h2 id="predict">Make a prediction</h2><p>When you pool the shots from both games, who ends up with the higher shooting percentage?</p>
+<div class="controls" role="group" aria-label="Prediction"><button type="button" data-guess="A" aria-pressed="false">Player A</button><button type="button" data-guess="B" aria-pressed="false">Player B</button><button type="button" id="results" class="primary" aria-expanded="false" aria-controls="combined">Reveal pooled result</button></div>
+<p class="note">If you expect a tie, or just want to see the numbers, reveal without choosing.</p>
+<div id="combined" hidden><h3>Both games pooled</h3><div id="totalBars"></div><p id="totalVerdict" class="verdict"></p><p id="checkGuess" aria-live="polite"></p>
+<button type="button" id="whyButton" aria-expanded="false" aria-controls="explain">Show why</button>
+<div id="explain" hidden><h3>Attempts supply the weights</h3><p id="reversal"></p><div class="legend"><span><i class="mix1"></i>Game 1 share of attempts</span><span><i class="mix2"></i>Game 2 share of attempts</span></div><div class="weights" id="weights"></div>
+<p>Pool the makes and attempts first, then divide. If the two games have different numbers of attempts, taking a simple mean usually gives a different answer.</p><p class="note">Try the Equal attempts preset. What happens when both games count equally?</p>
+</div></div></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const presets={original:[[[9,10],[80,100]],[[20,100],[1,10]]],equal:[[[9,10],[8,10]],[[2,10],[1,10]]],mirror:[[[80,100],[9,10]],[[1,10],[20,100]]]};
+const players=['A','B'], names={A:'Player A',B:'Player B'};
+const state={guess:null,show:false,explain:false};
+const fieldId=(g,p,n)=>'g'+g+'p'+p+n;
+const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:2});
+function gameMarkup(g){
+ const fields=players.map((p,i)=>'<div class="record"><strong class="'+p.toLowerCase()+'">'+names[p]+'</strong>'+['Made','Attempts'].map((n,j)=>'<label for="'+fieldId(g,i,j)+'"> '+n+'<input id="'+fieldId(g,i,j)+'" type="number" inputmode="numeric" max="10000" min="0" step="1" aria-label="Game '+(g+1)+', Player '+p+', '+n.toLowerCase()+'"></label>').join('')+'</div>').join('');
+ return '<section class="game" aria-labelledby="gameTitle'+g+'"><h3 id="gameTitle'+g+'">Game '+(g+1)+'</h3>'+fields+'<div id="gb'+g+'"></div><p class="verdict" id="gv'+g+'"></p></section>';
+}
+$('games').innerHTML=gameMarkup(0)+gameMarkup(1);
+function ratio(r){return r[1]===0?null:100*r[0]/r[1];}
+function compare(a,b){
+ if(a[1]===0||b[1]===0)return null;
+ return Math.sign(a[0]*b[1]-b[0]*a[1]);
+}
+function verdict(compareValue){
+ return compareValue===null?'Not comparable: at least one player took no shots.':compareValue===0?'Tie.':names[compareValue>0?'A':'B']+' has the higher percentage.';
+}
+function meter(p,r){
+ const q=ratio(r),pc=p.toLowerCase();
+ return '<div class="meterrow"><div class="metertext"><strong class="'+pc+'">'+names[p]+'</strong><span>'+r[0]+' / '+r[1]+' · '+(q===null?'no rate':fmt.format(q)+'%')+'</span></div><div class="track" aria-hidden="true"><div class="bar '+pc+'" style="width:'+(q??0)+'%"></div></div></div>';
+}
+function mix(p,split,total){
+ const a=total[1]?split[0][1]/total[1]*100:0,b=total[1]?100-a:0;
+ return '<section class="mix-card"><strong class="'+p.toLowerCase()+'">'+names[p]+'</strong><div class="mix-track" aria-hidden="true"><span class="mix1" style="width:'+a+'%"></span><span class="mix2" style="width:'+b+'%"></span></div><p>Game 1: '+split[0][1]+' attempts · Game 2: '+split[1][1]+' attempts</p><p class="formula">('+split[0][0]+' + '+split[1][0]+') ÷ ('+split[0][1]+' + '+split[1][1]+')'+(total[1]?' ≈ '+fmt.format(ratio(total))+'%':' has no rate')+'</p></section>';
+}
+function numberField(el){
+ const valid=el.value!==''&&Number.isInteger(el.valueAsNumber)&&el.valueAsNumber>=0&&el.valueAsNumber<=10000;
+ el.setAttribute('aria-invalid',String(!valid));
+ return valid?el.valueAsNumber:null;
+}
+function read(){
+ let bad=false;
+ const games=[0,1].map(g=>players.map((_,p)=>{
+  const fields=[0,1].map(j=>$(fieldId(g,p,j))), pair=fields.map(numberField);
+  if(pair.includes(null))bad=true;
+  else if(pair[0]>pair[1]){fields[0].setAttribute('aria-invalid','true');bad=true;}
+  return pair;
+ }));
+ return bad?null:games;
+}
+function render(){
+ const data=read(), reveal=$('results'), why=$('whyButton');
+ $('error').textContent=data?'':'Use whole numbers from 0 to 10,000. Makes can’t exceed attempts.';
+ reveal.disabled=!data;
+ $('combined').hidden=!state.show||!data;
+ $('explain').hidden=!state.explain;
+ reveal.textContent=state.show?'Hide pooled result':'Reveal pooled result';
+ reveal.setAttribute('aria-expanded',String(state.show&&!!data));
+ why.textContent=state.explain?'Hide explanation':'Show why';
+ why.setAttribute('aria-expanded',String(state.explain));
+ if(!data){
+  for(const g of [0,1]){$('gb'+g).innerHTML='';$('gv'+g).textContent='';}
+  return;
+ }
+ const winners=data.map((g,i)=>{
+  $('gb'+i).innerHTML=players.map((p,j)=>meter(p,g[j])).join('');
+  const w=compare(...g);$('gv'+i).textContent=verdict(w);return w;
+ });
+ const total=players.map((_,j)=>[data[0][j][0]+data[1][j][0],data[0][j][1]+data[1][j][1]]);
+ const winner=compare(...total), reversal=winner!==null&&winner!==0&&winners.every(w=>w===-winner);
+ $('totalBars').innerHTML=players.map((p,j)=>meter(p,total[j])).join('');
+ $('totalVerdict').textContent=verdict(winner);
+ $('checkGuess').textContent=state.guess?(winner===null?'No comparison is possible yet.':winner===0?'Neither player wins: the pooled rates tie.':state.guess===(winner>0?'A':'B')?'Your prediction matches the result.':'Your prediction and the result differ. See why below.'):'';
+ if(reversal){const g=winner>0?'B':'A', o=winner>0?'A':'B';$('reversal').textContent='That’s the reversal: '+names[g]+' leads within each game, but '+names[o]+' leads overall. Each player’s pooled rate is pulled toward the game where they took more shots.';}
+ else $('reversal').textContent='No reversal for these counts. To produce one, the same player must lead in both games while the other player leads overall.';
+ $('weights').innerHTML=players.map((p,j)=>mix(p,[data[0][j],data[1][j]],total[j])).join('');
+}
+function setGuess(p){
+ state.guess=p;
+ document.querySelectorAll('[data-guess]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.guess===p)));
+}
+function setPreset(name){
+ presets[name].forEach((game,g)=>game.forEach((r,p)=>r.forEach((n,j)=>{$(fieldId(g,p,j)).value=String(n);})));
+ state.show=false;state.explain=false;setGuess(null);render();
+}
+$('games').addEventListener('input',render);
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.preset)));
+document.querySelectorAll('[data-guess]').forEach(b=>b.addEventListener('click',()=>{setGuess(b.dataset.guess);render();}));
+$('results').addEventListener('click',()=>{state.show=!state.show;render();});
+$('whyButton').addEventListener('click',()=>{state.explain=!state.explain;render();});
+setPreset('original');
+</script></body></html>
