@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory · Egyptian Fractions</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--ink:#f3f7ff;--muted:#bdcde1;--line:#344a65;--mint:#8be5cf;--blue:#9fc5ff;--amber:#ffd493;--lav:#c7aff7;--error:#ffaea3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:79rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1rem}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.06;letter-spacing:-.04em;margin:.22em 0}h2,h3{line-height:1.2;margin:.05em 0 .55em}h3{font-size:1.1rem}p{margin:.48rem 0}.muted,small{color:var(--muted)}a{color:var(--mint)}.brand{color:var(--mint);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;margin:.6rem 0 0}.layout,.lower{display:grid;grid-template-columns:minmax(16rem,.78fr) minmax(0,1.65fr);gap:1rem;margin-top:1.1rem}.lower{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.85rem,2vw,1.3rem);min-width:0}.panel.proof{margin-top:1rem}.group,.presets,.legend{display:flex;align-items:center;gap:.48rem;flex-wrap:wrap}.presets{margin:.65rem 0}.presets button{padding:.25rem .6rem}.group label,.field label{font-weight:650}.field{display:grid;gap:.3rem;margin:.7rem 0}input,button,select{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:.42rem;padding:.38rem .58rem;font:inherit;min-width:0}button{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{cursor:default;opacity:.53}button.primary{background:var(--mint);color:var(--bg);font-weight:720;border-color:transparent}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}input[type=range]{width:100%;padding:0;accent-color:var(--mint)}input[type=checkbox]{accent-color:var(--mint)}#error{color:var(--error)}.notice{border-left:3px solid var(--mint);padding:.5rem .65rem;background:#172b3a;overflow-wrap:anywhere}.notice.neutral{border-color:var(--amber);background:#30273a}.stats{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.7rem 0}.stat,.calc{background:var(--bg);border-radius:.48rem;padding:.5rem .65rem;overflow-wrap:anywhere}.stat strong,.calc strong{display:block}.calc{margin:.55rem 0}.selector .group{justify-content:space-between}.selector .field{flex:1;min-width:8.5rem;margin:.35rem 0}.selector select{width:100%}.chartTitle{justify-content:space-between}.chartTitle label{font-size:.9rem}.graph{margin:.5rem 0;overflow:hidden;border-radius:.5rem;background:#0a1424}.graph svg{display:block;width:100%;height:auto}.graph circle[data-point]{cursor:pointer;transition:r .1s}.graph circle[data-point]:hover{r:7}.axis{stroke:#8195af;stroke-width:1.2}.grid{stroke:#2a415b;stroke-width:1}.tick{fill:#dae6f5;font:13px system-ui}.formula{font:1.25rem/1.5 "Cambria Math",Georgia,serif;overflow-wrap:anywhere}.formula.big{font-size:clamp(1.5rem,3vw,2rem);line-height:1.35;color:var(--mint)}.fraction{display:inline-grid;grid-template-rows:1fr 1fr;line-height:1.04;text-align:center;vertical-align:middle;margin:0 .1em}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 .08em .07em}.fraction span+span{padding:.06em .08em 0}.barWrap{margin:.75rem 0 .5rem}.strip{display:flex;height:2rem;overflow:hidden;border:1px solid var(--line);border-radius:.38rem;background:#101d2d;margin:.23rem 0 .55rem}.strip span{display:grid;place-items:center;color:#0b1722;font-size:.84rem;line-height:1;font-weight:730;min-width:0;overflow:hidden}.targetPart{background:#b0c1d7;border-right:1px solid #455873}.part0{background:var(--mint)}.part1{background:var(--blue)}.part2{background:var(--amber)}.legend{font-size:.88rem}.legend i{display:inline-block;width:.78em;height:.78em;border-radius:.15rem;margin-right:.3em}.legend .selected{background:var(--amber)}details{margin:.75rem 0 .35rem}summary{cursor:pointer;color:var(--mint)}ul{margin:.4em 0;padding-left:1.3em}progress{width:100%;height:.75rem;accent-color:var(--mint)}var{font-family:"Cambria Math",Georgia,serif}[hidden]{display:none!important}@media(max-width:780px){.layout{grid-template-columns:1fr}}
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><div class="brand">First Principles Learning · Number Theory</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Egyptian Fractions</h1><p class="muted">Can you write <span class="formula">4/<var>n</var></span> as three unit fractions? Explore the Erdős–Straus conjecture, one denominator at a time.</p></header>
+<div class="layout">
+<section class="panel" aria-labelledby="searchHead"><h2 id="searchHead">Choose the denominator</h2>
+<form id="searchForm"><div class="field"><label for="n">Denominator <var>n</var></label><input id="n" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" maxlength="10" value="5" aria-describedby="rangeHelp"><small id="rangeHelp">Whole numbers from 2 to 2,000.</small></div>
+<div class="presets" aria-label="Example denominators"><button type="button" data-n="2">2</button><button type="button" data-n="5">5</button><button type="button" data-n="7">7</button><button type="button" data-n="11">11</button><button type="button" data-n="17">17</button><button type="button" data-n="23">23</button><button type="button" data-n="997">997</button></div>
+<div class="group"><button class="primary" type="submit">Find all solutions</button><button id="cancel" type="button" hidden>Stop search</button></div><p id="error" role="status" hidden></p>
+</form>
+<p class="notice" id="status" role="status"></p><progress id="progress" hidden aria-label="First-denominator search progress" max="1" value="0"></progress>
+<div class="stats"><div class="stat"><strong>Distinct triples</strong><output id="count">—</output></div><div class="stat"><strong>First denominator</strong><output id="bounds">—</output></div></div>
+<p class="muted">Each solution is listed once, with <var>x</var> ≤ <var>y</var> ≤ <var>z</var>. Repeated denominators are allowed.</p>
+</section>
+<section class="panel" aria-labelledby="plotHead"><div class="group chartTitle"><h2 id="plotHead">Map of solutions</h2><label><input type="checkbox" id="logScale"> Log <var>y</var> scale</label></div>
+<p class="muted" id="plotHint">Each plotted point is a pair (<var>x</var>, <var>y</var>). The remaining fraction determines <var>z</var>.</p>
+<div class="graph" id="graph"></div>
+<div class="legend"><span><i class="part0"></i>Valid (<var>x</var>, <var>y</var>)</span><span><i class="selected"></i>Selected solution</span></div>
+<div id="selector" class="selector" hidden><div class="group"><button type="button" id="prev" aria-label="Previous solution">Back</button><div class="field"><label for="pick">Select a solution</label><select id="pick"></select></div><button type="button" id="next" aria-label="Next solution">Forward</button></div><label for="scrub">Drag through all solutions</label> <output id="position" for="scrub"></output><input id="scrub" type="range" min="0" max="0" value="0" step="1"></div>
+</section></div>
+<div id="solution" class="lower" hidden>
+<section class="panel" aria-labelledby="stripHead"><h2 id="stripHead">Same total, different pieces</h2><p id="equation" class="formula big"></p><div id="strips" class="barWrap"></div><p class="muted">Both strips use the same scale. The upper strip divides the total into four copies of 1/<var>n</var>; the lower strip shows the selected unit fractions.</p>
+<p id="common" class="calc"></p></section>
+<section class="panel" aria-labelledby="checkHead"><h2 id="checkHead">Verify it exactly</h2><div id="verify"></div>
+<details><summary>Why a pair of factors works</summary><p>For fixed <var>x</var>, subtract 1/<var>x</var> from 4/<var>n</var> and reduce the remaining fraction to <var>a</var>/<var>b</var>. Clearing denominators in <var>a</var>/<var>b</var> = 1/<var>y</var> + 1/<var>z</var> gives <var>ayz</var> = <var>b</var>(<var>y</var> + <var>z</var>). Multiply by <var>a</var> and add <var>b</var>² to complete the product (<var>ay</var> − <var>b</var>)(<var>az</var> − <var>b</var>) = <var>b</var>².</p><p id="factors" class="calc"></p></details></section>
+</div>
+<section class="panel proof" aria-labelledby="proofHead"><h2 id="proofHead">A finite search, not a proof</h2>
+<p>The Erdős–Straus conjecture says that <strong>every integer <var>n</var> ≥ 2</strong> has a representation 4/<var>n</var> = 1/<var>x</var> + 1/<var>y</var> + 1/<var>z</var>, with positive integers <var>x</var>, <var>y</var>, <var>z</var>. One checked <var>n</var> cannot establish the result for all <var>n</var>.</p>
+<p>For every <em>even</em> <var>n</var>, we already have a construction: 1/(<var>n</var>/2) + 1/<var>n</var> + 1/<var>n</var> = 4/<var>n</var>. Try an odd prime to see a less direct decomposition.</p>
+<details><summary>Why the search bounds include every sorted solution</summary>
+<ul><li>The largest term is 1/<var>x</var>. The other terms are positive, so 1/<var>x</var> &lt; 4/<var>n</var> ≤ 3/<var>x</var>. Thus ⌊<var>n</var>/4⌋ + 1 ≤ <var>x</var> ≤ ⌊3<var>n</var>/4⌋.</li>
+<li>After choosing <var>x</var>, write the remaining fraction as <var>a</var>/<var>b</var>. Since <var>y</var> ≤ <var>z</var>, 1/<var>y</var> &lt; <var>a</var>/<var>b</var> ≤ 2/<var>y</var>. Therefore max(<var>x</var>, ⌊<var>b</var>/<var>a</var>⌋ + 1) ≤ <var>y</var> ≤ ⌊2<var>b</var>/<var>a</var>⌋.</li>
+<li>Each candidate pair gives exactly one possible <var>z</var> = <var>by</var>/(<var>ay</var> − <var>b</var>). The app checks whether that quotient is an integer at least <var>y</var>. No rounded fraction is used to accept a solution.</li></ul>
+</details></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LIMIT=2000, CHUNK=25000, MAX_PLOT=1400, MAX_PICK=180;
+const ord=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function gcd(a,b){while(b){const r=a%b;a=b;b=r;}return a<0n?-a:a}
+const lcm=(a,b)=>a/gcd(a,b)*b;
+function parseN(s){
+ const clean=s.trim();
+ if(!/^\d{1,10}$/.test(clean))throw Error('Enter a whole number using digits only.');
+ const n=Number(clean);
+ if(n<2||n>LIMIT)throw Error('Enter a denominator from 2 to '+ord(LIMIT)+'.');
+ return n;
+}
+function xBounds(n){return {min:Math.floor(n/4)+1,max:Math.floor(3*n/4)}}
+function residual(n,x){
+ let a=4n*x-n,b=n*x;
+ const g=gcd(a,b);a/=g;b/=g;
+ return {a,b,lo:x>b/a+1n?x:b/a+1n,hi:2n*b/a};
+}
+function createSearch(n){
+ if(!Number.isInteger(n)||n<2||n>LIMIT)throw Error('Search denominator is outside the supported range.');
+ const xn=xBounds(n),nb=BigInt(n),hi=BigInt(xn.max);
+ let x=BigInt(xn.min),r=residual(nb,x),y=r.lo,checked=0;
+ const triples=[];
+ return {
+  advance(budget){
+   while(budget>0&&x<=hi){
+    if(y>r.hi){x++;if(x<=hi){r=residual(nb,x);y=r.lo;}continue;}
+    const p=r.a*y-r.b,q=r.b*y;
+    if(q%p===0n){const z=q/p;if(z>=y)triples.push({x,y,z});}
+    y++;checked++;budget--;
+   }
+   return x>hi;
+  },
+  progress(){return {done:Math.min(Number(x)-xn.min,xn.max-xn.min+1),total:xn.max-xn.min+1,checked}},
+  triples
+ };
+}
+function certificate(n,t){
+ const {x,y,z}=t,d=lcm(lcm(lcm(n,x),y),z),left=4n*(d/n),parts=[d/x,d/y,d/z],sum=parts.reduce((a,b)=>a+b,0n);
+ const {a,b,lo,hi}=residual(n,x);
+ return {d,left,parts,sum,a,b,lo,hi,u:a*y-b,v:a*z-b,square:b*b};
+}
+const frac=(a,b)=>'<span class="fraction" aria-label="'+ord(a)+' over '+ord(b)+'"><span>'+ord(a)+'</span><span>'+ord(b)+'</span></span>';
+const W=700,H=382,L=78,R=30,T=26,B=48,PW=W-L-R,PH=H-T-B;
+const svgLine=(x,y,v,w,k)=>'<line class="'+k+'" x1="'+x+'" y1="'+y+'" x2="'+v+'" y2="'+w+'"/>';
+const svgText=(x,y,t,a='middle')=>'<text class="tick" x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t+'</text>';
+function tickSpacing(width,count){
+ const guess=Math.max(1,width/count),pow=10**Math.floor(Math.log10(guess)),k=guess/pow;
+ return Math.max(1,(k<=1?1:k<=2?2:k<=5?5:10)*pow);
+}
+function plot(triples,selected,log){
+ const first=triples[0],last=triples[triples.length-1];
+ if(!first)return {html:'<p class="muted" style="padding:.8rem">No points to display.</p>',marker:null};
+ let ymin=Infinity,ymax=-Infinity;
+ for(const {y} of triples){const x=Number(y);if(x<ymin)ymin=x;if(x>ymax)ymax=x;}
+ const xmin=Number(first.x),xmax=Number(last.x),xWidth=Math.max(1,xmax-xmin),transform=log?Math.log10:x=>x;
+ const h0=transform(ymin),h1=transform(ymax),hWidth=Math.max(log?.1:1,h1-h0);
+ const X=x=>L+PW*(Number(x)-xmin+xWidth*.12+(xmin===xmax?xWidth/2:0))/(xWidth*1.24);
+ const Y=y=>T+PH*(1-(transform(Number(y))-h0+hWidth*.12+(ymin===ymax?hWidth/2:0))/(hWidth*1.24));
+ let grid=svgLine(L,T,L,T+PH,'axis')+svgLine(L,T+PH,W-R,T+PH,'axis');
+ for(let x=xmin,dx=tickSpacing(xmax-xmin,7);x<=xmax;x+=dx){
+  const u=X(x);grid+=svgLine(u,T,u,T+PH,'grid')+svgText(u,T+PH+19,ord(x));
+ }
+ if(log&&h1-h0>=1){
+  const start=Math.ceil(h0),end=Math.floor(h1),dt=Math.max(1,Math.ceil((end-start)/6));
+  for(let v=start;v<=end;v+=dt){const u=Y(10**v);grid+=svgLine(L,u,W-R,u,'grid')+svgText(L-9,u+4,'10^'+v,'end');}
+ }else{
+  for(let y=ymin,dy=tickSpacing(ymax-ymin,6);y<=ymax;y+=dy){const u=Y(y);grid+=svgLine(L,u,W-R,u,'grid')+svgText(L-9,u+4,ord(y),'end');}
+ }
+ grid+=svgText(W/2,H-5,'First denominator x')+svgText(L-8,T-8,log?'y · log':'Second y','end');
+ const stride=Math.max(1,Math.ceil(triples.length/MAX_PLOT));
+ const points=[];
+ for(let i=0;i<triples.length;i+=stride){
+  const t=triples[i],x=X(t.x),y=Y(t.y);
+  points.push('<circle data-point="'+i+'" cx="'+x+'" cy="'+y+'" r="'+(triples.length>450?2.9:5)+'" fill="#8be5cf" fill-opacity=".8"><title>('+ord(t.x)+', '+ord(t.y)+'); z = '+ord(t.z)+'</title></circle>');
+ }
+ const t=triples[selected],x=X(t.x),y=Y(t.y);
+ const marker='<circle id="selectedPoint" cx="'+x+'" cy="'+y+'" r="8" fill="none" stroke="#ffd493" stroke-width="2.5" pointer-events="none"/>';
+ return {html:'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Scatter plot of the first and second denominators of the valid Egyptian fraction triples">'+grid+points.join('')+marker+'</svg>',X,Y};
+}
+function stripes(n,t){
+ const header=(title,pieces)=>'<p><strong>'+title+'</strong></p><div class="strip" aria-hidden="true">'+pieces+'</div>';
+ const top=Array.from({length:4},()=>'<span class="targetPart" style="flex:0 0 25%">1/'+ord(n)+'</span>').join('');
+ const ds=[t.x,t.y,t.z];
+ const parts=ds.map((d,i)=>{
+  const percent=25*Number(n)/Number(d);
+  return '<span class="part'+i+'" style="flex:0 0 '+percent+'%">'+(percent>9?'1/'+ord(d):'')+'</span>';
+ }).join('');
+ return header('Target 4/'+ord(n),top)+header('Three unit fractions',parts)+'<div class="legend">'+ds.map((d,i)=>'<span><i class="part'+i+'"></i>1/'+ord(d)+'</span>').join('')+'</div>';
+}
+let currentN=5,triples=[],active=0,job=null,timer=null,plotState=null,pickKey='';
+const msg=(id,s)=>{$(id).textContent=s;$(id).hidden=!s;};
+function notice(s,neutral=false){$('status').textContent=s;$('status').classList.toggle('neutral',neutral);}
+function resetDisplay(){triples=[];active=0;pickKey='';$('count').textContent='—';$('selector').hidden=true;$('solution').hidden=true;$('graph').innerHTML='';plotState=null}
+function draw(){
+ plotState=plot(triples,active,$('logScale').checked);
+ $('graph').innerHTML=plotState.html;
+ $('plotHint').textContent=triples.length>MAX_PLOT?'Showing a sampled scatter plot. The slider selects every solution.':'Click any point to select its exact solution. Each point is a pair (x, y); the remaining fraction fixes z.';
+}
+function selection(index){
+ if(!triples.length)return;
+ active=Math.max(0,Math.min(triples.length-1,index));
+ const n=BigInt(currentN),t=triples[active],{x,y,z}=t,c=certificate(n,t);
+ const from=Math.floor(active/MAX_PICK)*MAX_PICK,to=Math.min(triples.length,from+MAX_PICK),key=from+':'+to;
+ if(key!==pickKey){
+  $('pick').innerHTML=triples.slice(from,to).map(({x,y,z},i)=>'<option value="'+(from+i)+'">#'+ord(from+i+1)+' · ('+ord(x)+', '+ord(y)+', '+ord(z)+')</option>').join('');
+  pickKey=key;
+ }
+ $('pick').value=active;$('scrub').value=active;
+ $('position').textContent=ord(active+1)+' of '+ord(triples.length);
+ $('scrub').setAttribute('aria-valuetext','Solution '+ord(active+1)+' of '+ord(triples.length));
+ $('prev').disabled=active===0;$('next').disabled=active===triples.length-1;
+ const marker=$('selectedPoint');if(marker){marker.setAttribute('cx',plotState.X(x));marker.setAttribute('cy',plotState.Y(y));}
+ $('equation').innerHTML=frac(4n,n)+' = '+frac(1n,x)+' + '+frac(1n,y)+' + '+frac(1n,z);
+ $('strips').innerHTML=stripes(n,t);
+ $('common').innerHTML='<strong>Common denominator: '+ord(c.d)+'</strong><span class="formula">'+frac(c.left,c.d)+' = '+frac(c.parts[0],c.d)+' + '+frac(c.parts[1],c.d)+' + '+frac(c.parts[2],c.d)+'</span>';
+ $('verify').innerHTML='<p class="calc"><strong>After picking x = '+ord(x)+'</strong><span class="formula">'+frac(4n,n)+' − '+frac(1n,x)+' = '+frac(c.a,c.b)+'</span></p>'+
+  '<p>For this <var>x</var>, the complete range is '+ord(c.lo)+' ≤ <var>y</var> ≤ '+ord(c.hi)+'.</p>'+
+  '<p class="calc"><strong>With y = '+ord(y)+', the last fraction is fixed</strong><span class="formula">'+frac(c.a,c.b)+' − '+frac(1n,y)+' = '+frac(1n,z)+'</span></p>'+
+  '<p>Adding the three numerators above gives <strong>'+ord(c.sum)+'</strong>, exactly the numerator of 4/<var>n</var> over '+ord(c.d)+'.</p>';
+ $('factors').innerHTML='<strong>Factor check</strong>'+ord(c.u)+' × '+ord(c.v)+' = '+ord(c.square)+' = '+ord(c.b)+'².';
+}
+function updateProgress(){
+ const p=job.progress();
+ $('progress').max=p.total;$('progress').value=p.done;
+ notice('Searching n = '+ord(currentN)+': '+ord(p.checked)+' second denominators checked so far.');
+}
+function finish(){
+ const checks=job.progress().checked;
+ triples=job.triples;job=null;timer=null;
+ $('progress').hidden=true;$('cancel').hidden=true;
+ $('count').textContent=ord(triples.length);$('selector').hidden=!triples.length;$('solution').hidden=!triples.length;
+ $('scrub').max=Math.max(0,triples.length-1);
+ notice('Complete for n = '+ord(currentN)+'. Checked '+ord(checks)+' candidate pairs. '+(triples.length?'Found '+ord(triples.length)+' sorted '+(triples.length===1?'solution.':'solutions.'):'No representation was found within these complete bounds.'),!triples.length);
+ draw();if(triples.length)selection(0);
+}
+function stop(clearMsg=false){
+ if(timer!==null){clearTimeout(timer);timer=null;}
+ job=null;$('progress').hidden=true;$('cancel').hidden=true;
+ if(clearMsg)notice('Search stopped early. No conclusion for this denominator.',true);
+}
+function advance(){
+ timer=null;
+ if(!job)return;
+ if(job.advance(CHUNK)){finish();return;}
+ updateProgress();timer=setTimeout(advance,0);
+}
+function start(){
+ let n;
+ try{n=parseN($('n').value);}catch(error){msg('error',error.message+' The current search or result is unchanged.');return false;}
+ stop();msg('error','');resetDisplay();
+ currentN=n;$('n').value=n;
+ const x=xBounds(n);
+ $('bounds').textContent=ord(x.min)+'–'+ord(x.max);
+ job=createSearch(n);$('cancel').hidden=false;$('progress').hidden=false;
+ updateProgress();advance();return true;
+}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();start()});
+$('cancel').addEventListener('click',()=>stop(true));
+document.querySelectorAll('[data-n]').forEach(button=>button.addEventListener('click',()=>{$('n').value=button.dataset.n;start()}));
+$('pick').addEventListener('change',e=>selection(Number(e.currentTarget.value)));
+$('scrub').addEventListener('input',e=>selection(Number(e.currentTarget.value)));
+$('prev').addEventListener('click',()=>selection(active-1));
+$('next').addEventListener('click',()=>selection(active+1));
+$('logScale').addEventListener('change',()=>{if(triples.length){draw();selection(active)}});
+$('graph').addEventListener('click',e=>{
+ const p=e.target.closest('[data-point]');
+ if(p)selection(Number(p.dataset.point));
+});
+start();
+</script></body></html>

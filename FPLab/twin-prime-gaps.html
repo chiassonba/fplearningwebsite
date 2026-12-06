@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FPLaboratory · Twin Prime Gaps</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1624;--card:#152238;--line:#384e67;--ink:#edf5ff;--muted:#bccce0;--mint:#83e2c8;--gold:#ffc880}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:68rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1rem;margin-bottom:1.2rem}a,.brand{color:var(--mint)}.brand{font-weight:750;font-size:.88rem;margin-top:.7rem}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1;margin:.25rem 0 .5rem}h2{font-size:1.2rem;margin:0 0 .5rem}p{margin:.3rem 0;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:.75rem;background:var(--card);padding:clamp(.7rem,2.5vw,1.15rem);margin:.8rem 0}.controls,.presets,.gaps,.stats{display:flex;gap:.6rem;align-items:end;flex-wrap:wrap}.controls label{display:grid;gap:.2rem}button,input,select{font:inherit;color:var(--ink);background:#0f1b2d;border:1px solid var(--line);border-radius:.4rem;padding:.36rem .58rem}input[type=number]{width:8rem}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),button[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}button[aria-pressed="true"]{box-shadow:inset 0 -2px var(--mint)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}input[type=range]{display:block;width:100%;padding:0;margin:.25rem 0 .65rem;accent-color:var(--mint)}.figure{margin:.7rem 0}.figure svg{display:block;width:100%;background:#0e192a;border:1px solid var(--line);border-radius:.5rem}.axis{stroke:#7c98b4;stroke-width:2}.tick{stroke:#425a74}.number{fill:var(--muted);font:12px system-ui}.mark{fill:var(--ink)}.pair{cursor:pointer}.arc{fill:none;stroke:var(--mint);stroke-width:3}.hot{fill:none;stroke:transparent;stroke-width:13}.pair:hover .arc,.pair:focus .arc,.pair[aria-pressed="true"] .arc{stroke:var(--gold);stroke-width:4}.pair:focus .hot{stroke:#ffc88033}.split{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.split .panel{margin:0}.stats{align-items:stretch;gap:.5rem}.stat{min-width:8rem;flex:1;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.4rem}.stat strong{display:block;color:var(--mint);font-size:1.2rem;font-variant-numeric:tabular-nums}.matches{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0;max-height:11rem;overflow:auto;padding:3px}.matches button{font-variant-numeric:tabular-nums}.bars{display:grid;gap:.3rem;margin:.6rem 0}.bar{display:grid;grid-template-columns:4.8em 1fr 2.5em;gap:.35rem;align-items:center}.bar span:last-child{text-align:right}.bar-track{height:.65rem;background:#0e192a;border-radius:4px}.bar-fill{height:100%;min-width:0;background:#7babc9;border-radius:4px}.bar[data-active=true] .bar-fill{background:var(--mint)}.hint{font-size:.92rem}.error{color:var(--gold)}#selection{font-variant-numeric:tabular-nums}.labelrow{display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}.gaps{margin-top:.6rem}.overlap{font-size:.9rem;color:var(--muted)}@media(max-width:650px){.split{grid-template-columns:1fr}.figure{overflow:auto}.figure svg{min-width:430px}}
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main>
+<header><a href="./index.html">Back to the applet index</a><div class="brand">First Principles Learning · FPLaboratory</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Twin Prime Gaps</h1><p>Slide through the integers and see how far apart consecutive primes land.</p></header>
+<section class="panel" aria-labelledby="window-title"><div class="labelrow"><h2 id="window-title">Explore the number line</h2><span id="window-readout"></span></div>
+<form id="window-form" class="controls">
+<label>Start at <input id="start" type="number" min="2" max="1000000" step="1" value="2"></label>
+<label>Integers visible <select id="width"><option value="30">30</option><option value="60" selected>60</option><option value="120">120</option><option value="240">240</option></select></label>
+<button type="submit">Go</button><button id="back" type="button">Previous window</button><button id="next" type="button">Next window</button>
+</form>
+<p id="window-error" class="error" role="status"></p>
+<label for="slide" class="hint">Slide through a 1,000-integer band near the chosen start</label><input id="slide" type="range" min="2" max="1001" step="1" value="2">
+<div class="presets"><button type="button" data-start="2">Start near 2</button><button type="button" data-start="1000">Near 1,000</button><button type="button" data-start="100000">Near 100,000</button></div>
+<div class="gaps" role="group" aria-label="Highlight a prime gap"><span>Highlight gap:</span><button type="button" data-gap="2" aria-pressed="true">2 · Twins</button><button type="button" data-gap="4" aria-pressed="false">4</button><button type="button" data-gap="6" aria-pressed="false">6</button></div>
+<figure class="figure"><svg id="line" viewBox="0 0 800 150" aria-label="Prime number line"></svg><figcaption class="hint">A dot marks a prime. An arc joins two consecutive primes with the selected gap. Click an arc or use the pair buttons below.</figcaption></figure>
+<div class="stats"><div class="stat">Primes visible<strong id="prime-count"></strong></div><div class="stat">Consecutive pairs<strong id="pair-count"></strong></div><div class="stat">Matching selected gap<strong id="match-count"></strong></div></div>
+</section>
+<div class="split"><section class="panel" aria-labelledby="inspect-title"><h2 id="inspect-title">Inspect a pair</h2><div id="matches" class="matches"></div><p id="selection" aria-live="polite"></p></section>
+<section class="panel" aria-labelledby="distribution-title"><h2 id="distribution-title">Gap distribution</h2><div id="bars" class="bars"></div><p class="hint">Counts only consecutive primes with both endpoints in this window. A pair crossing an edge is excluded.</p></section></div>
+<section class="panel" aria-labelledby="conjecture"><h2 id="conjecture">The twin prime conjecture</h2><p>Are there infinitely many prime pairs exactly 2 apart? No proof is known. Even finding every twin within this applet’s range, up to 1,000,000, doesn’t tell us what happens forever.</p><p>Try the first window: (3, 5) and (5, 7) both count, even though they share 5. A gap of 4 or 6 here also requires consecutive primes, not merely two primes that far apart.</p></section>
+</main><script>
+"use strict";
+const LIMIT=1000000;
+function primeList(max) {
+  const composite=new Uint8Array(max+1), primes=[];
+  for(let p=2;p*p<=max;p++) if(!composite[p]) for(let n=p*p;n<=max;n+=p) composite[n]=1;
+  for(let n=2;n<=max;n++) if(!composite[n]) primes.push(n);
+  return primes;
+}
+function lowerBound(values,target){let left=0,right=values.length;while(left<right){const m=(left+right)>>1;if(values[m]<target)left=m+1;else right=m;}return left;}
+function windowData(primes,start,end){
+  const visible=primes.slice(lowerBound(primes,start),lowerBound(primes,end+1));
+  const pairs=visible.slice(1).map((q,i)=>({p:visible[i],q,gap:q-visible[i]}));
+  return {visible,pairs};
+}
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-CA");
+const primes=primeList(LIMIT);
+let start=2, width=60, gap=2, chosen=null;
+const clampStart=n=>Math.max(2,Math.min(LIMIT-width+1,n));
+function setBand(){
+  const slide=$("slide"), last=LIMIT-width+1, bandStart=Math.min(last-999,Math.max(2,start-500));
+  slide.min=bandStart;slide.max=bandStart+999;
+}
+function selectPair(p){
+  chosen=p;
+  const q=p+gap;
+  let description=fmt(q)+" − "+fmt(p)+" = "+gap+". ";
+  if(gap===2) description+="These are twin primes.";
+  else description+="These are consecutive primes, but not twins.";
+  if(gap>2) description+=" The "+(gap-1)+" integers strictly between them are composite.";
+  else description+=" The integer between them is even.";
+  $("selection").textContent=description;
+  for(const node of document.querySelectorAll("[data-pair]")) node.setAttribute("aria-pressed",String(Number(node.dataset.pair)===p));
+}
+function go(n, band=true){
+  start=clampStart(n);chosen=null;
+  if(band)setBand();
+  $("start").value=start;$("slide").value=start;
+  $("slide").setAttribute("aria-valuetext",fmt(start));
+  render();
+}
+function render(){
+  const end=start+width-1, {visible,pairs}=windowData(primes,start,end);
+  const matches=pairs.filter(item=>item.gap===gap);
+  if(!matches.some(item=>item.p===chosen))chosen=null;
+  $("window-readout").textContent=fmt(start)+"–"+fmt(end);
+  $("back").disabled=start===2;$("next").disabled=end===LIMIT;
+  $("prime-count").textContent=fmt(visible.length);
+  $("pair-count").textContent=fmt(pairs.length);
+  $("match-count").textContent=fmt(matches.length);
+  const x=n=>52+(n-start)*696/(width-1), y=98;
+  const tickStep=width<=30?5:width<=60?10:width<=120?20:40;
+  let svg='<title>Primes from '+fmt(start)+' to '+fmt(end)+'</title><line class="axis" x1="52" x2="748" y1="'+y+'" y2="'+y+'"/>';
+  for(let n=Math.ceil(start/tickStep)*tickStep;n<=end;n+=tickStep){
+    const t=x(n);
+    svg+='<line class="tick" x1="'+t+'" x2="'+t+'" y1="94" y2="107"/><text class="number" x="'+t+'" y="126" text-anchor="middle">'+fmt(n)+'</text>';
+  }
+  for(const p of visible) svg+='<circle class="mark" cx="'+x(p)+'" cy="'+y+'" r="'+(width>120?2.8:4)+'"><title>'+fmt(p)+'</title></circle>';
+  for(const {p,q} of matches){
+    const a=x(p),b=x(q),h=Math.max(15,Math.min(68,13+(b-a)*.65)),path="M"+a+" "+y+" Q"+(a+b)/2+" "+(y-h)+" "+b+" "+y;
+    svg+='<g tabindex="0" role="button" class="pair" aria-label="Inspect '+fmt(p)+' and '+fmt(q)+'" aria-pressed="false" data-pair="'+p+'"><path class="hot" d="'+path+'"/><path class="arc" d="'+path+'"/><title>'+fmt(p)+' and '+fmt(q)+'</title></g>';
+  }
+  $("line").innerHTML=svg;
+  $("matches").innerHTML=matches.map(({p,q})=>'<button type="button" data-pair="'+p+'" aria-pressed="false">'+fmt(p)+' / '+fmt(q)+'</button>').join("");
+  $("selection").textContent=matches.length?"Choose an arc or a pair.":"No gap of "+gap+" with both endpoints in this window. Change the range or gap.";
+  if(chosen!==null)selectPair(chosen);
+  const bins=new Map([[1,0],[2,0],[4,0],[6,0],["Other",0]]);
+  for(const item of pairs){const key=bins.has(item.gap)?item.gap:"Other";bins.set(key,bins.get(key)+1);}
+  const maximum=Math.max(1,...bins.values());
+  $("bars").innerHTML=Array.from(bins,([key,count])=>'<div class="bar" data-active="'+(key===gap)+'"><span>'+key+'</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:'+count/maximum*100+'%"></div></div><span>'+count+'</span></div>').join("");
+}
+$("window-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=Number($("start").value);
+  if(!Number.isInteger(n)||n<2||n>LIMIT){$("window-error").textContent="Enter a whole number from 2 to 1,000,000.";return;}
+  $("window-error").textContent=n>LIMIT-width+1?"Shifted left so the full window stays within 1,000,000.":"";
+  go(n);
+});
+$("width").addEventListener("change",()=>{width=Number($("width").value);$("window-error").textContent="";go(start);});
+$("slide").addEventListener("input",()=>{$("window-error").textContent="";go(Number($("slide").value),false);});
+for(const [id,direction] of [["back",-1],["next",1]])$(""+id).addEventListener("click",()=>{$("window-error").textContent="";go(start+direction*(width-1));});
+for(const node of document.querySelectorAll("[data-start]")) node.addEventListener("click",()=>{$("window-error").textContent="";go(Number(node.dataset.start));});
+for(const node of document.querySelectorAll("[data-gap]")) node.addEventListener("click",()=>{
+  gap=Number(node.dataset.gap);chosen=null;
+  for(const control of document.querySelectorAll("[data-gap]"))control.setAttribute("aria-pressed",String(control===node));
+  render();
+});
+function pick(e){
+  const node=e.target.closest("[data-pair]");
+  if(node)selectPair(Number(node.dataset.pair));
+}
+$("line").addEventListener("click",pick);$("matches").addEventListener("click",pick);
+$("line").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e);}});
+go(2);
+</script></body></html>
