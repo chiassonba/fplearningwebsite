@@ -16,11 +16,12 @@ h2{font-size:1.2rem;margin:1.75rem 0 .6rem}ul{list-style:none;padding:0;display:
 .applets a:hover{border-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .title{display:block;font-size:1.12rem;font-weight:750;margin-bottom:.3rem}.detail{color:var(--muted)}footer{border-top:1px solid var(--line);padding-top:1rem;color:var(--muted)}
 </style>
-<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><style>.subject-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.1rem 0 .75rem}.subject-nav a{display:inline-block;padding:.35rem .65rem;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:.4rem;text-decoration:none;font-size:.9rem}.subject-nav a:hover{border-color:var(--accent)}main section[id]{scroll-margin-top:1rem}</style></head>
 <body>
 <main>
 <header><div class="label">First Principles Learning</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>FPLaboratory</h1><p>Change a value, make a prediction, and see what happens.</p></header>
-<section aria-labelledby="course"><h2 id="course">Algebra and data</h2>
+<nav class="subject-nav" aria-label="Lab subjects"><a href="#mathematics">Mathematics</a><a href="#physics">Physics</a><a href="#chemistry">Chemistry</a><a href="#conjectures">Conjectures</a></nav>
+<section id="mathematics" aria-labelledby="math-heading"><h2 id="math-heading">Mathematics</h2>
 <ul class="applets">
 <li><a href="./linear-systems.html"><span class="title">Linear Systems</span><span class="detail">Enter two equations. Then change the slopes and intercepts to see where the lines meet.</span></a></li>
 <li><a href="./quadratics.html"><span class="title">Quadratic Explorer</span><span class="detail">Connect standard, factored, and vertex forms. See what the discriminant tells you.</span></a></li>
@@ -28,12 +29,13 @@ h2{font-size:1.2rem;margin:1.75rem 0 .6rem}ul{list-style:none;padding:0;display:
 <li><a href="./absolute-value.html"><span class="title">Absolute Value</span><span class="detail">Transform the parent V, track its vertex, and see when the graph crosses the axes.</span></a></li>
 <li><a href="./function-explorer.html"><span class="title">Function Explorer</span><span class="detail">Graph a typed equation and investigate polynomial zeros, degree, turning points, and end behaviour.</span></a></li>
 <li><a href="./data-management.html"><span class="title">Data Management</span><span class="detail">Find the centre and outliers, then compare different graphs of the same data.</span></a></li>
-</ul></section>
-<section aria-labelledby="explore"><h2 id="explore">Mathematical explorations</h2>
-<ul class="applets">
 <li><a href="./complex-unit-circle.html"><span class="title">Complex Unit Circle</span><span class="detail">Follow rotations in the complex plane and set your own pace.</span></a></li>
 </ul></section>
-<section aria-labelledby="conjectures"><h2 id="conjectures">Number theory conjectures</h2>
+<section id="physics" aria-labelledby="physics-heading"><h2 id="physics-heading">Physics</h2>
+<ul class="applets"><li><a href="./ray-optics-bench.html"><span class="title">Ray Optics Bench</span><span class="detail">Move the object, trace the rays, and predict where an image forms.</span></a></li></ul></section>
+<section id="chemistry" aria-labelledby="chemistry-heading"><h2 id="chemistry-heading">Chemistry</h2>
+<ul class="applets"><li><a href="./equation-balancer.html"><span class="title">Equation Balancer</span><span class="detail">Change coefficients and watch the atom counts on both sides.</span></a></li><li><a href="./molecule-builder.html"><span class="title">Molecule Builder</span><span class="detail">Build Lewis structures and inspect Bohr electron shells.</span></a></li></ul></section>
+<section id="conjectures" aria-labelledby="conjectures-heading"><h2 id="conjectures-heading">Number Theory Conjectures</h2>
 <ul class="applets">
 <li><a href="./perfect-cuboid.html"><span class="title">Perfect Cuboid</span><span class="detail">Rotate an Euler brick and see why three integer face diagonals don’t guarantee an integer space diagonal.</span></a></li>
 <li><a href="./egyptian-fractions.html"><span class="title">Egyptian Fractions</span><span class="detail">Break 4/n into three unit fractions and explore the exact solutions on a grid.</span></a></li>

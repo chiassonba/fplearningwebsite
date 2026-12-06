@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory · Equation Balancer</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--ink:#f3f7ff;--muted:#bdcde1;--line:#344a65;--mint:#8be5cf;--blue:#a6c6ff;--amber:#ffd493;--warn:#ffaea3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1rem}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.06;letter-spacing:-.04em;margin:.22em 0}h2,h3{line-height:1.23;margin:.05em 0 .55em}h3{font-size:1.13rem}p{margin:.48rem 0}.muted,small{color:var(--muted)}a{color:var(--mint)}.brand{color:var(--mint);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;margin:.6rem 0 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.85rem,2vw,1.3rem);min-width:0;margin-top:1rem}.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem}.group{display:flex;gap:.52rem;flex-wrap:wrap;align-items:center}.field{display:grid;gap:.3rem;margin:.7rem 0}label{font-weight:680}input,select,button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:.42rem;padding:.42rem .58rem;font:inherit;min-width:0}button{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.48;cursor:default}button.primary{background:var(--mint);color:var(--bg);font-weight:720;border-color:transparent}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.field input,.field select{width:100%}.example select{flex:1;min-width:14rem}.warning{color:var(--warn)}.notice{border-left:3px solid var(--mint);padding:.5rem .65rem;background:#182d3c;overflow-wrap:anywhere}.notice.warn{border-color:var(--warn);background:#332536}.notice.neutral{border-color:var(--amber);background:#2d2937}.equation{font:1.43rem/1.5 "Cambria Math",Georgia,serif;color:var(--mint);overflow-wrap:anywhere;padding:.48rem .68rem;background:var(--bg);border-radius:.5rem;margin:.7rem 0}.helper{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.7rem}.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem}.side{padding:.63rem .7rem;background:var(--bg);border-radius:.48rem;min-width:0}.side ul{margin:0;padding:0;list-style:none}.side li{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,6.3rem);gap:.45rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--line)}.side li:last-child{border-bottom:0}.side label{font-size:1.11rem;overflow-wrap:anywhere}.side input{width:100%;text-align:right;font-variant-numeric:tabular-nums}.side input[aria-invalid=true]{border-color:var(--warn)}.actions{margin-top:.8rem}.tableWrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.34em .38em;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}.equal{color:var(--mint)}.diff{color:var(--amber)}td small{display:block}.counts{margin:.6rem 0}.guide{margin:.5rem 0 .25rem;padding-left:1.2rem}summary{cursor:pointer;color:var(--mint)}[hidden]{display:none!important}@media(max-width:800px){.work{grid-template-columns:1fr}}@media(max-width:405px){.example select{min-width:10rem}.side li{grid-template-columns:minmax(0,1fr) minmax(4rem,5rem)}}
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><div class="brand">First Principles Learning · Chemistry</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Equation Balancer</h1><p class="muted">Change coefficients, not formulas. Count the atoms on each side until every element balances.</p></header>
+<section class="panel" aria-labelledby="inputHead"><h2 id="inputHead">Choose an equation</h2><div class="group example"><label for="example">Classroom example</label><select id="example"></select></div>
+<form id="equationForm"><div class="field"><label for="equationInput">Or type an equation</label><input id="equationInput" type="text" maxlength="240" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="syntax"><small id="syntax">Use neutral formulas such as Ca(OH)2, separated with +, and one arrow: → or -&gt;. Capitalisation matters. Unicode subscripts and state labels like (aq) are accepted.</small></div><div class="group"><button type="submit" class="primary">Load equation</button></div><p id="parseError" class="warning" role="status" hidden></p></form>
+</section>
+<div class="work">
+<section class="panel" aria-labelledby="coeffHead"><h2 id="coeffHead">Adjust the coefficients</h2><p id="equation" class="equation"></p><div class="sides" id="coefficients"></div>
+<div class="group actions"><button type="button" class="primary" id="check">Check my balance</button><button type="button" id="hint">Give me a hint</button><button type="button" id="smallest">Show smallest balance</button><button type="button" id="reduce" disabled>Reduce common factor</button><button type="button" id="reset">Reset coefficients</button></div>
+<p id="feedback" class="notice" role="status">Try changing a coefficient, then check your balance.</p><p id="hintText" class="muted" hidden></p>
+</section>
+<section class="panel" aria-labelledby="countHead"><h2 id="countHead">Count the atoms</h2><p class="muted">Multiply each formula’s atom count by its coefficient, then add across that side.</p>
+<div id="counts" class="tableWrap"></div><p id="countStatus" class="muted counts"></p>
+<details><summary>Where do the counts come from?</summary><p>For example, 2 Ca(OH)₂ contains 2 Ca atoms, 4 O atoms and 4 H atoms. The subscript outside the parentheses multiplies both O and H before the outside coefficient multiplies the whole formula.</p></details>
+</section></div>
+<section class="panel" aria-labelledby="methodHead"><h2 id="methodHead">What “balanced” means</h2><ol class="guide"><li>Track each element separately. Atoms of that element must match on both sides.</li><li>Start with an element appearing in just one formula per side. If oxygen or hydrogen appears in several formulas, leave it until later.</li><li>Use the smallest whole-number coefficients. If all the coefficients share a common factor, divide them all by it.</li></ol>
+<details><summary>How the app computes a possible answer</summary><p>One equation per element requires the signed atom totals to add to zero. The app solves these linear equations with exact fractions, then scales a unique positive ratio to the smallest set of whole numbers. If more than one independent ratio is possible, it leaves the controls available without choosing a solution for you.</p><p>This tool checks conservation of atoms, not whether a reaction occurs. Charged ions, electrons, isotopes and hydrate notation are outside the supported formula syntax.</p></details>
+</section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const elementSet=new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' '));
+const digits='₀₁₂₃₄₅₆₇₈₉',pretty=s=>s.replace(/\d/g,d=>digits[d]);
+const MAX_COUNT=1000000n,MAX_TERMS=12,MAX_COEFF=30;
+const examples=[
+ ['Parentheses · calcium hydroxide','Ca(OH)2 + HCl → CaCl2 + H2O'],
+ ['Starter · magnesium oxide','Mg + O2 → MgO'],
+ ['Oxygen count · iron oxide','Fe + O2 → Fe2O3'],
+ ['Neutralisation · sodium sulfate','NaOH + H2SO4 → Na2SO4 + H2O'],
+ ['Carbonate exchange','Na2CO3 + CaCl2 → CaCO3 + NaCl'],
+ ['Parentheses · sulfate exchange','Al2(SO4)3 + Ca(OH)2 → Al(OH)3 + CaSO4']
+];
+const ord=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const abs=n=>n<0n?-n:n;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){const r=a%b;a=b;b=r;}return a}
+const lcm=(a,b)=>abs(a/gcd(a,b)*b);
+const reduceGcd=values=>values.reduce((g,n)=>gcd(g,n),0n);
+function parseCoefficient(value){
+ const s=String(value).trim();
+ if(!/^\d+$/.test(s)||s.length>MAX_COEFF||BigInt(s)<1n)return null;
+ return BigInt(s);
+}
+function parseSpecies(raw){
+ const s=raw.trim().replace(/[₀-₉]/g,d=>String(digits.indexOf(d)));
+ if(!s||s.length>80)throw Error('Enter a formula of up to 80 characters for every term.');
+ const m=/^(\d+)\s*/.exec(s);
+ const initial=m?parseCoefficient(m[1]):1n;
+ if(initial===null)throw Error('Coefficients must be positive whole numbers (up to 30 digits).');
+ const supplied=m?s.slice(m[0].length):s;
+ const state=/\((?:aq|s|l|g)\)$/.exec(supplied)?.[0]||'';
+ const formula=state?supplied.slice(0,-state.length):supplied;
+ if(!formula||/\s/.test(formula))throw Error('Write each formula without spaces: for example Ca(OH)2.');
+ let i=0;
+ const at=()=>formula[i];
+ function multiplier(){
+  const ms=/^\d+/.exec(formula.slice(i));
+  if(!ms)return 1n;
+  i+=ms[0].length;
+  if(ms[0].length>6||BigInt(ms[0])<1n)throw Error('Use positive subscripts up to 999,999.');
+  return BigInt(ms[0]);
+ }
+ function add(counts,element,n){
+  const v=(counts.get(element)||0n)+n;
+  if(v>MAX_COUNT)throw Error('A formula may contain at most 1,000,000 atoms of one element.');
+  counts.set(element,v);
+ }
+ function sequence(close,depth){
+  if(depth>8)throw Error('Use no more than eight nested groups.');
+  const counts=new Map();
+  while(i<formula.length&&at()!==close){
+   const c=at();
+   if(c==='('||c==='['){
+    i++;const expected=c==='('?')':']';const group=sequence(expected,depth+1);
+    if(at()!==expected)throw Error('Match every opening bracket or parenthesis with its closing symbol.');
+    i++;const m=multiplier();for(const [element,n] of group)add(counts,element,n*m);
+   }else if(/[A-Z]/.test(c)){
+    let element=c;i++;if(i<formula.length&&/[a-z]/.test(at()))element+=formula[i++];
+    if(!elementSet.has(element))throw Error('Unknown element symbol '+element+'. Check your capitalisation.');
+    add(counts,element,multiplier());
+   }else if(c===')'||c===']')throw Error('Match every opening bracket or parenthesis with its closing symbol.');
+   else throw Error('Unsupported character '+c+' in '+formula+'. Use neutral formulas and positive subscripts.');
+  }
+  if(!counts.size)throw Error('A chemical formula or parenthesised group cannot be empty.');
+  return counts;
+ }
+ const counts=sequence('',0);
+ return {formula:pretty(formula)+state,initial,counts};
+}
+function parseEquation(source){
+ if(typeof source!=='string'||source.length>240)throw Error('Keep the equation under 241 characters.');
+ const halves=source.split(/\s*(?:→|⟶|⇌|->|=>|=)\s*/);
+ if(halves.length!==2||!halves[0].trim()||!halves[1].trim())throw Error('Use one arrow between the reactants and products.');
+ const pieces=halves.map(h=>h.split('+'));
+ if(pieces[0].length+pieces[1].length>MAX_TERMS)throw Error('Use at most 12 terms altogether.');
+ const left=pieces[0].map(parseSpecies),right=pieces[1].map(parseSpecies);
+ const elementList=[...new Set([...left,...right].flatMap(s=>[...s.counts.keys()]))];
+ if(elementList.length>32)throw Error('Use at most 32 distinct elements.');
+ return {left,right,all:[...left,...right],elementList};
+}
+function totals(e,c){
+ return e.elementList.map(el=>{
+  const left=e.left.reduce((t,f,i)=>t+(f.counts.get(el)||0n)*c[i],0n);
+  const right=e.right.reduce((t,f,i)=>t+(f.counts.get(el)||0n)*c[e.left.length+i],0n);
+  return {el,left,right,diff:left-right};
+ });
+}
+const balanced=rows=>rows.every(r=>r.diff===0n);
+function ratio(n,d=1n){
+ if(d===0n)throw Error('Internal arithmetic division by zero.');
+ if(n===0n)return [0n,1n];
+ const g=gcd(n,d),sign=d<0n?-1n:1n;
+ return [sign*n/g,sign*d/g];
+}
+const rsub=([a,b],[c,d])=>ratio(a*d-b*c,b*d);
+const rmul=([a,b],[c,d])=>ratio(a*c,b*d);
+const rdiv=([a,b],[c,d])=>ratio(a*d,b*c);
+function autoBalance(e){
+ const missing=e.elementList.filter(el=>!e.left.some(f=>f.counts.has(el))||!e.right.some(f=>f.counts.has(el)));
+ if(missing.length)return {kind:'impossible',reason:missing.join(', ')+' '+(missing.length===1?'appears':'appear')+' on only one side.'};
+ const columns=e.all.length;
+ const a=e.elementList.map(el=>e.all.map((f,i)=>ratio((f.counts.get(el)||0n)*(i<e.left.length?1n:-1n))));
+ const pivot=[];
+ for(let col=0,row=0;col<columns&&row<a.length;col++){
+  const p=a.findIndex((r,i)=>i>=row&&r[col][0]!==0n);
+  if(p<0)continue;
+  [a[row],a[p]]=[a[p],a[row]];
+  const coef=a[row][col];a[row]=a[row].map(v=>rdiv(v,coef));
+  for(let i=0;i<a.length;i++){
+   if(i===row||a[i][col][0]===0n)continue;
+   const c=a[i][col];a[i]=a[i].map((v,j)=>rsub(v,rmul(c,a[row][j])));
+  }
+  pivot.push(col);row++;
+ }
+ const free=Array.from({length:columns},(_,i)=>i).filter(i=>!pivot.includes(i));
+ if(free.length===0)return {kind:'impossible',reason:'No nonzero coefficient vector conserves all the atoms in these formulas.'};
+ if(free.length>1)return {kind:'underdetermined',free:free.length};
+ const x=Array.from({length:columns},()=>[0n,1n]);
+ x[free[0]]=[1n,1n];
+ for(let i=0;i<pivot.length;i++){const [n,d]=a[i][free[0]];x[pivot[i]]=[-n,d];}
+ if(x.some(([n])=>n<=0n))return {kind:'impossible',reason:'Any atom-conserving ratio here would need a zero or negative coefficient.'};
+ const den=x.reduce((d,v)=>lcm(d,v[1]),1n),full=x.map(([n,d])=>n*(den/d)),g=reduceGcd(full),values=full.map(n=>n/g);
+ if(!balanced(totals(e,values)))throw Error('The calculated coefficients failed the exact atom-count check.');
+ return {kind:'unique',values};
+}
+const message=(id,text)=>{$(id).textContent=text;$(id).hidden=!text;};
+function feedback(text,tone=''){
+ const el=$('feedback');el.textContent=text;el.className='notice'+(tone?' '+tone:'');
+}
+let loaded=null, coeffInputs=[],current=null,rows=[],common=0n;
+function editor(){
+ let index=0;
+ const side=(label,parts)=>'<section class="side"><h3>'+label+'</h3><ul>'+parts.map(f=>{
+   const i=index++;
+   return '<li><label for="coeff-'+i+'">'+f.formula+'</label><input id="coeff-'+i+'" aria-label="Coefficient for '+f.formula+', '+label.toLowerCase()+'" inputmode="numeric" type="text" maxlength="30" value="'+f.initial+'"></li>';
+ }).join('')+'</ul></section>';
+ $('coefficients').innerHTML=side('Reactants',loaded.left)+side('Products',loaded.right);
+ coeffInputs=loaded.all.map((_,i)=>$('coeff-'+i));
+ for(const input of coeffInputs)input.addEventListener('input',()=>{
+   message('hintText','');feedback('Counts updated. Check your balance when you are ready.');update();
+ });
+}
+function equationMarkup(values){
+ const side=(parts,offset)=>parts.map((s,i)=>{
+  const c=values?values[i+offset]:null;
+  return (c===null?'? ':c===1n?'':ord(c)+' ')+s.formula;
+ }).join(' + ');
+ return side(loaded.left,0)+' → '+side(loaded.right,loaded.left.length);
+}
+function update(){
+ const input=coeffInputs.map(c=>parseCoefficient(c.value));
+ coeffInputs.forEach((c,i)=>c.setAttribute('aria-invalid',String(input[i]===null)));
+ current=input.every(n=>n!==null)?input:null;
+ $('equation').textContent=equationMarkup(current);
+ if(!current){rows=[];common=0n;$('reduce').disabled=true;$('counts').innerHTML='';$('countStatus').textContent='Use positive whole-number coefficients to see the counts.';return false;}
+ rows=totals(loaded,current);common=balanced(rows)?reduceGcd(current):0n;
+ $('reduce').disabled=common<=1n;
+ $('counts').innerHTML='<table aria-label="Atom totals by element"><thead><tr><th scope="col">Element</th><th scope="col">Reactants</th><th scope="col">Products</th><th scope="col">Check</th></tr></thead><tbody>'+rows.map(({el,left,right,diff})=>
+  '<tr><th scope="row">'+el+'</th><td>'+ord(left)+'</td><td>'+ord(right)+'</td><td class="'+(diff===0n?'equal':'diff')+'">'+(diff===0n?'Equal':ord(abs(diff))+' more on '+(diff>0n?'left':'right'))+'</td></tr>').join('')+'</tbody></table>';
+ const equal=rows.filter(r=>r.diff===0n).length;
+ $('countStatus').textContent=equal+' of '+rows.length+' '+(rows.length===1?'element matches.':'elements match.');
+ return true;
+}
+function load(){
+ let e;
+ try{e=parseEquation($('equationInput').value);}
+ catch(error){message('parseError',error.message+' The previous equation remains available.');return false;}
+ loaded=e;message('parseError','');message('hintText','');editor();update();
+ feedback('Try changing a coefficient, then check your balance.');
+ return true;
+}
+function setValues(values){
+ values.forEach((v,i)=>{coeffInputs[i].value=String(v);});
+ update();
+}
+function check(){
+ message('hintText','');
+ if(!update()){feedback('Enter a positive whole-number coefficient in every box.','warn');return;}
+ if(!balanced(rows)){
+  feedback('Not balanced yet. Check '+rows.filter(r=>r.diff!==0n).map(r=>r.el).join(', ')+'.','neutral');return;
+ }
+ if(common>1n){feedback('Balanced, but all coefficients share a factor of '+ord(common)+'. Divide them all by '+ord(common)+' to simplify this ratio.','neutral');return;}
+ feedback('Balanced. Every element matches, and the coefficients have no common factor.');
+}
+function hint(){
+ if(!update()){message('hintText','Enter positive whole-number coefficients first.');return;}
+ if(balanced(rows)){message('hintText',common>1n?'All atom totals match. Look for a common factor in your coefficients.':'The counts already match and your coefficients have no common factor.');return;}
+ const candidates=rows.filter(r=>r.diff!==0n);
+ const sideL=el=>loaded.left.filter(f=>f.counts.has(el)).length;
+ const sideR=el=>loaded.right.filter(f=>f.counts.has(el)).length;
+ const ordered=[...candidates].sort((a,b)=>(a.el==='H'||a.el==='O'?1:0)-(b.el==='H'||b.el==='O'?1:0));
+ const focus=ordered.find(r=>sideL(r.el)===1&&sideR(r.el)===1)||ordered[0];
+ if(!sideL(focus.el)||!sideR(focus.el)){message('hintText','Look at '+focus.el+'. It appears on only one side, so coefficients cannot balance it. Check the formulas.');return;}
+ if(sideL(focus.el)===1&&sideR(focus.el)===1){
+   const l=loaded.left.find(f=>f.counts.has(focus.el)),r=loaded.right.find(f=>f.counts.has(focus.el));
+   const a=l.counts.get(focus.el),b=r.counts.get(focus.el),c=lcm(a,b);
+   message('hintText','Start with '+focus.el+'. '+l.formula+' has '+ord(a)+' per formula and '+r.formula+' has '+ord(b)+'. The least common multiple is '+ord(c)+'. Try making both totals that value, or a multiple of it.');return;
+ }
+ message('hintText','Compare '+focus.el+' on both sides. Change a coefficient on the side with fewer '+focus.el+' atoms, then recheck the other elements.');
+}
+function solve(){
+ message('hintText','');
+ try{
+  const answer=autoBalance(loaded);
+  if(answer.kind==='impossible'){feedback('Cannot balance these exact formulas with positive whole-number coefficients. '+answer.reason,'warn');return;}
+  if(answer.kind==='underdetermined'){feedback('No single automatic ratio: there are '+answer.free+' free variables. There may be more than one positive balance, or none. Try the manual controls or add information to specify the reaction.','neutral');return;}
+  if(answer.values.some(c=>String(c).length>MAX_COEFF)){feedback('The unique positive balance exceeds the 30-digit control limit. No coefficients were changed.','neutral');return;}
+  setValues(answer.values);feedback('Smallest balance shown. Compare the matching atom totals for each element.');
+ }catch(error){feedback('The automatic solver could not verify a result. Manual controls are still available.','warn');}
+}
+const optionText=examples.map(([label],i)=>'<option value="'+i+'">'+label+'</option>').join('');
+$('example').innerHTML=optionText+'<option value="custom">Custom equation</option>';
+function example(i){$('equationInput').value=examples[i][1];load();}
+$('example').addEventListener('change',()=>{const v=$('example').value;if(v!=='custom')example(Number(v));});
+$('equationForm').addEventListener('submit',e=>{e.preventDefault();if(load())$('example').value='custom';});
+$('check').addEventListener('click',check);
+$('hint').addEventListener('click',hint);
+$('smallest').addEventListener('click',solve);
+$('reduce').addEventListener('click',()=>{if(update()&&common>1n){setValues(current.map(n=>n/common));check();}});
+$('reset').addEventListener('click',()=>{message('hintText','');setValues(loaded.all.map(()=>1n));feedback('Every coefficient is back to 1.');});
+example(0);
+</script></body></html>
