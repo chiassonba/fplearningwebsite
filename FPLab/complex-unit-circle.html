@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex Unit Circle | FPL Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1119;--pane:#111d2a;--ink:#edf5fa;--mute:#adbecd;--line:#2b4055;--accent:#c5ff95;--real:#7fd6ff;--imag:#ffab94}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#1b3042,var(--bg) 58%);color:var(--ink);font:16px/1.5 system-ui,sans-serif} main{max-width:1240px;margin:auto;padding:clamp(14px,4vw,48px)} h1,h2,p{margin:0} h1{font:700 clamp(38px,7vw,70px)/1.02 Georgia,serif;letter-spacing:-.04em} h2{font-size:1.12rem} header p{margin-top:12px;max-width:680px;color:var(--mute)}.kicker{color:var(--accent);text-transform:uppercase;font-size:.8rem;letter-spacing:.18em;margin-bottom:8px}.layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(310px,1fr);gap:16px;margin-top:24px}.card{background:var(--pane);border:1px solid var(--line);border-radius:15px;padding:clamp(11px,2vw,19px)}.fig{padding:10px}.toolbar,.btnrow,.form,.readout{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.toolbar{justify-content:space-between;margin:3px 4px 8px}.toolbar h2{margin-right:auto}.modes{display:flex;gap:5px;flex-wrap:wrap}.modes button{font-size:.93rem;padding:6px 9px}.modes button[aria-pressed=true],button.primary{background:var(--accent);color:#152313;font-weight:750;border-color:var(--accent)}button,input,select{background:#192a3c;border:1px solid #425a71;color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit}button{cursor:pointer}button:hover:not(:disabled){filter:brightness(1.16)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,svg:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[type=range]{width:100%;padding:0;background:none;accent-color:var(--accent);cursor:pointer} input[type=text],input[type=number]{min-width:0;max-width:9rem;flex:1}input[type=checkbox]{accent-color:var(--accent)}.pace-number{width:6rem;flex:none!important}.pace-label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.field{margin-top:15px}.field label{font-weight:650}.field p,.note,.figure-note{color:var(--mute);font-size:.9rem}.field p{margin-top:4px}.figure-note{margin:7px 4px 0}.formula{font:700 clamp(26px,4vw,39px)/1.24 Georgia,serif;padding:6px 0 9px}.formula sup{font-size:.66em}.value{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.real{color:var(--real)}.imag{color:var(--imag)}.accent{color:var(--accent)}.rule{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.small{font-size:.85rem}.status{min-height:1.55em;color:var(--imag);font-size:.9rem;margin-top:4px}.readout{gap:7px 17px}.screen{position:relative;background:#0a131e;border:1px solid #2b4055;border-radius:10px;overflow:hidden}.screen svg{width:100%;display:block;max-height:68vh;aspect-ratio:1;touch-action:none}.mode-angle .screen svg{cursor:crosshair}.check{font-size:.9rem;font-weight:400!important;display:flex;gap:5px;align-items:center}#customlabel{margin-top:6px}.details{margin-top:10px;color:var(--mute);font-size:.9rem}.details summary{cursor:pointer}.details p{margin-top:6px}[hidden]{display:none!important}.axes text{font:650 15px system-ui;fill:#b9cadb}.axes .axis-name{font:700 16px system-ui;fill:#e4eef6}.tick{stroke:#3b556e}.graphlabel{font:750 15px system-ui;paint-order:stroke;stroke:#0a131e;stroke-width:4px;stroke-linejoin:round}.dot{fill:#7fd6ff;opacity:.7}.angle-line{fill:none;stroke:var(--accent);stroke-width:2.1;stroke-dasharray:5 4}.nudge{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nudge button{min-width:2.35em}.key,.tool{line-height:1.3}@media(max-width:825px){.layout{grid-template-columns:1fr}.screen svg{max-height:min(62vh,560px)}}
+</style>
+<style>.fpl-lab-return{display:inline-block;margin:0 0 .75rem;color:#8be5cf;font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em}.fpl-lab-return:focus-visible{outline:2px solid #8be5cf;outline-offset:4px}</style></head>
+<body>
+<main id="app" class="mode-orbit"><a class="fpl-lab-return" href="./index.html">FPLaboratory index</a>
+<header><div class="kicker">First Principles Learning Lab</div><h1>Complex Unit Circle</h1><p>Turn a point around the origin. Then keep repeating the same turn to see which angles you visit and whether the orbit ever returns exactly to 1.</p><p><a href="#integralLab" style="color:#ffe183">Jump to the integral experiment</a></p></header>
+<div class="layout">
+<section class="card fig" aria-label="Complex plane">
+<div class="toolbar"><h2>Complex plane</h2><div class="modes" aria-label="Choose mode"><button type="button" id="orbitMode" aria-pressed="true">Repeated rotation</button><button type="button" id="angleMode" aria-pressed="false">Single angle</button></div></div>
+<div class="screen">
+<svg id="plot" viewBox="0 0 480 480" tabindex="0" aria-label="Complex plane unit circle. In Single angle mode, drag the point or use the arrow keys.">
+<defs><radialGradient id="disc"><stop stop-color="#14263a"/><stop offset="1" stop-color="#101d2d"/></radialGradient><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.8"/></filter></defs>
+<circle cx="240" cy="240" r="180" fill="url(#disc)" stroke="#5b7793" stroke-width="1.6"/>
+<g class="axes" aria-hidden="true">
+<path d="M26 240H454 M240 26V454" stroke="#6b879e" stroke-width="1.4"/>
+<path d="M446 235L454 240L446 245 M235 34L240 26L245 34" fill="none" stroke="#a4bbcf" stroke-width="1.5"/>
+<path class="tick" d="M60 234v12 M150 236v8 M330 236v8 M420 234v12 M234 60h12 M236 150h8 M236 330h8 M234 420h12"/>
+<text class="axis-name" x="392" y="223">Real</text><text class="axis-name" x="256" y="38">Imaginary</text>
+<text x="420" y="261" text-anchor="middle">1</text><text x="60" y="261" text-anchor="middle">−1</text>
+<text x="254" y="64">i</text><text x="254" y="425">−i</text>
+</g>
+<g id="orbitG"></g><g id="currentG"></g>
+</svg>
+</div>
+<p class="figure-note" id="figNote">Blue dots mark visited points. The green point is the current step. Both projections are shown on their axes.</p>
+</section>
+<section class="card" aria-label="Controls and formula">
+<div id="orbitControls">
+<h2>Repeat the same rotation</h2>
+<p class="formula" aria-label="e to the power two pi i m alpha">e<sup>2πimα</sup></p>
+<div class="field"><label for="alpha">α, turns per step</label>
+<div class="form"><select id="alpha">
+<option value="1/7">1/7 · rational</option><option value="2/5">2/5 · rational</option><option value="1/4">1/4 · rational</option><option value="-1/7">−1/7 · clockwise</option>
+<option value="sqrt2">√2 − 1 · irrational</option><option value="gold"> (√5 − 1)/2 · irrational</option><option value="custom">Enter a fraction or decimal</option>
+</select></div>
+<form class="form" id="customlabel" hidden><label for="alphaInput" class="small">Custom α</label><input id="alphaInput" type="text" value="3/8" placeholder="e.g. 3/8 or −0.25"><button>Set α</button></form>
+<p id="alphaRead" class="value"></p><p class="status" id="error" role="status"></p></div>
+<div class="field"><label for="stepRange">m, number of steps</label>
+<div class="nudge"><button id="back" aria-label="Previous step">−1</button><input id="step" aria-label="Step number" type="number" min="0" max="100000" step="1" value="0"><button id="forward" aria-label="Next step">+1</button><button class="primary" id="play" aria-pressed="false">Play</button><button id="reset">Reset</button></div>
+<input id="stepRange" type="range" min="0" max="200" value="0" step="1" list="stepMarks"><datalist id="stepMarks"><option value="0"><option value="50"><option value="100"><option value="150"><option value="200"></datalist>
+<div class="btnrow"><label class="small" for="orbitPaceUnit">Pace unit</label><select id="orbitPaceUnit" class="small"><option value="step" selected>Seconds per step</option><option value="turn">Seconds per full rotation</option></select><label class="pace-label small" for="orbitSeconds">Seconds <input class="pace-number" id="orbitSeconds" type="number" inputmode="decimal" min="0.05" max="600" step="any" value="2" aria-describedby="orbitPaceNote"></label><label class="check"><input id="trail" type="checkbox" checked> Show orbit</label></div>
+<p id="orbitPaceNote" class="note">A step moves by α turns.</p>
+</div>
+<div class="rule">
+<p class="value" id="turnsRead"></p><p class="note" id="turnBreakdown"></p><p class="value" id="phase"></p><p id="period" class="note"></p><p class="note" id="pointCount"></p>
+</div>
+</div>
+<div id="angleControls" hidden>
+<h2>Choose a signed angle</h2><p class="formula" aria-label="e to the power i theta">e<sup>iθ</sup></p>
+<div class="field"><label for="theta">θ in turns</label><input id="theta" type="range" min="-2" max="2" step=".001" value=".125"><div class="btnrow"><button data-angle="-.25">−π/2</button><button data-angle="0">0</button><button data-angle=".25">π/2</button><button data-angle=".5">π</button><button data-angle="1">2π</button></div></div>
+<div class="rule"><p id="thetaRead" class="value"></p><p class="note">Positive angles go counterclockwise; negative angles go clockwise. Drag on the circle or move the slider. A whole turn changes the angle but not the point.</p></div>
+</div>
+<div class="rule"><p class="formula" id="euler" aria-label="e to the power i theta equals cosine theta plus i sine theta">cos θ + i sin θ</p><div class="readout" aria-live="off"><span id="re" class="real value"></span><span id="im" class="imag value"></span><span id="mod" class="value">|z| = 1</span></div></div>
+<details class="details"><summary>Why the difference between rational and irrational?</summary><p>Two steps land at the same point only if their step difference times α is an integer. For α = a/b in lowest terms, the smallest positive step difference that works is b. For irrational α none works. Its infinite orbit is dense on the circle; the finite dots you see illustrate, but do not prove, this.</p></details>
+</section>
+</div>
+<section class="integralLab" id="integralLab" aria-labelledby="integralTitle">
+<style>
+.integralLab{margin:24px auto 18px;padding:clamp(16px,3vw,28px);border:1px solid #3a4b61;border-radius:18px;background:#111b2c;color:#edf4ff;scroll-margin-top:12px}.integralLab h2{margin:0 0 8px;font-size:clamp(25px,4vw,40px)}.integralLab p{margin:6px 0 13px;max-width:80ch;color:#b8c9dd}.intEq{font:500 clamp(25px,5vw,46px)/1.45 Georgia,serif;color:#fff0a3;padding:4px 0 9px}.intControls{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}.intControls label{display:flex;align-items:center;gap:8px}.intControls input[type=number]{width:5.2rem}.intControls input[type=range]{width:min(165px,28vw);accent-color:#ffdf74}.intControls input[type=number],.intControls select,.intControls button{background:#1c2d44;border:1px solid #597391;border-radius:8px;color:#eef4ff;font:inherit;padding:5px 9px}.intControls button{cursor:pointer}.intPlots{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intPlots figure{margin:0;border:1px solid #324661;border-radius:12px;padding:9px;background:#0b1424}.intPlots figcaption{font-weight:700;padding-left:6px}.intPlots svg{display:block;width:100%;max-height:340px}.intReadout{display:flex;gap:9px 24px;flex-wrap:wrap;margin-top:12px;font-size:1.08rem;font-variant-numeric:tabular-nums}.intReadout strong{color:#ffeb9b}
+@media(max-width:620px){.intPlots{grid-template-columns:1fr}.intControls{gap:8px 12px}}@media(prefers-reduced-motion:reduce){.integralLab{scroll-behavior:auto}}
+</style>
+<h2 id="integralTitle">Integrate the rotating vector</h2>
+<p>Keep <var>m</var> fixed and let α run from 0 to <var>b</var>. Each arrow on the left contributes a small vector weighted by Δα. The right plot adds those vectors tip to tail. Its bright arrow is the net integral, not the last unit vector.</p>
+<div class="intEq" aria-label="Integral from zero to b of e to the 2 pi i m alpha, d alpha">∫<sub>0</sub><sup id="intUpper">1</sup> e<sup>2π i <i>m</i> α</sup> dα</div>
+<div class="intControls"><label>Fixed <var>m</var><input id="intM" type="number" value="1" min="-100" max="100" step="1"></label><button id="intSync" type="button">Use rotation m</button><label>Upper bound <var>b</var><input id="intB" type="range" min="0" max="1000" value="1000"><output id="intBValue" for="intB">1</output></label><label class="pace-label">Seconds per full rotation <input class="pace-number" id="intSpeed" type="number" inputmode="decimal" min="0.05" max="600" step="any" list="intSpeedPresets" value="12"></label><datalist id="intSpeedPresets"><option value="4"></option><option value="12"></option><option value="24"></option></datalist><button id="intPlay" type="button">Sweep 0 to 1</button><button id="intBack" type="button" aria-label="Decrease b by 0.01">−0.01</button><button id="intForward" type="button" aria-label="Increase b by 0.01">+0.01</button><button id="intReset" type="button">Reset b</button></div>
+<div class="intPlots">
+<figure><figcaption>Directions on the unit circle</figcaption><svg id="intDirection" viewBox="0 0 320 285" role="img" aria-label="Sampled directions of the rotating unit vector"></svg></figure>
+<figure><figcaption>Weighted running sum</figcaption><svg id="intSum" viewBox="0 0 320 285" role="img" aria-label="Running sum and final integral on the complex plane"></svg></figure>
+</div>
+<div class="intReadout"><span>Exact integral: <strong id="intResult">0</strong></span><span>Midpoint sum: <strong id="intEstimate">0</strong></span><span id="intN"></span></div>
+<p id="intReason"></p>
+</section>
+</main>
+<script>
+'use strict';
+const TAU=2*Math.PI,MAX_M=100000,MAX_DOTS=1800,C=240,R=180;
+const $=id=>document.getElementById(id);
+const irr={sqrt2:{kind:'irr',x:Math.SQRT2-1,label:'√2 − 1'},gold:{kind:'irr',x:(Math.sqrt(5)-1)/2,label:'(√5 − 1)/2'}};
+const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+function gcd(a,b){a=a<0n?-a:a;while(b){const t=a%b;a=b;b=t;}return a;}
+function rational(a,b){if(!b)throw Error('The denominator cannot be zero.');if(b<0n){a=-a;b=-b;}const g=gcd(a,b);a/=g;b/=g;return {kind:'rat',a,b,label:b===1n?String(a):a+'/'+b};}
+function parseAlpha(input){
+ const s=String(input).trim().replace(/−/g,'-').replace(/\s/g,'');
+ if(s.length>40)throw Error('Use at most 40 characters.');
+ let f=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+ if(f)return rational(BigInt(f[1]),BigInt(f[2]));
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s))throw Error('Enter a finite decimal or an integer fraction, like 2/5.');
+ const neg=s[0]==='-', [i,d='']=s.replace(/^[+-]/,'').split('.');
+ return rational(BigInt((i||'0')+d)*(neg?-1n:1n),10n**BigInt(d.length));
+}
+function fractional(t){return (t%1+1)%1;}
+function orbitTurns(cfg,m){
+ if(cfg.kind==='irr')return fractional(cfg.x*m);
+ let a=(cfg.a*BigInt(m))%cfg.b;if(a<0n)a+=cfg.b;return Number(a)/Number(cfg.b);
+}
+function trig(t){const a=TAU*fractional(t),snap=v=>Math.abs(v)<1e-12?0:Math.abs(1-Math.abs(v))<1e-12?Math.sign(v):v;return {re:snap(Math.cos(a)),im:snap(Math.sin(a))};}
+function turnParts(cfg,m){
+ if(cfg.kind==='irr'){
+  const total=cfg.x*m,whole=Math.trunc(total);
+  return {total:fmt(total,7),whole:String(whole),rem:total-whole};
+ }
+ const a=cfg.a*BigInt(m), whole=a/cfg.b, r=a%cfg.b;
+ const total=cfg.b===1n?bf(a):r===0n?bf(whole):fmt(Number(a)/Number(cfg.b),7);
+ return {total,whole:bf(whole),rem:Number(r)/Number(cfg.b)};
+}
+function alphaValue(cfg){return cfg.kind==='irr'?cfg.x:Number(cfg.a)/Number(cfg.b);}
+function periodOf(cfg){return cfg.kind==='rat'?cfg.b:null;}
+const paceValue=(input,fallback)=>{const n=input.valueAsNumber;return Number.isFinite(n)&&n>=.05&&n<=600?n:fallback;};
+let orbitPace={step:2,turn:12};
+function orbitStepDuration(seconds,unit,alpha){
+ const turns=Math.abs(alpha);
+ return 1000*seconds*(unit==='turn'&&turns>0?turns:1);
+}
+function updatePaceNote(){
+ const unit=$('orbitPaceUnit').value, seconds=paceValue($('orbitSeconds'),orbitPace[unit]);
+ const alpha=alphaValue(cfg);
+ $('orbitPaceNote').textContent=unit==='step'?'Each step moves by α turns and takes '+fmt(seconds,4)+' s.':
+   alpha===0?'α = 0, so there is no rotation. Steps still advance every '+fmt(seconds,4)+' s.':
+   'A full rotation takes '+fmt(seconds,4)+' s. Each α step takes '+Number((orbitStepDuration(seconds,unit,alpha)/1000).toPrecision(4))+' s.';
+}
+function fmt(x,d=5){return new Intl.NumberFormat('en-CA',{maximumFractionDigits:d}).format(x);}
+function bf(x){return x.toLocaleString('en-CA');}
+function xy(t){const v=trig(t);return [C+R*v.re,C-R*v.im];}
+let cfg=parseAlpha('1/7'),m=0,theta=.125,mode='orbit',timer=null,drag=null,trailCache='',animationStart=null;
+function orbitSpec(){
+ const period=periodOf(cfg);const first=period!==null&&period<=BigInt(m+1)?Number(period):m+1;
+ const count=Math.min(first,MAX_DOTS),sampled=first>count, stride=sampled?(first-1)/(count-1):1;
+ return {first,count,stride,sampled};
+}
+function renderTrail(){
+ if(mode!=='orbit'||!$('trail').checked){$('orbitG').innerHTML='';trailCache='';return;}
+ const info=orbitSpec(),key=cfg.label+':'+info.first;
+ if(key===trailCache)return;trailCache=key;
+ let s='';
+ for(let j=0;j<info.count;j++){
+  const k=Math.round(j*info.stride), [x,y]=xy(orbitTurns(cfg,k));
+  s+='<circle class="dot" cx="'+x.toFixed(3)+'" cy="'+y.toFixed(3)+'" r="'+(info.count>150?2.3:4)+'"/>';
+ }
+ $('orbitG').innerHTML=s;
+}
+function arc(turns){
+ if(Math.abs(turns)<1e-10)return '';
+ const r=52,sign=Math.sign(turns),q=Math.min(1,Math.abs(turns)),points=[];
+ for(let i=0;i<=Math.max(2,Math.ceil(q*56));i++){
+  const t=TAU*sign*q*i/Math.max(2,Math.ceil(q*56));
+  points.push((C+r*Math.cos(t)).toFixed(2)+','+(C-r*Math.sin(t)).toFixed(2));
+ }
+ return '<polyline class="angle-line" points="'+points.join(' ')+'"/>';
+}
+function renderCurrent(override){
+ const phase=override??(mode==='orbit'?orbitTurns(cfg,m):theta);
+ const {re,im}=trig(phase), x=C+R*re,y=C-R*im;
+ $('currentG').innerHTML=arc(phase)+'<path d="M'+x+' '+C+'V'+y+'H'+C+'" stroke="#627b94" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>'+
+ '<path d="M'+C+' '+C+'H'+x+'" stroke="#7fd6ff" stroke-width="3" fill="none"/>'+
+ '<path d="M'+C+' '+C+'V'+y+'" stroke="#ffab94" stroke-width="3" fill="none"/>'+
+ '<path d="M'+C+' '+C+'L'+x+' '+y+'" stroke="#c5ff95" stroke-width="2.6"/>'+
+ '<circle cx="'+x+'" cy="'+y+'" r="8" fill="#c5ff95" opacity=".42" filter="url(#glow)"/><circle cx="'+x+'" cy="'+y+'" r="6.5" fill="#c5ff95" stroke="#172917" stroke-width="1.3"/>';
+ $('re').textContent='Re(z) = '+fmt(re);$('im').textContent='Im(z) = '+fmt(im);
+ if(mode==='angle')$('thetaRead').textContent='θ = '+fmt(theta,3)+' turns = '+fmt(theta*2,3)+'π rad = '+fmt(theta*360,2)+'°';
+}
+function paint(){
+ const orbit=mode==='orbit';
+ $('app').className='mode-'+mode;
+ $('orbitControls').hidden=!orbit;$('angleControls').hidden=orbit;
+ $('orbitMode').setAttribute('aria-pressed',String(orbit));$('angleMode').setAttribute('aria-pressed',String(!orbit));
+ $('figNote').textContent=orbit?'Blue dots mark visited points. The green point is the current step. Both projections are shown on their axes.':'Drag on the circle or use the signed angle slider. Blue and coral show the real and imaginary components.';
+ renderTrail();renderCurrent();
+ if(!orbit)return;
+ const period=periodOf(cfg),spec=orbitSpec();
+ $('alphaRead').textContent='α = '+cfg.label+(cfg.kind==='irr'?' ≈ '+fmt(cfg.x,8):'');
+ $('step').value=m;$('stepRange').max=Math.max(200,Math.ceil(m/200)*200);$('stepRange').value=m;
+ $('back').disabled=m===0;$('forward').disabled=m>=MAX_M;
+ const turns=turnParts(cfg,m);
+ $('turnsRead').textContent='Total rotation: mα = '+turns.total+' turns';
+ $('turnBreakdown').textContent='Completed turns: '+turns.whole+' · leftover: '+fmt(turns.rem,7)+' turn ('+fmt(turns.rem*360,2)+'°). Negative is clockwise.';
+ $('phase').textContent='Position around the circle: '+fmt(orbitTurns(cfg,m),8)+' turns from 1';
+ $('period').textContent=period===null?'Irrational α: no exact repeats. In the limit, the orbit is dense.':'Exact period: '+bf(period)+' '+(period===1n?'step.':'steps.')+(m>0&&BigInt(m)%period===0n?' Back at 1.':'');
+ $('pointCount').textContent=!$('trail').checked?'Orbit dots hidden.':spec.sampled?bf(spec.count)+' sampled from '+bf(spec.first)+' visited positions.':bf(spec.count)+' distinct '+(spec.count===1?'position':'positions')+' shown.';
+}
+function setM(k){m=clamp(Math.round(k),0,MAX_M);if(m>=MAX_M)stop();paint();}
+function setTheta(t){theta=clamp(t,-2,2);$('theta').value=theta;renderCurrent();}
+function stop(){if(timer!==null){cancelAnimationFrame(timer);if(mode==='orbit')renderCurrent();}timer=null;animationStart=null;$('play').textContent='Play';$('play').setAttribute('aria-pressed','false');}
+function animate(ts){
+ if(animationStart===null)animationStart=ts;
+ const unit=$('orbitPaceUnit').value, alpha=alphaValue(cfg);
+ const duration=orbitStepDuration(orbitPace[unit],unit,alpha),progress=(ts-animationStart)/duration;
+ if(progress>=1){
+  const jumps=Math.min(MAX_M-m,Math.max(1,Math.floor(progress)));
+  animationStart+=jumps*duration;
+  setM(m+jumps);
+ }else if(unit==='turn'||Math.abs(alpha)<=8)renderCurrent(fractional(orbitTurns(cfg,m)+alpha*progress));
+ if(timer!==null)timer=requestAnimationFrame(animate);
+}
+function play(){if(timer!==null){stop();return;}if(m===MAX_M)setM(0);$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true');animationStart=null;timer=requestAnimationFrame(animate);}
+function setMode(v){stop();mode=v;paint();}
+let orbitUnit='step';
+function resetOrbitPace(){animationStart=null;if(mode==='orbit')renderCurrent();updatePaceNote();}
+$('orbitPaceUnit').onchange=()=>{
+ orbitPace[orbitUnit]=paceValue($('orbitSeconds'),orbitPace[orbitUnit]);
+ orbitUnit=$('orbitPaceUnit').value;
+ $('orbitSeconds').value=orbitPace[orbitUnit];resetOrbitPace();
+};
+$('orbitSeconds').onchange=()=>{
+ orbitPace[orbitUnit]=paceValue($('orbitSeconds'),orbitPace[orbitUnit]);
+ $('orbitSeconds').value=orbitPace[orbitUnit];resetOrbitPace();
+};
+$('orbitMode').onclick=()=>setMode('orbit');$('angleMode').onclick=()=>setMode('angle');
+$('alpha').onchange=()=>{
+ const v=$('alpha').value;$('customlabel').hidden=v!=='custom';$('error').textContent='';
+ if(v==='custom'){$('alphaInput').focus();return;}
+ stop();cfg=irr[v]||parseAlpha(v);trailCache='';setM(0);updatePaceNote();
+};
+$('customlabel').onsubmit=e=>{
+ e.preventDefault();try{const v=parseAlpha($('alphaInput').value);stop();cfg=v;trailCache='';$('error').textContent='';setM(0);updatePaceNote();}
+ catch(err){$('error').textContent=err.message;}
+};
+$('back').onclick=()=>{stop();setM(m-1);};$('forward').onclick=()=>{stop();setM(m+1);};$('reset').onclick=()=>{stop();setM(0);};$('play').onclick=play;
+$('step').onchange=()=>{stop();const v=$('step').valueAsNumber;setM(Number.isFinite(v)?v:m);};
+$('stepRange').oninput=()=>{stop();setM(Number($('stepRange').value));};
+$('trail').onchange=paint;
+$('theta').oninput=()=>setTheta(Number($('theta').value));
+document.querySelectorAll('[data-angle]').forEach(el=>{el.onclick=()=>setTheta(Number(el.dataset.angle));});
+const plot=$('plot');
+function pointerAngle(e){
+ const transform=plot.getScreenCTM();if(!transform)return;
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(transform.inverse()), x=p.x-C,y=C-p.y;
+ if(Math.hypot(x,y)<8)return;
+ const q=Math.atan2(y,x)/TAU;let t=q+Math.round(theta-q);
+ if(t>2)t-=1;if(t< -2)t+=1;setTheta(t);
+}
+plot.onpointerdown=e=>{if(mode!=='angle'||e.button!==0)return;plot.setPointerCapture(e.pointerId);drag=e.pointerId;pointerAngle(e);};
+plot.onpointermove=e=>{if(drag===e.pointerId)pointerAngle(e);};
+plot.onpointerup=plot.onpointercancel=()=>{drag=null;};
+plot.onkeydown=e=>{
+ if(mode!=='angle'||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();setTheta(theta+(e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:1)*(e.shiftKey?.05:.005));
+};
+paint();updatePaceNote();
+</script>
+<script>
+(()=>{
+const q=id=>document.getElementById(id), mx=q('intM'), bx=q('intB'), tau=2*Math.PI;
+let raf=null, progress=Number(bx.value), last=0, integralSeconds=12;
+const clamp=(t,a,b)=>Math.max(a,Math.min(b,t));
+const near=x=>Math.abs(x)<1e-10?0:x;
+const fn=x=>String(+near(x).toFixed(6));
+const complex=(x,y)=>{x=near(x);y=near(y);return !y?fn(x):!x?fn(y)+' i':fn(x)+(y<0?' − ':' + ')+fn(Math.abs(y))+' i';};
+const exact=(k,b)=>{if(!k)return [b,0];const a=tau*k*b;return [Math.sin(a)/(tau*k),2*Math.sin(a/2)**2/(tau*k)];};
+const centre=[160,137], radius=105;
+const pos=(x,y,r=radius)=>[centre[0]+r*x,centre[1]-r*y];
+const line=(a,b,c,w)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const label=(x,y,str)=>'<text x="'+x+'" y="'+y+'" fill="#b7cbe1" font-family="system-ui" font-size="13">'+str+'</text>';
+const axes=()=>line([28,137],[290,137],'#627991',1)+line([160,12],[160,260],'#627991',1)+label(274,130,'Re')+label(167,22,'Im');
+const arrow=(end,ink)=>{const dx=end[0]-160,dy=end[1]-137,l=Math.hypot(dx,dy);if(l<1)return '<circle cx="160" cy="137" r="4.5" fill="'+ink+'"/>';const x=dx/l,y=dy/l,f=Math.min(12,l*.55),s=f*.46;return line(centre,end,ink,2.4)+'<polygon points="'+end.join(',')+' '+[end[0]-f*x+s*y,end[1]-f*y-s*x].join(',')+' '+[end[0]-f*x-s*y,end[1]-f*y+s*x].join(',')+'" fill="'+ink+'"/>';};
+function draw(){
+ const k=clamp(Math.trunc(Number(mx.value)||0),-100,100), b=Number(bx.value)/1000,n=Math.max(80,16*Math.abs(k)),dt=b/n;
+ const ex=exact(k,b), parts=[];let re=0,im=0;
+ for(let j=0;j<n;j++){const angle=tau*k*dt*(j+.5),x=Math.cos(angle),y=Math.sin(angle);re+=dt*x;im+=dt*y;parts.push([x,y,re,im]);}
+ q('intUpper').textContent=fn(b);q('intBValue').textContent=fn(b);
+ q('intResult').textContent=complex(...ex);q('intEstimate').textContent=complex(re,im);q('intN').textContent=n+' equal slices';
+ q('intReason').textContent=!k?'m = 0: every vector is 1, so the integral is b.':b===1?'A full sweep in α makes '+Math.abs(k)+' complete '+(Math.abs(k)===1?'turn':'turns')+'. Opposite weighted vectors cancel, leaving zero.':'As b moves, the net integral changes. When m·b is a whole number of turns, the vectors cancel.';
+ let spokes=axes()+'<circle cx="160" cy="137" r="105" fill="none" stroke="#768da9" stroke-width="1.5"/>';
+ const stride=Math.max(1,Math.ceil(n/120));if(b)for(let j=0;j<n;j+=stride){const end=pos(parts[j][0],parts[j][1]);spokes+=line(centre,end,'#f9d77768',1)+'<circle cx="'+end[0]+'" cy="'+end[1]+'" r="1.6" fill="#ffe38e"/>';}
+ q('intDirection').innerHTML=spokes+arrow(pos(Math.cos(tau*k*b),Math.sin(tau*k*b)),'#ffe183');
+ const bound=k===0?1:2/(tau*Math.abs(k)), scale=radius/bound;
+ const coords=[centre,...parts.map(p=>pos(p[2],p[3],scale))];
+ const values=coords.map(p=>p.join(',')).join(' ');
+ q('intSum').innerHTML=axes()+label(18,275,'Scale: '+fn(bound)+' per axis tick')+line([55,132],[55,142],'#8ba4c1',1.1)+line([265,132],[265,142],'#8ba4c1',1.1)+line([155,32],[165,32],'#8ba4c1',1.1)+'<polyline points="'+values+'" fill="none" stroke="#75d7ff" stroke-width="2" stroke-linecap="round"/>'+arrow(pos(ex[0],ex[1],scale),'#ffe183');
+}
+function stop(){
+ if(raf!==null)cancelAnimationFrame(raf);
+ raf=null;last=0;
+ q('intPlay').textContent=progress>0&&progress<1000?'Resume sweep':'Sweep 0 to 1';
+}
+function setProgress(value){
+ progress=clamp(value,0,1000);
+ const rounded=Math.round(progress);
+ if(Number(bx.value)!==rounded){bx.value=rounded;draw();}
+}
+q('intSpeed').onchange=()=>{integralSeconds=paceValue(q('intSpeed'),integralSeconds);q('intSpeed').value=integralSeconds;};
+q('intPlay').onclick=()=>{
+ if(raf!==null){stop();return;}
+ if(progress>=1000)setProgress(0);
+ q('intPlay').textContent='Pause sweep';last=0;
+ function frame(t){
+  if(last){
+   const k=clamp(Math.trunc(Number(mx.value)||0),-100,100);
+   const period=integralSeconds;
+   setProgress(progress+Math.min(t-last,100)/(period*Math.max(1,Math.abs(k))));
+  }
+  last=t;
+  if(progress<1000)raf=requestAnimationFrame(frame);else stop();
+ }
+ raf=requestAnimationFrame(frame);
+};
+function stepB(delta){stop();setProgress(Number(bx.value)+delta);stop();}
+q('intBack').onclick=()=>stepB(-10);
+q('intForward').onclick=()=>stepB(10);
+q('intReset').onclick=()=>{stop();setProgress(0);stop();};
+mx.oninput=()=>{stop();draw();};mx.onchange=()=>{mx.value=clamp(Math.trunc(Number(mx.value)||0),-100,100);draw();};
+bx.oninput=()=>{progress=Number(bx.value);stop();draw();};
+q('intSync').onclick=()=>{stop();mx.value=clamp(Math.trunc(Number(q('step')?.value)||0),-100,100);draw();};
+draw();
+})();
+</script>
+</body>
+</html>

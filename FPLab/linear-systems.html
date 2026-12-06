@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPLaboratory · Linear Systems</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--deep:#0f1b2b;--line:#30435e;--text:#f3f7ff;--muted:#b3c4da;--mint:#8be5cf;--blue:#85ccff;--amber:#ffbc82;--grid:#233750;--axis:#8fa8c5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:84rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+.back{color:var(--mint);font-size:.9rem;display:inline-block;margin-bottom:.55rem}
+header{border-top:3px solid var(--mint);padding-top:1.1rem;margin-bottom:1.3rem}
+.brand{font-size:.88rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+h1{font-size:clamp(2rem,6vw,3.45rem);margin:.28rem 0 .4rem;line-height:1.05}
+h2,h3,p{margin:0 0 .5rem}
+h2{font-size:1.25rem}.sub,.note,.muted{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(17rem,1fr) minmax(18rem,1.28fr);gap:1rem;align-items:start}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:.75rem;padding:clamp(.8rem,2vw,1.15rem)}
+.left{display:grid;gap:1rem}
+.control-group{border:1px solid var(--line);border-radius:.6rem;margin:.85rem 0 0;padding:.65rem .75rem .75rem;min-width:0}
+legend{padding:0 .35rem;font-weight:750;font-variant-numeric:tabular-nums}
+.line-one{--series:var(--blue)}.line-two{--series:var(--amber)}
+legend,.series{color:var(--series)}
+.row{display:grid;grid-template-columns:minmax(6rem,1fr) minmax(3.75rem,1.4fr) 5rem;gap:.55rem;align-items:center;margin-top:.55rem}
+.row label{font-size:.92rem}.row em{font-weight:750}
+input[type=text],input[type=number],select,button{font:inherit;color:var(--text);background:var(--deep);border:1px solid var(--line);border-radius:.42rem}
+input[type=number]{width:100%;padding:.32rem .38rem;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--series)}
+.eq-entry{display:block;font-size:.88rem;color:var(--muted)}
+.eq-entry input{display:block;width:100%;padding:.34rem .48rem;margin-top:.2rem;font-variant-numeric:tabular-nums}
+.entry-error{color:#ffc9af;font-size:.85rem;margin:.25rem 0 0}
+.entry-error:empty{display:none}
+[aria-invalid=true]{border-color:var(--amber)!important}
+input:disabled{opacity:.45}
+button,select{padding:.39rem .58rem}button{cursor:pointer}button:hover{border-color:var(--mint)}
+.preset,.options{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.options{margin:.7rem 0 .35rem}.options label{color:var(--muted);font-size:.9rem}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.chart{margin:.7rem auto;width:min(100%,35rem)}
+svg{display:block;width:100%;height:auto;background:var(--deep);border-radius:.55rem;border:1px solid var(--line)}
+svg text{fill:var(--muted);font:12px system-ui,sans-serif;pointer-events:none}
+svg .axis-label{fill:var(--text);font-weight:750;font-size:15px}
+svg .annotation{paint-order:stroke;stroke:var(--deep);stroke-width:4px;stroke-linejoin:round}
+svg .major{fill:var(--text);font-weight:700;font-size:13px}
+svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
+.gridline{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1.25}
+.s1{stroke:var(--blue)}.s2{stroke:var(--amber)}.series-line{fill:none;stroke-width:3;stroke-linecap:round}
+.dashed{stroke-dasharray:9 6}.triangle{fill:none;stroke-width:1.5;stroke-dasharray:4 3;opacity:.87}
+.marker{stroke:var(--deep);stroke-width:2}
+.result{font-size:1.12rem;color:var(--mint);font-weight:750;margin:.2rem 0 .45rem}
+.algebra{display:grid;gap:.24rem;margin:.8rem 0 0;padding:0;list-style:none}
+.algebra li{background:var(--deep);border-left:2px solid var(--line);padding:.35rem .55rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.result,.note,.legend{overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.92rem;margin:.55rem 0}
+.legend .s1key{color:var(--blue)}.legend .s2key{color:var(--amber)}
+.graph-note{min-height:1.55rem;margin:0}
+.note{font-size:.92rem}
+.prompt{border-left:2px solid var(--mint);padding-left:.65rem;margin:.8rem 0 0}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.chart{width:min(100%,33rem)}}
+@media(max-width:380px){.row{grid-template-columns:minmax(5.25rem,1fr) minmax(2.6rem,1fr) 4.4rem}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="back" href="./index.html" id="index-link">FPLaboratory index</a><div class="brand">First Principles Learning · FPLaboratory</div><h1>Linear Systems</h1><p class="sub">Change slope and y-intercept. Predict what moves, then see where the lines meet.</p></header>
+<div class="layout">
+<div class="left">
+<section class="panel" aria-labelledby="controls-title">
+<h2 id="controls-title">Build two lines</h2>
+<div class="preset"><label for="preset">Classroom example</label><select id="preset">
+<option value="unique">One crossing</option><option value="shared">Same y-intercept</option><option value="parallel">Parallel lines</option><option value="same">The same line twice</option><option value="horizontal">One horizontal line</option><option value="fraction">Fractional intersection</option><option value="vertical">Vertical line</option><option value="custom" disabled>Custom</option>
+</select></div>
+<fieldset class="control-group line-one"><legend id="equation1">Line 1</legend>
+<label class="eq-entry" for="eq1">Type an equation<input type="text" id="eq1" aria-describedby="eq-help eq-error1" spellcheck="false" autocomplete="off"></label>
+<p class="entry-error" id="eq-error1" role="status"></p>
+<div class="row"><label for="m1">Slope <em>m₁</em></label><input aria-label="Line 1 slope slider" id="m1r" type="range" min="-6" max="6" step=".25"><input id="m1" type="number" step="any" min="-1000" max="1000" value="1"></div>
+<div class="row"><label for="b1" id="b1label">Intercept <em>b₁</em></label><input aria-label="Line 1 y-intercept slider" id="b1r" type="range" min="-10" max="10" step=".25"><input id="b1" type="number" step="any" min="-1000" max="1000" value="-1"></div>
+</fieldset>
+<fieldset class="control-group line-two"><legend id="equation2">Line 2</legend>
+<label class="eq-entry" for="eq2">Type an equation<input type="text" id="eq2" aria-describedby="eq-help eq-error2" spellcheck="false" autocomplete="off"></label>
+<p class="entry-error" id="eq-error2" role="status"></p>
+<div class="row"><label for="m2">Slope <em>m₂</em></label><input aria-label="Line 2 slope slider" id="m2r" type="range" min="-6" max="6" step=".25"><input id="m2" type="number" step="any" min="-1000" max="1000" value="-1"></div>
+<div class="row"><label for="b2" id="b2label">Intercept <em>b₂</em></label><input aria-label="Line 2 y-intercept slider" id="b2r" type="range" min="-10" max="10" step=".25"><input id="b2" type="number" step="any" min="-1000" max="1000" value="5"></div>
+</fieldset>
+<p class="note" id="eq-help" style="margin-top:.7rem">Try y = −1/2x + 3, 2x + 3y = 6, or x = 2. You can omit y = when typing the right side only.</p>
+<p class="note prompt"><strong>Try it:</strong> Keep <em>b</em> fixed and change <em>m</em>. The line pivots through (0, <em>b</em>). Keep <em>m</em> fixed and change <em>b</em>. The line shifts straight up or down without changing its tilt.</p>
+</section>
+<section class="panel" aria-labelledby="solution-title">
+<h2 id="solution-title">Solve by substitution</h2>
+<div id="solution" aria-live="polite" aria-atomic="true"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div>
+</section>
+</div>
+<section class="panel" aria-labelledby="graph-title">
+<h2 id="graph-title">Coordinate plane</h2>
+<div class="legend" aria-label="Line legend"><span class="s1key">━━ Line 1</span><span class="s2key">┄┄ Line 2</span><span>● intercepts</span><span>◎ intersection</span></div>
+<div class="options"><label><input type="checkbox" id="rise" checked> Show slope steps</label><button id="fit" type="button">Fit both lines</button><button id="reset" type="button">Reset view</button></div>
+<div class="chart"><svg id="graph" viewBox="0 0 490 490" role="img" aria-labelledby="graph-svg-title graph-svg-description"></svg></div>
+<p class="note graph-note" id="graph-note"></p><p class="note">A slope step uses a run of 1: the signed rise is <em>m</em>. Each axis uses the same scale.</p>
+</section>
+</div>
+</main>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const keys=['m1','b1','m2','b2'];
+
+const presets={unique:[1,-1,-1,5],shared:[.5,2,-2,2],parallel:[1.5,-2,1.5,3],same:[-.5,2,-.5,2],horizontal:[0,4,2,-2],fraction:[2,1,-1,3],vertical:[0,2,-1,5]};
+const vertical=[false,false];
+let mode='default';
+const minus='−';
+const absFmt=x=>{const t=Math.abs(x);return t!==0&&(t<.00001||t>=1e7)?t.toExponential(4).replace(/\.?0+e/,'e'):String(Number(t.toPrecision(10)));};
+const fmt=x=>(x<0?minus:'')+absFmt(x);
+const par=x=>x<0?'('+fmt(x)+')':fmt(x);
+const expr=(m,b)=>{
+  if(m===0)return fmt(b);
+  const mx=m===1?'x':m===-1?minus+'x':fmt(m)+'x';
+  return b===0?mx:mx+(b<0?' '+minus+' ':' + ')+absFmt(b);
+};
+const eqLabel=(m,b,v)=>v?'x = '+fmt(b):'y = '+expr(m,b);
+const scalar=String.raw`(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?`;
+const constantRE=new RegExp('^('+scalar+')(?:/('+scalar+'))?$');
+const variableRE=new RegExp('^(?:(?:('+scalar+')(?:/('+scalar+'))?|\\(('+scalar+')/('+scalar+')\\))\\*?)?([xy])(?:/('+scalar+'))?$');
+function parseSide(side){
+  if(!side)throw Error('Type an expression on each side of =.');
+  const total={x:0,y:0,c:0};
+  const signed=side.match(/^[+-]/)?side:'+'+side;
+  const tokens=signed.split(/(?<![eE])(?=[+-])/).filter(Boolean);
+  for(const token of tokens){
+    const sign=token[0]==='-'?-1:1;
+    const term=token.slice(1), variable=variableRE.exec(term), constant=constantRE.exec(term);
+    if(!variable&&!constant)throw Error('Use linear terms such as 2x, −y, 1/2x, or 3.');
+    if(variable){
+      const [,num,div,pnum,pdiv,key,tail]=variable;
+      const denominators=[div,pdiv,tail].filter(x=>x!==undefined).map(Number);
+      if(denominators.some(x=>x===0))throw Error('A fraction cannot have a denominator of zero.');
+      let value=Number(num??pnum??1);
+      for(const d of denominators)value/=d;
+      total[key]+=sign*value;
+    }else{
+      const d=Number(constant[2]??1);
+      if(d===0)throw Error('A fraction cannot have a denominator of zero.');
+      total.c+=sign*Number(constant[1])/d;
+    }
+  }
+  if(Object.values(total).some(x=>!Number.isFinite(x)))throw Error('Use finite coefficients.');
+  return total;
+}
+function parseEquation(input){
+  if(/\d\s+\d/.test(input))throw Error('Separate terms with + or −, not a space.');
+  const normal=input.toLowerCase().trim().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/');
+  const pairs=normal.includes('=')||normal.includes('y')?normal.split('='):['y',normal];
+  if(pairs.length!==2)throw Error('Type one = sign, as in y = x + 2.');
+  const l=parseSide(pairs[0]),r=parseSide(pairs[1]);
+  const a=l.x-r.x,c=l.y-r.y,d=r.c-l.c;
+  if(a===0&&c===0)throw Error(d===0?'This equation is true everywhere, not a single line.':'This equation is a contradiction, not a line.');
+  const m=c===0?0:-a/c,b=c===0?d/a:d/c;
+  if(!Number.isFinite(m)||!Number.isFinite(b)||Math.abs(m)>1000||Math.abs(b)>1000)throw Error('Use a slope and intercept between −1,000 and 1,000.');
+  return {m,b,vertical:c===0};
+}
+function solve(m1,b1,m2,b2,v1=false,v2=false){
+  if(v1&&v2)return {kind:b1===b2?'same':'parallel'};
+  if(v1)return {kind:'unique',x:b1,y:m2*b1+b2};
+  if(v2)return {kind:'unique',x:b2,y:m1*b2+b1};
+  if(m1===m2)return {kind:b1===b2?'same':'parallel'};
+  const x=(b2-b1)/(m1-m2);
+  return {kind:'unique',x,y:m1*x+b1};
+}
+function setAlgebra(lines){
+  $('algebra').replaceChildren(...lines.map(line=>{const el=document.createElement('li');el.textContent=line;return el;}));
+}
+function updateSolution(m1,b1,m2,b2,s,v1=false,v2=false){
+  if(v1||v2){
+    if(v1&&v2){
+      $('result').textContent=s.kind==='same'?'Infinitely many solutions':'No solution';
+      $('meaning').textContent=s.kind==='same'?'Both equations describe the same vertical line.':'Distinct vertical lines are parallel.';
+      setAlgebra([eqLabel(m1,b1,true)+' and '+eqLabel(m2,b2,true),s.kind==='same'?'Every y on that vertical line is a solution.':'One x cannot equal two different constants.']);
+    }else{
+      const {x,y}=s,m=v1?m2:m1,b=v1?b2:b1;
+      const exact=Number(absFmt(y))===Math.abs(y);
+      $('result').textContent='One solution: '+(exact?'':'approximately ')+'('+fmt(x)+', '+fmt(y)+')';
+      $('meaning').textContent='The vertical line fixes x. Substitute into the other equation to find y.';
+      setAlgebra(['The vertical line gives x = '+fmt(x),'Substitute: y = '+fmt(m)+' × '+par(x)+(b<0?' − ':' + ')+absFmt(b)+(exact?' = ':' ≈ ')+fmt(y)]);
+    }
+    return;
+  }
+  const start=expr(m1,b1)+' = '+expr(m2,b2);
+  if(s.kind==='unique'){
+    const {x,y}=s, valid=Number.isFinite(x)&&Number.isFinite(y);
+    if(!valid){$('result').textContent='One solution, beyond numeric range';$('meaning').textContent='Different slopes still guarantee one crossing.';setAlgebra([start]);return;}
+    const deltaM=m1-m2,deltaB=b2-b1;
+    const shownExactly=a=>Number(absFmt(a))===Math.abs(a);
+    const exactSymbol=a=>shownExactly(a)?' = ':' ≈ ';
+    const ratio=par(deltaB)+' ÷ '+par(deltaM);
+    const xTerm=shownExactly(x)?par(x):'('+ratio+')';
+    $('result').textContent='One solution: '+(shownExactly(x)&&shownExactly(y)?'':'approximately ')+'('+fmt(x)+', '+fmt(y)+')';
+    $('meaning').textContent='The slopes differ. This point is on both lines.';
+    setAlgebra([
+      'Set the right sides equal: '+start,
+      '('+fmt(m1)+' '+minus+' '+par(m2)+')x = '+fmt(b2)+' '+minus+' '+par(b1),
+      fmt(deltaM)+'x = '+fmt(deltaB)+' so x = '+par(deltaB)+' ÷ '+par(deltaM)+exactSymbol(x)+fmt(x),
+      'Substitute into Line 1: y = '+fmt(m1)+' × '+xTerm+(b1<0?' '+minus+' ':' + ')+absFmt(b1)+exactSymbol(y)+fmt(y)
+    ]);
+  }else if(s.kind==='parallel'){
+    $('result').textContent='No solution';
+    $('meaning').textContent='Same slope, different y-intercepts. Parallel lines do not meet.';
+    setAlgebra(['Set the right sides equal: '+start,'Subtract the same x term from both sides: '+fmt(b1)+' = '+fmt(b2)+' (false)']);
+  }else{
+    $('result').textContent='Infinitely many solutions';
+    $('meaning').textContent='Same slope and same y-intercept. Both equations describe the same line.';
+    setAlgebra(['Set the right sides equal: '+start,'Subtract matching terms: 0 = 0 (true for every x)']);
+  }
+}
+const ORIGIN=245, MIN=43, MAX=447, HALF=202;
+function nicest(z){
+  if(!Number.isFinite(z))return 1e15;
+  const p=10**Math.floor(Math.log10(z)),r=z/p;
+  return p*(r<=1?1:r<=2?2:r<=5?5:10);
+}
+function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false){
+  const finite=s.kind==='unique'&&Number.isFinite(s.x)&&Number.isFinite(s.y);
+  const target=fit?Math.max(10,Math.abs(b1),Math.abs(b2),finite?Math.abs(s.x):0,finite?Math.abs(s.y):0)*1.14:10;
+  const step=fit?nicest(target/5):2;
+  const extent=fit?Math.min(1e300,Math.ceil(target/step)*step):10;
+  const X=x=>ORIGIN+(x/extent)*HALF,Y=y=>ORIGIN-(y/extent)*HALF;
+  const t=(x,y,label,cls='',anchor='middle')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+label+'</text>';
+  const line=(x1,y1,x2,y2,cls)=>'<line class="'+cls+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+  const dot=(x,y,r,fill,cls='marker')=>'<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+  const inside=(x,y)=>Math.abs(x)<=extent&&Math.abs(y)<=extent;
+  const out=['<title id="graph-svg-title">Graph of the two lines</title>','<desc id="graph-svg-description">Line 1: '+eqLabel(m1,b1,v1)+'. Line 2: '+eqLabel(m2,b2,v2)+'. '+(finite?'Intersection at ('+fmt(s.x)+', '+fmt(s.y)+').':s.kind==='parallel'?'No intersection.':s.kind==='same'?'Coincident lines.':'Intersection beyond numeric range.')+'</desc>','<defs><clipPath id="plot-clip"><rect x="43" y="43" width="404" height="404"/></clipPath></defs>'];
+  for(let i=-Math.min(10,Math.floor(extent/step+1e-9));i<=Math.min(10,Math.floor(extent/step+1e-9));i++){
+    const value=i*step;
+    if(!i)continue;
+    const x=X(value),y=Y(value);
+    out.push(line(x,MIN,x,MAX,'gridline'),line(MIN,y,MAX,y,'gridline'),t(x,MAX+17,fmt(value)),t(MIN-5,y+4,fmt(value),'','end'));
+  }
+  out.push(line(MIN,ORIGIN,MAX,ORIGIN,'axis'),line(ORIGIN,MIN,ORIGIN,MAX,'axis'),t(MAX+14,ORIGIN-6,'x','axis-label'),t(ORIGIN+12,MIN-7,'y','axis-label'),t(ORIGIN-8,ORIGIN+16,'0','annotation','end'),'<g clip-path="url(#plot-clip)">');
+  for(const [i,m,b,v] of [[1,m1,b1,v1],[2,m2,b2,v2]]){
+    const cls='s'+i,color=i===1?'var(--blue)':'var(--amber)',tone=i===1?'blue':'amber';
+    if(v){
+      if(Math.abs(b)<=extent){
+        out.push(line(X(b),MIN,X(b),MAX,'series-line '+cls+(i===2?' dashed':'') ));
+        if(b!==0)out.push(dot(X(b),Y(0),5,color));
+      }
+      continue;
+    }
+    // Find the visible segment in data coordinates, avoiding oversized off-screen SVG endpoints.
+    const points=[];
+    if(m===0){if(Math.abs(b)<=extent)points.push([-extent,b],[extent,b]);}
+    else {
+      for(const x of [-extent,extent]){const y=m*x+b;if(Number.isFinite(y)&&Math.abs(y)<=extent)points.push([x,y]);}
+      for(const y of [-extent,extent]){const x=(y-b)/m;if(Number.isFinite(x)&&Math.abs(x)<=extent)points.push([x,y]);}
+    }
+    const off=points.find(p=>p[0]!==points[0][0]||p[1]!==points[0][1]);
+    if(off)out.push(line(X(points[0][0]),Y(points[0][1]),X(off[0]),Y(off[1]),'series-line '+cls+(i===2?' dashed':'')));
+    if(rise&&inside(0,b)&&inside(1,b+m)&&HALF/extent>=9){
+      out.push(line(X(0),Y(b),X(1),Y(b),'triangle '+cls),line(X(1),Y(b),X(1),Y(b+m),'triangle '+cls));
+      if(Math.abs(m)>=.45)out.push(t(X(1)+5,(Y(b)+Y(b+m))/2+4,fmt(m),'annotation '+tone,'start'));
+    }
+    if(Math.abs(b)<=extent){
+      if(i===1||v1||b!==b1)out.push(dot(X(0),Y(b),5,color));
+      else out.push('<circle cx="'+X(0)+'" cy="'+Y(b)+'" r="7" fill="none" stroke="'+color+'" stroke-width="2"/>');
+    }
+  }
+  if(finite&&inside(s.x,s.y)){
+    const x=X(s.x),y=Y(s.y),label='('+fmt(s.x)+', '+fmt(s.y)+')';
+    out.push(dot(x,y,7,'var(--mint)'),dot(x,y,3,'var(--deep)',''),t(x+(x>ORIGIN?-12:12),y+(y<MIN+20?19:-10),label,'annotation major',x>ORIGIN?'end':'start'));
+  }
+  return {markup:out.concat('</g>').join(''),extent,visible:finite&&inside(s.x,s.y)};
+}
+function render(){
+  const fields=keys.map(id=>$(id));
+  const vals=fields.map(input=>input.valueAsNumber);
+  if(fields.some((input,i)=>!Number.isFinite(vals[i])||Math.abs(vals[i])>1000)){
+    $('graph-note').textContent='Enter a number between −1,000 and 1,000 in each field to update the graph.';
+    $('result').textContent='Waiting for valid coefficients';
+    $('meaning').textContent='';setAlgebra([]);return;
+  }
+  vals.forEach((v,i)=>{
+    const r=$(keys[i]+'r'), base=keys[i][0]==='m'?6:10;
+    const bound=Math.max(base,Math.ceil(Math.abs(v)/5)*5);
+    r.min=String(-bound);r.max=String(bound);
+    r.step=Number.isInteger(v*4)?'.25':'any';
+    r.value=String(v);
+  });
+  const [m1,b1,m2,b2]=vals,s=solve(...vals,...vertical);
+  $('equation1').textContent='Line 1: '+eqLabel(m1,b1,vertical[0]);
+  $('equation2').textContent='Line 2: '+eqLabel(m2,b2,vertical[1]);
+  updateSolution(...vals,s,...vertical);
+  const g=graphMarkup(...vals,s,mode==='fit',$('rise').checked,...vertical);
+  $('graph').innerHTML=g.markup;
+  $('graph-note').textContent=s.kind==='unique'&&!g.visible&&mode==='default'?'The crossing is outside this view. Select Fit both lines to see it.':
+    mode==='fit'?'Fit view: each axis runs from '+fmt(-g.extent)+' to '+fmt(g.extent)+'.':'Default view: each axis runs from −10 to 10.';
+}
+function clearError(i){
+  $('eq'+i).removeAttribute('aria-invalid');
+  $('eq-error'+i).textContent='';
+}
+function syncText(i){
+  const m=$('m'+i).valueAsNumber,b=$('b'+i).valueAsNumber;
+  if(Number.isFinite(m)&&Number.isFinite(b)&&Math.abs(m)<=1000&&Math.abs(b)<=1000){
+    clearError(i);
+    $('eq'+i).value=vertical[i-1]?'x = '+b:'y = '+(m===0?b:m+'x'+(b<0?' − '+Math.abs(b):b?' + '+b:''));
+  }
+}
+function configure(i,isVertical){
+  vertical[i-1]=isVertical;
+  $('m'+i).disabled=$('m'+i+'r').disabled=isVertical;
+  $('b'+i+'label').textContent=isVertical?'x-intercept':'y-intercept b'+(i===1?'₁':'₂');
+  $('b'+i+'r').setAttribute('aria-label','Line '+i+' '+(isVertical?'x':'y')+'-intercept slider');
+}
+function loadPreset(name){
+  const selected=presets[name];if(!selected)return;
+  configure(1,name==='vertical');configure(2,false);
+  keys.forEach((id,i)=>{$(id).value=String(selected[i]);});
+  syncText(1);syncText(2);
+  mode='default';render();
+}
+for(const i of [1,2]){
+  $('eq'+i).addEventListener('input',()=>{
+    const field=$('eq'+i);
+    try{
+      const q=parseEquation(field.value);
+      configure(i,q.vertical);
+      $('m'+i).value=String(q.m);$('b'+i).value=String(q.b);
+      $('preset').value='custom';clearError(i);render();
+    }catch(error){
+      $('eq-error'+i).textContent=error.message+' The graph still shows the last valid equation.';
+      field.setAttribute('aria-invalid','true');
+    }
+  });
+}
+keys.forEach(id=>{
+  const i=Number(id[1]);
+  $(id).addEventListener('input',()=>{$('preset').value='custom';syncText(i);render();});
+  $(id+'r').addEventListener('input',()=>{$(id).value=$(id+'r').value;$('preset').value='custom';syncText(i);render();});
+});
+$('preset').addEventListener('change',()=>loadPreset($('preset').value));
+$('rise').addEventListener('change',render);
+$('fit').addEventListener('click',()=>{mode='fit';render();});
+$('reset').addEventListener('click',()=>{mode='default';render();});
+loadPreset('unique');
+})();
+</script>
+</body>
+</html>

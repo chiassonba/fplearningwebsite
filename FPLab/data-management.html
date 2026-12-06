@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FPLaboratory · Data Management</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#344a65;--text:#f3f7ff;--muted:#b9c9dd;--mint:#8be5cf;--pink:#ffac9c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 system-ui,sans-serif}main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1.25rem}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.04em;line-height:1.08;margin:.3em 0}h2{line-height:1.2;margin:0 0 .65em}p{margin:.55em 0}.kicker{color:var(--mint);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}.muted,small{color:var(--muted)}a{color:var(--mint)}.panel{margin-top:1.1rem;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.85rem,2vw,1.5rem);background:var(--panel)}.controls,.compare,.stats{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));margin-top:.65rem}.field{display:grid;gap:.3rem;align-content:start}label{font-weight:650}select,textarea,button{color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.45rem;padding:.5rem .65rem;font:inherit}textarea{width:100%;resize:vertical;min-height:4.5rem}button{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.dataLabel{display:block;margin-top:.8rem}output{font-variant-numeric:tabular-nums}code{font-size:1em;color:var(--mint);overflow-wrap:anywhere}.stat{background:var(--bg);border-radius:.5rem;padding:.55rem .7rem;overflow-wrap:anywhere}.stat strong{display:block}.card{background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.8rem;min-width:0}.card h3{margin:0 0 .35em}.card .field{margin-bottom:.65rem}.verdict{padding:.6rem;border-left:3px solid var(--mint);background:#172b3a;min-height:4rem}.verdict.bad{border-color:var(--pink);background:#33263a}.verdict.note{border-color:#ffd68c}.plot{min-height:10rem;overflow:auto}.plot svg{display:block;width:100%;height:auto}.plot pre{margin:.35em 0;white-space:pre-wrap;overflow-wrap:anywhere}.key{margin:.25em 0;padding-left:1.2em;max-height:10rem;overflow:auto}.axis{stroke:#8195af;stroke-width:1.2}.grid{stroke:#2a415b;stroke-width:1}.tick{fill:#d9e5f4;font:12px system-ui}.clabel{fill:#d9e5f4;font:11px system-ui}.err{color:var(--pink)}[hidden]{display:none!important}.sorted{overflow-wrap:anywhere}.card p{font-size:.94rem}table{border-collapse:collapse;width:100%;font-size:.92rem}caption{text-align:left;margin-bottom:.3rem}td,th{padding:.3em .4em;text-align:left;border-bottom:1px solid var(--line)}td{overflow-wrap:anywhere}details{margin-top:.65rem}summary{cursor:pointer}
+</style></head><body><main>
+<header><a id="back" href="./index.html">Applet index</a><div class="kicker">First Principles Learning · Data Management</div><h1>How should we graph it?</h1><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
+<section class="panel" aria-labelledby="dataHead"><h2 id="dataHead">1. Set the data</h2>
+<div class="controls">
+<div class="field"><label for="preset">Example</label><select id="preset"><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="custom">Custom data</option></select></div>
+<div class="field"><label for="kind">What do the values represent?</label><select id="kind"><option value="numbers">Measurements or scores</option><option value="ordered">Measurements in time/order</option><option value="labels">Categories (one entry per observation)</option></select></div>
+<div class="field"><label for="bins">Equal-width histogram bins</label><select id="bins"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
+</div>
+<label for="data" class="dataLabel">Observations</label><textarea id="data" spellcheck="false" aria-describedby="inputHelp"></textarea><small id="inputHelp"></small><p id="error" class="err" role="status" hidden></p></section>
+<section class="panel" aria-labelledby="centreHead"><h2 id="centreHead">2. Mean, median and mode</h2><div id="centre"></div></section>
+<section class="panel" aria-labelledby="iqrHead"><h2 id="iqrHead">3. Find the fences</h2><div id="fences"></div></section>
+<section class="panel" aria-labelledby="compareHead"><h2 id="compareHead">4. Compare representations</h2><p class="muted">Try a different chart on the left. On the right, choose <strong>Suggested comparison</strong> or pick a chart yourself. Some choices use a labelled reinterpretation when the data do not naturally fit the chart.</p>
+<div class="compare">
+<article class="card"><h3>Chart to try</h3><div class="field"><label for="left">Choose a representation</label><select id="left"></select></div><div id="a"></div></article>
+<article class="card"><h3>Comparison</h3><div class="field"><label for="right">Compare against</label><select id="right"></select></div><div id="b"></div></article>
+</div><p class="muted">Ask: Which graph preserves the information needed for your question? Which choices throw information away or suggest a pattern that is not really there?</p></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const charts={box:'Box and whisker plot',hist:'Histogram',pie:'Pie chart',dot:'Dot plot',bar:'Frequency bar chart',line:'Line graph',stem:'Stem and leaf plot',table:'Frequency table'};
+const samples={times:{kind:'numbers',text:'9, 10, 10, 11, 12, 12, 13, 14, 15, 34',left:'pie'},fences:{kind:'numbers',text:'0, 3, 3, 4, 4, 5, 5, 8',left:'box'},temps:{kind:'ordered',text:'−2, −1, 0, 3, 6, 8, 7, 4, 1, −1',left:'hist'},preferences:{kind:'labels',text:'Hiking, Reading, Gaming, Hiking, Reading, Hiking, Drawing, Gaming, Hiking, Reading',left:'hist'}};
+const colours=['#8be5cf','#86b3ff','#ffbd8b','#daa4ff','#ffe087','#f6a7c0','#a5dc89','#85d9f7'];
+const fmt=x=>Number.isInteger(x)?String(x):Number(x.toPrecision(7)).toString();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const numeric=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+function parse(text,kind){
+ const tokens=kind==='labels'?text.split(/[,;\n\t]+/):text.trim().replace(/−/g,'-').split(/[,;\s]+/);
+ const values=tokens.map(s=>s.trim()).filter(Boolean);
+ if(!values.length)throw Error('Enter at least one observation.');
+ if(values.length>400)throw Error('Use up to 400 observations at a time.');
+ if(kind==='labels'){if(values.some(x=>x.length>70))throw Error('Keep each category label under 71 characters.');return values}
+ return values.map(s=>{const x=Number(s);if(!numeric.test(s)||!Number.isFinite(x)||Math.abs(x)>1e12||(x!==0&&Math.abs(x)<1e-200))throw Error('“'+s+'” is not a supported number. Enter finite numbers from −10¹² to 10¹² (nonzero magnitudes at least 10⁻²⁰⁰).');return x;});
+}
+function median(a){const i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2}
+function summary(values){
+ if(values.length<2)return null;
+ const a=[...values].sort((x,y)=>x-y), i=Math.floor(a.length/2), q1=median(a.slice(0,i)), q2=median(a), q3=median(a.slice(Math.ceil(a.length/2)));
+ const iqr=q3-q1, step=1.5*iqr, low=q1-step, high=q3+step;
+ const tolerance=(x,fence)=>Number.EPSILON*8*Math.max(Math.abs(x),Math.abs(fence),Math.abs(q1),Math.abs(q3));
+ const isOut=x=>x<low-tolerance(x,low)||x>high+tolerance(x,high);
+ const out=a.filter(isOut), inside=a.filter(x=>!isOut(x));
+ return {a,q1,q2,q3,iqr,step,low,high,out,w0:inside[0],w1:inside.at(-1)};
+}
+function frequencies(values, numericSort){
+ const count=new Map();for(const x of values)count.set(x,(count.get(x)||0)+1);
+ const pairs=[...count];return numericSort?pairs.sort((a,b)=>a[0]-b[0]):pairs;
+}
+function centreMarkup(values,kind){
+ const isNumeric=kind!=='labels', n=values.length;
+ const pairs=frequencies(values,isNumeric);
+ const top=Math.max(...pairs.map(([,count])=>count));
+ const modes=pairs.filter(([,count])=>count===top).map(([value])=>value);
+ const modeList=modes.map(v=>isNumeric?fmt(v):String(v)).join(', ');
+ const tile=(label,result,math)=>'<div class="stat"><strong>'+label+'</strong><code>'+esc(result)+'</code><p class="muted">'+esc(math)+'</p></div>';
+ const mode=top===1&&n>1
+  ?tile('Mode','No mode','Each distinct value occurs once.')
+  :tile(modes.length===1?'Mode':'Modes',modeList,modes.length===1
+   ?'Highest count: '+top+(top===1?' occurrence.':' occurrences.')
+   :modes.length+' values tie for the highest count: '+top+' occurrences each.');
+ if(!isNumeric)return '<div class="stats">'
+   +tile('Mean','Not defined','Category names cannot be added.')+tile('Median','Not defined','The categories have no numeric order.')+mode+'</div>';
+ // Compensated summation reduces loss from adding small values to large values.
+ let raw=0, correction=0;
+ for(const x of values){const t=raw+x;correction+=Math.abs(raw)>=Math.abs(x)?(raw-t)+x:(x-t)+raw;raw=t;}
+ const total=raw+correction, mean=total/n;
+ const sorted=[...values].sort((a,b)=>a-b), middle=Math.floor(n/2), med=median(sorted);
+ const symbol=x=>Number(fmt(x))===x?' = ':' ≈ ';
+ const number=x=>x<0?'('+fmt(x)+')':fmt(x);
+ const terms=values.map(number).join(' + ');
+ const meanWork=fmt(total)+' ÷ '+n+symbol(mean)+fmt(mean);
+ const medianWork=n%2
+  ?'Sorted position '+(middle+1)+' of '+n+' gives '+fmt(med)+'.'
+  :'Sorted positions '+middle+' and '+(middle+1)+': ('+number(sorted[middle-1])+' + '+number(sorted[middle])+') ÷ 2'+symbol(med)+fmt(med)+'.';
+ return '<div class="stats">'+tile('Mean',fmt(mean),(n<=10?'('+terms+') ÷ '+n+symbol(mean)+fmt(mean)+'. ':'')+'Sum ÷ count: '+meanWork+'.')
+  +tile('Median',fmt(med),medianWork)+mode+'</div>'
+  +'<details><summary>See sum, sorted values and counts</summary>'
+  +'<p class="sorted"><strong>Sum:</strong> '+esc(terms)+' = '+esc(fmt(total))+'</p>'
+  +'<p class="sorted"><strong>Sorted values:</strong> '+esc(sorted.map(fmt).join(', '))+'</p>'
+  +'<p class="sorted"><strong>Counts:</strong> '+esc(pairs.map(([value,count])=>fmt(value)+' ('+count+')').join(', '))+'</p></details>';
+}
+function histogram(values,n){
+ const min=Math.min(...values),max=Math.max(...values);
+ if(min===max)return{min,max,width:0,counts:[values.length]};
+ const width=(max-min)/n,counts=Array(n).fill(0);
+ for(const x of values)counts[Math.min(n-1,Math.floor((x-min)/width))]++;
+ return{min,max,width,counts};
+}
+function statsMarkup(values,kind,s){
+ if(kind==='labels')return '<p>Quartiles, fences and numeric outliers are not defined for category names. A rare category is not an IQR outlier. There are <strong>'+values.length+'</strong> observations across <strong>'+new Set(values).size+'</strong> categories.</p>';
+ if(!s)return '<p>Enter at least two numeric observations to split them into lower and upper halves.</p>';
+ const {a,q1,q2,q3,iqr,step,low,high,w0,w1,out}=s;
+ const tile=(label,math)=>'<div class="stat"><strong>'+label+'</strong><code>'+math+'</code></div>';
+ return '<div class="stats">'+tile('Quartiles','Q₁ = '+fmt(q1)+' · Q₂ = '+fmt(q2)+' · Q₃ = '+fmt(q3))
+ +tile('Interquartile range',fmt(q3)+' − '+fmt(q1)+' = '+fmt(iqr))
+ +tile('Fence distance','1.5 × '+fmt(iqr)+' = '+fmt(step))
+ +tile('Lower fence',fmt(q1)+' − '+fmt(step)+' = '+fmt(low))
+ +tile('Upper fence',fmt(q3)+' + '+fmt(step)+' = '+fmt(high))
+ +tile('Whisker endpoints',fmt(w0)+' and '+fmt(w1))+'</div><p class="sorted"><strong>Outliers ('+out.length+'):</strong> '+(out.length?out.map(fmt).join(', '):'none')+'. Values exactly on a fence are not outliers.</p>'
+ +'<details><summary>Quartile method and sorted data</summary><p>Median of halves: sort the data; for odd n, leave the overall median out of both halves. Q₁ and Q₃ are the medians of the lower and upper halves. Whiskers stop at the most extreme observed values inside or on the fences, not necessarily at the fences themselves.</p><p class="sorted"><strong>Sorted observations (n = '+a.length+'):</strong> '+a.map(fmt).join(', ')+'</p></details>';
+}
+const W=540,H=255,L=53,R=32,T=23,B=45, PW=W-L-R, PH=H-T-B;
+const svg=(desc,content,h=H)=>'<svg viewBox="0 0 '+W+' '+h+'" role="img" aria-label="'+esc(desc)+'"><title>'+esc(desc)+'</title>'+content+'</svg>';
+const ln=(x,y,u,v,cl='axis')=>'<line class="'+cl+'" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+const txt=(x,y,s,anchor='middle',cl='tick')=>'<text class="'+cl+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+esc(s)+'</text>';
+const rect=(x,y,w,h,c,title)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'">'+(title?'<title>'+esc(title)+'</title>':'')+'</rect>';
+const dot=(x,y,r,c,title)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'">'+(title?'<title>'+esc(title)+'</title>':'')+'</circle>';
+function scale(min,max,w=PW,offset=L){if(min===max){const d=Math.max(Math.abs(min)*0.08,1e-12);min-=d;max+=d}return x=>offset+w*(x-min)/(max-min)}
+function range(values){const lo=Math.min(...values),hi=Math.max(...values);if(lo===hi){const p=Math.max(1,Math.abs(lo)*.1);return[lo-p,hi+p]}return[lo,hi]}
+function labelsX(x,lo,hi,y,n=5){return Array.from({length:n+1},(_,i)=>{const v=lo+(hi-lo)*i/n;return ln(x(v),y,x(v),y+4)+txt(x(v),y+18,fmt(v));}).join('')}
+function yFreq(max){const cap=Math.max(1,max);const y=v=>T+PH-PH*v/cap;let out='';const step=Math.max(1,Math.ceil(cap/5));for(let v=0;v<=cap;v+=step)out+=ln(L,y(v),W-R,y(v),'grid')+txt(L-8,y(v)+4,v,'end');return {y,out}}
+function countTable(pairs,n){return '<table><caption>Values and counts (n = '+n+')</caption><thead><tr><th scope="col">Value</th><th scope="col">Count</th><th scope="col">Share</th></tr></thead><tbody>'+pairs.map(([v,c])=>'<tr><td>'+esc(v)+'</td><td>'+c+'</td><td>'+fmt(100*c/n)+'%</td></tr>').join('')+'</tbody></table>'}
+function drawBox(values,s){
+ if(!s)return '<p>At least two observations are required.</p>';
+ const {q1,q2,q3,low,high,w0,w1,out}=s,[lo,hi]=range([...values,low,high]),x=scale(lo,hi,PW-16,L+8),mid=90,y=153;
+ let p=ln(L,y,W-R,y)+labelsX(x,lo,hi,y)+txt(W/2,197,'Measurement value');
+ for(const f of [low,high])p+='<line x1="'+x(f)+'" y1="33" x2="'+x(f)+'" y2="'+y+'" stroke="#ffca82" stroke-dasharray="4 4"><title>Fence: '+esc(fmt(f))+'</title></line>';
+ p+=ln(x(w0),mid,x(w1),mid)+ln(x(w0),mid-12,x(w0),mid+12)+ln(x(w1),mid-12,x(w1),mid+12);
+ p+=rect(x(q1),mid-22,Math.max(2,x(q3)-x(q1)),44,'#4ba992','Q₁ '+fmt(q1)+' to Q₃ '+fmt(q3));
+ p+='<line x1="'+x(q2)+'" y1="'+(mid-22)+'" x2="'+x(q2)+'" y2="'+(mid+22)+'" stroke="#fff" stroke-width="2"><title>Median: '+esc(fmt(q2))+'</title></line>';
+ for(const [v,n] of frequencies(out,true))p+=dot(x(v),mid,5,'#ffac9c','Outlier: '+fmt(v)+(n>1?' (×'+n+')':''));
+ return svg('Modified box plot. Median '+fmt(q2)+', whiskers '+fmt(w0)+' and '+fmt(w1)+', '+out.length+' outliers.',p,206)+'<p class="muted">Dashed amber lines: fences. Pink points: outliers. The box spans Q₁ to Q₃.</p>';
+}
+function drawHist(values,n,kind){
+ const {min,max,width,counts}=histogram(values,n),{y,out}=yFreq(Math.max(...counts)),w=PW/counts.length,base=T+PH;
+ let p=out+ln(L,T,L,base)+ln(L,base,W-R,base)+txt(27,16,'Count');
+ counts.forEach((count,i)=>{const left=min+i*width,right=i===counts.length-1?max:min+(i+1)*width;
+  const span=width===0?fmt(min):'['+fmt(left)+', '+fmt(right)+(i===counts.length-1?']':')');
+  p+=rect(L+i*w,y(count),w,base-y(count),i%2?'#78cbb8':'#8be5cf',span+': '+count)+ln(L+i*w,T,L+i*w,base,'grid');});
+ if(width===0)p+=txt(L+PW/2,base+18,fmt(min));
+ else {const x=scale(min,max);p+=labelsX(x,min,max,base,Math.min(4,n));}
+ p+=txt(W/2,H-8,kind==='labels'?'Arbitrary category code':'Measurement value');
+ return svg('Histogram with bin counts '+counts.join(', '),p)+'<p class="muted">'+(width===0?'All observations are at the same value.':'Adjacent intervals have equal width '+fmt(width)+'. The last bin includes its upper edge.')+' Bin counts: '+counts.join(', ')+'.</p>';
+}
+function drawDot(values,kind){
+ const [lo,hi]=range(values),x=scale(lo,hi,PW-15,L+7.5),pairs=frequencies(values,true),max=Math.max(...pairs.map(p=>p[1]));
+ const base=T+PH,step=Math.min(13,PH/(max+1)),r=Math.min(4.6,step/2-.05);
+ let p=ln(L,base,W-R,base)+labelsX(x,lo,hi,base)+txt(W/2,H-8,kind==='labels'?'Arbitrary category code':'Measurement value');
+ for(const [v,c] of pairs)for(let j=0;j<c;j++)p+=dot(x(v),base-step*(j+1),Math.max(.12,r),'#8be5cf',fmt(v));
+ return svg('Stacked dot plot with '+values.length+' observations.',p)+'<p class="muted">Each dot represents one observation; equal values stack.</p>';
+}
+function drawBar(pairs){
+ const cap=Math.max(...pairs.map(p=>p[1])),{y,out}=yFreq(cap),base=T+PH,w=PW/pairs.length;
+ let p=out+ln(L,T,L,base)+ln(L,base,W-R,base)+txt(27,16,'Count');
+ pairs.forEach(([v,c],i)=>{const x=L+w*i;p+=rect(x+w*.14,y(c),w*.72,base-y(c),colours[i%colours.length],v+': '+c);
+  if(pairs.length<=12||i%Math.ceil(pairs.length/12)===0)p+=txt(x+w/2,base+17,String(v).length>8?String(v).slice(0,7)+'…':v,'middle','clabel');});
+ return svg('Frequency bars for '+pairs.length+' distinct values.',p)+'<p class="muted">Each separate bar counts one distinct value or category. Hover bars for exact labels and counts.</p>';
+}
+function drawLine(values,kind){
+ const [lo,hi]=range(values),x=i=>L+(values.length===1?PW/2:PW*i/(values.length-1)),y=scale(lo,hi,-PH,T+PH),base=T+PH;
+ let p=ln(L,T,L,base)+ln(L,base,W-R,base);
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;p+=ln(L,y(v),W-R,y(v),'grid')+txt(L-7,y(v)+4,fmt(v),'end')}
+ const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
+ p+='<polyline points="'+points+'" fill="none" stroke="#8be5cf" stroke-width="2"/>';
+ values.forEach((v,i)=>{if(values.length<=70)p+=dot(x(i),y(v),3,'#8be5cf','Observation '+(i+1)+': '+fmt(v));if(i===0||i===values.length-1||i%Math.ceil(values.length/8)===0)p+=txt(x(i),base+18,i+1)});
+ p+=txt(W/2,H-8,'Observation order')+txt(27,16,kind==='labels'?'Code':'Value');
+ return svg('Line graph in input order.',p)+'<p class="muted">The horizontal axis is entry number, not the measurement value.</p>';
+}
+function drawPie(pairs,n,raw=false){
+ const x=125,y=120,r=91;let p='',angle=-Math.PI/2;
+ for(let i=0;i<pairs.length;i++){const [v,c]=pairs[i],next=angle+2*Math.PI*c/n,colour=colours[i%colours.length],label=v+': '+c+' of '+n;
+  if(c===n)p+=dot(x,y,r,colour,label);
+  else if(c>0){const sx=x+r*Math.cos(angle),sy=y+r*Math.sin(angle),ex=x+r*Math.cos(next),ey=y+r*Math.sin(next);p+='<path fill="'+colour+'" stroke="#0c1422" stroke-width="1.3" d="M'+x+','+y+' L'+sx+','+sy+' A'+r+','+r+' 0 '+(c/n>.5?1:0)+' 1 '+ex+','+ey+' Z"><title>'+esc(label)+'</title></path>'}
+  angle=next;
+ }
+ const key=pairs.slice(0,9).map(([v,c],i)=>dot(245,39+i*22,4,colours[i%colours.length])+txt(257,43+i*22,(String(v).length>23?String(v).slice(0,22)+'…':v)+' · '+fmt(100*c/n)+'%','start')).join('');
+ return svg('Pie chart of '+(raw?'shares of the raw-value sum.':'category frequency shares.'),p+key,245)+(pairs.length>9?'<p class="muted">Legend shows the first nine slices. Hover other slices for details.</p>':'');
+}
+function drawStem(values){
+ if(values.some(v=>!Number.isInteger(v)||Math.abs(v)>1e6))return '<p>For this stem and leaf view, enter whole numbers between −1,000,000 and 1,000,000. Use a dot plot to preserve exact decimals.</p>';
+ const groups=new Map();
+ for(const x of [...values].sort((a,b)=>a-b)){const stem=(x<0?'−':'')+Math.floor(Math.abs(x)/10),leaf=Math.abs(x)%10;if(!groups.has(stem))groups.set(stem,[]);groups.get(stem).push(leaf)}
+ return '<pre role="img" aria-label="Stem and leaf plot">'+[...groups].map(([s,a])=>esc(s)+' │ '+a.join(' ')).join('\n')+'</pre><p class="muted">Key: 1 │ 4 means 14; −1 │ 4 means −14. The stem holds the sign and all digits before the ones digit.</p>';
+}
+function situation(type,kind,values,s){
+ const categorical=kind==='labels',ordered=kind==='ordered',unique=new Set(values).size;
+ const ok=text=>({tag:'Good fit',tone:'',text});
+ const caution=text=>({tag:'Depends on the question',tone:'note',text});
+ const poor=text=>({tag:'Poor fit',tone:'bad',text});
+ if(type==='pie'){
+  if(categorical)return ok('The slices show each category’s share of all '+values.length+' responses. Frequency bars make close counts easier to compare.');
+  const m=Math.max(...values);
+  if(values.some(v=>v<0))return poor('A negative measurement cannot be a slice of a whole. To render this attempt, slice sizes use absolute magnitudes: negative and positive values of equal size look alike. The comparison keeps their signs.');
+  if(m===0)return poor('Every measurement is zero, so a pie of raw values has no positive total. This view falls back to a frequency pie, which shows one category but no numeric scale or spread.');
+  const share=100*m/values.reduce((a,b)=>a+b,0);
+  return poor('This attempt makes each measurement a slice of the sum. The largest observation takes '+fmt(share)+'% of that sum, but it is only one of '+values.length+' observations ('+fmt(100/values.length)+'% of the observations). Use a histogram or dot plot to see the distribution.');
+ }
+ if(categorical){
+  if(type==='bar')return ok('Separate bars show category counts without pretending the labels have spacing or a numeric order.');
+  if(type==='table')return ok('A table gives exact counts and shares; a bar chart makes the largest and smallest categories easier to spot.');
+  return poor('Category names have no meaningful numeric distance. This demonstration assigns arbitrary codes in order of first appearance. Change the entry order and the picture can change, even though the category counts are identical.');
+ }
+ if(type==='hist')return ordered?caution('The histogram shows the distribution but discards the sequence. It cannot tell whether the measurements rose or fell.'):ok('Adjacent bins show where the measurements cluster, gaps, and the shape of their distribution. Try a different bin count to see which details are sensitive to grouping.');
+ if(type==='box')return s?caution(ordered?'The box summarises spread and flags outliers, but hides when they occurred. Compare with a line graph to see sequence.':'The box shows the middle half and '+s.out.length+' outlier'+(s.out.length===1?'':'s')+', but can hide clusters or gaps. Compare with a histogram or dot plot.'):caution('With fewer than two observations there are no halves to use for quartiles. A dot plot still shows the available value.');
+ if(type==='dot')return ok(ordered?'This preserves exact values and repeats, but not entry order. A line graph answers a question about change over time.':'Dots preserve each value and its repeats. On a dense dataset, a histogram can show the overall distribution more clearly.');
+ if(type==='line')return ordered?ok('Each point is in measurement order. Connecting points helps show a trend, assuming observations are comparably spaced.'):poor('Connecting these entries implies a sequence or trend. Reorder the same observations and this line changes; the histogram and box plot do not.');
+ if(type==='bar')return unique>12?caution('There are '+unique+' distinct values. One bar per value makes a crowded chart and treats labels as equally spaced. Numeric bins on a histogram can reveal the distribution.') :caution('This counts repeats at each exact value, useful for discrete data. A bar chart treats each value as a separate label; its spacing does not show numeric gaps.');
+ if(type==='stem')return values.some(v=>!Number.isInteger(v)||Math.abs(v)>1e6)?caution('This stem and leaf format is limited to small whole numbers. A dot plot preserves decimal measurements as entered.'):ok('Each leaf is one actual observation. The plot preserves exact integer values while grouping them by tens.');
+ return ok('The table gives exact values and frequencies. A plot makes the distribution easier to scan.');
+}
+function suggested(type,kind){
+ if(kind==='labels')return type==='bar'?'pie':'bar';
+ if(kind==='ordered')return type==='line'?'hist':'line';
+ if(type==='hist')return 'box';
+ if(type==='box')return 'hist';
+ if(type==='stem'||type==='table')return 'dot';
+ return 'hist';
+}
+function renderChart(target,type,kind,values,s,bins){
+ const categorical=kind==='labels',pairs=frequencies(values,!categorical);
+ const needsCodes=categorical&&!['pie','bar','table'].includes(type);
+ const codes=new Map(pairs.map(([v],i)=>[v,i+1]));
+ const measure=needsCodes?values.map(v=>codes.get(v)):values;
+ const {tag,tone,text}=situation(type,kind,values,s);
+ let picture='';
+ if(type==='box')picture=drawBox(measure,needsCodes?summary(measure):s);
+ if(type==='hist')picture=drawHist(measure,bins,kind);
+ if(type==='dot')picture=drawDot(measure,kind);
+ if(type==='bar')picture=drawBar(pairs);
+ if(type==='line')picture=drawLine(measure,kind);
+ if(type==='stem')picture=drawStem(measure);
+ if(type==='table')picture=countTable(pairs,values.length);
+ if(type==='pie'){
+  if(categorical)picture=drawPie(pairs,values.length);
+  else {
+   const magnitudes=values.map(Math.abs),total=magnitudes.reduce((a,b)=>a+b,0);
+   picture=total>0?drawPie(magnitudes.map((v,i)=>['#'+(i+1)+' · '+fmt(values[i]),v]),total,true):drawPie(pairs,values.length);
+   if(total>0)picture+='<p class="muted">Each slice represents one observation weighted by '+(values.some(v=>v<0)?'its absolute value':'its value')+'. It does not represent a frequency share.</p>';
+  }
+ }
+ if(needsCodes)picture+='<details><summary>Arbitrary code key</summary><ol class="key">'+pairs.map(([v])=>'<li>'+esc(v)+'</li>').join('')+'</ol></details>';
+ target.innerHTML='<p class="verdict '+tone+'"><strong>'+tag+':</strong> '+text+'</p><div class="plot">'+picture+'</div>';
+}
+function update(){
+ const kind=$('kind').value,left=$('left').value,right=$('right').value,err=$('error'),bins=Number($('bins').value);
+ $('inputHelp').textContent=kind==='labels'?'Separate categories with commas or new lines. Repeat a category for each matching observation.':'Separate values with commas, spaces or new lines. Decimals, negatives and repeats are allowed.';
+ let values;
+ try{values=parse($('data').value,kind);err.hidden=true;}catch(e){err.textContent=e.message;err.hidden=false;$('centre').textContent='Fix the observations to calculate the measures of centre.';$('fences').textContent='Fix the observations to calculate the fences.';$('a').replaceChildren();$('b').replaceChildren();return}
+ const s=kind==='labels'?null:summary(values);
+ $('centre').innerHTML=centreMarkup(values,kind);
+ $('fences').innerHTML=statsMarkup(values,kind,s);
+ renderChart($('a'),left,kind,values,s,bins);
+ const comparison=right==='auto'?suggested(left,kind):right;
+ renderChart($('b'),comparison,kind,values,s,bins);
+}
+function preset(){
+ const sample=samples[$('preset').value];
+ if(!sample)return;
+ $('kind').value=sample.kind;$('data').value=sample.text;$('left').value=sample.left;$('right').value='auto';update();
+}
+const opts=Object.entries(charts).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+$('left').innerHTML=opts;$('right').innerHTML='<option value="auto">Suggested comparison</option>'+opts;
+$('preset').addEventListener('change',preset);
+$('data').addEventListener('input',()=>{$('preset').value='custom';update()});
+$('kind').addEventListener('change',()=>{$('preset').value='custom';update()});
+for(const id of ['bins','left','right'])$(id).addEventListener('change',update);
+
+preset();
+</script></body></html>

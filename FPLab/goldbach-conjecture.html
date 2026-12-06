@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory - Goldbach Conjecture</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1119;--panel:#111c29;--line:#2b3b4e;--text:#edf4fa;--muted:#a9b9cb;--left:#ff977f;--right:#76d5ff;--hit:#c5ff95}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1c2b3b,var(--bg) 60%);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:1290px;margin:auto;padding:clamp(16px,4vw,50px)}h1,h2,p{margin:0}h1{font:700 clamp(38px,6vw,72px)/1.04 Georgia,serif;letter-spacing:-.04em}h2{font-size:1.12rem}.kicker{color:var(--hit);font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}header p{max-width:720px;margin-top:12px;color:var(--muted)}.box{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.controls{margin:24px 0 15px}.formline,.toolbar,.pagination{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.formline label{font-weight:700;margin-right:3px}button,input,select{font:inherit;color:inherit;border-radius:8px;border:1px solid #40546b;background:#18273a;padding:7px 11px}button{cursor:pointer}button:hover:not(:disabled){background:#243a51}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,svg [tabindex]:focus-visible{outline:2px solid var(--hit);outline-offset:2px}input{width:10.4rem}.primary{background:var(--hit);color:#182313;font-weight:750;border-color:var(--hit)}.primary:hover:not(:disabled){background:#e0ffc3}.examples{padding-top:9px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;color:var(--muted)}.trace{margin-top:10px}.trace summary{cursor:pointer;color:var(--muted)}.trace form{margin-top:7px}.trace input{width:9rem}.examples button{font-size:.87rem;padding:4px 9px}.status{margin-top:10px;min-height:1.5em;color:var(--hit)}.status.err{color:var(--left)}.layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:15px;align-items:start}.muted{color:var(--muted)}.toolbar{justify-content:space-between;margin-bottom:7px}.toolbar select{padding:5px 8px}.rays{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.89rem;margin:8px 0}.left{color:var(--left)}.right{color:var(--right)}.selected{color:var(--hit)}.graph{background:#0a121d;border:1px solid #28384c;border-radius:10px;overflow:auto}.graph svg{width:100%;height:auto;display:block;font-family:system-ui,sans-serif}.graph.scrolling svg{min-width:540px}.caption{font-size:.89rem;margin-top:9px}.side .equation{font-size:clamp(21px,2.7vw,32px);font-weight:750;min-height:1.6em;font-variant-numeric:tabular-nums;margin:5px 0 10px;overflow-wrap:anywhere}.side .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px;margin:10px 0;max-height:310px;overflow:auto;padding:3px}.pair{font-size:.87rem;text-align:center;padding:4px 6px;font-variant-numeric:tabular-nums}.pair[aria-pressed=true]{color:var(--hit);border-color:var(--hit);background:#243926}.pagination{justify-content:space-between;margin-top:8px}.footer{margin-top:16px;color:var(--muted)}.point{cursor:pointer}.point:hover .mark,.point:focus .mark{stroke:#fff;stroke-width:2}.hide{display:none!important}
+@media(max-width:810px){.layout{grid-template-columns:1fr}.graph.scrolling svg{min-width:440px}}@media(max-width:430px){.box{padding:12px}.formline input{width:8.5rem}}
+[hidden]{display:none!important}#exploreField{background:#0a121d;border:1px solid #28384c;border-radius:10px;overflow:hidden;padding:9px}#exploreField:fullscreen,#exploreField.theatre{width:100%;height:100%;border:0;border-radius:0;display:flex;flex-direction:column;padding:12px}#exploreField.theatre{position:fixed;inset:0;z-index:10}.exploreBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:8px}.exploreBar button{padding:5px 9px}.depthControl{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}.depthControl input{padding:0;width:clamp(90px,13vw,180px);accent-color:var(--hit)}#lattice{display:block;width:100%;height:clamp(300px,57vh,620px);border:1px solid #243951;border-radius:6px;background:#0a121d;touch-action:none;cursor:grab}#lattice:active{cursor:grabbing}#lattice:focus-visible{outline:2px solid var(--hit)}#exploreField:fullscreen #lattice,#exploreField.theatre #lattice{height:0!important;flex:1;min-height:0}.exploreFoot{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;padding:8px 0 2px}.exploreFoot button{padding:3px 8px;font-size:.83rem}#depth{color:var(--muted);font-size:.85rem}#pickRay{font-weight:700}.exploreBar #fullScreen{margin-left:auto}</style>
+<style>.fpl-lab-return{display:inline-block;margin:0 0 .75rem;color:#8be5cf;font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em}.fpl-lab-return:focus-visible{outline:2px solid #8be5cf;outline-offset:4px}</style></head>
+<body>
+<main><a class="fpl-lab-return" href="./index.html">FPLaboratory index</a>
+<header><div class="kicker">An interactive number theory lab</div><h1>Goldbach Prime Pyramid</h1><p>Primes run down both slopes. Follow one coral ray and one blue ray to a crossing: the number there is the sum of the two primes. Equal sums land on the same horizontal row.</p></header>
+<section class="box controls" aria-label="Explorer controls">
+<form class="formline" id="form"><label for="target">Even number</label><input id="target" type="text" inputmode="numeric" value="28" autocomplete="off" aria-describedby="status"><button class="primary" type="submit">Find crossings</button><button id="prev" type="button" aria-label="Previous even number">−2</button><button id="next" type="button" aria-label="Next even number">+2</button></form>
+<div class="examples">Try <button data-n="10">10</button><button data-n="100">100</button><button data-n="10000">10,000</button><button data-n="1000000">1,000,000</button><button data-n="20000000">20,000,000</button></div>
+<details class="trace"><summary>Trace two specific primes</summary><form class="formline" id="trace"><label for="primeL" class="left">Left prime</label><input id="primeL" inputmode="numeric" autocomplete="off" placeholder="e.g. 13"><label for="primeR" class="right">Right prime</label><input id="primeR" inputmode="numeric" autocomplete="off" placeholder="e.g. 17"><button type="submit">Show where they cross</button></form></details>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<div class="layout">
+<section class="box" aria-label="Prime pyramid diagram">
+<div class="toolbar"><h2 id="plotTitle">Full pyramid</h2><div><button id="explore" type="button">Explore</button> <button id="full" type="button">Pyramid</button> <button id="close" type="button">Zoom</button></div></div>
+<div class="rays"><span class="left">● Left prime</span><span class="right">● Right prime</span><span class="selected">◆ Selected sum</span></div>
+<div class="graph" id="graph"></div><div id="exploreField" hidden><div class="exploreBar"><button id="minusZoom" aria-label="Zoom out">−</button><button id="plusZoom" aria-label="Zoom in">+</button><button id="resetExplore">Back to top</button><label class="depthControl">Depth <input id="depthRange" type="range" min="0" max="1000" value="0"></label><button id="fullScreen" aria-pressed="false">Fullscreen</button></div><canvas id="lattice" tabindex="0" aria-label="Explorable prime pyramid. Use arrow keys to pan, plus and minus to zoom, and F for fullscreen."></canvas><div class="exploreFoot"><span id="depth"></span><span id="pickRay" role="status">Click a crossing to add its two primes.</span><button id="listRow" hidden>List pairs on this row</button></div></div><p class="caption muted" id="caption"></p>
+</section>
+<section class="box side" aria-label="Goldbach pairs">
+<h2 id="pairTitle">Prime pairs</h2><div class="equation" id="equation"></div><p class="muted" id="pairNote">Choose a pair to trace both rays. Mirror pairs count once.</p>
+<div class="list" id="pairs"></div><div class="pagination" id="pagination"><button id="backPage">Previous pairs</button><span class="muted" id="pageLabel"></span><button id="nextPage">More pairs</button></div>
+</section>
+</div>
+<p class="footer"><strong>What this tests:</strong> Every pair shown is checked exactly up to the selected target. Finding pairs for individual numbers supports the conjecture, but it does not prove it for all even numbers. This app runs offline and sends nothing.</p>
+</main>
+<script>
+'use strict';
+const MAX=20_000_000, PAGE=18, fmt=n=>n.toLocaleString('en-CA');
+const $=id=>document.getElementById(id);
+let table=null, current=28, pairs=[], page=0, chosen=null, mode='full', cutoff=44, job=0;
+function sieve(n){
+ const a=new Uint8Array(n+1);a[0]=1;a[1]=1;
+ for(let p=2;p*p<=n;p++)if(!a[p])for(let k=p*p;k<=n;k+=p)a[k]=1;
+ return a;
+}
+function goldbach(n,a){
+ const r=[];if(n===4)return [[2,2]];
+ for(let p=3;p<=n/2;p+=2)if(!a[p]&&!a[n-p])r.push([p,n-p]);
+ return r;
+}
+function ensure(n){if(!table||table.length<=n)table=sieve(Math.min(MAX,Math.max(n,(table?.length||0)*2,1000)));return table;}
+function xy(p,q,g){return [g.cx+(q-p)*g.sx,g.top+(p+q-4)*g.sy];}
+const line=(x1,y1,x2,y2,color,width=1,attr='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" '+attr+'/>';
+const lbl=(x,y,t,fill='#edf4fa',size=15,attr='')=>'<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" '+attr+'>'+t+'</text>';
+const LEFT='#ff977f',RIGHT='#76d5ff',HIT='#c5ff95', MUTED='#899fb3';
+const diamond=(x,y,r)=>[x+','+(y-r),(x+r)+','+y,x+','+(y+r),(x-r)+','+y].join(' ');
+const match=(p,q)=>chosen&&chosen[0]===p&&chosen[1]===q;
+function dot(p,q,x,y,r,show,hot,active){
+ const n=p+q;
+ return '<g class="point" data-p="'+p+'" data-q="'+q+'" tabindex="'+(hot?'0':'-1')+'" role="button" aria-label="'+p+' plus '+q+' equals '+n+'"><title>'+fmt(p)+' + '+fmt(q)+' = '+fmt(n)+'</title><circle cx="'+x+'" cy="'+y+'" r="'+Math.max(7,r)+'" fill="transparent"/>'+
+ (hot?'<polygon class="mark" points="'+diamond(x,y,r)+'" fill="'+(active?HIT:'#345739')+'" stroke="'+HIT+'"/>':'<circle class="mark" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#a7bfda"/>')+
+ (show?lbl(x,y-(hot?13:5),fmt(n),hot?HIT:'#b2c5d8',hot?17:11,'text-anchor="middle" font-weight="'+(hot?750:500)+'" pointer-events="none" stroke="#0a121d" stroke-width="3" paint-order="stroke"'):'')+'</g>';
+}
+function fullSVG(){
+ const edge=cutoff-4, g={cx:390,top:39,sx:300/edge,sy:466/edge}, bottom=505, [xl]=xy(cutoff-2,2,g),[xr]=xy(2,cutoff-2,g);
+ const prime=[];for(let x=2;x<=cutoff-2;x++)if(!table[x])prime.push(x);
+ const [p,q]=chosen||[];
+ let s='<svg viewBox="0 0 780 535" aria-label="Triangle of prime intersections"><path d="M 390 39 L '+xl+' '+bottom+' H '+xr+' Z" fill="#0e1b29" stroke="#607488" stroke-width="1.5"/>';
+ if(current<=cutoff){
+  const [x,y]=xy(current-2,2,g),[x2]=xy(2,current-2,g);
+  s+=line(x,y,x2,y,HIT,1.5,'stroke-dasharray="5 5" opacity=".68"');
+ }
+ s+=line(390,39,390,bottom,'#6f8498',1,'stroke-dasharray="3 5"');
+ for(const v of prime){
+  const [x,y]=xy(v,2,g),[x2]=xy(v,cutoff-v,g);
+  const [z]=xy(2,v,g),[z2]=xy(cutoff-v,v,g);
+  s+=line(x,y,x2,bottom,LEFT,v===p?2.7:1.25,'opacity="'+(v===p?1:.52)+'"');
+  s+=line(z,y,z2,bottom,RIGHT,v===q?2.7:1.25,'opacity="'+(v===q?1:.52)+'"');
+  s+=lbl(x-(v===2?18:13),y+5,v,LEFT,cutoff<=44?18:13,'text-anchor="end" font-weight="700"');
+  s+=lbl(z+(v===2?18:13),y+5,v,RIGHT,cutoff<=44?18:13,'font-weight="700"');
+ }
+ for(const p of prime)for(const q of prime){
+  const n=p+q;if(n>cutoff||n%2)continue;
+  const [x,y]=xy(p,q,g),hit=n===current;
+  s+=dot(p,q,x,y,hit?(match(p,q)?8:5):2.7,hit||(p<=q&&n<=22&&cutoff<=44),hit,match(p,q));
+ }
+ return s+'</svg>';
+}
+function zoomSVG(){
+ if(!chosen)return '<svg viewBox="0 0 780 260"><text x="390" y="130" fill="#a9b9cb" text-anchor="middle">No crossing selected</text></svg>';
+ const [p0,q0]=chosen, W=780,H=440,X=390,Y=219,sx=9,sy=8;
+ const selectedX=(p,q)=>X+((q-q0)-(p-p0))*sx;
+ const selectedY=(p,q)=>Y+((p-p0)+(q-q0))*sy;
+ let s='<svg viewBox="0 0 780 440" aria-label="Close-up of the selected prime crossing"><defs><clipPath id="viewport"><rect x="16" y="32" width="748" height="386"/></clipPath></defs><rect x="16" y="32" width="748" height="386" fill="#0e1b29" stroke="#52667a"/>';
+ s+='<g clip-path="url(#viewport)">';
+ // Clip to the true wedge when it falls within the local viewport.
+ const rx=(X-16)/sx, ry=(Y-32)/sy, bound=Math.ceil((rx+ry)/2)+3;
+ const amin=Math.max(2,p0-bound),amax=Math.min(table.length-1,p0+bound),bmin=Math.max(2,q0-bound),bmax=Math.min(table.length-1,q0+bound);
+ const A=[],B=[];
+ for(let i=amin;i<=amax;i++)if(!table[i])A.push(i);
+ for(let i=bmin;i<=bmax;i++)if(!table[i])B.push(i);
+ s+=line(16,Y,764,Y,HIT,1.5,'stroke-dasharray="5 5" opacity=".65"');
+ const ray=(v,isLeft,highlight)=>{
+  const other=isLeft?q0:p0, max=other+100;
+  const v1=isLeft?selectedX(v,2):selectedX(2,v),y1=isLeft?selectedY(v,2):selectedY(2,v);
+  const v2=isLeft?selectedX(v,max):selectedX(max,v),y2=isLeft?selectedY(v,max):selectedY(max,v);
+  return line(v1,y1,v2,y2,isLeft?LEFT:RIGHT,highlight?3:1.15,'opacity="'+(highlight?1:.35)+'"');
+ };
+ for(const p of A)if(p!==p0)s+=ray(p,true,false);
+ for(const q of B)if(q!==q0)s+=ray(q,false,false);
+ s+=ray(p0,true,true)+ray(q0,false,true);
+ for(const p of A)for(const q of B){
+  const x=selectedX(p,q),y=selectedY(p,q);
+  if(x<24||x>756||y<45||y>405||(p+q)%2||p+q>MAX||(p===p0&&q===q0))continue;
+  const hot=p+q===current;
+  s+=dot(p,q,x,y,hot?5:2.4,hot,hot,false);
+ }
+ s+=dot(p0,q0,X,Y,11,true,true,true);
+ s+='</g>'+lbl(22,21,'LEFT '+fmt(p0),LEFT,15,'font-weight="700"')+lbl(758,21,'RIGHT '+fmt(q0),RIGHT,15,'text-anchor="end" font-weight="700"')+'</svg>';
+ return s;
+}
+function draw(){
+ const full=mode==='full', explore=mode==='explore';
+ $('explore').disabled=explore;$('exploreField').hidden=!explore;$('graph').hidden=explore;
+ if(explore){$('plotTitle').textContent='Explore the pyramid';$('full').disabled=false;$('close').disabled=!chosen;
+ $('caption').textContent='Drag to pan. Scroll to zoom at the pointer. The Depth slider moves down the pyramid without typing a number. Click any visible crossing to inspect its sum.';
+ schedulePaint();return;}
+ $('plotTitle').textContent=full?'Full pyramid':'Zoomed crossing';
+ $('full').disabled=full;$('close').disabled=!full||!chosen;
+ $('graph').classList.toggle('scrolling',full);
+ $('graph').innerHTML=full?fullSVG():zoomSVG();
+ $('caption').textContent=full?(current>cutoff?'This overview shows sums through '+cutoff+'. Choose a pair to see the large sum in the zoom.':'The slopes use true prime gaps. Green marks are sum '+fmt(current)+'. Tap a crossing to inspect it.'): 'A crop of the same lattice at true prime spacing. The slopes are outside this view for large numbers. Faint rays show nearby primes; the dotted row is your target sum.';
+}
+function drawPairs(){
+ $('equation').innerHTML=chosen?'<span class="left">'+fmt(chosen[0])+'</span> + <span class="right">'+fmt(chosen[1])+'</span> = <span class="selected">'+fmt(current)+'</span>':'No pair found';
+ const start=page*PAGE, end=Math.min(pairs.length,start+PAGE);
+ $('pairs').innerHTML=pairs.slice(start,end).map(([p,q],i)=>'<button class="pair" data-index="'+(start+i)+'" aria-pressed="'+(pairIndex===start+i)+'">'+fmt(p)+' + '+fmt(q)+'</button>').join('');
+ $('pagination').classList.toggle('hide',pairs.length<=PAGE);$('backPage').disabled=!page;$('nextPage').disabled=end>=pairs.length;
+ $('pageLabel').textContent=fmt(start+1)+'–'+fmt(end);
+}
+let pairIndex=-1;
+function usePair(index,fromList,orientation){
+ chosen=orientation||pairs[index];if(!chosen)return;pairIndex=index;
+ page=Math.floor(index/PAGE);
+ if(fromList&&mode==='explore')keepPairVisible(chosen);
+ else if(fromList&&current>cutoff)mode='zoom';
+ drawPairs();draw();
+}
+function apply(n,selected){
+ const exploring=mode==='explore',initial=!ready;
+ current=n;pairs=goldbach(n,ensure(n));page=0;
+ const idx=selected?pairs.findIndex(([p,q])=>p===Math.min(...selected)&&q===Math.max(...selected)):-1;
+ if(n>cutoff&&n<=128)cutoff=n<=80?80:128;
+ mode=exploring?'explore':n>cutoff?'zoom':'full';
+ $('target').value=fmt(n);
+ $('status').className='status';
+ $('status').textContent=fmt(pairs.length)+' distinct '+(pairs.length===1?'pair':'pairs')+' for '+fmt(n)+' · exact search';
+ $('prev').disabled=n<=4;$('next').disabled=n>=MAX;
+ $('pairTitle').textContent='Pairs for '+fmt(n);
+ if(pairs.length){usePair(Math.max(0,idx),false,idx>=0?selected:null);if(exploring&&!initial)keepPairVisible(chosen);}else{chosen=null;pairIndex=-1;drawPairs();draw();}
+}
+function parse(raw){const z=String(raw).trim().replace(/[ ,\u00a0\u202f]/g,'');return /^\d+$/.test(z)?Number(z):NaN;}
+function submit(raw,selected){
+ const token=++job,n=parse(raw);
+ if(!Number.isSafeInteger(n)||n<4||n>MAX||n%2){$('status').className='status err';$('status').textContent='Enter an even whole number from 4 to '+fmt(MAX)+'.';return;}
+ $('status').className='status';$('status').textContent='Checking prime pairs for '+fmt(n)+'…';
+ setTimeout(()=>{if(token===job)apply(n,selected);},20);
+}
+$('trace').addEventListener('submit',e=>{
+ e.preventDefault(); const p=parse($('primeL').value),q=parse($('primeR').value),n=p+q;
+ const token=++job;
+ const error=msg=>{$('status').className='status err';$('status').textContent=msg;};
+ if(!Number.isSafeInteger(p)||!Number.isSafeInteger(q)||p<2||q<2||n>MAX){error('Enter two primes with a sum no greater than '+fmt(MAX)+'.');return;}
+ $('status').className='status';$('status').textContent='Checking those two numbers…';
+ setTimeout(()=>{
+  if(token!==job)return;
+  const a=ensure(n);
+  if(a[p]||a[q]){error((a[p]&&a[q]?'Neither number is prime.':fmt(a[p]?p:q)+' is not prime.'));return;}
+  if(n%2){error(fmt(p)+' + '+fmt(q)+' = '+fmt(n)+', an odd sum. This explorer only plots even sums.');return;}
+  apply(n,[p,q]);
+ },20);
+});
+$('form').addEventListener('submit',e=>{e.preventDefault();submit($('target').value);});
+document.querySelector('.examples').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)submit(b.dataset.n);});
+$('prev').onclick=()=>submit(current-2);$('next').onclick=()=>submit(current+2);
+$('full').onclick=()=>{mode='full';draw();};$('close').onclick=()=>{mode='zoom';draw();};
+$('pairs').addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(b)usePair(Number(b.dataset.index),true);});
+$('backPage').onclick=()=>{if(page>0){page--;drawPairs();}};$('nextPage').onclick=()=>{if((page+1)*PAGE<pairs.length){page++;drawPairs();}};
+function point(e){const b=e.target.closest('[data-p]');if(!b)return;const p=Number(b.dataset.p),q=Number(b.dataset.q);if(p+q===current){const i=pairs.findIndex(a=>a[0]===Math.min(p,q)&&a[1]===Math.max(p,q));if(i>=0)usePair(i,false,[p,q]);}else submit(p+q,[p,q]);}
+$('graph').addEventListener('click',point);
+$('graph').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();point(e);}});
+const field=$('exploreField'), canvas=$('lattice'), pen=canvas.getContext('2d');
+const maxY=MAX-4;
+const home={x:0,y:23,z:11,ax:.83};let ready=false;
+const camera={...home}; let points=[], marked=null, queued=false, tracking=null, theatre=false;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const minZ=0.000025,maxZ=115;
+function moveCamera(){
+ camera.y=clamp(camera.y,0,maxY);
+ camera.x=clamp(camera.x,-camera.y,camera.y);
+}
+function placeAt(x,y,z=camera.z){camera.x=x;camera.y=y;camera.z=clamp(z,minZ,maxZ);moveCamera();schedulePaint();}
+function schedulePaint(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();});}
+function view(w,h){
+ const zx=camera.z*camera.ax,zy=camera.z;
+ return {sx:x=>w/2+(x-camera.x)*zx,sy:y=>h/2+(y-camera.y)*zy,
+  wx:x=>camera.x+(x-w/2)/zx,wy:y=>camera.y+(y-h/2)/zy};
+}
+function visibleRanges(v,w,h){
+ const x0=v.wx(0),x1=v.wx(w),y0=v.wy(0),y1=v.wy(h);
+ const band=(a,b)=>[Math.max(2,Math.ceil(2+a/2)),Math.min(MAX-2,Math.floor(2+b/2))];
+ return [band(y0-x1,y1-x0),band(y0+x0,y1+x1),y0,y1];
+}
+function paint(){
+ if(field.hidden)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1), W=Math.round(w*dpr),H=Math.round(h*dpr);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+ pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,w,h);
+ const v=view(w,h),[pa,qa,lo,hi]=visibleRanges(v,w,h);
+ const sx=v.sx,sy=v.sy;
+ const yA=Math.max(0,v.wy(-2)),yB=Math.min(maxY,v.wy(h+2));
+ const inverse=()=>{
+  pen.beginPath();if(yA>yB)return;
+  let poly=[[-yA,yA],[yA,yA],[yB,yB],[-yB,yB]];
+  for(const [edge,sign] of [[v.wx(-2),1],[v.wx(w+2),-1]]){
+   const old=poly;poly=[];
+   for(let i=0;i<old.length;i++){
+    const a=old[(i+old.length-1)%old.length],b=old[i];
+    const inA=sign*(a[0]-edge)>=0,inB=sign*(b[0]-edge)>=0;
+    if(inA!==inB)poly.push([edge,a[1]+(b[1]-a[1])*(edge-a[0])/(b[0]-a[0])]);
+    if(inB)poly.push(b);
+   }
+  }
+  if(!poly.length)return;
+  pen.moveTo(sx(poly[0][0]),sy(poly[0][1]));
+  for(let i=1;i<poly.length;i++)pen.lineTo(sx(poly[i][0]),sy(poly[i][1]));
+  pen.closePath();
+ };
+ const seg=(x,y,u,t,col,width=1)=>{
+  let A=sx(x),B=sy(y),dx=sx(u)-A,dy=sy(t)-B,low=0,high=1;
+  for(const [d,n] of [[-dx,A+2],[dx,w+2-A],[-dy,B+2],[dy,h+2-B]]){
+   if(!d){if(n<0)return;continue;}
+   if(d<0)low=Math.max(low,n/d);else high=Math.min(high,n/d);
+   if(low>high)return;
+  }
+  pen.beginPath();pen.moveTo(A+dx*low,B+dy*low);pen.lineTo(A+dx*high,B+dy*high);pen.strokeStyle=col;pen.lineWidth=width;pen.stroke();
+ };
+ const text=(str,x,y,col,size=14,align='left')=>{pen.font='650 '+size+'px system-ui';pen.textAlign=align;pen.lineJoin='round';pen.strokeStyle='#0b1420';pen.lineWidth=3;pen.strokeText(str,x,y);pen.fillStyle=col;pen.fillText(str,x,y);};
+ points=[];inverse();pen.fillStyle='#112031';pen.fill();seg(0,0,-maxY,maxY,'#738da6',1.8);seg(0,0,maxY,maxY,'#738da6',1.8);seg(-maxY,maxY,maxY,maxY,'#738da6',1.8);
+ const rowStep=niceStep(42/camera.z);
+ pen.save();inverse();pen.clip();
+ const first=Math.max(0,Math.ceil((lo+4)/rowStep)*rowStep-4);
+ for(let row=first;row<=Math.min(maxY,hi);row+=rowStep)seg(-row,row,row,row,'#223549');
+ seg(0,0,0,maxY,'#445c73');
+ const targetY=current-4;seg(-targetY,targetY,targetY,targetY,'#c5ff9588',1.5);
+ const detailed=pa[1]-pa[0]+qa[1]-qa[0]<=2400;
+ let P=[],Q=[];
+ const rays=(p,left,ink,weight)=>{
+  const a=p-2,b=maxY-a;
+  if(a<0||b<0)return;
+  if(left)seg(-a,a,b-a,maxY,ink,weight);else seg(a,a,a-b,maxY,ink,weight);
+ };
+ if(detailed){
+  const flags=ensure(Math.max(2,pa[1],qa[1]));
+  const primes=([a,b])=>{const l=[];for(let p=a;p<=b;p++)if(!flags[p])l.push(p);return l;};
+  P=primes(pa);Q=primes(qa);
+  for(const p of P)rays(p,true,'#ff977f70',1.1);
+  for(const q of Q)rays(q,false,'#76d5ff70',1.1);
+  if(chosen){const [p,q]=chosen;rays(p,true,LEFT,2.4);rays(q,false,RIGHT,2.4);}
+  if(marked&&(!chosen||marked.some((value,i)=>value!==chosen[i]))){const [p,q]=marked;rays(p,true,LEFT,2);rays(q,false,RIGHT,2);}
+  if(camera.z>=1.5){
+   for(const p of P)for(const q of Q){
+    const n=p+q;if(n>MAX||n%2)continue;
+    const x=sx(q-p),y=sy(n-4);if(x<0||x>w||y<0||y>h)continue;
+    const pick=(marked&&marked[0]===p&&marked[1]===q)||(chosen&&chosen[0]===p&&chosen[1]===q), hit=n===current;
+    points.push({x,y,p,q});pen.beginPath();
+    if(pick||hit){const sz=pick?8:5;pen.moveTo(x,y-sz);pen.lineTo(x+sz,y);pen.lineTo(x,y+sz);pen.lineTo(x-sz,y);pen.closePath();}else pen.arc(x,y,camera.z>=7?3:1.75,0,Math.PI*2);
+    pen.fillStyle=pick||hit?HIT:'#8da9c5';pen.fill();
+    if(pick||(hit&&camera.z>=6)||(camera.z>=10&&n<=32&&p<=q)||camera.z>=24)text(fmt(n),x,y-10,pick||hit?HIT:'#dbe8f3',pick?17:13,'center');
+   }
+  }
+ }
+ pen.restore();
+ if(detailed&&camera.z>=4){
+  const labels=(arr,left)=>{
+   let previous=-30;
+   for(const p of arr){const y=sy(p-2),x=sx((left?-1:1)*(p-2));if(y<16||y>h-4||y-previous<15||x<25||x>w-25)continue;
+    text(fmt(p),x+(left?-12:12),y+4,left?LEFT:RIGHT,16,left?'right':'left');previous=y;
+   }
+  };labels(P,true);labels(Q,false);
+ }
+ for(let row=first;row<=Math.min(maxY,hi);row+=rowStep){const y=sy(row);if(y>15&&y<h-8)text(fmt(row+4),10,y-4,'#8aa4bd',12);}
+ const from=Math.max(4,Math.ceil((lo+4)/2)*2),to=Math.min(MAX,Math.floor((hi+4)/2)*2);
+ $('depth').textContent='Rows '+fmt(from)+' to '+fmt(to)+(detailed?'':' · zoom in for individual rays');
+ $('depthRange').value=Math.round(depthToSlider(camera.y));
+}
+function niceStep(n){if(n<2)return 2;const b=10**Math.floor(Math.log10(n));return [1,2,5,10].map(x=>x*b).find(x=>x>=n&&x%2===0)||10*b;}
+const depthToSlider=y=>1000*Math.log1p(y/40)/Math.log1p(maxY/40);
+const sliderToDepth=s=>40*Math.expm1(s/1000*Math.log1p(maxY/40));
+function zoomAt(mult,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
+ const w=canvas.clientWidth,h=canvas.clientHeight,before=view(w,h),z=clamp(camera.z*mult,minZ,maxZ);
+ const u=before.wx(x),v=before.wy(y);
+ placeAt(u-(x-w/2)/(z*camera.ax),v-(y-h/2)/z,z);
+}
+function atEvent(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+canvas.addEventListener('wheel',e=>{e.preventDefault();const p=atEvent(e);zoomAt(Math.exp(-clamp(e.deltaY,-300,300)*.0027),p.x,p.y);},{passive:false});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);tracking={id:e.pointerId,x:e.clientX,y:e.clientY,wx:camera.x,wy:camera.y,drag:false};});
+canvas.addEventListener('pointermove',e=>{
+ if(!tracking||tracking.id!==e.pointerId)return;
+ const x=e.clientX-tracking.x,y=e.clientY-tracking.y;
+ if(Math.hypot(x,y)>4)tracking.drag=true;
+ if(tracking.drag)placeAt(tracking.wx-x/(camera.z*camera.ax),tracking.wy-y/camera.z);
+});
+canvas.addEventListener('pointerup',e=>{
+ if(!tracking||tracking.id!==e.pointerId)return;
+ const drag=tracking.drag;tracking=null;
+ if(drag)return;
+ const at=atEvent(e);let best=null, dist=13;
+ for(const p of points){const d=Math.hypot(at.x-p.x,at.y-p.y);if(d<dist){best=p;dist=d;}}
+ if(best){
+  marked=[best.p,best.q];$('listRow').hidden=false;$('pickRay').innerHTML='<span class="left">'+fmt(best.p)+'</span> + <span class="right">'+fmt(best.q)+'</span> = <span class="selected">'+fmt(best.p+best.q)+'</span>';schedulePaint();
+ }
+});
+canvas.addEventListener('pointercancel',()=>{tracking=null;});
+canvas.addEventListener('lostpointercapture',()=>{tracking=null;});
+canvas.addEventListener('dblclick',e=>{const p=atEvent(e);zoomAt(1.65,p.x,p.y);});
+canvas.addEventListener('keydown',e=>{
+ const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(e.key in dirs){e.preventDefault();const [x,y]=dirs[e.key];placeAt(camera.x+x*105/(camera.z*camera.ax),camera.y+y*105/camera.z);}
+ else if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(1.5);}
+ else if(e.key==='-'){e.preventDefault();zoomAt(1/1.5);}
+ else if(e.key==='Home'){e.preventDefault();camera.ax=home.ax;canvas.style.removeProperty('height');placeAt(home.x,home.y,home.z);}
+ else if(e.key.toLowerCase()==='f'){e.preventDefault();toggleScreen();}
+});
+$('plusZoom').onclick=()=>zoomAt(1.5);$('minusZoom').onclick=()=>zoomAt(1/1.5);
+$('resetExplore').onclick=()=>{marked=null;$('listRow').hidden=true;$('pickRay').textContent='Click a crossing to add its two primes.';camera.ax=home.ax;canvas.style.removeProperty('height');placeAt(home.x,home.y,home.z);};
+$('depthRange').addEventListener('input',e=>{const y=sliderToDepth(+e.target.value);placeAt(0,y,Math.max(4,camera.z));});
+$('listRow').onclick=()=>{if(marked)apply(marked[0]+marked[1],marked);};
+function syncScreen(){
+ const yes=document.fullscreenElement===field||theatre;
+ $('fullScreen').textContent=yes?'Exit fullscreen':'Fullscreen';
+ $('fullScreen').setAttribute('aria-pressed',String(yes));
+ if(yes)canvas.focus({preventScroll:true});schedulePaint();
+}
+async function toggleScreen(){
+ if(document.fullscreenElement===field){await document.exitFullscreen();return;}
+ if(theatre){theatre=false;field.classList.remove('theatre');syncScreen();return;}
+ try{if(!field.requestFullscreen)throw Error();await field.requestFullscreen();}
+ catch{theatre=true;field.classList.add('theatre');syncScreen();}
+}
+$('fullScreen').onclick=toggleScreen;
+document.addEventListener('fullscreenchange',syncScreen);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&theatre){theatre=false;field.classList.remove('theatre');syncScreen();}});
+new ResizeObserver(schedulePaint).observe(canvas);
+function keepPairVisible(pair){
+ const x=pair[1]-pair[0],y=pair[0]+pair[1]-4,w=canvas.clientWidth,h=canvas.clientHeight;
+ const v=view(w,h), u=v.sx(x), t=v.sy(y);
+ if(!w||!h||u<22||u>w-22||t<22||t>h-22)placeAt(x,y,Math.max(4,camera.z));
+}
+$('explore').onclick=()=>{
+ if(mode==='explore')return;
+ const previous=mode,svg=$('graph').querySelector('svg'),r=svg?.getBoundingClientRect();
+ // Use the last diagram's world centre, size, and scale. Search state stays untouched.
+ if(r?.width&&r?.height){
+  const scale=r.width/780;canvas.style.height=Math.round(r.height)+'px';
+  if(previous==='full'){
+   const edge=cutoff-4;camera.ax=300/466;
+   placeAt(0,(535/2-39)*edge/466,466/edge*scale);
+  }else if(chosen){
+   camera.ax=9/8;placeAt(chosen[1]-chosen[0],chosen[0]+chosen[1]-4+1/8,8*scale);
+  }
+ }
+ mode='explore';draw();
+};
+
+mode='explore';apply(28);ready=true;
+</script>
+</body>
+</html>
