@@ -12,7 +12,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 .advanced .door{min-height:5.1rem}.advanced .number{font-size:1rem}.advanced .figure{font-size:1.65rem}.advanced .legend{font-size:.72rem}.advanced .door:not(.open)::after{right:8%;width:.25rem;height:.25rem}
 .door.last{border-color:#9dbfff}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.45rem}
 .stat-grid p{margin:0;background:#101e30;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .65rem}.stat-grid strong{display:block;font-variant-numeric:tabular-nums;color:var(--mint)}
-.minimal{color:var(--muted);font-size:.92rem}button[aria-pressed=true]{color:#0d2e31;background:var(--mint);font-weight:700}
+.door.initial-pick .legend::after{content:" · first pick";font-weight:700}.manual-log{margin:.65rem 0 0;padding-left:1.5rem}.manual-log li{margin:.22rem 0}.classic-table{overflow-x:auto;margin:.8rem 0}.classic-table table{border-collapse:collapse;width:100%;font-size:.9rem}.classic-table td,.classic-table th{padding:.35rem .45rem;text-align:left;border-bottom:1px solid var(--line)}.classic-table tbody th{white-space:nowrap}.classic-win{color:var(--mint);font-weight:750}.minimal{color:var(--muted);font-size:.92rem}button[aria-pressed=true]{color:#0d2e31;background:var(--mint);font-weight:700}
 @media(max-width:390px){.advanced{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head><body><main>
@@ -22,7 +22,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 <div class="settings"><label>Number of doors <select id="door-count"></select></label><label>What does the host do?
 <select id="host-rule" aria-describedby="rule-note"><option value="knowing">Knows where the prize is</option><option value="random">Opens doors at random</option><option value="selective">Offers a switch only if you picked the prize</option></select></label></div>
 <p id="rule-note" class="note"></p>
-<p class="minimal">Changing the doors or the host starts a fresh game and clears the simulation, so results from different rules are never mixed.</p>
+<p class="minimal">Changing the doors or the host starts a fresh game and clears both sets of results, so results from different rules are never mixed.</p>
 <label for="prediction">If the host offers a switch, which strategy wins more often?</label>
 <div class="controls"><select id="prediction"><option value="">Choose a prediction</option><option value="stay">Stay</option><option value="switch">Switch</option><option value="same">They tie</option></select><button id="check-prediction" type="button">Check prediction</button></div>
 <p id="prediction-result" class="note" role="status"></p>
@@ -30,8 +30,11 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 <section class="panel" aria-labelledby="game"><h2 id="game">2. Play a round</h2>
 <div id="doors" class="doors" role="group" aria-label="Choose an initial door"></div>
 <p id="message" class="result" role="status"></p>
-<div class="controls"><button id="stay" type="button">Stay</button><button id="switch" type="button" class="primary">Switch</button><button id="next" type="button">New round</button></div></section>
-<section class="panel" aria-labelledby="sim"><h2 id="sim">3. Run the same experiment many times</h2>
+<div class="controls"><button id="stay" type="button">Stay</button><button id="switch" type="button" class="primary">Switch</button><button id="next" type="button">New round</button></div>
+<div class="stat-grid" aria-label="Your played rounds"><p>Rounds you finished <strong id="manual-total">0</strong></p><p>First picks that found the prize <strong id="manual-first">0 / 0</strong></p><p>Final choices that won <strong id="manual-final">0 / 0 decisions</strong></p></div>
+<details><summary>Check your results by door and round</summary><p class="note" id="manual-doors"></p><ol class="manual-log" id="manual-log" reversed></ol></details></section>
+<section class="panel" aria-labelledby="controlled-title"><h2 id="controlled-title">3. Walk through all three classic cases</h2><details id="classic-cases"><summary>Show all possible prize locations</summary><p class="note">This walkthrough fixes your first pick and gives the prize one turn behind each door. The host knows where it is and opens a different door with a goat. These are exact cases, not random play or simulation results.</p><label for="fixed-door">Keep your first pick at <select id="fixed-door"><option value="0">Door 1</option><option value="1">Door 2</option><option value="2">Door 3</option></select></label><div class="classic-table"><table><thead><tr><th scope="col">Prize behind</th><th scope="col">Host opens</th><th scope="col">If you stay</th><th scope="col">If you switch</th></tr></thead><tbody id="classic-body"></tbody></table></div><p id="classic-result" class="note"></p></details></section>
+<section class="panel" aria-labelledby="sim"><h2 id="sim">4. Run the same experiment many times</h2>
 <p class="note">Both strategies share the same initial door, prize and host action. The percentages below count only rounds where the host actually offers a switch.</p>
 <div class="controls"><button type="button" data-batch="10">Run 10 rounds</button><button type="button" data-batch="1000">Run 1,000 rounds</button><button type="button" data-batch="10000">Run 10,000 rounds</button><button type="button" id="clear">Clear results</button></div>
 <div aria-live="polite"><div class="stat-grid">
@@ -39,7 +42,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 </div>
 <div class="meter"><div class="meter-label"><strong>Always stay</strong><span id="stayRate"></span></div><div class="track" aria-hidden="true"><div class="bar" id="stayBar"></div></div></div>
 <div class="meter"><div class="meter-label"><strong>Always switch</strong><span id="switchRate"></span></div><div class="track" aria-hidden="true"><div class="bar" id="switchBar"></div></div></div></div></section>
-<section class="panel" aria-labelledby="explanation"><h2 id="explanation">4. Explain the results</h2><details><summary>Show exact probabilities for these rules</summary>
+<section class="panel" aria-labelledby="explanation"><h2 id="explanation">5. Explain the results</h2><details><summary>Show exact probabilities for these rules</summary>
 <p id="exact-result"></p><div class="reason" id="reason"></div>
 <p class="note"><strong>Stretch it to 100 doors.</strong> A knowing host opens 98 goats. Your original door still has a 1 in 100 chance, and switching to the only other closed door wins 99 times in 100. A random host finds 98 goats in only 2 of 100 rounds, and in those rounds the two closed doors are equally likely.</p>
 </details></section>
@@ -52,6 +55,7 @@ const rules={
  random:'The host does not check for goats. They leave one unchosen door closed at random. If the prize is among the doors they open, that round ends without a stay-or-switch decision.',
  selective:'The host knows the prize location but only makes an offer when you picked the prize first. If you picked a goat, the host declines; that round does not count as a stay-or-switch decision.'
 };
+let manual={total:0,first:0,decisions:0,final:0,byDoor:[],recent:[]};
 let size=3, rule='knowing', stage='pick', active=null, prize=0, doors=[];
 const simulations={rounds:0,eligible:0,exposed:0,declined:0,stay:0,switch:0};
 $('door-count').replaceChildren(...range(18).map(i=>new Option(i+3+' doors',String(i+3))));
@@ -98,6 +102,27 @@ function buildDoors(){
  });
  container.replaceChildren(...doors);
 }
+function showManual(){
+ $('manual-total').textContent=String(manual.total);
+ $('manual-first').textContent=manual.first+' / '+manual.total;
+ $('manual-final').textContent=manual.final+' / '+manual.decisions+' decisions';
+ $('manual-doors').textContent=manual.total?manual.byDoor.map((row,i)=>row.picks?'Door '+(i+1)+': '+row.hits+' prize / '+row.picks+' first picks':null).filter(Boolean).join(' · '):'Finish a round to see a breakdown of the doors you picked.';
+ const log=$('manual-log');log.start=manual.total;
+ log.replaceChildren(...manual.recent.map(message=>{const li=document.createElement('li');li.textContent=message;return li;}));
+}
+function clearManual(){
+ manual={total:0,first:0,decisions:0,final:0,byDoor:range(size).map(()=>({picks:0,hits:0})),recent:[]};showManual();
+}
+function recordRound(final=null){
+ const firstHit=active.pick===prize,row=manual.byDoor[active.pick];
+ row.picks++;row.hits+=Number(firstHit);manual.total++;manual.first+=Number(firstHit);
+ if(final!==null){manual.decisions++;manual.final+=Number(final===prize);}
+ const first='First pick: Door '+(active.pick+1)+(firstHit?' held the prize.':' held a goat.');
+ const ending=final===null?'No final choice.':('Final choice: Door '+(final+1)+(final===prize?' won.':' did not win.'));
+ manual.recent.unshift(first+' '+ending+' Prize door: '+(prize+1)+'.');
+ if(manual.recent.length>25)manual.recent.pop();
+ showManual();return first;
+}
 function render(final=null){
  for(const [i,door] of doors.entries()){
   const open=stage==='finished'||(stage==='decide'&&active.opened.includes(i));
@@ -107,20 +132,21 @@ function render(final=null){
   door.disabled=stage!=='pick';
   door.classList.toggle('open',open);
   door.classList.toggle('picked',picked);
+  door.classList.toggle('initial-pick',picked&&stage==='finished');
   door.classList.toggle('last',last);
   door.classList.toggle('final-choice',selected);
   door.querySelector('.figure').textContent=open?(i===prize?'🏆':'🐐'):'';
   const label=open?(i===prize?'Prize':'Goat'):picked?'Your pick':last?'Switch here':'Closed';
   door.querySelector('.legend').textContent=label;
-  door.setAttribute('aria-label','Door '+(i+1)+', '+label.toLowerCase()+(selected?', final choice':''));
+  door.setAttribute('aria-label','Door '+(i+1)+', '+label.toLowerCase()+(picked&&stage==='finished'?', first pick':'')+(selected?', final choice':''));
  }
  $('stay').disabled=stage!=='decide';
  $('switch').disabled=stage!=='decide';
- $('next').disabled=stage==='pick';
+ $('next').disabled=stage!=='finished';
 }
 function newRound(){
  stage='pick';active=null;prize=Math.floor(Math.random()*size);
- $('message').textContent='Pick a door to start.';
+ $('message').textContent='Round '+(manual.total+1)+': the prize has been placed again at random. Pick any door.';
  render();
 }
 function pickDoor(i){
@@ -129,18 +155,20 @@ function pickDoor(i){
  if(!active.offer){
   stage='finished';
   $('message').textContent=active.reason==='exposed'?'The random host exposed the prize behind Door '+(prize+1)+'. No switch was offered.':'The host declined to offer a switch. You chose a goat; the prize was behind Door '+(prize+1)+'.';
+  $('message').textContent+=' '+recordRound();
   render();$('next').focus();return;
  }
  stage='decide';
  const goats=active.opened.length;
- $('message').textContent='The host revealed '+goats+(goats===1?' goat.':' goats.')+' Stay with Door '+(i+1)+' or switch to Door '+(active.other+1)+'?';
+ $('message').textContent='The host revealed '+goats+(goats===1?' goat.':' goats.')+' Your first pick, Door '+(i+1)+', is still closed. Stay or switch to Door '+(active.other+1)+' to see whether your first pick was right.';
  render();$('stay').focus();
 }
 function finish(change){
  if(stage!=='decide')return;
  const final=change?active.other:active.pick;
  stage='finished';render(final);
- $('message').textContent=(final===prize?'You found the prize! ':'You found a goat. ')+'The prize was behind Door '+(prize+1)+'.';
+ const first=recordRound(final);
+ $('message').textContent=first+' '+(final===prize?'Your final choice won! ':'Your final choice was a goat. ')+'The prize was behind Door '+(prize+1)+'.';
  $('next').focus();
 }
 function showTheory(){
@@ -169,7 +197,7 @@ function resetSettings(){
  size=Number($('door-count').value);rule=$('host-rule').value;
  $('rule-note').textContent=rules[rule];
  $('prediction').value='';$('prediction-result').textContent='';
- buildDoors();newRound();clearCounts();showTheory();
+ buildDoors();clearManual();newRound();clearCounts();showTheory();
 }
 $('door-count').addEventListener('change',resetSettings);
 $('host-rule').addEventListener('change',resetSettings);
@@ -181,11 +209,25 @@ $('check-prediction').onclick=()=>{
  (best==='same'?'Staying and switching tie among the offered rounds.':(best==='stay'?'Staying':'Switching')+' wins more often among the offered rounds.');
 };
 $('stay').onclick=()=>finish(false);$('switch').onclick=()=>finish(true);
-$('next').onclick=()=>{newRound();doors[0].focus();};
+$('next').onclick=()=>{if(stage!=='finished')return;newRound();doors[0].focus();};
 document.querySelectorAll('[data-batch]').forEach(button=>button.onclick=()=>{
  const more=runBatch(Number(button.dataset.batch),size,rule);for(const k of Object.keys(more))simulations[k]+=more[k];
  showCounts();
 });
 $('clear').onclick=clearCounts;
+function showClassicCases(){
+ const first=Number($('fixed-door').value);
+ $('classic-body').replaceChildren(...range(3).map(prize=>{
+  const trial=drawRound(first,prize,3,'knowing',()=>0);
+  const row=document.createElement('tr');
+  const th=document.createElement('th');th.scope='row';th.textContent='Door '+(prize+1);row.append(th);
+  const rows=['Door '+(trial.opened[0]+1),first===prize?'Prize':'Goat',trial.other===prize?'Prize':'Goat'];
+  rows.forEach(value=>{const td=document.createElement('td');td.textContent=value;if(value==='Prize')td.className='classic-win';row.append(td);});
+  return row;
+ }));
+ $('classic-result').textContent='First pick: Door '+(first+1)+'. Staying wins 1 of 3 cases. Switching wins 2 of 3. When your first door holds the prize, the host may choose either goat; this table shows one valid choice.';
+}
+$('fixed-door').addEventListener('change',showClassicCases);
+showClassicCases();
 $('door-count').value='3';resetSettings();
 </script></body></html>
