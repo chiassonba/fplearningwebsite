@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPLaboratory · Function Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--dark:#0f1b2b;--line:#30435e;--fg:#f3f7ff;--muted:#b3c4da;--mint:#8be5cf;--gold:#ffbc82;--blue:#96cdff;--red:#ffc1a9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:88rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:.95rem;margin-bottom:1.2rem}
+a{color:var(--mint)}.back{font-size:.9rem}.brand{margin:.6rem 0 .2rem;color:var(--mint);font-size:.82rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(2.15rem,6vw,3.55rem);line-height:1.06;margin:.22rem 0 .35rem}h2{font-size:1.18rem;margin:0 0 .55rem}
+p{margin:.25rem 0}.muted,.hint{color:var(--muted)}.hint{font-size:.9rem}.error{color:var(--red);font-size:.91rem}.error:empty{display:none}
+.panel{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:.75rem;padding:clamp(.75rem,2vw,1.1rem)}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.field{display:grid;gap:.22rem;min-width:0}.field span{font-size:.88rem;color:var(--muted)}
+button,select,input{font:inherit;color:var(--fg);background:var(--dark);border:1px solid var(--line);border-radius:.42rem;padding:.36rem .57rem;max-width:100%}button,select{cursor:pointer}button:hover{border-color:var(--mint)}button.primary{background:var(--mint);border-color:transparent;color:var(--bg);font-weight:750}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}[aria-invalid=true]{border-color:var(--gold)!important}
+.equation-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;align-items:end;margin:.65rem 0 .4rem}.equation-row input{font-size:1.1rem;width:100%}
+#which{min-width:0}details{margin:.55rem 0 0;color:var(--muted);font-size:.9rem}summary{cursor:pointer}
+.window{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.42rem;margin:.62rem 0}.window input{width:100%;min-width:0;padding:.32rem .35rem}
+.plotbox{margin:.65rem 0 0}.plotbox svg{display:block;width:100%;height:auto;background:var(--dark);border:1px solid var(--line);border-radius:.54rem}
+svg text{fill:var(--muted);font:12px system-ui,sans-serif;pointer-events:none}.grid{stroke:#233851;stroke-width:1}.axis{stroke:#8aa3c0;stroke-width:1.3}.plot-line{fill:none;stroke:var(--mint);stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}.focus-line{stroke:var(--blue);stroke-width:1;stroke-dasharray:4 4;opacity:.8}.axis-label{font-size:14px;fill:var(--fg);font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:.25rem .82rem;margin:.48rem 0;color:var(--muted);font-size:.86rem}.root-key{color:var(--gold)}.turn-key{color:var(--blue)}.probe-key{color:var(--fg)}
+.readout{font-size:1.19rem;font-weight:750;color:var(--mint);overflow-wrap:anywhere;margin:.2rem 0 .45rem}
+dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.36rem .42rem;margin:.65rem 0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}dd small{display:block;color:var(--muted);margin-top:.13rem}
+.probe{margin-top:.55rem}.probe input{width:8.5rem}.probe-output{margin:.5rem 0;color:var(--blue);font-weight:650}
+.table-wrap{overflow:auto;margin-top:.45rem}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}td,th{padding:.28rem .5rem;border-bottom:1px solid var(--line)}th[scope=col]{color:var(--muted)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}@media(max-width:380px){.window{grid-template-columns:repeat(2,minmax(0,1fr))}dl{grid-template-columns:minmax(5rem,6.5rem) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="back" href="./index.html">Back to the applet index</a>
+<div class="brand">First Principles Learning · FPLaboratory</div><h1>Function Explorer</h1>
+<p class="muted">Enter a function of x. Explore its graph, read a table of values, and inspect the features of a polynomial.</p></header>
+<section class="panel" aria-labelledby="entry-heading"><h2 id="entry-heading">Enter a function</h2>
+<div class="row"><label for="which">Classroom example</label><select id="which"></select></div>
+<form id="function-form" class="equation-row">
+<label class="field" for="source"><span>Equation</span><input type="text" id="source" spellcheck="false" autocomplete="off" aria-describedby="syntax-hint error" value="f(x) = x^3 − 4x"></label>
+<button class="primary" type="submit">Graph it</button>
+</form>
+<p class="hint" id="syntax-hint">Use y =, f(x) =, or just the expression. Example: (x − 2)^2(x + 1).</p><p class="error" id="error" role="status"></p>
+<details><summary>Expression syntax</summary><p>Use parentheses for grouping and ^ for powers. Examples: 3x − 1, (x − 2)/(x + 1), |x − 2|, sqrt(x + 3), 2^x, ln(x), and sin(x).</p><p>Trigonometric arguments are in radians. Use pi for π and e for Euler’s number.</p></details>
+</section>
+<div class="layout">
+<section class="panel" aria-labelledby="graph-heading"><h2 id="graph-heading">Graph</h2>
+<form id="window-form">
+<div class="window"><label class="field"><span>x minimum</span><input type="number" step="any" id="xmin"></label><label class="field"><span>x maximum</span><input type="number" step="any" id="xmax"></label><label class="field"><span>y minimum</span><input type="number" step="any" id="ymin"></label><label class="field"><span>y maximum</span><input type="number" step="any" id="ymax"></label></div>
+<div class="row"><button type="submit">Set window</button><button type="button" id="fit">Fit key features</button><button type="button" id="zoom-in">Zoom in</button><button type="button" id="zoom-out">Zoom out</button><button type="button" id="reset">Reset view</button></div>
+<p class="error" id="window-error" role="status"></p></form>
+<figure class="plotbox"><svg id="plot" viewBox="0 0 720 440" role="img" aria-labelledby="svg-title svg-desc"></svg>
+<figcaption class="legend"><span class="root-key">● Polynomial zero</span><span class="turn-key">◆ Polynomial turning point</span><span class="probe-key">○ Inspected point</span></figcaption></figure>
+<p id="graph-note" class="hint">The graph is sampled. Zoom in to check narrow features or possible gaps.</p>
+</section>
+<div class="stack">
+<section class="panel" aria-labelledby="feature-heading"><h2 id="feature-heading">Function features</h2>
+<div id="features" aria-live="polite">
+<p class="readout" id="normalized"></p>
+<dl>
+<dt>Classification</dt><dd id="kind"></dd>
+<dt>y-intercept</dt><dd id="y-intercept"></dd>
+<dt>Degree</dt><dd id="degree"></dd>
+<dt>Leading term</dt><dd id="leading"></dd>
+<dt>End behaviour</dt><dd id="ends"></dd>
+<dt>Real zeros</dt><dd id="zeros"></dd>
+<dt>Turning points</dt><dd id="turns"></dd>
+</dl><p class="hint" id="features-note"></p></div>
+</section>
+<section class="panel" aria-labelledby="values-heading"><h2 id="values-heading">Table and inspect</h2>
+<label for="probe">Inspect x</label><div class="row probe"><input type="number" step="any" id="probe" value="0" aria-describedby="probe-result"></div>
+<p class="probe-output" id="probe-result" aria-live="polite"></p>
+<div class="table-wrap"><table aria-describedby="table-hint"><thead><tr><th scope="col">x</th><th scope="col">f(x)</th></tr></thead><tbody id="values"></tbody></table></div>
+<p id="table-hint" class="hint">Seven evenly spaced x-values from the current graph window. Change the x-window to sample a different interval.</p>
+</section>
+</div>
+</div>
+</main>
+<script>
+/* FPLab Function Explorer expression engine. Strict arithmetic grammar; no code execution. */
+(() => {
+  'use strict';
+  const MAX_LENGTH = 360, MAX_TOKENS = 192, MAX_DEGREE = 24, MAX_DEPTH = 64;
+  const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const finite = x => Number.isFinite(x) ? (x === 0 ? 0 : x) : NaN;
+  const superscript = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6',
+    '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-', '⁽': '(', '⁾': ')' };
+  const names = { x: 'x', pi: 'pi', e: 'e', abs: 'abs', sqrt: 'sqrt', cbrt: 'cbrt', root: 'root',
+    exp: 'exp', ln: 'ln', log: 'log', log10: 'log10', log2: 'log2', sin: 'sin', cos: 'cos',
+    tan: 'tan', asin: 'asin', acos: 'acos', atan: 'atan',
+    arcsin: 'asin', arccos: 'acos', arctan: 'atan' };
+  const arity = { abs: [1], sqrt: [1], cbrt: [1], root: [2], exp: [1], ln: [1], log: [1, 2],
+    log10: [1], log2: [1], sin: [1], cos: [1], tan: [1], asin: [1], acos: [1], atan: [1] };
+  const functions = {
+    abs: Math.abs, sqrt: Math.sqrt, cbrt: Math.cbrt,
+    root: (x, n) => !Number.isSafeInteger(n) || n < 1 || (x < 0 && n % 2 === 0)
+      ? NaN : x < 0 ? -((-x) ** (1 / n)) : x ** (1 / n),
+    exp: Math.exp, ln: Math.log,
+    log: (x, base = 10) => x > 0 && base > 0 && base !== 1
+      ? (base === 10 ? Math.log10(x) : Math.log(x) / Math.log(base)) : NaN,
+    log10: Math.log10, log2: Math.log2, sin: Math.sin, cos: Math.cos,
+    tan: x => Math.abs(Math.cos(x)) < 1e-14 ? NaN : Math.tan(x),
+    asin: Math.asin, acos: Math.acos, atan: Math.atan
+  };
+
+  function lex(source) {
+    if (typeof source !== 'string') throw Error('Enter an expression using x.');
+    if (source.length > MAX_LENGTH) throw Error('This expression is too long. Try at most 360 characters.');
+    const s = source.trim().toLowerCase().replace(/^(?:y|f\s*\(\s*x\s*\))\s*=\s*/, '')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾]+/g, m => '^(' + [...m].map(c => superscript[c]).join('') + ')')
+      .replace(/[−–]/g, '-').replace(/[×·⋅∙]/g, '*').replace(/÷/g, '/')
+      .replace(/π/g, ' pi ').replace(/∣/g, '|').replace(/\*\*/g, '^');
+    const tokens = [];
+    const push = (type, value) => {
+      if (tokens.length >= MAX_TOKENS) throw Error('This expression has too many parts. Try a shorter one.');
+      tokens.push({type, value});
+    };
+    for (let i = 0; i < s.length;) {
+      const c = s[i], rest = s.slice(i);
+      if (/\s/.test(c)) { i++; continue; }
+      if ('()+-*/^,|√∛'.includes(c)) { push(c, c); i++; continue; }
+      const num = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/.exec(rest)?.[0];
+      if (num) {
+        const n = Number(num);
+        if (!Number.isFinite(n) || (n === 0 && /[1-9]/.test(num.split('e')[0]))) throw Error('That number is outside the supported range.');
+        push('number', num); i += num.length; continue;
+      }
+      const name = /^[a-z][a-z0-9]*/.exec(rest)?.[0];
+      if (name) {
+        if (own(names, name)) push('name', names[name]);
+        else if (/^(?:x|pi|e)+$/.test(name)) for (const part of name.match(/pi|x|e/g)) push('name', part);
+        else throw Error('Unknown name "' + name + '". Use x, pi, e or a supported function such as sqrt(x).');
+        i += name.length; continue;
+      }
+      throw Error(c === '=' ? 'Use y = or f(x) = once at the start, or enter just the expression.'
+        : 'Unsupported symbol "' + c + '". Check the expression for a typo.');
+    }
+    tokens.push({type: 'end', value: ''});
+    return tokens;
+  }
+
+  function parse(tokens) {
+    let i = 0, nesting = 0;
+    const current = () => tokens[i], at = t => current().type === t;
+    const next = () => tokens[i++];
+    function require(t, err) { if (!at(t)) throw Error(err); return next(); }
+    function guard(fn) {
+      if (++nesting > MAX_DEPTH) throw Error('There are too many nested operations. Try simplifying the expression.');
+      try { return fn(); } finally { nesting--; }
+    }
+    const node = (op, left, right) => ({kind: 'op', op, left, right});
+    function sum(inBars) {
+      let a = product(inBars);
+      while (at('+') || at('-')) { const op = next().type; a = node(op, a, product(inBars)); }
+      return a;
+    }
+    function product(inBars) {
+      let a = unary();
+      for (;;) {
+        if (at('*') || at('/')) { const op = next().type; a = node(op, a, unary()); continue; }
+        if (at('(') || at('name') || at('√') || at('∛') || (!inBars && at('|'))) {
+          a = node('*', a, unary()); continue;
+        }
+        break;
+      }
+      return a;
+    }
+    function unary() {
+      if (at('-') || at('+')) return guard(() => { const op = next().type; return {kind: 'sign', op, arg: unary()}; });
+      return power();
+    }
+    function power() {
+      const a = atom();
+      if (at('^')) { next(); return guard(() => node('^', a, unary())); }
+      return a;
+    }
+    function atom() {
+      if (at('number')) { const raw = next().value; return {kind: 'number', raw, value: Number(raw)}; }
+      if (at('(')) return guard(() => {
+        next(); const a = sum(false); require(')', 'Close the parenthesis with ).'); return a;
+      });
+      if (at('|')) return guard(() => {
+        next(); const a = sum(true); require('|', 'Close the absolute value with |.'); return {kind: 'call', name: 'abs', args: [a]};
+      });
+      if (at('√') || at('∛')) return guard(() => {
+        const name = next().type === '√' ? 'sqrt' : 'cbrt';
+        return {kind: 'call', name, args: [at('(') ? atom() : power()]};
+      });
+      if (at('name')) {
+        const name = next().value;
+        if (name === 'x') return {kind: 'x'};
+        if (name === 'pi' || name === 'e') return {kind: 'const', name, value: name === 'pi' ? Math.PI : Math.E};
+        return guard(() => {
+          require('(', 'Put the input to ' + name + ' in parentheses, for example ' + name + '(x).');
+          const args = [sum(false)];
+          while (at(',')) { next(); args.push(sum(false)); }
+          require(')', 'Close the input to ' + name + ' with ).');
+          if (!arity[name].includes(args.length))
+            throw Error(name + ' expects ' + arity[name].join(' or ') + ' input' + (arity[name][0] > 1 ? 's' : '') + '.');
+          return {kind: 'call', name, args};
+        });
+      }
+      throw Error(at('end') ? 'The expression is incomplete. Enter a number, x or a function.'
+        : 'Expected a number, x or a function before "' + current().value + '".');
+    }
+    if (at('end')) throw Error('Enter an expression, for example 2(x - 3) + 1.');
+    const ast = sum(false);
+    if (!at('end')) throw Error(at('number') ? 'Use * between two numeric factors.'
+      : 'Unexpected "' + current().value + '". Check the grouping or add a multiplication sign.');
+    return ast;
+  }
+
+  function gcd(x, y) { x = Math.abs(x); y = Math.abs(y); while (y) { const r = x % y; x = y; y = r; } return x || 1; }
+  function pair(n, d) {
+    if (!Number.isSafeInteger(n) || !Number.isSafeInteger(d) || !d) return null;
+    const g = gcd(n, d) * (d < 0 ? -1 : 1);
+    return [n / g, d / g];
+  }
+  function decimalRatio(raw) {
+    const [mantissa, exp = '0'] = raw.split('e');
+    const tail = mantissa.split('.')[1] || '';
+    const places = tail.length - Number(exp), digits = Number(mantissa.replace('.', ''));
+    if (Math.abs(places) > 15) return null;
+    return places >= 0 ? pair(digits, 10 ** places) : pair(digits * 10 ** -places, 1);
+  }
+  function rational(node, memo) {
+    if (memo.has(node)) return memo.get(node);
+    let result = null;
+    if (node.kind === 'number') result = decimalRatio(node.raw);
+    else if (node.kind === 'sign') {
+      const r = rational(node.arg, memo);
+      if (r) result = [node.op === '-' ? -r[0] : r[0], r[1]];
+    } else if (node.kind === 'op') {
+      const a = rational(node.left, memo), b = rational(node.right, memo);
+      if (a && b) {
+        const [n, d] = a, [p, q] = b;
+        if (node.op === '/' && p) result = pair(n * q, d * p);
+        else if (node.op === '*') result = pair(n * p, d * q);
+        else if (node.op === '+' || node.op === '-') result = pair(n * q + (node.op === '+' ? 1 : -1) * p * d, d * q);
+      }
+    }
+    memo.set(node, result); return result;
+  }
+  function realPow(a, b, ratio) {
+    if (a === 0 && b === 0) return NaN;
+    if (a >= 0 || Number.isInteger(b)) return finite(a ** b);
+    if (!ratio || ratio[1] % 2 === 0) return NaN;
+    return finite((ratio[0] % 2 === 0 ? 1 : -1) * ((-a) ** b));
+  }
+  function makeEvaluator(ast) {
+    const memo = new Map();
+    function build(n) {
+      if (n.kind === 'x') return x => x;
+      if (n.kind === 'number' || n.kind === 'const') return () => n.value;
+      if (n.kind === 'sign') {
+        const e = build(n.arg);
+        return n.op === '-' ? x => finite(-e(x)) : e;
+      }
+      if (n.kind === 'call') {
+        const f = functions[n.name], args = n.args.map(build);
+        return args.length === 1 ? x => finite(f(args[0](x)))
+          : x => finite(f(args[0](x), args[1](x)));
+      }
+      const left = build(n.left), right = build(n.right);
+      if (n.op === '^') {
+        const ratio = rational(n.right, memo);
+        return x => {
+          const a = left(x), b = right(x);
+          return Number.isFinite(a) && Number.isFinite(b) ? realPow(a, b, ratio) : NaN;
+        };
+      }
+      if (n.op === '+') return x => finite(left(x) + right(x));
+      if (n.op === '-') return x => finite(left(x) - right(x));
+      if (n.op === '*') return x => finite(left(x) * right(x));
+      return x => finite(left(x) / right(x));
+    }
+    const evaluate = build(ast);
+    return x => Number.isFinite(x) ? finite(evaluate(x)) : NaN;
+  }
+  function tidy(a) {
+    if (!a.every(Number.isFinite)) return null;
+    while (a.length > 1 && a.at(-1) === 0) a.pop();
+    return a.map(v => v === 0 ? 0 : v);
+  }
+  function product(a, b) {
+    const n = a.length + b.length - 1;
+    if (n > MAX_DEGREE + 1) return null;
+    const c = Array(n).fill(0);
+    for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) c[i+j] += a[i] * b[j];
+    return tidy(c);
+  }
+  function coefficients(n) {
+    if (n.kind === 'x') return [0, 1];
+    if (n.kind === 'number' || n.kind === 'const') return [n.value];
+    if (n.kind === 'sign') {
+      const a = coefficients(n.arg);
+      return a && (n.op === '-' ? tidy(a.map(v => -v)) : a);
+    }
+    if (n.kind === 'call') {
+      const args = n.args.map(coefficients);
+      if (!args.every(a => a && a.length === 1)) return null;
+      return tidy([functions[n.name](...args.map(a => a[0]))]);
+    }
+    const a = coefficients(n.left), b = coefficients(n.right);
+    if (!a || !b) return null;
+    const plus = n.op === '+';
+    if (plus || n.op === '-') return tidy(Array.from({length: Math.max(a.length, b.length)}, (_, i) =>
+      (a[i] || 0) + (plus ? 1 : -1) * (b[i] || 0)));
+    if (n.op === '*') return product(a, b);
+    if (b.length !== 1) return null;
+    if (n.op === '/') return b[0] !== 0 ? tidy(a.map(v => v / b[0])) : null;
+    if (a.length === 1) return tidy([realPow(a[0], b[0], rational(n.right, new Map()))]);
+    if (!Number.isSafeInteger(b[0]) || b[0] <= 0 || (a.length - 1) * b[0] > MAX_DEGREE) return null;
+    let result = [1];
+    for (let i = 0; i < b[0] && result; i++) result = product(result, a);
+    return result;
+  }
+  function precedence(n) {
+    if (n.kind === 'sign') return 3;
+    if (n.kind !== 'op') return 5;
+    return n.op === '^' ? 4 : n.op === '*' || n.op === '/' ? 2 : 1;
+  }
+  function render(n, minimum = 0) {
+    const p = precedence(n);
+    let s;
+    if (n.kind === 'number') s = String(n.value);
+    else if (n.kind === 'x') s = 'x';
+    else if (n.kind === 'const') s = n.name;
+    else if (n.kind === 'sign') s = n.op + render(n.arg, p);
+    else if (n.kind === 'call') s = n.name + '(' + n.args.map(a => render(a)).join(', ') + ')';
+    else {
+      const pow = n.op === '^';
+      s = render(n.left, p + (pow ? 1 : 0)) + (pow ? '^' : ' ' + n.op + ' ') + render(n.right, p + (pow ? 0 : 1));
+    }
+    return p < minimum ? '(' + s + ')' : s;
+  }
+
+  function compile(source) {
+    const ast = parse(lex(source)), evaluate = makeEvaluator(ast), c = coefficients(ast);
+    return {evaluate, coefficients: c, normalized: render(ast)};
+  }
+  window.FPLExpression = Object.freeze({compile});
+})();
+
+</script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[
+ ['cubic','Cubic · three real zeros','f(x) = x^3 − 4x',[-4,4,-9,9]],
+ ['linear','Linear','y = 2x − 3',[-6,6,-12,12]],
+ ['quadratic','Quadratic · vertex form','y = (x − 2)^2 − 4',[-4,8,-6,12]],
+ ['tangent','Cubic · a touching zero','f(x) = (x − 2)^2(x + 1)',[-4,5,-14,20]],
+ ['quartic','Quartic · three turning points','y = x^4 − 5x^2 + 4',[-3.25,3.25,-5,13]],
+ ['stationary','Cubic · stationary but not turning','y = x^3',[-4,4,-10,10]],
+ ['constant','Constant','y = 3',[-6,6,-6,6]],
+ ['absolute','Absolute value','y = |x − 2| − 3',[-6,8,-6,8]],
+ ['exponential','Exponential','y = 2^(x − 1) − 2',[-6,7,-5,14]],
+ ['reciprocal','Rational · vertical asymptote','y = 1/(x − 1)',[-6,6,-8,8]],
+ ['radical','Radical · restricted domain','y = sqrt(x + 3) − 1',[-6,10,-4,6]],
+ ['log','Logarithmic · restricted domain','y = ln(x)',[-4,10,-7,5]],
+ ['sine','Trigonometric · sine (radians)','y = sin(x)',[-7,7,-2,2]]
+];
+const defaultWindow=[-6,6,-10,10], ids=['xmin','xmax','ymin','ymax'];
+let current=null, features=null, view=presets[0][3].slice(), home=view.slice();
+const fmt=x=>{
+ if(!Number.isFinite(x))return 'undefined';
+ if(x===0)return '0';
+ const abs=Math.abs(x);
+ return (abs>=1e7||abs<1e-6?x.toExponential(4).replace(/\.?0+e/,'e'):String(Number(x.toPrecision(8)))).replace(/^-/, '−');
+};
+// Collapse tiny numeric residue only when reporting a graph feature, never in the evaluator or window controls.
+const featureNum=x=>Math.abs(x)<1e-12?'0':fmt(x);
+const xy=(x,y)=>'('+featureNum(x)+', '+featureNum(y)+')';
+const term=(a,n)=>n===0?fmt(a):(a===1?'':a===-1?'−':fmt(a))+'x'+(n===1?'':n===2?'²':n===3?'³':'^'+n);
+const pval=(c,x)=>{let y=0;for(let k=c.length-1;k>=0;k--)y=y*x+c[k];return y;};
+function trim(c){while(c.length>1&&c[c.length-1]===0)c.pop();return c;}
+const derivative=c=>c.slice(1).map((v,i)=>v*(i+1));
+function nearExactZero(c,x){
+ const y=pval(c,x);
+ if(y===0)return true;
+ const scale=pval(c.map(Math.abs),Math.abs(x));
+ return Math.abs(y)<=2*Number.EPSILON*scale;
+}
+function rootBound(c){
+ const lead=Math.abs(c[c.length-1]),degree=c.length-1;
+ let max=1;
+ for(let i=0;i<degree;i++){
+  if(c[i]===0)continue;
+  // Log form avoids taking an overflowing ratio before the fractional power.
+  const r=Math.exp((Math.log(Math.abs(c[i]))-Math.log(lead))/(degree-i));
+  max=Math.max(max,r);
+ }
+ return 2*max+1;
+}
+function mergeRoots(roots){
+ const sorted=roots.sort((a,b)=>a-b);
+ return sorted.filter((r,i)=>i===0||Math.abs(r-sorted[i-1])>5e-13*Math.max(1,Math.abs(r)));
+}
+function bisect(c,a,b,fa){
+ for(let i=0;i<120;i++){
+  const x=a+(b-a)/2, fx=pval(c,x);
+  if(x===a||x===b||fx===0)return x;
+  if((fa<0)===(fx<0)){a=x;fa=fx;}else b=x;
+ }
+ return a+(b-a)/2;
+}
+function rootsIn(c,lo,hi){
+ if(c.length<=1)return [];
+ if(c.length===2){const x=-c[0]/c[1];return Number.isFinite(x)&&x>=lo&&x<=hi?[x]:[];}
+ const cuts=[lo,...rootsIn(derivative(c),lo,hi).filter(x=>x>lo&&x<hi),hi];
+ const exact=cuts.map(x=>nearExactZero(c,x)), fs=cuts.map(x=>pval(c,x)), roots=[];
+ for(let i=0;i<cuts.length;i++){
+  if(exact[i])roots.push(cuts[i]);
+  if(i===0||exact[i]||exact[i-1])continue;
+  if((fs[i-1]<0)!==(fs[i]<0))roots.push(bisect(c,cuts[i-1],cuts[i],fs[i-1]));
+ }
+ return mergeRoots(roots);
+}
+function analysis(compiled){
+ const y0=compiled.evaluate(0), raw=compiled.coefficients;
+ if(!Array.isArray(raw)||!raw.length||!raw.every(Number.isFinite))return {y0,poly:false};
+ const c=trim(raw.slice()),n=c.length-1,lead=c[n];
+ const a={y0,poly:true,zero:n===0&&lead===0,n,lead,roots:[],turns:[],limited:false};
+ if(n===0)return a;
+ if(n>6){a.limited=true;return a;}
+ const max=Math.max(...c.map(Math.abs)), scaled=c.map(v=>v/max);
+ if(scaled.some((v,i)=>v===0&&c[i]!==0)){a.limited=true;return a;}
+ const d=derivative(scaled);
+ const bound=Math.max(rootBound(scaled),n===1?1:rootBound(d));
+ if(!Number.isFinite(bound)||bound>1e7){a.limited=true;return a;}
+ a.roots=rootsIn(scaled,-bound,bound);
+ const stations=rootsIn(d,-bound,bound);
+ for(let i=0;i<stations.length;i++){
+  const x=stations[i], l=i===0?-bound:stations[i-1], r=i===stations.length-1?bound:stations[i+1];
+  const before=pval(d,l+(x-l)/2),after=pval(d,x+(r-x)/2);
+  const y=compiled.evaluate(x);
+  if(Number.isFinite(y)&&((before<0&&after>0)||(before>0&&after<0)))a.turns.push({x,y,type:before<0?'Minimum':'Maximum'});
+ }
+ return a;
+}
+function report(){
+ const a=features;
+ $('normalized').textContent='f(x) = '+current.normalized;
+ $('kind').textContent=a.poly?(a.zero?'Zero polynomial':a.n===0?'Constant polynomial':'Polynomial'):'General function (not analysed as a polynomial)';
+ $('y-intercept').textContent=Number.isFinite(a.y0)?'(0, '+fmt(a.y0)+')':'None in the real graph at x = 0';
+ $('degree').textContent=!a.poly?'Not applicable':a.zero?'Undefined for the zero polynomial':String(a.n);
+ $('leading').textContent=!a.poly||a.zero?'Not applicable':term(a.lead,a.n);
+ $('ends').textContent=!a.poly?'Not determined here':a.n===0?'f(x) stays at '+fmt(a.lead)+' in both directions.':
+  'As x → −∞, f(x) → '+((a.n%2?-a.lead:a.lead)<0?'−∞':'+∞')+'; as x → +∞, f(x) → '+(a.lead<0?'−∞':'+∞')+'.';
+ $('zeros').textContent=!a.poly?'Not computed automatically':a.zero?'Every real x':a.limited?'Not computed for this polynomial':a.roots.length?'x ≈ '+a.roots.map(featureNum).join(', '):'None found';
+ $('turns').textContent=!a.poly?'Not computed automatically':a.limited?'Not computed for this polynomial':a.turns.length?
+  a.turns.map(t=>t.type+' ≈ '+xy(t.x,t.y)).join('; '):'None';
+ $('features-note').textContent=!a.poly?'Use the graph and table to investigate this function. The applet does not infer domain, zeros, or end behaviour for general expressions.':
+  a.limited?'Numerical zeros and turning points are shown only through degree 6 and within the solver’s scale limits. Degree and end behaviour remain available.':
+  a.n>0?'Zeros and turning points are numerical estimates. A turning point requires a change of direction; a flat point alone does not count. Very close roots may merge numerically.':'';
+}
+function makeNode(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;}
+function renderTable(){
+ const [x0,x1]=view, rows=document.createDocumentFragment();
+ for(let i=0;i<7;i++){
+  const x=i===6?x1:x0+(x1-x0)*i/6,tr=makeNode('tr');
+  const th=makeNode('th',fmt(x));th.scope='row';
+  tr.append(th,makeNode('td',fmt(current.evaluate(x))));rows.append(tr);
+ }
+ $('values').replaceChildren(rows);
+}
+function tickStep(span,count){
+ const target=span/count, base=Math.pow(10,Math.floor(Math.log10(target))), r=target/base;
+ return base*(r<=1?1:r<=2?2:r<=5?5:10);
+}
+function sampledPath(evaluate, box, X, Y, isPoly){
+ const [x0,x1,y0,y1]=box, count=800, dy=y1-y0, ec=1e4;
+ const boundedY=y=>Math.max(-ec,Math.min(ec,(y-y0)/dy));
+ const limitY=y=>Y(y0+boundedY(y)*dy);
+ let path='', draw=false, valid=0, clipped=0;
+ let px=x0,py=evaluate(px);
+ for(let i=1;i<=count;i++){
+  const x=i===count?x1:x0+(x1-x0)*i/count,y=evaluate(x);
+  if(Number.isFinite(y)){valid++;if(y>=y0&&y<=y1)clipped++;}
+  if(!Number.isFinite(py)||!Number.isFinite(y)){draw=false;px=x;py=y;continue;}
+  const p=boundedY(py),q=boundedY(y);
+  if(!isPoly){
+   const dx=x-px, middle=evaluate(px+dx/2), first=evaluate(px+dx/4), last=evaluate(px+dx*3/4);
+   if(![middle,first,last].every(Number.isFinite)){draw=false;px=x;py=y;continue;}
+   const mids=[p,boundedY(first),boundedY(middle),boundedY(last),q];
+   const min=Math.min(...mids),max=Math.max(...mids);
+   const bend=Math.max(...mids.map((v,k)=>Math.abs(v-(p+(q-p)*k/4))));
+   // For unresolved steep bends or pole-sized jumps, omit the segment rather than drawing a false connection.
+   if((max-min>1.05&&bend>.075)||(min<-.75&&max>1.75&&bend>.025)){
+    draw=false;px=x;py=y;continue;
+   }
+  }
+  if(!draw){path+='M'+X(px).toFixed(2)+','+limitY(py).toFixed(2);draw=true;}
+  path+='L'+X(x).toFixed(2)+','+limitY(y).toFixed(2);
+  px=x;py=y;
+ }
+ return {path,valid,clipped};
+}
+function plot(){
+ if(!current)return;
+ const [x0,x1,y0,y1]=view, L=67,R=700,T=20,B=390;
+ const X=x=>L+(x-x0)/(x1-x0)*(R-L),Y=y=>B-(y-y0)/(y1-y0)*(B-T);
+ const line=(x1,y1,x2,y2,cl)=>'<line class="'+cl+'" x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'"/>';
+ const sx=tickStep(x1-x0,10),sy=tickStep(y1-y0,8);
+ const tx=(x,y,label,attrs='')=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+label+'</text>';
+ const chunks=['<title id="svg-title">Function graph</title><desc id="svg-desc">Graph in the selected x and y window. Function details and sampled values are below or beside the graph.</desc><defs><clipPath id="frame"><rect x="67" y="20" width="633" height="370"/></clipPath></defs>'];
+ for(let i=Math.ceil(x0/sx-1e-9),j=0;i<=Math.floor(x1/sx+1e-9)&&j++<16;i++){
+  const v=i*sx,x=X(v);chunks.push(line(x,T,x,B,v===0?'axis':'grid'));
+  if(x>L+11&&x<R-11)chunks.push(tx(x,B+18,fmt(v),'text-anchor="middle"'));
+ }
+ for(let i=Math.ceil(y0/sy-1e-9),j=0;i<=Math.floor(y1/sy+1e-9)&&j++<16;i++){
+  const v=i*sy,y=Y(v);chunks.push(line(L,y,R,y,v===0?'axis':'grid'));
+  if(y>T+5&&y<B-5)chunks.push(tx(L-7,y+4,fmt(v),'text-anchor="end"'));
+ }
+ chunks.push(tx(R-2,B+34,'x','text-anchor="end" class="axis-label"'),tx(L-12,T-7,'y','text-anchor="end" class="axis-label"'));
+ const sample=sampledPath(current.evaluate,view,X,Y,features.poly);
+ chunks.push('<g clip-path="url(#frame)">');
+ if(sample.path)chunks.push('<path class="plot-line" d="'+sample.path+'"/>');
+ const within=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;
+ for(const x of features.roots||[])if(within(x,0))chunks.push('<circle cx="'+X(x)+'" cy="'+Y(0)+'" r="4.5" fill="#ffbc82" stroke="#0f1b2b" stroke-width="1.6"/>');
+ for(const t of features.turns||[])if(within(t.x,t.y)){
+  const x=X(t.x),y=Y(t.y),r=6;
+  chunks.push('<path d="M'+x+','+(y-r)+' L'+(x+r)+','+y+' L'+x+','+(y+r)+' L'+(x-r)+','+y+' Z" fill="none" stroke="#96cdff" stroke-width="2"/>');
+ }
+ const x=$('probe').valueAsNumber, y=Number.isFinite(x)?current.evaluate(x):NaN;
+ $('probe-result').textContent=!Number.isFinite(x)?'Enter an x-value.':'f('+fmt(x)+') = '+fmt(y)+(Number.isFinite(y)&&!within(x,y)?' (outside this window)':'');
+ if(Number.isFinite(y)&&within(x,y))chunks.push(line(X(x),T,X(x),B,'focus-line'),'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5.5" fill="none" stroke="#f3f7ff" stroke-width="2"/>');
+ chunks.push('</g>');
+ $('plot').innerHTML=chunks.join('');
+ $('graph-note').textContent=!sample.valid?'No finite real samples in this x-window. Try another interval.':!sample.clipped?'The sampled curve is outside the visible y-range. Try Fit key features.':'The graph is sampled. Zoom in to check narrow features or possible gaps.';
+}
+function refresh(){renderTable();plot();}
+function setWindow(v){
+ if(v.length!==4||v.some(x=>!Number.isFinite(x)||Math.abs(x)>1e9)||v[1]-v[0]<1e-9||v[3]-v[2]<1e-9){
+  $('window-error').textContent='Enter increasing x and y bounds, at least 0.000000001 apart and within ±1 billion.';return false;
+ }
+ view=v.slice();ids.forEach((id,i)=>{$(id).value=String(Number(view[i].toPrecision(13)));});
+ $('window-error').textContent='';
+ if(current)refresh();return true;
+}
+function fit(){
+ let [x0,x1]=view;
+ if(features.poly&&((features.roots||[]).length||(features.turns||[]).length)){
+  const xvalues=[0,...features.roots,...features.turns.map(t=>t.x)];
+  const lo=Math.min(...xvalues),hi=Math.max(...xvalues),margin=Math.max(2,(hi-lo)*.3);
+  x0=Math.max(-1e9,lo-margin);x1=Math.min(1e9,hi+margin);
+ }
+ const ys=[];
+ for(let i=0;i<=160;i++){
+  const y=current.evaluate(x0+(x1-x0)*i/160);
+  if(Number.isFinite(y))ys.push(y);
+ }
+ if(!ys.length){$('window-error').textContent='No finite real sample values to fit in this x-window.';return;}
+ ys.sort((a,b)=>a-b);
+ const loIndex=features.poly?0:Math.floor(.06*(ys.length-1)), hiIndex=features.poly?ys.length-1:Math.ceil(.94*(ys.length-1));
+ const options=[ys[loIndex],ys[hiIndex],...((features.turns||[]).filter(t=>t.x>=x0&&t.x<=x1).map(t=>t.y))];
+ if(x0<=0&&x1>=0&&Number.isFinite(features.y0))options.push(features.y0);
+ if(features.roots?.some(x=>x>=x0&&x<=x1))options.push(0);
+ const lo=Math.min(...options), hi=Math.max(...options), margin=(hi-lo)*.13||Math.max(1,Math.abs(lo)*.15);
+ setWindow([x0,x1,Math.max(-1e9,lo-margin),Math.min(1e9,hi+margin)]);
+}
+function zoom(factor){
+ const [x0,x1,y0,y1]=view,cx=(x0+x1)/2,cy=(y0+y1)/2,hx=(x1-x0)*factor/2,hy=(y1-y0)*factor/2;
+ setWindow([cx-hx,cx+hx,cy-hy,cy+hy]);
+}
+function compileSource(newHome=null){
+ try{
+  const source=$('source').value;
+  const compiled=window.FPLExpression.compile(source);
+  current=compiled;features=analysis(compiled);
+  $('error').textContent='';$('source').removeAttribute('aria-invalid');
+  report();
+  if(newHome){home=newHome.slice();setWindow(newHome);}else refresh();
+ }catch(error){
+  $('error').textContent=(error?.message||'The equation could not be read.')+(current?' The previous graph is unchanged.':'');
+  $('source').setAttribute('aria-invalid','true');
+ }
+}
+for(const [id,title] of presets){const option=makeNode('option',title);option.value=id;$('which').append(option);}
+const custom=makeNode('option','Custom equation');custom.value='custom';custom.disabled=true;$('which').append(custom);
+$('which').value=presets[0][0];
+$('which').addEventListener('change',()=>{
+ const p=presets.find(item=>item[0]===$('which').value);if(!p)return;
+ $('source').value=p[2];$('probe').value='0';compileSource(p[3]);
+});
+$('function-form').addEventListener('submit',event=>{event.preventDefault();compileSource();});
+$('source').addEventListener('input',()=>{$('which').value='custom';});
+$('window-form').addEventListener('submit',event=>{event.preventDefault();setWindow(ids.map(id=>$(id).valueAsNumber));});
+$('fit').addEventListener('click',()=>{if(current)fit();});
+$('reset').addEventListener('click',()=>setWindow(home.length===4?home:defaultWindow));
+$('zoom-in').addEventListener('click',()=>zoom(.65));$('zoom-out').addEventListener('click',()=>zoom(1/.65));$('probe').addEventListener('input',plot);
+setWindow(view);compileSource(view);
+})();
+</script>
+</body>
+</html>
