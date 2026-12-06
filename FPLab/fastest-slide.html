@@ -1,28 +1,30 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Fastest Slide | FPLaboratory</title>
 <style>
-:root{color-scheme:dark;--ink:#f2f6ff;--muted:#bad0e2;--line:#3c5671;--a:#87ceff;--b:#f9cc78;--c:#99ecbd}*{box-sizing:border-box}body{margin:0;background:#101a29;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:67rem;margin:auto;padding:clamp(.7rem,4vw,2rem)}a{color:#a9dfed}header{border-top:3px solid #8be5cf;margin-top:1rem;padding:.5rem 0 1rem}small,.note{color:var(--muted)}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:.25rem 0}h2{font-size:1.16rem;margin:.15rem 0 .5rem}p{margin:.45rem 0}.panel{border:1px solid var(--line);background:#15263b;border-radius:1rem;padding:clamp(.65rem,2vw,1rem);margin-bottom:1rem}.flex{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}.workspace{display:grid;gap:.9rem;grid-template-columns:minmax(0,2fr) minmax(15rem,1fr)}@media(max-width:720px){.workspace{grid-template-columns:1fr}}button,select{font:inherit;min-height:44px;border:1px solid #7b98b6;border-radius:.5rem;background:#213d58;padding:.42rem .65rem;color:var(--ink)}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}.primary{background:#9ce7d2;color:#142d33;border-color:#9ce7d2;font-weight:750}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd77b;outline-offset:3px}.real{white-space:nowrap}svg{display:block;width:100%;background:#0d1929;border:1px solid #3c5671;border-radius:.6rem;margin:.65rem 0}svg text{fill:#cee2f5;font:17px system-ui,sans-serif}.path{fill:none;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.handle{cursor:ns-resize;touch-action:none}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.summary section{background:#0e1b2c;border-radius:.5rem;padding:.42rem .6rem}.summary strong{display:block}.summary span{font-variant-numeric:tabular-nums}.blue{color:var(--a)}.gold{color:var(--b)}.green{color:var(--c)}.slider{margin:.6rem 0}.slider label{display:flex;justify-content:space-between;align-items:center;gap:.3rem}.slider input{width:100%;height:32px;margin:0;accent-color:#99ecbd}.math{font-family:Cambria Math,Georgia,serif}summary{cursor:pointer;color:#b3f0df}.banner{min-height:2.2em}.legend{margin:.55rem 0}.legend i{font-style:normal;font-weight:750}.chooser{margin-bottom:.75rem}.chooser label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-</style>
+:root{color-scheme:dark;--ink:#f2f6ff;--muted:#bad0e2;--line:#3c5671;--a:#87ceff;--b:#f9cc78;--c:#99ecbd;--d:#e1b2ff}*{box-sizing:border-box}body{margin:0;background:#101a29;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:67rem;margin:auto;padding:clamp(.7rem,4vw,2rem)}a{color:#a9dfed}header{border-top:3px solid #8be5cf;margin-top:1rem;padding:.5rem 0 1rem}small,.note{color:var(--muted)}h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:.25rem 0}h2{font-size:1.16rem;margin:.15rem 0 .5rem}p{margin:.45rem 0}.panel{border:1px solid var(--line);background:#15263b;border-radius:1rem;padding:clamp(.65rem,2vw,1rem);margin-bottom:1rem}.flex{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}.workspace{display:grid;gap:.9rem;grid-template-columns:minmax(0,2fr) minmax(15rem,1fr)}@media(max-width:720px){.workspace{grid-template-columns:1fr}}button,select{font:inherit;min-height:44px;border:1px solid #7b98b6;border-radius:.5rem;background:#213d58;padding:.42rem .65rem;color:var(--ink)}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}.primary{background:#9ce7d2;color:#142d33;border-color:#9ce7d2;font-weight:750}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd77b;outline-offset:3px}.real{white-space:nowrap}svg{display:block;width:100%;background:#0d1929;border:1px solid #3c5671;border-radius:.6rem;margin:.65rem 0}svg text{fill:#cee2f5;font:17px system-ui,sans-serif}.path{fill:none;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}.handle{cursor:ns-resize;touch-action:none}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}.summary section{background:#0e1b2c;border-radius:.5rem;padding:.42rem .6rem}.summary strong{display:block}.summary span{font-variant-numeric:tabular-nums}.blue{color:var(--a)}.gold{color:var(--b)}.green{color:var(--c)}.slider{margin:.6rem 0}.slider label{display:flex;justify-content:space-between;align-items:center;gap:.3rem}.slider input{width:100%;height:32px;margin:0;accent-color:#99ecbd}.math{font-family:Cambria Math,Georgia,serif}summary{cursor:pointer;color:#b3f0df}.banner{min-height:2.2em}.legend{margin:.55rem 0}.legend i{font-style:normal;font-weight:750}.chooser{margin-bottom:.75rem}.chooser label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.violet{color:var(--d)}.edit-tabs{margin:.6rem 0}.edit-tabs button[aria-pressed=true]{border-color:#b3f0df;background:#31576d;font-weight:750}.slider input.edit-b{accent-color:var(--d)}@media(max-width:450px){.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main>
 <a href="./index.html">← Back to FPLab</a>
-<header><small>FPLAB · MATHEMATICS</small><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>The Fastest Slide</h1><p class="note">Same start, same finish. Is the shortest route the fastest way down?</p></header>
+<header><small>FPLAB · CONJECTURES &amp; PUZZLES</small><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>The Fastest Slide</h1><p class="note">Same start, same finish. Is the shortest route the fastest way down?</p></header>
 <div class="workspace"><section class="panel" aria-labelledby="race-title">
-<h2 id="race-title">Race three tracks</h2><div class="flex chooser"><label>Your prediction <select id="guess"><option value="">Choose a track</option><option value="0">Straight ramp</option><option value="1">Cycloid</option><option value="2">Your track</option></select></label></div>
+<h2 id="race-title">Race four tracks</h2><div class="flex chooser"><label>Your prediction <select id="guess"><option value="">Choose a track</option><option value="0">Straight ramp</option><option value="1">Cycloid</option><option value="2">Custom A</option><option value="3">Custom B</option></select></label></div>
 <div class="flex"><button type="button" id="race" class="primary">Start race</button><button type="button" id="pause" disabled>Pause</button><button type="button" id="reset">Reset race</button><label class="real">Playback <select id="playback"><option value=".35">Slow motion</option><option value="1">Real time</option><option value=".15">Extra slow</option></select></label></div>
 <svg id="plot" viewBox="0 0 640 497" role="img" aria-labelledby="plot-title plot-desc">
-<title id="plot-title">Gravity race between three tracks</title><desc id="plot-desc">The curves share a start and a finish 10 metres to the right and 4 metres lower. Drag green handles vertically, or use the depth sliders, to bend the custom track.</desc>
+<title id="plot-title">Gravity race between four tracks</title><desc id="plot-desc">The curves share a start and a finish 10 metres to the right and 4 metres lower. Select Custom A or B in the track editor, then drag that track’s handles vertically or use its depth sliders.</desc>
 <defs><pattern id="grid" x="51" y="57" width="53" height="53" patternUnits="userSpaceOnUse"><path d="M53 0H0V53" fill="none" stroke="#34506e" stroke-width="1.5"/></pattern></defs>
 <rect x="51" y="57" width="530" height="371" fill="url(#grid)" stroke="#34506e"/><text x="51" y="33">Start</text><text x="581" y="244" text-anchor="end">Finish</text><text x="566" y="462" text-anchor="end">10 m across</text><text x="44" y="426" text-anchor="end">7 m</text>
 <g id="paths"></g><g id="markers"></g><g id="handles" aria-hidden="true"></g></svg>
-<div class="summary" aria-label="Finish times"><section><strong class="blue">Straight</strong><span id="time0">—</span></section><section><strong class="gold">Cycloid</strong><span id="time1">—</span></section><section><strong class="green">Your track</strong><span id="time2">—</span></section></div>
+<div class="summary" aria-label="Finish times"><section><strong class="blue">Straight</strong><span id="time0">—</span></section><section><strong class="gold">Cycloid</strong><span id="time1">—</span></section><section><strong class="green">Custom A</strong><span id="time2">—</span></section><section><strong class="violet">Custom B</strong><span id="time3">—</span></section></div>
 <p id="clock" class="note">Race clock: 0.00 s</p><p class="banner" id="message" role="status">Make a prediction, then start the race.</p></section>
-<div><section class="panel" aria-labelledby="build-title"><h2 id="build-title">Build your own track</h2><p class="note">Drag the three green handles or adjust their depths. Can you beat the straight ramp?</p>
+<div><section class="panel" aria-labelledby="build-title"><h2 id="build-title">Build two tracks</h2><p class="note">Pick a track to edit. Drag its handles or adjust its depth sliders, then race both against the benchmarks.</p>
+<div class="flex edit-tabs" role="group" aria-label="Custom track to edit"><button type="button" id="editA" class="green" aria-pressed="true">Edit Custom A</button><button type="button" id="editB" class="violet" aria-pressed="false">Edit Custom B</button></div><p class="note" id="editorNote" aria-live="polite"></p>
 <div id="sliders"></div><div class="flex"><button type="button" id="early">Drop early</button><button type="button" id="late">Drop late</button><button type="button" id="straight">Match the ramp</button></div>
-<p class="note">Depth is measured down from the start. Changing a track puts the racers back at the start.</p></section>
+<p class="note">Depth is measured down from the start. The presets change only the selected track. Changing a track puts the racers back at the start.</p></section>
 <section class="panel"><details><summary>Why can the longer track win?</summary><p>Starting from rest, a racer gains speed as it loses height. The cycloid drops steeply at first, so the racer travels much of the distance at high speed. It can even climb a little near the finish and still win.</p><p>For a straight segment with length <span class="math">L</span>, the time is <span class="math">2L/(v₀ + v₁)</span>, where each endpoint speed is <span class="math">v = √(2gh)</span>. The cycloid uses its exact travel time. The model is a bead held to a frictionless track: no rolling, drag or mass effect.</p></details></section></div></div></main>
 <script>
 'use strict';
-const g=9.81, end=[10,4], $=id=>document.getElementById(id), color=['#87ceff','#f9cc78','#99ecbd'], names=['Straight ramp','Cycloid','Your track'];
-const start=[0,0], knots=[2.5,5,7.5], depths=[3.5,5.1,4.8];
+const g=9.81, end=[10,4], $=id=>document.getElementById(id), color=['#87ceff','#f9cc78','#99ecbd','#e1b2ff'], names=['Straight ramp','Cycloid','Custom A','Custom B'];
+const start=[0,0], knots=[2.5,5,7.5], designs=[[3.5,5.1,4.8],[.4,1,2]];
+let active=0;
 const svg='http://www.w3.org/2000/svg', make=(tag,attrs)=>{const e=document.createElementNS(svg,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;};
 const px=([x,y])=>[51+53*x,57+53*y];
 const speed=h=>Math.sqrt(2*g*h);
@@ -49,16 +51,18 @@ function cycloid(){
  const point=t=>[R*(t-Math.sin(t)),R*(1-Math.cos(t))];
  return {time,at:t=>t>=time?end:point(theta*Math.max(0,t)/time),path:Array.from({length:161},(_,i)=>i===160?end:point(theta*i/160))};
 }
-const tracks=[polyline([start,end]),cycloid(),null];
+const tracks=[polyline([start,end]),cycloid(),null,null];
 const lines=[], marks=[], handles=[], sliders=[], depthLabels=[];
+for(let i=0;i<4;i++){
+ lines.push(make('polyline',{stroke:color[i],class:'path','stroke-dasharray':['','7 4','','3 5'][i]}));$('paths').append(lines[i]);
+ marks.push(make('circle',{r:[7,10,13,16][i],fill:'#0d1929','fill-opacity':.7,stroke:color[i],'stroke-width':3}));$('markers').prepend(marks[i]);
+}
 for(let i=0;i<3;i++){
- lines.push(make('polyline',{stroke:color[i],class:'path','stroke-dasharray':['','7 4',''][i]}));$('paths').append(lines[i]);
- marks.push(make('circle',{r:[8,11,14][i],fill:'#0d1929','fill-opacity':.7,stroke:color[i],'stroke-width':3}));$('markers').prepend(marks[i]);
  const node=make('circle',{r:11,fill:color[2],stroke:'#102630','stroke-width':3,class:'handle','data-point':i});$('handles').append(node);handles.push(node);
  const div=document.createElement('div');div.className='slider';
  const label=document.createElement('label');label.htmlFor='depth'+i;label.textContent=knots[i]+' m across';
  const output=document.createElement('output');output.htmlFor='depth'+i;label.append(output);depthLabels.push(output);
- const range=document.createElement('input');Object.assign(range,{id:'depth'+i,type:'range',min:'0',max:'7',step:'.1',value:String(depths[i])});range.setAttribute('aria-label','Track depth at '+knots[i]+' metres across');range.addEventListener('input',()=>setDepth(i,Number(range.value)));sliders.push(range);
+ const range=document.createElement('input');Object.assign(range,{id:'depth'+i,type:'range',min:'0',max:'7',step:'.1',value:String(designs[active][i])});range.addEventListener('input',()=>setDepth(i,Number(range.value)));sliders.push(range);
  div.append(label,range);$('sliders').append(div);
  let pid=null;
  node.addEventListener('pointerdown',e=>{if(e.button!==0||pid!==null)return;pid=e.pointerId;node.setPointerCapture(pid);e.preventDefault();});
@@ -76,20 +80,32 @@ function display(){
  $('clock').textContent='Race clock: '+elapsed.toFixed(2)+' s';
 }
 function draw(){
- tracks[2]=polyline([start,...knots.map((x,i)=>[x,depths[i]]),end]);
+ designs.forEach((depths,j)=>{tracks[2+j]=polyline([start,...knots.map((x,i)=>[x,depths[i]]),end]);});
  tracks.forEach((track,i)=>lines[i].setAttribute('points',track.path.map(p=>px(p).join(',')).join(' ')));
- depths.forEach((y,i)=>{put(handles[i],[knots[i],y]);sliders[i].value=y;sliders[i].setAttribute('aria-valuetext',y.toFixed(1)+' metres below start');depthLabels[i].textContent=y.toFixed(1)+' m';});
+ designs[active].forEach((y,i)=>{
+  put(handles[i],[knots[i],y]);handles[i].setAttribute('fill',color[2+active]);
+  sliders[i].classList.toggle('edit-b',active===1);sliders[i].value=y;
+  sliders[i].setAttribute('aria-label',names[2+active]+' depth at '+knots[i]+' metres across');
+  sliders[i].setAttribute('aria-valuetext',y.toFixed(1)+' metres below start');depthLabels[i].textContent=y.toFixed(1)+' m';
+ });
+ $('editorNote').textContent='Editing '+names[2+active]+'. The other track stays as built.';
+ $('editA').setAttribute('aria-pressed',String(active===0));
+ $('editB').setAttribute('aria-pressed',String(active===1));
 }
 function stop(){running=false;last=null;cancelAnimationFrame(request);$('pause').disabled=true;$('pause').textContent='Pause';}
 function reset(message='Make a prediction, then start the race.'){stop();elapsed=0;display();$('message').textContent=message;}
-function setDepth(i,value){if(depths[i]===value)return;depths[i]=value;draw();reset(Number.isFinite(tracks[2].time)?'Track changed. Ready to race.':'Your track starts flat. Released from rest, it will not move without a drop.');}
+function setDepth(i,value){
+ if(designs[active][i]===value)return;
+ designs[active][i]=value;draw();
+ reset(Number.isFinite(tracks[2+active].time)?names[2+active]+' changed. Ready to race.':names[2+active]+' starts flat. Released from rest, it will not move without a drop.');
+}
 function outcome(){
  const best=Math.min(...tracks.map(t=>t.time));
  const winners=tracks.flatMap((t,i)=>Math.abs(t.time-best)<.0005?[i]:[]);
- const own=tracks[2].time, line=tracks[0].time;
- const custom=Number.isFinite(own)?(Math.abs(own-line)<.0005?' Your track ties the straight ramp.':own<line?' Your track beats the straight ramp.':' The straight ramp beats your track.'):' Your track stalls on its flat start.';
+ const [a,b]=tracks.slice(2).map(t=>t.time);
+ const custom=!Number.isFinite(a)&&!Number.isFinite(b)?' Both custom tracks stall.':!Number.isFinite(a)?' Custom A stalls.':!Number.isFinite(b)?' Custom B stalls.':Math.abs(a-b)<.0005?' The custom tracks tie.':' '+names[a<b?2:3]+' beats '+names[a<b?3:2]+' by '+Math.abs(a-b).toFixed(3)+' s.';
  const guess=$('guess').value;
- $('message').textContent=names[winners[0]]+(winners.length>1?' ties for first.':' wins!')+custom+(guess!==''?(winners.includes(Number(guess))?' Your prediction was right.':' Compare the times, then try another prediction.'):'');
+ $('message').textContent=winners.map(i=>names[i]).join(' and ')+(winners.length>1?' tie for first.':' wins!')+custom+(guess!==''?(winners.includes(Number(guess))?' Your prediction was right.':' Compare the times, then try another prediction.'):'');
 }
 function step(now){
  if(!running)return;
@@ -107,6 +123,7 @@ $('pause').addEventListener('click',()=>{
  else{running=true;last=null;$('pause').textContent='Pause';$('message').textContent='Racing…';request=requestAnimationFrame(step);}
 });
 $('reset').addEventListener('click',()=>reset());
-for(const [id,values] of Object.entries({early:[3.5,5.1,4.8],late:[.4,1,2],straight:[1,2,3]}))$(id).addEventListener('click',()=>{depths.splice(0,3,...values);draw();reset('Preset loaded. Ready to race.');});
+for(const [id,j] of [['editA',0],['editB',1]])$(id).addEventListener('click',()=>{if(j!==active){active=j;draw();}});
+for(const [id,values] of Object.entries({early:[3.5,5.1,4.8],late:[.4,1,2],straight:[1,2,3]}))$(id).addEventListener('click',()=>{designs[active].splice(0,3,...values);draw();reset('Preset loaded for '+names[2+active]+'. Ready to race.');});
 draw();reset();
 </script></body></html>

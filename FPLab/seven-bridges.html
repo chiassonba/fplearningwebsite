@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Seven Bridges | FPLaboratory</title><meta name="description" content="Try to cross the Seven Bridges of Königsberg without crossing any bridge twice. Then change the graph and test your own route.">
+<style>
+:root{color-scheme:dark;--panel:#142236;--line:#48617e;--text:#f4f7ff;--muted:#c0d1e4;--mint:#a0ebd5;--gold:#ffda87}*{box-sizing:border-box}body{margin:0;background:#0c1422;color:var(--text);font:1rem/1.5 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:clamp(.75rem,4vw,2.5rem)}header{border-top:3px solid var(--mint);margin-top:1rem;padding:.55rem 0 1rem}h1{margin:0;font-size:clamp(2rem,6vw,3.4rem);line-height:1.1}h2{font-size:1.25rem;margin:.1rem 0 .5rem}p{margin:.55rem 0}.eyebrow{color:var(--mint);font-weight:750;font-size:.8rem;letter-spacing:.15em}.lead,.note,legend{color:var(--muted)}.lead{max-width:63ch}a{color:var(--mint)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(.6rem,2.7vw,1.2rem);margin-bottom:1rem}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}button,select{font:inherit;min-height:44px;border:1px solid #708ca7;border-radius:.5rem;padding:.35rem .65rem;background:#1f354d;color:var(--text)}button{cursor:pointer}button:disabled{cursor:default;opacity:.65}button[aria-pressed=true],.primary{background:var(--mint);color:#132a31;font-weight:750}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}label{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap}fieldset{margin:.45rem 0;padding:.55rem;border:1px solid var(--line);border-radius:.55rem}legend{padding:0 .35rem}.bridge-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.3rem),1fr));gap:.35rem}.bridge-buttons button{text-align:left}.bridge-buttons button.ready{border-color:var(--mint)}.bridge-buttons button.done{text-decoration:line-through}svg{display:block;width:100%;max-height:29rem;min-height:11rem;background:#102745;border-radius:.7rem;border:1px solid var(--line);touch-action:manipulation}svg text{font-family:system-ui,sans-serif;pointer-events:none}.edge{stroke:#f6c174;stroke-width:6;fill:none;stroke-linecap:round;pointer-events:none}.edge.ready{stroke:#ffe8b8;stroke-width:8}.edge.done{stroke:#94a7bb;stroke-dasharray:5 8;stroke-width:5}.edge.removed{stroke:#8eabc6;stroke-dasharray:2 8;stroke-width:3;opacity:.55}.tap{fill:none;stroke:transparent;stroke-width:23;cursor:pointer}.badge{fill:#ffe0a0;stroke:#122c4b;stroke-width:2;cursor:pointer}.badge.done{fill:#a2b0bd}.badge.removed{fill:#8eabc6}.land{fill:#306454;stroke:#9ac8a9;stroke-width:2;cursor:pointer}.land.here{fill:#91e7c8;stroke:#e8fff5;stroke-width:4}.land-text{fill:#fff;font-size:18px;font-weight:800;text-anchor:middle;dominant-baseline:middle}.land-text.here{fill:#152a25}.num{fill:#232d36;font-size:15px;font-weight:850;text-anchor:middle;dominant-baseline:middle}#feedback{min-height:1.6em;font-weight:650;color:var(--mint)}#route{overflow-wrap:anywhere}.degree-list{display:flex;flex-wrap:wrap;gap:.35rem .7rem;padding:0;list-style:none}.degree-list li{border:1px solid var(--line);background:#0d1b2e;border-radius:.4rem;padding:.3rem .55rem}.degree-list .odd{border-color:#f8cc79}.puzzle-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}@media(min-width:800px){.puzzle-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main>
+<a href="./index.html">← Back to FPLab</a>
+<header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>The Seven Bridges</h1><p class="lead">Can you cross every bridge in Königsberg exactly once? Start anywhere. You do not need to return to your starting point.</p></header>
+<section class="panel" aria-labelledby="walk-title"><h2 id="walk-title">Plan your walk</h2>
+<div class="controls" role="group" aria-label="Puzzle version"><button type="button" id="original" aria-pressed="true">Original: seven bridges</button><button type="button" id="variant" aria-pressed="false">Close one bridge</button><label id="closure" hidden>Bridge to close <select id="remove"></select></label></div>
+<div class="puzzle-layout">
+<svg id="map" viewBox="0 0 460 350" role="img" aria-labelledby="map-title map-desc">
+<title id="map-title">Schematic map of the Seven Bridges of Königsberg</title><desc id="map-desc">North bank and South bank each have two bridges to Central island and one to East island. One bridge joins the islands. Accessible controls beside the map duplicate all map actions.</desc>
+<defs><pattern id="waves" width="42" height="30" patternUnits="userSpaceOnUse"><path d="M4 17q8-5 16 0t16 0" fill="none" stroke="#2c4e70" stroke-width="1.5" opacity=".65"/></pattern></defs><rect width="460" height="350" fill="url(#waves)"/><g id="map-edges"></g><g id="map-lands"></g><g id="map-labels"></g></svg>
+<div><fieldset><legend>Choose where to start</legend><div class="controls" id="starts"></div><p class="note">You can pick a new start before crossing or after restarting.</p></fieldset>
+<fieldset><legend>Cross a bridge</legend><div class="bridge-buttons" id="bridge-buttons"></div></fieldset></div>
+</div>
+<div class="controls"><button type="button" id="undo">Undo crossing</button><button type="button" id="restart">Restart walk</button><button type="button" id="reveal" class="primary" aria-expanded="false" aria-controls="explanation">Reveal the explanation</button></div>
+<p id="feedback" role="status" aria-live="polite"></p><p id="route" class="note"></p>
+</section>
+<section class="panel" id="explanation" hidden aria-labelledby="why"><h2 id="why">Look at the number of bridges touching each land area</h2><p>Every time you enter a land area and then leave, you use two of its bridges. An odd number of bridges needs an unpaired crossing, so that area must be a start or an end.</p><ul class="degree-list" id="degrees"></ul><p id="verdict"></p><p class="note">These maps remain connected, so with two odd land areas an exact walk exists between them. Picking the right start still leaves you to discover the route.</p></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+const land={
+ N:{name:'North bank',short:'North',x:219,y:57},
+ C:{name:'Central island',short:'Central',x:112,y:178},
+ E:{name:'East island',short:'East',x:352,y:178},
+ S:{name:'South bank',short:'South',x:219,y:299}
+};
+const edges=[
+ {id:1,a:'N',b:'C',q:[91,53]},
+ {id:2,a:'N',b:'C',q:[222,165]},
+ {id:3,a:'S',b:'C',q:[91,303]},
+ {id:4,a:'S',b:'C',q:[222,191]},
+ {id:5,a:'C',b:'E',q:[232,178]},
+ {id:6,a:'N',b:'E',q:[352,55]},
+ {id:7,a:'S',b:'E',q:[352,301]}
+];
+let start='C',steps=[],removed=null;
+const edgeViews=new Map(),landViews=new Map();
+function create(tag,attrs={}){
+ const node=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+ return node;
+}
+const where=()=>steps.at(-1)?.to??start, used=id=>steps.some(step=>step.id===id);
+const liveEdges=()=>edges.filter(e=>e.id!==removed);
+const degree=(list,key)=>list.filter(e=>e.a===key||e.b===key).length;
+const describe=e=>land[e.a].short+' ↔ '+land[e.b].short;
+function setup(){
+ for(const [key,l] of Object.entries(land)){
+  const c=create('circle',{cx:l.x,cy:l.y,r:35,class:'land'});
+  const t=create('text',{x:l.x,y:l.y,class:'land-text'});t.textContent=l.short;
+  c.addEventListener('click',()=>setStart(key));$('map-lands').append(c,t);
+  const b=document.createElement('button');b.type='button';b.textContent=l.short;b.setAttribute('aria-label','Start at '+l.name);
+  b.addEventListener('click',()=>setStart(key));$('starts').append(b);landViews.set(key,{c,t,b});
+ }
+ for(const e of edges){
+  const a=land[e.a],b=land[e.b], [qx,qy]=e.q;
+  const x=(a.x+2*qx+b.x)/4,y=(a.y+2*qy+b.y)/4;
+  const d='M'+a.x+' '+a.y+' Q'+qx+' '+qy+' '+b.x+' '+b.y;
+  const path=create('path',{d,class:'edge'}), tap=create('path',{d,class:'tap'});
+  $('map-edges').append(path,tap);
+  const badge=create('circle',{cx:x,cy:y,r:12,class:'badge'});
+  const t=create('text',{x,y,class:'num'});t.textContent=e.id;
+  $('map-labels').append(badge,t);
+  for(const el of [tap,badge])el.addEventListener('click',()=>cross(e.id));
+  const btn=document.createElement('button');btn.type='button';$('bridge-buttons').append(btn);
+  btn.addEventListener('click',()=>cross(e.id));
+  const option=document.createElement('option');option.value=e.id;option.textContent=e.id+': '+describe(e);$('remove').append(option);
+  edgeViews.set(e.id,{path,badge,btn});
+ }
+}
+function setStart(key){
+ if(steps.length){render('Restart or undo your crossings to choose a new start.');return;}
+ start=key;render();
+}
+function cross(id){
+ const e=edges.find(edge=>edge.id===id), here=where();
+ if(!e)return;
+ if(id===removed){render('Bridge '+id+' is closed. Try another.');return;}
+ if(used(id)){render('You already crossed bridge '+id+'. Try another or undo.');return;}
+ if(e.a!==here&&e.b!==here){render('Bridge '+id+' does not touch '+land[here].name+'. Choose a bridge from where you are.');return;}
+ steps.push({id,to:e.a===here?e.b:e.a});render();
+}
+function switchMode(on){
+ removed=on?Number($('remove').value):null;
+ steps=[];render();
+}
+function render(message=''){
+ const here=where(),list=liveEdges(),available=list.filter(e=>!used(e.id)&&(e.a===here||e.b===here));
+ for(const [key,{c,t,b}] of landViews){
+  c.setAttribute('class','land'+(key===here?' here':''));
+  t.setAttribute('class','land-text'+(key===here?' here':''));
+  b.setAttribute('aria-pressed',String(key===start));b.disabled=steps.length>0;
+ }
+ for(const e of edges){
+  const {path,badge,btn}=edgeViews.get(e.id),state=e.id===removed?'removed':used(e.id)?'done':available.includes(e)?'ready':'';
+  path.setAttribute('class','edge '+state);badge.setAttribute('class','badge '+state);btn.className=state;
+  btn.disabled=state==='removed'||state==='done';
+  btn.textContent=e.id+' · '+describe(e)+(state==='removed'?' (closed)':state==='done'?' (crossed)':'');
+ }
+ $('original').setAttribute('aria-pressed',String(removed===null));$('variant').setAttribute('aria-pressed',String(removed!==null));
+ $('closure').hidden=removed===null;$('undo').disabled=!steps.length;
+ $('feedback').textContent=message||(
+  steps.length===list.length?'You crossed all '+list.length+' open bridges exactly once.':land[here].name+' · '+steps.length+' of '+list.length+' crossed.'+(!available.length?' No unused bridge leaves here. Undo or restart to try another route.':'')
+ );
+ $('route').textContent='Your route: '+land[start].short+steps.map(s=>' → '+s.id+' → '+land[s.to].short).join('');
+ const odds=Object.keys(land).filter(k=>degree(list,k)%2);
+ $('degrees').replaceChildren(...Object.keys(land).map(k=>{
+  const d=degree(list,k), li=document.createElement('li');li.className=d%2?'odd':'';
+  li.textContent=land[k].name+': '+d+(d%2?' (odd)':' (even)');return li;
+ }));
+ $('verdict').textContent=odds.length>2?'The original has four odd land areas, but a walk only has two ends. No starting point can work.':'Closing bridge '+removed+' leaves two odd areas. Start at '+land[odds[0]].name+' and finish at '+land[odds[1]].name+', or go the other way.';
+}
+setup();$('remove').value='1';
+$('original').addEventListener('click',()=>switchMode(false));
+$('variant').addEventListener('click',()=>switchMode(true));
+$('remove').addEventListener('change',()=>switchMode(true));
+$('undo').addEventListener('click',()=>{steps.pop();render();});
+$('restart').addEventListener('click',()=>{steps=[];render();});
+$('reveal').addEventListener('click',()=>{
+ const show=$('explanation').hidden;$('explanation').hidden=!show;
+ $('reveal').textContent=show?'Hide the explanation':'Reveal the explanation';
+ $('reveal').setAttribute('aria-expanded',String(show));
+});
+render();
+</script></body></html>

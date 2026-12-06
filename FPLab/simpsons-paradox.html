@@ -3,11 +3,12 @@
 <style>
 :root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#415873;--ink:#f2f6ff;--muted:#bed0e3;--a:#85e0cb;--b:#ffd284}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:65rem;margin:auto;padding:clamp(.8rem,4vw,2.4rem)}a{color:var(--a)}header{border-top:3px solid var(--a);margin-top:1rem;padding:.65rem 0 1rem}.eyebrow{font-size:.8rem;font-weight:750;letter-spacing:.15em;color:var(--a);margin:.3rem 0}h1{font-size:clamp(2rem,6vw,3.4rem);margin:0;line-height:1.1}h2,h3{line-height:1.23;margin:.1rem 0 .65rem}p{margin:.5rem 0}.lead,.note{color:var(--muted)}.lead{max-width:63ch}.panel,.game{border:1px solid var(--line);border-radius:1rem;padding:clamp(.72rem,2.8vw,1.15rem);background:var(--panel);margin:0 0 .9rem}.game{background:#101c2e;margin:0}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.8rem}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.6rem 0}button{min-height:44px;padding:.45rem .7rem;border:1px solid #6d89a4;border-radius:.55rem;background:#213750;color:#f4f7ff;font:inherit;cursor:pointer}button[aria-pressed=true],.primary{background:var(--a);color:#132931;border-color:#a9f2dc;font-weight:750}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff0ae;outline-offset:2px}[hidden]{display:none!important}.record{display:grid;grid-template-columns:minmax(3rem,1fr) minmax(3.4rem,1fr) minmax(3.4rem,1fr);align-items:end;gap:.38rem;margin:.55rem 0}.record strong{align-self:center}.record label{display:grid;gap:.2rem;font-size:.82rem;color:var(--muted)}input{width:100%;min-width:0;min-height:44px;padding:.3rem .38rem;border:1px solid #6d89a4;border-radius:.35rem;background:#0b1726;color:var(--ink);font:inherit}input[aria-invalid=true]{border:2px solid #ffaca3}.a{color:var(--a)}.b{color:var(--b)}.meterrow{margin:.65rem 0}.metertext{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .5rem;font-size:.91rem;font-variant-numeric:tabular-nums}.track{height:.52rem;background:#344b65;border-radius:1rem;overflow:hidden}.bar{height:100%;width:0;background:var(--fill)}.bar.a{--fill:var(--a)}.bar.b{--fill:var(--b)}.verdict{min-height:1.65em;font-weight:750;color:#e3f0ff}.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.55rem}.mix-card{border:1px solid #445f7c;border-radius:.55rem;padding:.6rem;background:#101b2d}.mix-track{display:flex;border-radius:.4rem;overflow:hidden;height:1rem;background:#344b65;margin:.5rem 0}.mix1{background:#abadeb}.mix2{background:#64aada}.legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;color:var(--muted);font-size:.9rem}.legend i{display:inline-block;width:.8em;height:.8em;border-radius:.2em;margin-right:.25em}.error{color:#ffb3a9;margin:.5rem 0;min-height:1.5em}.formula{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}.lab-card{border:1px solid var(--line);background:#101c2e;border-radius:.7rem;padding:.7rem}.lab-control{display:block;margin:.7rem 0}.lab-control output{display:block;color:var(--muted);font-size:.88rem}.lab-control input{display:block;accent-color:var(--a);padding:0;border:0}.lab-card:nth-child(2) input{accent-color:var(--b)}#labOutcome[data-kind=reversal]{color:#ffd098}#labOutcome[data-kind=tie]{color:#aed7ff}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 </head><body><main>
 <nav><a href="./index.html">← Back to FPLab</a></nav>
-<header><p class="eyebrow">FPLAB · MATHEMATICS</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Simpson’s Paradox</h1><p class="lead">Two players, two games. Can someone shoot better in each game and still lose when you combine them?</p></header>
+<header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Simpson’s Paradox</h1><p class="lead">Two players, two games. Can someone shoot better in each game and still lose when you combine them?</p></header>
 <section class="panel" aria-labelledby="compare"><h2 id="compare">Compare the games</h2>
 <p>Change any record. A make is a shot that went in. Attempts include makes and misses.</p>
 <div class="controls" aria-label="Example records"><button type="button" data-preset="original">Classic setup</button><button type="button" data-preset="equal">Equal attempts</button><button type="button" data-preset="mirror">Swap the players</button></div>
@@ -21,6 +22,14 @@
 <div id="explain" hidden><h3>Attempts supply the weights</h3><p id="reversal"></p><div class="legend"><span><i class="mix1"></i>Game 1 share of attempts</span><span><i class="mix2"></i>Game 2 share of attempts</span></div><div class="weights" id="weights"></div>
 <p>Pool the makes and attempts first, then divide. If the two games have different numbers of attempts, taking a simple mean usually gives a different answer.</p><p class="note">Try the Equal attempts preset. What happens when both games count equally?</p>
 </div></div></section>
+<section class="panel" aria-labelledby="labTitle"><h2 id="labTitle">Experiment: lock the shooting rates</h2>
+<p>Each batch is 10 attempts. Add or remove batches without changing anyone’s shooting skill. Can you make the pooled winner flip while Player A still leads both games?</p>
+<div class="controls" aria-label="Experiment presets">
+<button type="button" data-lab="reversal">Reversal</button><button type="button" data-lab="balanced">Equal shot counts</button><button type="button" data-lab="tie">Exact pooled tie</button>
+</div>
+<div class="lab-grid" id="labControls"></div>
+<h3>Pooled result</h3><div id="labTotals"></div><p id="labOutcome" class="verdict" role="status" aria-live="polite" aria-atomic="true"></p>
+<p class="note">These sliders run a separate experiment. They don’t change your records above.</p></section>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -106,4 +115,27 @@ document.querySelectorAll('[data-guess]').forEach(b=>b.addEventListener('click',
 $('results').addEventListener('click',()=>{state.show=!state.show;render();});
 $('whyButton').addEventListener('click',()=>{state.explain=!state.explain;render();});
 setPreset('original');
+const fixedMakes=[[9,2],[8,1]], labBatches={reversal:[1,10,10,1],balanced:[5,5,5,5],tie:[1,6,2,5]};
+const labId=(p,g)=>'labB'+p+g;
+$('labControls').innerHTML=players.map((p,i)=>'<section class="lab-card" aria-labelledby="labPlayer'+i+'"><h3 id="labPlayer'+i+'" class="'+p.toLowerCase()+'">'+names[p]+'</h3>'+fixedMakes[i].map((m,g)=>'<label class="lab-control" for="'+labId(i,g)+'">Game '+(g+1)+' batches · '+(m*10)+'% locked<input type="range" id="'+labId(i,g)+'" aria-label="'+names[p]+', game '+(g+1)+' shot batches" min="1" max="20" step="1"><output id="'+labId(i,g)+'Output" for="'+labId(i,g)+'"></output></label>').join('')+'</section>').join('');
+function renderLab(){
+ const totals=players.map((name,p)=>fixedMakes[p].reduce((t,m,g)=>{
+  const slider=$(labId(p,g)), n=Number(slider.value);
+  const made=m*n, attempts=10*n;
+  $(labId(p,g)+'Output').textContent=made+' makes / '+attempts+' attempts';
+  slider.setAttribute('aria-valuetext',n+' '+(n===1?'batch':'batches')+', '+attempts+' attempts');
+  return [t[0]+made,t[1]+attempts];
+ },[0,0]));
+ $('labTotals').innerHTML=players.map((p,i)=>meter(p,totals[i])).join('');
+ const winner=compare(...totals), outcome=$('labOutcome');
+ outcome.dataset.kind=winner<0?'reversal':winner===0?'tie':'same';
+ outcome.textContent=winner<0?'Reversal: Player B leads overall, even though Player A leads both games.':winner===0?'Exact tie overall. Player A still leads both games.':'No reversal: Player A leads both games and overall.';
+}
+function setLab(preset){
+ labBatches[preset].forEach((n,i)=>{$(labId(Math.floor(i/2),i%2)).value=String(n);});
+ renderLab();
+}
+$('labControls').addEventListener('input',renderLab);
+document.querySelectorAll('[data-lab]').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
+setLab('reversal');
 </script></body></html>

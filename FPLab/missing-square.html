@@ -12,16 +12,16 @@
 <nav><a href="./index.html">← Back to FPLab</a></nav>
 <header><p class="eyebrow">FPLAB · MATHEMATICS</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>The Missing Square</h1><p class="lead">Same four pieces. Same endpoints. Move them into a second arrangement and see what happens to the area.</p></header>
 <section class="panel" aria-labelledby="challenge"><h2 id="challenge">Rearrange the pieces</h2>
-<div class="controls" role="group" aria-label="Target arrangement"><button type="button" id="target-a" aria-pressed="true">Target A</button><button type="button" id="target-b" aria-pressed="false">Target B</button><button type="button" id="guides" aria-pressed="true">Guides</button></div>
+<div class="controls" role="group" aria-label="Target arrangement"><button type="button" id="target-a" aria-pressed="true">Target A</button><button type="button" id="target-b" aria-pressed="false">Target B</button><button type="button" id="guides" aria-pressed="true">Guides</button><button type="button" id="challenge-mode" aria-pressed="false">No-guides challenge</button></div>
 <p class="hint" id="move-help">Pick Target B and drag each piece to its matching outline. Pieces snap to the grid when you let go. With a keyboard, focus a piece and use the arrow keys.</p>
 <svg id="board" class="board" viewBox="-.55 -.35 16.1 9.1" aria-label="Square grid with four movable pieces" aria-describedby="move-help">
 <defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#36516c" stroke-width=".045"/></pattern></defs>
-<rect x="0" y="0" width="15" height="8" fill="url(#grid)"/><g id="plane" transform="translate(1 7) scale(1 -1)">
+<rect id="grid-bg" x="0" y="0" width="15" height="8" fill="url(#grid)"/><g id="plane" transform="translate(1 7) scale(1 -1)">
 <path d="M0 0H13V5" fill="none" stroke="#7893ad" stroke-width=".06"/>
-<g id="ghosts" aria-hidden="true"></g><g id="pieces"></g><g id="overlay" pointer-events="none" aria-hidden="true" hidden><path d="M0 0L13 5" fill="none" stroke="#fff1b6" stroke-width=".055" stroke-dasharray=".21 .15"/><circle id="bend" r=".14" fill="#fff1b6" stroke="#0e1825" stroke-width=".035"/></g>
+<path id="challenge-outline" class="guide" stroke="#b9cbe0" pointer-events="none" hidden/><g id="tray-ink" aria-hidden="true" pointer-events="none" hidden><rect x="-.15" y="-7.25" width="13.3" height="6.1" rx=".14" fill="#13243a" fill-opacity=".48" stroke="#62809f" stroke-width=".05" stroke-dasharray=".15 .13"/><text x=".18" y="1.67" transform="scale(1 -1)" fill="#c5d5ea" font-size=".35">PIECE TRAY</text></g><g id="ghosts" aria-hidden="true"></g><g id="pieces"></g><g id="overlay" pointer-events="none" aria-hidden="true" hidden><path d="M0 0L13 5" fill="none" stroke="#fff1b6" stroke-width=".055" stroke-dasharray=".21 .15"/><circle id="bend" r=".14" fill="#fff1b6" stroke="#0e1825" stroke-width=".035"/></g>
 </g></svg>
-<p id="status" role="status" aria-live="polite"></p>
-<div class="controls"><button type="button" id="assemble">Arrange target for me</button><button type="button" id="reset">Reset to A</button><button type="button" id="reveal" class="primary" aria-expanded="false" aria-controls="answer">Reveal the explanation</button></div>
+<p id="status" role="status" aria-live="polite"></p><p id="challenge-tip" class="hint" role="status" hidden></p>
+<div class="controls"><button type="button" id="assemble">Arrange target for me</button><button type="button" id="check-puzzle" hidden>Check arrangement</button><button type="button" id="hint-puzzle" hidden>Get a hint</button><button type="button" id="reset">Reset to A</button><button type="button" id="reveal" class="primary" aria-expanded="false" aria-controls="answer">Reveal the explanation</button></div>
 </section>
 <section class="panel" id="answer" hidden aria-labelledby="why"><h2 id="why">The long edge is not straight</h2>
 <p>The two triangle edges have different slopes. In A the slope goes from shallow to steep, so the edge dips below a true diagonal. In B it goes from steep to shallow, so it rises above it.</p>
@@ -48,7 +48,15 @@ const shape={
  green:{name:'Green stair',mark:'G',colour:'#86d5b2',poly:[[0,0],[5,0],[5,2],[3,2],[3,1],[0,1]],label:[3.8,.8]}
 };
 const solutions={A:{red:[0,0],blue:[8,3],orange:[8,1],green:[8,0]},B:{red:[5,2],blue:[0,0],orange:[5,0],green:[8,0]}};
-let target='A',guides=true,revealed=false,drag=null;
+const tray={red:[0,-4],blue:[8,-4],orange:[1,-7],green:[8,-7]};
+let target='A',guides=true,revealed=false,drag=null,challenge=false,checked=false,hintIndex=0;
+const usualHelp='Pick Target B and drag each piece to its matching outline. Pieces snap to the grid when you let go. With a keyboard, focus a piece and use the arrow keys.';
+const challengeHelp='Move the pieces from the tray into the outline without overlapping. Pieces snap to the grid. With a keyboard, focus a piece and use the arrow keys. Check when you think you have it.';
+const hints=[
+ 'Try the two triangles first. Use the slopes of their long edges to decide where they should meet.',
+ 'The long edges form the top of the outline. The stair-shaped pieces belong below them.',
+ 'Count the grid squares below the sloping pieces. Can the two stair pieces fill that space exactly?'
+];
 const locations={},pieces={};
 const make=(tag,attrs)=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
 const polygon=(key,attrs)=>make('polygon',{points:shape[key].poly.map(p=>p.join(',')).join(' '),...attrs});
@@ -59,24 +67,45 @@ function place(key,x,y){
 }
 function clamp(key,x,y){
  const corners=shape[key].poly;
- return [Math.max(-1,Math.min(14-Math.max(...corners.map(p=>p[0])),x)),Math.max(-1,Math.min(7-Math.max(...corners.map(p=>p[1])),y))];
+ return [Math.max(-1,Math.min(14-Math.max(...corners.map(p=>p[0])),x)),Math.max(challenge?-7:-1,Math.min(7-Math.max(...corners.map(p=>p[1])),y))];
 }
 const ref=(event)=>new DOMPoint(event.clientX,event.clientY).matrixTransform($('plane').getScreenCTM().inverse());
+function same(key){return locations[key].every((v,i)=>v===solutions[target][key][i]);}
+function validChallenge(){
+ if(!same('red')||!same('blue'))return false;
+ const endX=target==='A'?8:5, endY=target==='A'?3:2;
+ const filled=new Set();
+ for(const key of ['orange','green']){
+  const [x,y]=locations[key];
+  if(!Number.isInteger(x)||!Number.isInteger(y))return false;
+  for(let row=0;row<2;row++)for(let col=0;col<5;col++){
+   if(key==='orange'&&row===0&&col>=3||key==='green'&&row===1&&col<3)continue;
+   const sx=x+col,sy=y+row,k=sx+','+sy;
+   if(sx<endX||sx>=13||sy<0||sy>=endY||filled.has(k))return false;
+   filled.add(k);
+  }
+ }
+ return filled.size===15;
+}
 function status(){
- const count=keys.filter(key=>locations[key].every((v,i)=>v===solutions[target][key][i])).length;
- $('status').textContent=count===4?(target==='A'?'A is assembled. Can you make B with the same pieces?':'B is assembled. Can you see the empty square?'):(count+' of 4 pieces in position for '+target+'.');
- $('overlay').toggleAttribute('hidden',!revealed||count!==4);
+ const count=keys.filter(same).length;
+ const solved=challenge?validChallenge():count===4;
+ $('status').textContent=challenge
+   ? (!checked?'Challenge '+target+': assemble the outline, then check your arrangement.':solved?(target==='A'?'Solved! The four pieces fill A with no gap.':'Solved! B leaves exactly one empty square.'):'Not quite. Check that the outside edges line up and the pieces do not overlap.')
+   : solved?(target==='A'?'A is assembled. Can you make B with the same pieces?':'B is assembled. Can you see the empty square?'):(count+' of 4 pieces in position for '+target+'.');
+ $('overlay').toggleAttribute('hidden',!revealed||!solved||(challenge&&!checked));
  $('bend').setAttribute('cx',target==='A'?8:5);
  $('bend').setAttribute('cy',target==='A'?3:2);
 }
 function select(next){
- target=next;
+ target=next;checked=false;hintIndex=0;$('challenge-tip').hidden=true;
+ $('challenge-outline').setAttribute('d',target==='A'?'M0 0H13V5L8 3Z':'M0 0H13V5L5 2Z');
  for(const k of ['A','B'])$('target-'+k.toLowerCase()).setAttribute('aria-pressed',String(k===target));
- $('ghosts').replaceChildren(...(guides?keys.map(key=>polygon(key,{class:'guide',stroke:shape[key].colour,transform:'translate('+solutions[target][key].join(' ')+')'})):[]));
+ $('ghosts').replaceChildren(...(guides&&!challenge?keys.map(key=>polygon(key,{class:'guide',stroke:shape[key].colour,transform:'translate('+solutions[target][key].join(' ')+')'})):[]));
  status();
 }
 function arrange(){
- if(drag)return;
+ if(drag||challenge)return;
  for(const key of keys)place(key,...solutions[target][key]);
  status();
 }
@@ -97,7 +126,7 @@ for(const key of keys){
   if(drag?.id!==event.pointerId||drag.key!==key)return;
   const now=ref(event);
   place(key,...clamp(key,drag.original[0]+now.x-drag.x,drag.original[1]+now.y-drag.y));
-  $('overlay').setAttribute('hidden','');
+  checked=false;$('overlay').setAttribute('hidden','');
  });
  function finish(event,cancel=false){
   if(drag?.id!==event.pointerId||drag.key!==key)return;
@@ -110,14 +139,41 @@ for(const key of keys){
  node.addEventListener('keydown',event=>{
   const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];
   if(!step||drag)return;
-  event.preventDefault();place(key,...clamp(key,locations[key][0]+step[0],locations[key][1]+step[1]));status();
+  event.preventDefault();checked=false;place(key,...clamp(key,locations[key][0]+step[0],locations[key][1]+step[1]));status();
  });
 }
 $('target-a').onclick=()=>select('A');
 $('target-b').onclick=()=>select('B');
 $('guides').onclick=()=>{guides=!guides;$('guides').setAttribute('aria-pressed',String(guides));select(target);};
 $('assemble').onclick=arrange;
-$('reset').onclick=()=>{select('A');arrange();};
+function restartChallenge(){
+ if(drag)return;
+ for(const key of keys)place(key,...tray[key]);
+ select(target);
+}
+$('challenge-mode').onclick=()=>{
+ if(drag)return;
+ challenge=!challenge;
+ $('challenge-mode').setAttribute('aria-pressed',String(challenge));
+ for(const id of ['guides','assemble'])$(id).hidden=challenge;
+ for(const id of ['check-puzzle','hint-puzzle'])$(id).hidden=!challenge;
+ for(const id of ['tray-ink','challenge-outline'])$(id).toggleAttribute('hidden',!challenge);
+ $('board').setAttribute('viewBox',challenge?'-.55 -.35 16.1 15.1':'-.55 -.35 16.1 9.1');
+ $('grid-bg').setAttribute('height',challenge?'14.5':'8');
+ $('move-help').textContent=challenge?challengeHelp:usualHelp;
+ $('reset').textContent=challenge?'Return pieces to tray':'Reset to A';
+ if(challenge){
+  if(revealed)$('reveal').click();
+  target='B';restartChallenge();
+ }else{select('A');arrange();}
+};
+$('check-puzzle').onclick=()=>{if(!challenge||drag)return;checked=true;status();};
+$('hint-puzzle').onclick=()=>{
+ if(!challenge)return;
+ $('challenge-tip').hidden=false;
+ $('challenge-tip').textContent=hints[hintIndex++%hints.length];
+};
+$('reset').onclick=()=>{if(challenge)restartChallenge();else if(!drag){select('A');arrange();}};
 $('reveal').onclick=()=>{
  revealed=!revealed;$('answer').hidden=!revealed;$('reveal').setAttribute('aria-expanded',String(revealed));
  $('reveal').textContent=revealed?'Hide the explanation':'Reveal the explanation';status();
