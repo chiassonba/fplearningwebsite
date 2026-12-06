@@ -5,11 +5,11 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}main{width:min(100%,70rem);margin:auto;padding:clamp(.75rem,3.5vw,2.5rem)}header{margin-top:1rem;padding:.5rem 0 1rem;border-top:3px solid var(--mint)}h1{font-size:clamp(2rem,7vw,3.4rem);margin:0;line-height:1.17}h2,h3{line-height:1.25;margin:0 0 .6rem}p{margin:.5rem 0}a,.kicker{color:var(--mint)}.kicker{font:.8rem/1.2 system-ui,sans-serif;font-weight:750;letter-spacing:.14em}.lead,.note{color:var(--muted);max-width:68ch}header img{margin-top:.4rem!important}
 .card{border:1px solid var(--line);border-radius:.9rem;background:var(--panel);padding:clamp(.67rem,3vw,1.1rem);margin:0 0 .9rem;min-width:0}.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}@media(min-width:770px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}.buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}.group{margin-bottom:.9rem}.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.4rem,6rem);gap:.15rem .65rem;align-items:center;margin:.5rem 0}.field label{font-weight:700}.field input[type=range]{width:100%;min-width:0;grid-column:1/-1;accent-color:var(--mint);min-height:35px}.field input[type=number]{width:100%;min-width:0;padding:.4rem}.field input[type=number]:invalid{border-color:#ffb4af}button,input[type=number]{font:inherit;min-height:44px;border:1px solid #7190ad;border-radius:.5rem;background:#213952;color:var(--fg)}button{cursor:pointer;padding:.4rem .65rem}button[aria-pressed=true],.primary{background:var(--mint);color:#0d2c2d;font-weight:750}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}[hidden]{display:none!important}
 .diagram{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.7rem;background:#0c1829}.wire{stroke:#91a4b9;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}.on{stroke:#8be5cf}.component{stroke:#f6cf91;stroke-width:4;fill:none;stroke-linejoin:round}.r2{stroke:var(--blue)}.node{fill:#e4edf8}.diagram text{fill:#edf5ff;font:16px system-ui,sans-serif}.diagram .small{font:14px system-ui,sans-serif;fill:#c4d2e4}.diagram .label{font-weight:730}.diagram .r1t{fill:var(--amber)}.diagram .r2t{fill:var(--blue)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.5rem;margin:.65rem 0}.metric{border:1px solid var(--line);border-radius:.55rem;background:#0e1a2b;padding:.5rem}.metric strong{display:block;font-size:1.24rem;font-variant-numeric:tabular-nums}.metric small{color:var(--muted)}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:.35rem .4rem;border-bottom:1px solid var(--line)}th[scope=row]{font-weight:600}caption{text-align:left;font-weight:700;padding:.3rem 0}summary{cursor:pointer;color:var(--mint);min-height:36px;padding:.2rem 0}.result{min-height:1.6em;color:var(--amber)}.preset{font-size:.91rem}.feedback{color:var(--mint)}code{font-family:inherit;background:#0c1829;padding:.12em .26em;border-radius:.25em}
-</style>
+#advanced-circuits{scroll-margin-top:1rem}#advanced-circuits>summary{font-size:1.27rem;font-weight:750;color:var(--mint);cursor:pointer}.advanced-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:.7rem 0}.advanced-grid h3{margin-top:.3rem}.advanced-grid label{display:block;margin:.35rem 0 .15rem}.advanced-grid select{max-width:100%;width:100%;font:inherit;color:var(--ink);background:#192f47;border:1px solid #64819e;border-radius:.4rem;padding:.4rem;min-height:44px}.advanced-grid input[type=range]{width:100%;min-height:28px}.advanced-grid output{font-variant-numeric:tabular-nums;color:var(--mint)}#adv-reading{font-size:1.35rem;font-weight:750}.adv-table{overflow-x:auto;max-width:100%}#adv-svg{display:block;width:100%}#adv-svg text{font:700 15px system-ui,sans-serif;paint-order:stroke;stroke:#112234;stroke-width:3px;stroke-linejoin:round;fill:#f1f6ff}#adv-svg .net-wire{stroke:#91b5cf;stroke-width:2.5;fill:none}#adv-svg .net-res{stroke:#ffcf83;stroke-width:3.5;fill:none}#adv-svg .net-point{fill:#8be5cf;stroke:#15283c;stroke-width:2}#adv-svg .net-supply{stroke:#8be5cf;stroke-width:3;fill:none}#adv-hide{margin:.2rem 0 .5rem}#adv-kcl,#adv-kvl,#adv-balance{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}</style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 </head><body><main>
 <nav><a href="./index.html">← Back to FPLab</a></nav>
-<header><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><p class="kicker">FPLAB · PHYSICS</p><h1>DC Circuit Lab</h1><p class="lead">Give the current one path or two. Make a prediction, then change the circuit and follow what happens to the voltage and current.</p></header>
+<header><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><p class="kicker">FPLAB · PHYSICS</p><h1>DC Circuit Lab</h1><p class="lead">Give the current one path or two. Make a prediction, then change the circuit and follow what happens to the voltage and current.</p><p><a href="#advanced-circuits">Jump to the advanced circuits and meter</a></p></header>
 <div class="cols">
 <section class="card" aria-labelledby="controls-title"><h2 id="controls-title">Build the circuit</h2>
 <div class="group"><strong>Resistor layout</strong><div class="buttons" role="group" aria-label="Circuit layout"><button id="series" type="button" aria-pressed="true">Series</button><button id="parallel" type="button" aria-pressed="false">Parallel</button></div></div>
@@ -25,7 +25,38 @@
 <div class="buttons" role="group" aria-label="Predict which layout draws more current"><button type="button" data-pick="series" aria-pressed="false">Series</button><button type="button" data-pick="parallel" aria-pressed="false">Parallel</button><button type="button" data-pick="same" aria-pressed="false">Same current</button><button type="button" id="compare" class="primary" aria-expanded="false" aria-controls="comparison">Compare layouts</button></div>
 <div id="comparison" hidden><p id="result" class="result" role="status"></p><p id="comp-values"></p></div>
 <details><summary>Reveal the circuit rules</summary><div id="rules"></div></details>
-</section></main>
+</section>
+<details class="card" id="advanced-circuits" open><summary>Advanced lab: mixed circuits &amp; virtual meter</summary>
+<p class="note">Use the original two-resistor circuit above for the basics. Here you can add branches or a bridge, change one component at a time, and track current, voltage, and power.</p>
+<div class="advanced-grid">
+<div>
+<label for="adv-layout">Network</label><select id="adv-layout"><option value="series">Three in series</option><option value="parallel">Three in parallel</option><option value="mixed" selected>R₁ in series with (R₂ ∥ R₃)</option><option value="branches">Two series branches in parallel</option><option value="bridge">Wheatstone bridge</option></select>
+<div class="buttons"><button type="button" id="adv-switch" aria-pressed="true">Switch closed</button><button type="button" id="adv-reset">Reset experiment</button></div>
+<div id="adv-controls"></div>
+<p class="note" id="adv-prompt"></p>
+<button type="button" id="adv-hide" aria-controls="adv-readings" aria-expanded="true">Hide readings to predict</button>
+</div>
+<div>
+<svg class="diagram" id="adv-svg" viewBox="0 0 440 330" role="img" aria-labelledby="adv-svg-title"></svg>
+<p class="note">P: battery + · S: after the switch · G: return (0 V). Lettered dots are circuit nodes.</p>
+</div>
+</div>
+<div id="adv-readings">
+<div class="metrics" aria-label="Advanced circuit totals"><div class="metric"><small>Resistor network</small><strong id="adv-equivalent"></strong></div><div class="metric"><small>Source current</small><strong id="adv-current"></strong></div><div class="metric"><small>Source power</small><strong id="adv-power"></strong></div></div>
+<div class="advanced-grid">
+<section aria-labelledby="adv-meter-title"><h3 id="adv-meter-title">Try a virtual meter</h3>
+<label for="adv-meter">Meter</label><select id="adv-meter"><option value="voltage">Voltmeter: between two nodes</option><option value="current">Ammeter: along a branch</option><option value="power">Power: in a component</option></select>
+<div id="adv-probes"><label for="adv-red">Red probe</label><select id="adv-red"></select><label for="adv-black">Black probe</label><select id="adv-black"></select></div>
+<div id="adv-branches" hidden><label for="adv-branch">Component</label><select id="adv-branch"></select></div>
+<p><output id="adv-reading" aria-live="polite"></output></p><p class="note" id="adv-meter-note"></p>
+</section>
+<section aria-labelledby="adv-rule-title"><h3 id="adv-rule-title">Check the conservation rules</h3><label for="adv-junction">Junction to check</label><select id="adv-junction"></select>
+<p id="adv-kcl"></p><p id="adv-kvl"></p><p id="adv-balance"></p>
+</section>
+</div>
+<div class="adv-table"><table><caption>All resistor readings (positive direction as listed)</caption><thead><tr><th scope="col">Resistor</th><th scope="col">Direction</th><th scope="col">Voltage</th><th scope="col">Current</th><th scope="col">Power</th></tr></thead><tbody id="adv-rows"></tbody></table></div>
+<details><summary>What the ideal meters mean</summary><p>A voltmeter reads red-node voltage minus black-node voltage and draws no current in this model. An ammeter reads current along a selected branch without adding resistance. Negative current means flow is opposite the displayed direction. Resistors absorb power at I²R.</p><p>The lab assumes steady DC, an ideal source, perfect wires, and resistors that stay at their set values. It does not model real meter protection, batteries discharging, or components heating.</p></details>
+</div></details></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -105,4 +136,126 @@ $('reset').onclick=()=>{closed=true;mode='series';pick='';revealed=false;$('comp
 document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{pick=el.dataset.pick;document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===el)));render();});
 $('compare').onclick=()=>{revealed=!revealed;$('comparison').hidden=!revealed;$('compare').setAttribute('aria-expanded',String(revealed));$('compare').textContent=revealed?'Hide comparison':'Compare layouts';render();};
 render();
+
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const config={
+ series:{edges:[['S','A'],['A','B'],['B','G']],coords:{A:[240,126],B:[240,204]},loop:['S','A','B','G'],prompt:'Keep the resistors fixed and double the battery voltage. What happens to current and power?'},
+ parallel:{edges:[['S','G'],['S','G'],['S','G']],lanes:[145,240,335],coords:{},loop:['S','G'],prompt:'Increase R₃ alone. What happens to source current and to the currents through R₁ and R₂?'},
+ mixed:{edges:[['S','A'],['A','G'],['A','G']],lanes:[null,150,330],coords:{A:[240,147]},loop:['S','A','G'],prompt:'Increase R₂. Predict what happens to the voltage across the parallel pair, then check it with the meter.'},
+ branches:{edges:[['S','A'],['A','G'],['S','B'],['B','G']],coords:{A:[135,168],B:[345,168]},loop:['S','A','G'],prompt:'Keep both branch totals equal but make the individual resistors different. Compare midpoint voltages A and B.'},
+ bridge:{edges:[['S','A'],['A','G'],['S','B'],['B','G'],['A','B']],coords:{A:[135,168],B:[345,168]},loop:['S','A','G'],prompt:'Measure A minus B. Can you make it zero without making all four side resistors the same? Then reverse the bridge current.'}
+};
+const defaults=[100,200,150,300,180];
+let opened=true, enabled=true, layout='mixed', supply=12, values=defaults.slice();
+const f=(x,n=3)=>new Intl.NumberFormat('en-CA',{maximumFractionDigits:n}).format(Math.abs(x)<1e-10?0:x);
+const V=x=>f(x)+' V', M=x=>f(x*1e3)+' mA', W=x=>f(x*1e3)+' mW';
+const subs='₀₁₂₃₄₅₆₇₈₉';
+function solve(key,source,rs,closed){
+ const topology=config[key], unknown=Object.keys(topology.coords), v={S:source,G:0};
+ const N=unknown.length;
+ const a=unknown.map((node,i)=>{
+  const row=Array(N+1).fill(0);
+  topology.edges.forEach(([u,w],j)=>{
+   if(node!==u&&node!==w)return;
+   const neighbour=node===u?w:u,g=1/rs[j];
+   row[i]+=g;
+   const at=unknown.indexOf(neighbour);
+   if(at>=0)row[at]-=g;else row[N]+=g*v[neighbour];
+  });
+  return row;
+ });
+ for(let k=0;k<N;k++){
+  const pivot=a[k][k];for(let j=k;j<=N;j++)a[k][j]/=pivot;
+  for(let i=0;i<N;i++)if(i!==k){const m=a[i][k];for(let j=k;j<=N;j++)a[i][j]-=m*a[k][j];}
+ }
+ unknown.forEach((node,i)=>{v[node]=a[i][N];});
+ const iOn=topology.edges.reduce((sum,[u,w],j)=>sum+(u==='S'?(v[u]-v[w])/rs[j]:w==='S'?(v[w]-v[u])/rs[j]:0),0);
+ const equivalent=source/iOn;
+ if(!closed)Object.keys(v).forEach(key=>v[key]=0);
+ v.P=source;
+ const rows=topology.edges.map(([a,b],j)=>{
+  const dv=v[a]-v[b],i=dv/rs[j];return {a,b,dv,i,p:dv*i,r:rs[j]};
+ });
+ const current=closed?iOn:0;
+ return {v,rows,current,equivalent,power:source*current};
+}
+function draw(topology){
+ const coords={P:[71,42],S:[240,42],G:[240,282],...topology.coords};
+ const wire=(xs,kind='net-wire')=>'<polyline class="'+kind+'" points="'+xs.map(q=>q.join(',')).join(' ')+'"/>';
+ const txt=(x,y,s,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>';
+ const node=(x,y)=>'<circle class="net-point" cx="'+x+'" cy="'+y+'" r="5"/>';
+ function edge(start,end,index){
+  const [x,y]=start,dx=end[0]-x,dy=end[1]-y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const q=(a,b=0)=>[x+ux*a-uy*b,y+uy*a+ux*b];
+  const points=[q(L*.33),...Array.from({length:8},(_,n)=>q(L*(.36+n*.038),n%2?8:-8)),q(L*.67)];
+  const shift=Math.abs(uy)>.65?-26:24;
+  const where=q(L*.5,shift);
+  return wire([start,points[0]])+wire(points,'net-res')+wire([points.at(-1),end])+txt(where[0],where[1]+4,'R'+subs[index+1]);
+ }
+ let h='<title id="adv-svg-title">Virtual circuit: '+$('adv-layout').selectedOptions[0].textContent+', switch '+(enabled?'closed':'open')+'</title>';
+ h+=wire([[71,42],[112,42]])+wire([[151,42],[240,42]])+wire([[112,42],[151,enabled?42:23]],'net-supply');
+ h+=wire([[71,42],[48,42],[48,147]])+wire([[48,174],[48,282],[240,282]])+wire([[35,147],[61,147]],'net-supply')+wire([[40,174],[56,174]],'net-supply')+txt(28,147,'+')+txt(28,178,'−');
+ topology.edges.forEach(([a,b],index)=>{
+  const lane=topology.lanes?.[index],u=coords[a],v=coords[b];
+  if(lane!=null){const a1=[lane,u[1]],b1=[lane,v[1]];h+=wire([u,a1])+edge(a1,b1,index)+wire([b1,v]);}
+  else h+=edge(u,v,index);
+ });
+ for(const [key,[x,y]] of Object.entries(coords)){
+  h+=node(x,y)+txt(x+(key==='P'?-1:key==='A'?-15:key==='B'?15:0),y+(key==='G'?25:key==='A'||key==='B'?-13:-13),key);
+ }
+ $('adv-svg').innerHTML=h;
+}
+function options(id,opts,backup){
+ const e=$(id),previous=e.value;e.replaceChildren(...opts.map(([value,label])=>new Option(label,value)));
+ e.value=opts.some(([v])=>v===previous)?previous:backup;
+}
+function choices(){
+ const top=config[layout], nodes=['P','S',...Object.keys(top.coords),'G'];
+ const probes=nodes.map(n=>[n,n==='G'?'G · return':n==='P'?'P · battery positive':n==='S'?'S · after switch':n]);
+ options('adv-red',probes,'S');options('adv-black',probes,'G');
+ options('adv-junction',['S',...Object.keys(top.coords),'G'].map(n=>[n,n]),Object.keys(top.coords)[0]||'S');
+ options('adv-branch',[['source','Battery / source'],...top.edges.map((_,i)=>[String(i),'R'+subs[i+1]])],'source');
+}
+function meter(x){
+ const type=$('adv-meter').value, idx=$('adv-branch').value;
+ $('adv-probes').hidden=type!=='voltage';$('adv-branches').hidden=type==='voltage';
+ const red=$('adv-red').value,black=$('adv-black').value;
+ const reading=type==='voltage'?V(x.v[red]-x.v[black]):type==='current'?M(idx==='source'?x.current:x.rows[+idx].i):W(idx==='source'?x.power:x.rows[+idx].p);
+ $('adv-reading').textContent=reading;
+ $('adv-meter-note').textContent=type==='voltage'?'Signed voltage: red minus black. Swap the probes to reverse the sign.':type==='current'?'Signed current along the listed branch direction.':'Source power is delivered; resistor power is absorbed.';
+}
+function render(){
+ const top=config[layout],x=solve(layout,supply,values,enabled);
+ draw(top);$('adv-prompt').textContent=top.prompt;
+ $('adv-equivalent').textContent=f(x.equivalent)+' Ω';$('adv-current').textContent=M(x.current);$('adv-power').textContent=W(x.power);
+ $('adv-switch').textContent=enabled?'Switch closed':'Switch open';$('adv-switch').setAttribute('aria-pressed',String(enabled));
+ $('adv-rows').innerHTML=x.rows.map((e,i)=>'<tr><th scope="row">R'+subs[i+1]+' · '+f(e.r,0)+' Ω</th><td>'+e.a+' → '+e.b+'</td><td>'+V(e.dv)+'</td><td>'+M(e.i)+'</td><td>'+W(e.p)+'</td></tr>').join('');
+ meter(x);
+ const j=$('adv-junction').value;
+ let into=j==='S'?x.current:0,out=j==='G'?x.current:0;
+ for(const z of x.rows){if(z.a===j){if(z.i>=0)out+=z.i;else into-=z.i;}if(z.b===j){if(z.i>=0)into+=z.i;else out-=z.i;}}
+ $('adv-kcl').textContent='Current at '+j+': '+M(into)+' in = '+M(out)+' out.';
+ const l=top.loop, terms=[x.v.P-x.v.S,...l.slice(0,-1).map((node,i)=>x.v[node]-x.v[l[i+1]])];
+ $('adv-kvl').textContent='Voltage loop P → '+l.join(' → ')+' → P: drops '+terms.map(V).join(' + ')+' = '+V(terms.reduce((a,b)=>a+b,0))+'; battery rise '+V(supply)+'.';
+ $('adv-balance').textContent='Power: '+W(x.power)+' delivered = '+W(x.rows.reduce((a,b)=>a+b.p,0))+' absorbed.';
+}
+function controls(){
+ const rows=[['Battery voltage',supply,1,24,1,'V'],...config[layout].edges.map((_,i)=>['R'+subs[i+1],values[i],10,1000,10,'Ω'])];
+ $('adv-controls').replaceChildren(...rows.map(([name,value,min,max,step,unit],i)=>{
+  const row=document.createElement('div'),label=document.createElement('label'),range=document.createElement('input'),out=document.createElement('output');
+  const id='adv-slider-'+i;label.htmlFor=id;label.append(name+' · ',out);out.htmlFor=id;out.textContent=value+' '+unit;
+  Object.assign(range,{type:'range',id,min,max,step,value});
+  range.addEventListener('input',()=>{const v=Number(range.value);if(i===0)supply=v;else values[i-1]=v;out.textContent=v+' '+unit;render();});row.append(label,range);return row;
+ }));
+}
+$('adv-layout').addEventListener('change',e=>{layout=e.target.value;choices();controls();render();});
+$('adv-switch').addEventListener('click',()=>{enabled=!enabled;render();});
+$('adv-reset').addEventListener('click',()=>{enabled=true;supply=12;values=defaults.slice();controls();render();});
+$('adv-hide').addEventListener('click',()=>{opened=!opened;$('adv-readings').hidden=!opened;$('adv-hide').setAttribute('aria-expanded',String(opened));$('adv-hide').textContent=opened?'Hide readings to predict':'Reveal readings';});
+for(const id of ['adv-meter','adv-red','adv-black','adv-branch','adv-junction'])$(id).addEventListener('change',render);
+choices();controls();render();
+})();
+
 </script></body></html>
