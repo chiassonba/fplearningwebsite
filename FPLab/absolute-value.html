@@ -38,7 +38,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}sv
 <option value="parent">Parent function</option><option value="shift">Right 3, up 2</option><option value="reflect">Reflect and stretch</option><option value="compress">Wider V</option><option value="cross">Two x-intercepts</option><option value="none">No x-intercepts</option><option value="flat">Collapse to a line</option><option value="custom" disabled>Custom</option></select>
 <button type="button" id="reset">Reset</button></div>
 <label class="eq" for="entry">Type an equation<input id="entry" type="text" value="y = |x|" placeholder="y = −2|x − 3| + 4" autocomplete="off" spellcheck="false" aria-describedby="eq-hint error"></label>
-<p class="hint" id="eq-hint">Try y = −2|x − 3| + 4 or y = (1/2)|x + 2| − 1. Press Enter or Apply.</p>
+<p class="hint" id="eq-hint">Try y = 2|3x + 6| − 4 or y = (1/2)|x + 2| − 1. Press Enter or Apply.</p>
 <div class="bar"><button type="button" id="apply">Apply equation</button><p class="error" id="error" role="status"></p></div>
 <div class="row"><label for="a">Scale <strong>a</strong></label><input id="aRange" type="range" min="-6" max="6" step="any" aria-label="Scale a slider"><input id="a" type="number" min="-25" max="25" step="any" value="1"></div>
 <div class="row"><label for="h">Horizontal <strong>h</strong></label><input id="hRange" type="range" min="-10" max="10" step="any" aria-label="Horizontal shift h slider"><input id="h" type="number" min="-100" max="100" step="any" value="0"></div>
@@ -49,7 +49,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}sv
 <section class="panel" aria-labelledby="readout-title">
 <h2 id="readout-title">Read the function</h2>
 <div aria-live="polite">
-<div id="formula" class="formula">y = |x|</div>
+<div id="formula" class="formula">y = |x|</div><p class="hint note" id="normalization" hidden></p>
 <dl>
 <dt>Vertex</dt><dd id="vertex"></dd>
 <dt>Symmetry</dt><dd id="symmetry"></dd>
@@ -77,7 +77,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}sv
 const $=id=>document.getElementById(id);
 const keys=['a','h','k'], bounds={a:25,h:100,k:100}, base={a:6,h:10,k:10};
 const presets={parent:[1,0,0],shift:[1,3,2],reflect:[-2,1,4],compress:[.5,-2,-1],cross:[1,2,-3],none:[1,2,3],flat:[0,2,-2]};
-let state=[1,0,0], view='default';
+let state=[1,0,0], view='default', normalization='';
 const fmt=x=>Object.is(x,-0)||x===0?'0':(Math.abs(x)>=1e7||Math.abs(x)<1e-6?x.toExponential(4).replace(/\.?0+e/,'e'):String(Number(x.toPrecision(9)))).replace(/^-/, '−');
 const point=(x,y)=>'('+fmt(x)+', '+fmt(y)+')';
 const shiftTerm=(value)=>value===0?'':value<0?' + '+fmt(-value):' − '+fmt(value);
@@ -89,29 +89,49 @@ function equation(a,h,k,simplify=true){
 const numberPiece='(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?';
 const unsigned=numberPiece+'(?:/'+numberPiece+')?';
 const signed='[+-]?'+unsigned;
-const absPattern=new RegExp('^([+-]?(?:\\('+signed+'\\)|'+unsigned+')?)\\*?\\|([+-]?x)(?:([+-]'+unsigned+'))?\\|([+-]'+unsigned+')?$');
+const factor='[+-]?(?:\\('+signed+'\\)|'+unsigned+')?';
+const absPattern=new RegExp('^('+factor+')\\|([^|]+)\\|(?:/('+numberPiece+'))?([+-]'+unsigned+')?$');
+const forward=new RegExp('^('+factor+')x([+-]'+unsigned+')?$');
+const reverse=new RegExp('^('+signed+')([+-](?:\\('+signed+'\\)|'+unsigned+')?)x$');
+const scalar=new RegExp('^'+signed+'$');
 function fraction(s){
  const parts=s.split('/');
- if(parts.length===1)return Number(s);
- const divisor=Number(parts[1]);if(divisor===0)throw Error('A fraction cannot have a denominator of zero.');
- return Number(parts[0])/divisor;
+ const divisor=parts.length===1?1:Number(parts[1]);
+ if(divisor===0)throw Error('A fraction cannot have a denominator of zero.');
+ const numerator=Number(parts[0]);
+ if(!Number.isFinite(numerator)||!Number.isFinite(divisor))throw Error('Use finite numbers.');
+ return numerator/divisor;
+}
+function coefficient(s){
+ if(s===''||s==='+')return 1;
+ if(s==='-')return -1;
+ const opening=s.indexOf('(');
+ return opening<0?fraction(s):(s[0]==='-'?-1:1)*fraction(s.slice(opening+1,-1));
 }
 function parseEquation(input){
+ if(input.length>160)throw Error('Keep the equation under 160 characters.');
  if(/\d\s+\d/.test(input))throw Error('Use a sign or fraction bar between numbers.');
  const s=input.toLowerCase().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/·|×/g,'*').replace(/÷/g,'/')
-   .replace(/^(y|f\(x\))=/,'').replace(/abs\(([^()]*)\)/g,'|$1|');
- const constant=new RegExp('^'+signed+'$');
- if(constant.test(s))return [0,0,fraction(s)];
+   .replace(/^(y|f\(x\))=/,'').replace(/([\d)])\*(?=[x|])/g,'$1')
+   .replace(/abs\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g,'|$1|');
+ if(scalar.test(s))return {values:[0,0,fraction(s)]};
  const m=absPattern.exec(s);
- if(!m)throw Error('Use a form like y = −2|x − 3| + 4.');
- let coefficient=m[1], a;
- if(coefficient===''||coefficient==='+')a=1;
- else if(coefficient==='-')a=-1;
- else if(coefficient.includes('(')){
-  const factor=coefficient[0]==='-'?-1:1;a=factor*fraction(coefficient.slice(coefficient.indexOf('(')+1,-1));
- }else a=fraction(coefficient);
- const c=m[3]?fraction(m[3]):0;
- return [a,m[2][0]==='-'?c:-c,m[4]?fraction(m[4]):0];
+ const fix='Use one absolute value of a linear expression, like y = 2|3x + 6| − 4.';
+ if(!m)throw Error(fix);
+ const inner=m[2], f=forward.exec(inner), r=reverse.exec(inner);
+ let b,c;
+ if(f){b=coefficient(f[1]);c=f[2]?fraction(f[2]):0;}
+ else if(r){b=coefficient(r[2]);c=fraction(r[1]);}
+ else if(scalar.test(inner)){b=0;c=fraction(inner);}
+ else throw Error(fix);
+ const div=m[3]?fraction(m[3]):1;
+ if(div===0)throw Error('A fraction cannot have a denominator of zero.');
+ const a=coefficient(m[1])/div, k=m[4]?fraction(m[4]):0;
+ if(![a,b,c,k].every(Number.isFinite))throw Error('Use finite numbers.');
+ if(b===0)return {values:[0,0,a*Math.abs(c)+k],note:'The expression inside the bars is constant, so the graph is horizontal.'};
+ if(a===0)return {values:[0,0,k],note:'The outside coefficient is zero, so the graph is horizontal.'};
+ const actualA=a*Math.abs(b), h=-c/b;
+ return {values:[actualA,h,k],note:b===1?'':'Factor '+fmt(b)+' inside the bars: |'+fmt(b)+'(x'+shiftTerm(h)+')| = '+fmt(Math.abs(b))+'|x'+shiftTerm(h)+'|. The graph and controls show the equivalent vertex form.'};
 }
 function analysis(a,h,k){
  const y0=a*Math.abs(h)+k;
@@ -142,16 +162,18 @@ function updatePreset(){
  const pair=Object.entries(presets).find(([,v])=>v.every((x,i)=>x===state[i]));
  $('preset').value=pair?pair[0]:'custom';
 }
-function setState(values,{updateText=true,reframe=false}={}){
+function setState(values,{updateText=true,reframe=false,note=''}={}){
+ normalization=note;
  state=values.map(x=>Object.is(x,-0)?0:x);
  if(reframe)view='default';
  syncInputs(updateText);updatePreset();render();
 }
 function applyEquation(){
  try{
-  const values=parseEquation($('entry').value);
-  if(!check(values))throw Error('Keep a between −25 and 25, and h and k between −100 and 100.');
-  setState(values,{updateText:false});setStatus('');
+  const {values,note}=parseEquation($('entry').value);
+  if(!check(values))throw Error('This equation is outside the lab’s controls: in vertex form, |a| must be at most 25 and |h| and |k| at most 100.');
+  if(Math.abs(values[1])>10||Math.abs(values[2])>10)view='fit';
+  setState(values,{updateText:false,note});setStatus('');
  }catch(error){setStatus(error.message+' The graph is unchanged.');}
 }
 function graph(a,h,k,info){
@@ -205,6 +227,7 @@ function graph(a,h,k,info){
 function render(){
  const [a,h,k]=state,info=analysis(...state);
  $('formula').textContent=equation(...state);
+ $('normalization').textContent=normalization;$('normalization').hidden=!normalization;
  $('vertex').textContent=a===0?'None (the graph is flat)':point(h,k);
  $('symmetry').textContent=a===0?'Every vertical line':'x = '+fmt(h);
  $('range').textContent=info.range;
