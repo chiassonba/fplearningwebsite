@@ -3,6 +3,21 @@
 <meta name="description" content="Build, compare, add and subtract fractions on the same whole.">
 <style>
 :root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#48617e;--ink:#f2f6ff;--muted:#c0d2e7;--a:#9bead2;--b:#9bcaff;--sun:#ffdd90}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.52 system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:clamp(.75rem,4vw,2.4rem)}a{color:var(--a)}header{margin-top:.85rem;border-top:3px solid var(--a);padding:.7rem 0 .9rem}h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.1;margin:.16rem 0}h2{font-size:1.28rem;margin:0 0 .45rem}h3{font-size:1.06rem;margin:.65rem 0 .35rem}p{margin:.4rem 0}.eyebrow{color:var(--a);letter-spacing:.13em;font-weight:750;font-size:.8rem}.lead,.note,legend{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.85rem;padding:clamp(.68rem,3vw,1.1rem);margin:.7rem 0;min-width:0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem}fieldset{min-width:0;border:1px solid var(--line);border-radius:.65rem;padding:.5rem .65rem .7rem}.fields{display:flex;flex-wrap:wrap;gap:.5rem}.fields label{flex:1 1 6rem;display:grid;gap:.12rem}button,select,input{font:inherit;min-height:44px;padding:.35rem .55rem;background:#1d3551;color:var(--ink);border:1px solid #708eac;border-radius:.47rem}button{cursor:pointer}input{width:100%;min-width:0;background:#0c192a}button[aria-pressed=true],.primary{background:var(--a);color:#102a28;border-color:#b6f3de;font-weight:750}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}input[aria-invalid=true]{border-color:#ffb290}.a{color:var(--a)}.b{color:var(--b)}.visual{background:#0b192b;border-radius:.5rem;padding:.55rem .48rem;margin:.55rem 0}.board{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}.bars{display:grid;grid-template-columns:repeat(var(--whole-count),minmax(0,1fr));gap:clamp(2px,.7vw,8px)}.whole{display:grid;grid-template-columns:repeat(var(--slices),minmax(0,1fr));height:clamp(22px,5vw,34px);border:1px solid #8ba5c6;border-radius:3px;overflow:hidden;background:#192f4a}.slice{min-width:0;border-right:1px solid #47637f}.slice:last-child{border-right:0}.slice.fill.a{background:var(--a);border-color:#498879}.slice.fill.b{background:var(--b);border-color:#50739d}.slice.fill.result{background:var(--sun);border-color:#8f7850}.dense .slice:not(:nth-child(4n)){border-right:0}.row p{margin:0 0 .24rem}.answer{border-left:3px solid var(--a);padding:.15rem .65rem;margin:.7rem 0}.error{color:#ffc0a6;font-weight:650}[hidden]{display:none!important}details{margin-top:.7rem}summary{color:var(--a);cursor:pointer;min-height:32px}.math{font-variant-numeric:tabular-nums;font-size:clamp(1rem,4vw,1.22rem);font-weight:750;overflow-wrap:anywhere}footer{color:var(--muted);margin:.8rem 0}
+
+.frac{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;line-height:1;flex:none;font-family:Cambria,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-weight:700}
+.frac-stack{display:inline-grid;grid-template-rows:1fr 1fr;text-align:center;min-width:1.15em}
+.frac-num,.frac-den{padding:.1em .18em}.frac-num{border-bottom:.075em solid currentColor}.frac-sign{margin-right:.13em}
+.frac-preview{font-size:clamp(1.75rem,6vw,2.5rem);padding:.3rem 0 .5rem;min-height:4rem}
+.row-label{display:flex;align-items:center;gap:.45rem;font-size:1.25rem;font-weight:750}.row-label .frac{font-size:1.1em}
+.whole-model{min-width:0}.whole-model .whole{height:2.7rem}
+.whole-caption{display:flex;align-items:center;justify-content:center;min-height:2.2rem;font-size:.92rem;white-space:nowrap}
+.unit-label{font-size:.78rem;color:var(--ink)}.slice.fill .unit-label{color:#101c2a}.slice{display:grid;place-items:center;overflow:hidden;container-type:inline-size}
+@container (max-width: 20px){.unit-label{display:none}}
+.bars{grid-template-columns:repeat(min(3,var(--whole-count)),minmax(0,1fr));row-gap:.5rem}
+.equation{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .45rem;line-height:1.4}.equation .frac{font-size:1.24em}.equation-step{display:inline-flex;align-items:center;gap:.32em;white-space:nowrap}
+#result-bars .row-label,.result{color:var(--sun)}
+@media(max-width:600px){.bars{grid-template-columns:repeat(min(2,var(--whole-count)),minmax(0,1fr))}}
+@media(max-width:340px){.bars{grid-template-columns:1fr}}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 </head><body><main>
@@ -10,16 +25,16 @@
 <header><p class="eyebrow">FPLAB · MATHEMATICS</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Fractions Lab</h1><p class="lead">Keep the whole the same size. Change the pieces, make a prediction, then check what the bars show.</p></header>
 <section class="panel" aria-labelledby="build-title"><h2 id="build-title">1. Build two fractions</h2>
 <div class="controls" role="group" aria-label="Examples"><button type="button" data-preset="unlike">Unlike denominators</button><button type="button" data-preset="equal">Same amount</button><button type="button" data-preset="improper">More than a whole</button><button type="button" data-preset="negative">Negative difference</button></div>
-<div class="inputs"><fieldset><legend class="a">Fraction A</legend><div class="fields"><label>Numerator<input id="an" type="number" step="1" min="0" max="36" inputmode="numeric" value="1"></label><label>Denominator<input id="ad" type="number" step="1" min="1" max="12" inputmode="numeric" value="2"></label></div></fieldset>
-<fieldset><legend class="b">Fraction B</legend><div class="fields"><label>Numerator<input id="bn" type="number" step="1" min="0" max="36" inputmode="numeric" value="1"></label><label>Denominator<input id="bd" type="number" step="1" min="1" max="12" inputmode="numeric" value="3"></label></div></fieldset></div>
+<div class="inputs"><fieldset><legend class="a">Fraction A</legend><div class="frac-preview a" id="preview-a"></div><div class="fields"><label>Numerator<input id="an" type="number" step="1" min="0" max="36" inputmode="numeric" value="1"></label><label>Denominator<input id="ad" type="number" step="1" min="1" max="12" inputmode="numeric" value="2"></label></div></fieldset>
+<fieldset><legend class="b">Fraction B</legend><div class="frac-preview b" id="preview-b"></div><div class="fields"><label>Numerator<input id="bn" type="number" step="1" min="0" max="36" inputmode="numeric" value="1"></label><label>Denominator<input id="bd" type="number" step="1" min="1" max="12" inputmode="numeric" value="3"></label></div></fieldset></div>
 <p class="note">Denominators: 1–12. Use up to 3 wholes per fraction.</p><p id="error" class="error" role="status" hidden></p>
-<div class="visual" id="original"><div class="board" id="original-bars"></div><p class="note">Heavy borders separate equal-sized wholes. The fill shows how much of those wholes each fraction uses.</p></div>
+<div class="visual" id="original"><div class="board" id="original-bars"></div><p class="note">Heavy borders separate equal-sized wholes. The fraction beneath each bar tells you how much of that whole is shaded.</p></div>
 </section>
 <section class="panel" aria-labelledby="operation-title"><h2 id="operation-title">2. Compare or combine</h2>
 <div class="controls"><label for="op">Operation</label><select id="op"><option value="compare">Compare A and B</option><option value="add">Add A + B</option><option value="subtract">Subtract A − B</option></select><button type="button" id="units" aria-expanded="false" aria-controls="common">Show common units</button><button class="primary" type="button" id="reveal" aria-expanded="false" aria-controls="answer">Reveal the result</button></div>
 <p id="prompt" class="note"></p>
 <section id="common" class="visual" hidden aria-labelledby="common-title"><h3 id="common-title">Same sized pieces</h3><p id="common-copy"></p><div class="board" id="common-bars"></div></section>
-<section class="answer" id="answer" hidden aria-labelledby="result-title"><h3 id="result-title">Check the result</h3><p id="expression" class="math"></p><p id="why"></p><div id="result-bars"></div></section>
+<section class="answer" id="answer" hidden aria-labelledby="result-title"><h3 id="result-title">Check the result</h3><div id="expression" class="math equation"></div><p id="why"></p><div id="result-bars"></div></section>
 <details><summary>Why not add the denominators?</summary><p>The denominator tells you the size of a piece, not how many pieces you have. Two fifths plus one fifth makes three fifths: three pieces, all still fifths. If the pieces start out different sizes, rename both fractions using a common denominator first.</p></details>
 </section><footer>Building Understanding. Developing Independence.</footer>
 </main><script>
@@ -30,20 +45,27 @@ const presets={unlike:[1,2,1,3,'add'],equal:[2,3,4,6,'compare'],improper:[7,4,5,
 const prompt={compare:'Which is larger, A or B? Could they be equal?',add:'Predict the sum. Will it be less than, equal to, or greater than one whole?',subtract:'Predict the difference. What will its sign tell you?'};
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const fractions=(a,b,c,d)=>{const unit=b*d/gcd(b,d);return {a,b,c,d,unit,A:a*(unit/b),B:c*(unit/d)};};
-const frac=(n,d)=>n+'/'+d;
+const frac=(n,d)=>'<span class="frac" role="math" aria-label="'+(n<0?'negative ':'')+Math.abs(n)+' over '+d+'"><span aria-hidden="true" class="frac-sign">'+(n<0?'−':'')+'</span><span aria-hidden="true" class="frac-stack"><span class="frac-num">'+Math.abs(n)+'</span><span class="frac-den">'+d+'</span></span></span>';
+const step=(sign,value)=>'<span class="equation-step"><span>'+sign+'</span>'+value+'</span>';
+const asValue=(n,d)=>d===1?String(n).replace('-','−'):frac(n,d);
 function simplify(n,d){const g=gcd(Math.abs(n),d);return [n/g,d/g];}
-function asMixed(n,d){const m=Math.abs(n);return Math.floor(m/d)>0&&m%d?(n<0?'−':'')+Math.floor(m/d)+' '+(m%d)+'/'+d:'';}
+function asMixed(n,d){const m=Math.abs(n);return m>=d&&m%d?'<span class="equation-step">'+(n<0?'−':'')+Math.floor(m/d)+' '+frac(m%d,d)+'</span>':'';}
 function renderRow(label,n,d,count,tone,caption=frac(n,d)){
  const row=document.createElement('div');row.className='row';
- const text=document.createElement('p');text.textContent=label+': '+caption;text.className=tone;
+ const text=document.createElement('p');text.innerHTML=label+': '+caption;text.className='row-label '+tone;
  const bars=document.createElement('div');bars.className='bars';bars.style.setProperty('--whole-count',count);
  bars.setAttribute('aria-hidden','true');
  for(let j=0;j<count;j++){
+  const tile=document.createElement('div');tile.className='whole-model';
   const whole=document.createElement('div');whole.className='whole'+(d>32?' dense':'');whole.style.setProperty('--slices',d);
   for(let i=0;i<d;i++){
-   const cell=document.createElement('span');cell.className='slice'+(j*d+i<Math.abs(n)?' fill '+tone:'');whole.append(cell);
+   const cell=document.createElement('span');cell.className='slice'+(j*d+i<Math.abs(n)?' fill '+tone:'');
+   if(d<=12){cell.innerHTML='<span class="unit-label">'+frac(1,d)+'</span>';}
+   whole.append(cell);
   }
-  bars.append(whole);
+  const part=Math.max(0,Math.min(d,Math.abs(n)-j*d));
+  const labelled=document.createElement('div');labelled.className='whole-caption '+tone;labelled.innerHTML=frac(part,d);
+  tile.append(whole,labelled);bars.append(tile);
  }
  row.append(text,bars);return row;
 }
@@ -64,6 +86,8 @@ function render(){
  $('error').hidden=Boolean(v);
  $('error').textContent=v?'':'Use whole numbers, denominators 1–12, and no more than 3 wholes per fraction.';
  $('original').hidden=!v;$('units').disabled=!v;$('reveal').disabled=!v;
+ $('preview-a').innerHTML=ids.slice(0,2).every(id=>$(id).getAttribute('aria-invalid')==='false')?frac($('an').valueAsNumber,$('ad').valueAsNumber):'';
+ $('preview-b').innerHTML=ids.slice(2).every(id=>$(id).getAttribute('aria-invalid')==='false')?frac($('bn').valueAsNumber,$('bd').valueAsNumber):'';
  if(!v){
   toggle('common','units',false,'Show common units','Hide common units');
   toggle('answer','reveal',false,'Reveal the result','Hide the result');return;
@@ -71,18 +95,18 @@ function render(){
  const {a,b,c,d,unit,A,B}=fractions(...v);
  const count=Math.max(1,Math.ceil(a/b),Math.ceil(c/d),op==='add'?Math.ceil((A+B)/unit):0);
  $('original-bars').replaceChildren(renderRow('A',a,b,count,'a'),renderRow('B',c,d,count,'b'));
- $('common-copy').textContent='The least common denominator is '+unit+'. A: '+frac(a,b)+' = '+frac(A,unit)+'. B: '+frac(c,d)+' = '+frac(B,unit)+'.'+(unit>32?' Fine dividers are omitted in dense strips; the shaded lengths are still exact.':'');
+ $('common-copy').innerHTML='The least common denominator is '+unit+'. A: '+frac(a,b)+' = '+frac(A,unit)+'. B: '+frac(c,d)+' = '+frac(B,unit)+'.'+(unit>32?' Fine dividers are omitted in dense strips; the shaded lengths are still exact.':'');
  $('common-bars').replaceChildren(renderRow('A',A,unit,count,'a'),renderRow('B',B,unit,count,'b'));
  $('result-bars').replaceChildren();
  if(op==='compare'){
   const cmp=A===B?' = ':A>B?' > ':' < ';
-  $('expression').textContent=frac(a,b)+cmp+frac(c,d);
-  $('why').textContent='With equal-sized pieces, compare the counts: '+frac(A,unit)+cmp+frac(B,unit)+'.';
+  $('expression').innerHTML=frac(a,b)+step(cmp,frac(c,d));
+  $('why').innerHTML='With equal-sized pieces, compare the counts: '+frac(A,unit)+cmp+frac(B,unit)+'.';
  }else{
   const add=op==='add', n=add?A+B:A-B, [p,q]=simplify(n,unit);
-  const original=frac(n,unit), simple=q===1?String(p):frac(p,q), mixed=asMixed(p,q);
-  $('expression').textContent=frac(a,b)+(add?' + ':' − ')+frac(c,d)+' = '+original+(original===simple?'':' = '+simple)+(mixed?' = '+mixed:'');
-  $('why').textContent=(add?'Add ':'Subtract ')+A+' and '+B+' pieces of size 1/'+unit+'. Keep the denominator.'+(n<0?' A is smaller than B. The strip shows the size of the difference; the minus sign tells its direction.':'');
+  const original=frac(n,unit), simple=asValue(p,q), mixed=asMixed(p,q);
+  $('expression').innerHTML=frac(a,b)+step(add?'+':'−',frac(c,d))+step('=',original)+(original===simple?'':step('=',simple))+(mixed?step('=',mixed):'');
+  $('why').innerHTML=(add?'Add ':'Subtract ')+A+' and '+B+' pieces of size '+frac(1,unit)+'. Keep the denominator.'+(n<0?' A is smaller than B. The strip shows the size of the difference; the minus sign tells its direction.':'');
   $('result-bars').append(renderRow(n<0?'Magnitude':'Result',p,q,Math.max(count,Math.ceil(Math.abs(p/q))),'result',n<0?frac(Math.abs(p),q):simple));
  }
 }
