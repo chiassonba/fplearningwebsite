@@ -107,7 +107,43 @@ const $=id=>document.getElementById(id);
 const keys=['m1','b1','m2','b2'];
 
 const presets={unique:[1,-1,-1,5],shared:[.5,2,-2,2],parallel:[1.5,-2,1.5,3],same:[-.5,2,-.5,2],horizontal:[0,4,2,-2],fraction:[2,1,-1,3],vertical:[0,2,-1,5]};
-const vertical=[false,false];
+const vertical=[false,false],exactLines=[null,null];
+/* Exact rational arithmetic for finite, typed decimal and fractional coefficients. */
+const qa=a=>a<0n?-a:a;
+const QCAP=10n**1024n;
+function qgcd(a,b){a=qa(a);b=qa(b);while(b){const r=a%b;a=b;b=r;}return a||1n;}
+function qr(n,d=1n){
+ if(!d)throw Error('A fraction cannot have a denominator of zero.');
+ if(!n)return [0n,1n];
+ if(qa(n)>=QCAP||qa(d)>=QCAP)throw Error('The exact arithmetic exceeds the supported size.');
+ const g=qgcd(n,d)*(d<0n?-1n:1n);return [n/g,d/g];
+}
+function qliteral(input){
+ const v=/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:e([+-]?\d+))?$/i.exec(String(input));
+ if(!v)throw Error('Use a finite decimal or integer coefficient.');
+ const scale=Number(v[5]||0),f=v[3]??v[4]??'',digits=(v[2]||'0')+f;
+ if(!Number.isSafeInteger(scale)||Math.abs(scale)>350||digits.length>120)throw Error('That coefficient is outside the supported numeric range.');
+ const a=(v[1]==='-'?-1n:1n)*BigInt(digits),power=scale-f.length;
+ return power<0?qr(a,10n**BigInt(-power)):qr(a*10n**BigInt(power));
+}
+const qplus=([a,b],[c,d])=>qr(a*d+b*c,b*d);
+const qneg=([a,b])=>[-a,b];
+const qminus=(a,b)=>qplus(a,qneg(b));
+const qtimes=([a,b],[c,d])=>qr(a*c,b*d);
+const qdiv=([a,b],[c,d])=>qr(a*d,b*c);
+const qequal=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const qzero=()=>[0n,1n];
+const qone=()=>[1n,1n];
+function qnumber([a,b]){
+ if(!a)return 0;
+ const x=Number(a),y=Number(b);
+ if(Number.isFinite(x)&&Number.isFinite(y))return x/y;
+ const sg=a<0n?-1:1, ns=qa(a).toString(),ds=b.toString(), p=ns.length-ds.length;
+ const head=s=>Number(s.slice(0,17))/10**(Math.min(s.length,17)-1);
+ return sg*Number(String(head(ns)/head(ds))+'e'+String(p));
+}
+const qspell=([a,b])=>b===1n?String(a):String(a)+'/'+String(b);
+
 let mode='default';
 const minus='−';
 const absFmt=x=>{const t=Math.abs(x);return t!==0&&(t<.00001||t>=1e7)?t.toExponential(4).replace(/\.?0+e/,'e'):String(Number(t.toPrecision(10)));};
@@ -124,48 +160,51 @@ const constantRE=new RegExp('^('+scalar+')(?:/('+scalar+'))?$');
 const variableRE=new RegExp('^(?:(?:('+scalar+')(?:/('+scalar+'))?|\\(('+scalar+')/('+scalar+')\\))\\*?)?([xy])(?:/('+scalar+'))?$');
 function parseSide(side){
   if(!side)throw Error('Type an expression on each side of =.');
-  const total={x:0,y:0,c:0};
+  const total={x:qzero(),y:qzero(),c:qzero()};
   const signed=side.match(/^[+-]/)?side:'+'+side;
   const tokens=signed.split(/(?<![eE])(?=[+-])/).filter(Boolean);
   for(const token of tokens){
-    const sign=token[0]==='-'?-1:1;
     const term=token.slice(1), variable=variableRE.exec(term), constant=constantRE.exec(term);
     if(!variable&&!constant)throw Error('Use linear terms such as 2x, −y, 1/2x, or 3.');
+    let key='c', value;
     if(variable){
-      const [,num,div,pnum,pdiv,key,tail]=variable;
-      const denominators=[div,pdiv,tail].filter(x=>x!==undefined).map(Number);
-      if(denominators.some(x=>x===0))throw Error('A fraction cannot have a denominator of zero.');
-      let value=Number(num??pnum??1);
-      for(const d of denominators)value/=d;
-      total[key]+=sign*value;
-    }else{
-      const d=Number(constant[2]??1);
-      if(d===0)throw Error('A fraction cannot have a denominator of zero.');
-      total.c+=sign*Number(constant[1])/d;
-    }
+      const [,num,div,pnum,pdiv,k,tail]=variable;
+      key=k;value=qliteral(num??pnum??'1');
+      for(const d of [div,pdiv,tail].filter(x=>x!==undefined))value=qdiv(value,qliteral(d));
+    }else value=qdiv(qliteral(constant[1]),qliteral(constant[2]??'1'));
+    total[key]=qplus(total[key],token[0]==='-'?qneg(value):value);
   }
-  if(Object.values(total).some(x=>!Number.isFinite(x)))throw Error('Use finite coefficients.');
   return total;
 }
 function parseEquation(input){
+  if(input.length>240)throw Error('Use at most 240 characters per line.');
   if(/\d\s+\d/.test(input))throw Error('Separate terms with + or −, not a space.');
   const normal=input.toLowerCase().trim().replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/');
   const pairs=normal.includes('=')||normal.includes('y')?normal.split('='):['y',normal];
   if(pairs.length!==2)throw Error('Type one = sign, as in y = x + 2.');
-  const l=parseSide(pairs[0]),r=parseSide(pairs[1]);
-  const a=l.x-r.x,c=l.y-r.y,d=r.c-l.c;
-  if(a===0&&c===0)throw Error(d===0?'This equation is true everywhere, not a single line.':'This equation is a contradiction, not a line.');
-  const m=c===0?0:-a/c,b=c===0?d/a:d/c;
-  if(!Number.isFinite(m)||!Number.isFinite(b)||Math.abs(m)>1000||Math.abs(b)>1000)throw Error('Use a slope and intercept between −1,000 and 1,000.');
-  return {m,b,vertical:c===0};
+  const l=parseSide(pairs[0]),r=parseSide(pairs[1]),a=qminus(l.x,r.x),c=qminus(l.y,r.y),d=qminus(r.c,l.c);
+  if(a[0]===0n&&c[0]===0n)throw Error(d[0]===0n?'This equation is true everywhere, not a single line.':'This equation is a contradiction, not a line.');
+  const vertical=c[0]===0n,mr=vertical?qzero():qdiv(qneg(a),c),br=vertical?qdiv(d,a):qdiv(d,c);
+  const m=qnumber(mr),b=qnumber(br);
+  if(!Number.isFinite(m)||!Number.isFinite(b)||Math.abs(m)>1000||Math.abs(b)>1000||(!m&&mr[0])||(!b&&br[0]))throw Error('Use a slope and intercept within the graph’s numeric range, −1,000 to 1,000.');
+  return {m,b,vertical,mr,br};
 }
-function solve(m1,b1,m2,b2,v1=false,v2=false){
-  if(v1&&v2)return {kind:b1===b2?'same':'parallel'};
-  if(v1)return {kind:'unique',x:b1,y:m2*b1+b2};
-  if(v2)return {kind:'unique',x:b2,y:m1*b2+b1};
-  if(m1===m2)return {kind:b1===b2?'same':'parallel'};
-  const x=(b2-b1)/(m1-m2);
-  return {kind:'unique',x,y:m1*x+b1};
+function solveExact(first,second){
+  const {mr:m1,br:b1,vertical:v1}=first,{mr:m2,br:b2,vertical:v2}=second;
+  if(v1&&v2)return {kind:qequal(b1,b2)?'same':'parallel'};
+  if(v1||v2){
+    const v=v1?first:second,f=v1?second:first,x=v.br,y=qplus(qtimes(f.mr,x),f.br);
+    return {kind:'unique',x:qnumber(x),y:qnumber(y)};
+  }
+  if(qequal(m1,m2))return {kind:qequal(b1,b2)?'same':'parallel'};
+  const dm=qminus(m1,m2),db=qminus(b2,b1),x=qdiv(db,dm),y=qplus(qtimes(m1,x),b1);
+  return {kind:'unique',x:qnumber(x),y:qnumber(y),deltaM:qnumber(dm),deltaB:qnumber(db)};
+}
+function lineFromControls(i){
+  const remembered=exactLines[i-1],rawM=$('m'+i).value,rawB=$('b'+i).value;
+  const line=remembered||{mr:qliteral(rawM),br:qliteral(rawB),vertical:vertical[i-1]};
+  if((!Number(rawM)&&line.mr[0])||(!Number(rawB)&&line.br[0]))throw Error('A nonzero coefficient is too small to graph.');
+  return line;
 }
 function setAlgebra(lines){
   $('algebra').replaceChildren(...lines.map(line=>{const el=document.createElement('li');el.textContent=line;return el;}));
@@ -189,7 +228,7 @@ function updateSolution(m1,b1,m2,b2,s,v1=false,v2=false){
   if(s.kind==='unique'){
     const {x,y}=s, valid=Number.isFinite(x)&&Number.isFinite(y);
     if(!valid){$('result').textContent='One solution, beyond numeric range';$('meaning').textContent='Different slopes still guarantee one crossing.';setAlgebra([start]);return;}
-    const deltaM=m1-m2,deltaB=b2-b1;
+    const deltaM=s.deltaM,deltaB=s.deltaB;
     const shownExactly=a=>Number(absFmt(a))===Math.abs(a);
     const exactSymbol=a=>shownExactly(a)?' = ':' ≈ ';
     const ratio=par(deltaB)+' ÷ '+par(deltaM);
@@ -284,7 +323,10 @@ function render(){
     r.step=Number.isInteger(v*4)?'.25':'any';
     r.value=String(v);
   });
-  const [m1,b1,m2,b2]=vals,s=solve(...vals,...vertical);
+  const [m1,b1,m2,b2]=vals;
+  let s;
+  try{s=solveExact(lineFromControls(1),lineFromControls(2));}
+  catch(error){$('result').textContent='Waiting for supported coefficients';$('graph-note').textContent=error.message;$('meaning').textContent='';setAlgebra([]);return;}
   $('equation1').textContent='Line 1: '+eqLabel(m1,b1,vertical[0]);
   $('equation2').textContent='Line 2: '+eqLabel(m2,b2,vertical[1]);
   updateSolution(...vals,s,...vertical);
@@ -297,11 +339,19 @@ function clearError(i){
   $('eq'+i).removeAttribute('aria-invalid');
   $('eq-error'+i).textContent='';
 }
-function syncText(i){
-  const m=$('m'+i).valueAsNumber,b=$('b'+i).valueAsNumber;
+function syncText(i,changed){
+  const mf=$('m'+i),bf=$('b'+i),m=mf.valueAsNumber,b=bf.valueAsNumber;
   if(Number.isFinite(m)&&Number.isFinite(b)&&Math.abs(m)<=1000&&Math.abs(b)<=1000){
-    clearError(i);
-    $('eq'+i).value=vertical[i-1]?'x = '+b:'y = '+(m===0?b:m+'x'+(b<0?' − '+Math.abs(b):b?' + '+b:''));
+    try{
+      const prev=changed?exactLines[i-1]:null;
+      const mr=prev&&changed!=='m'?prev.mr:qliteral(mf.value);
+      const br=prev&&changed!=='b'?prev.br:qliteral(bf.value);
+      if((!m&&mr[0])||(!b&&br[0]))throw Error('A nonzero coefficient is too small to graph.');
+      exactLines[i-1]={mr,br,vertical:vertical[i-1]};
+      const sm=qspell(mr),sb=qspell(br);
+      const exactText=vertical[i-1]?'x = '+sb:'y = '+(!mr[0]?sb:sm+'x'+(br[0]<0n?' − '+qspell(qneg(br)):br[0]?' + '+sb:''));
+      clearError(i);$('eq'+i).value=exactText.length<=240?exactText:(vertical[i-1]?'x = '+b:'y = '+(m===0?b:m+'x'+(b<0?' − '+Math.abs(b):b?' + '+b:'')));
+    }catch(error){exactLines[i-1]=null;$('eq-error'+i).textContent=error.message;}
   }
 }
 function configure(i,isVertical){
@@ -323,6 +373,7 @@ for(const i of [1,2]){
     try{
       const q=parseEquation(field.value);
       configure(i,q.vertical);
+      exactLines[i-1]=q;
       $('m'+i).value=String(q.m);$('b'+i).value=String(q.b);
       $('preset').value='custom';clearError(i);render();
     }catch(error){
@@ -333,8 +384,8 @@ for(const i of [1,2]){
 }
 keys.forEach(id=>{
   const i=Number(id[1]);
-  $(id).addEventListener('input',()=>{$('preset').value='custom';syncText(i);render();});
-  $(id+'r').addEventListener('input',()=>{$(id).value=$(id+'r').value;$('preset').value='custom';syncText(i);render();});
+  $(id).addEventListener('input',()=>{$('preset').value='custom';syncText(i,id[0]);render();});
+  $(id+'r').addEventListener('input',()=>{$(id).value=$(id+'r').value;$('preset').value='custom';syncText(i,id[0]);render();});
 });
 $('preset').addEventListener('change',()=>loadPreset($('preset').value));
 $('rise').addEventListener('change',render);

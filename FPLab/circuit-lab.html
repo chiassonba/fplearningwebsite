@@ -5,7 +5,8 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}main{width:min(100%,70rem);margin:auto;padding:clamp(.75rem,3.5vw,2.5rem)}header{margin-top:1rem;padding:.5rem 0 1rem;border-top:3px solid var(--mint)}h1{font-size:clamp(2rem,7vw,3.4rem);margin:0;line-height:1.17}h2,h3{line-height:1.25;margin:0 0 .6rem}p{margin:.5rem 0}a,.kicker{color:var(--mint)}.kicker{font:.8rem/1.2 system-ui,sans-serif;font-weight:750;letter-spacing:.14em}.lead,.note{color:var(--muted);max-width:68ch}header img{margin-top:.4rem!important}
 .card{border:1px solid var(--line);border-radius:.9rem;background:var(--panel);padding:clamp(.67rem,3vw,1.1rem);margin:0 0 .9rem;min-width:0}.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}@media(min-width:770px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}.buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}.group{margin-bottom:.9rem}.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.4rem,6rem);gap:.15rem .65rem;align-items:center;margin:.5rem 0}.field label{font-weight:700}.field input[type=range]{width:100%;min-width:0;grid-column:1/-1;accent-color:var(--mint);min-height:35px}.field input[type=number]{width:100%;min-width:0;padding:.4rem}.field input[type=number]:invalid{border-color:#ffb4af}button,input[type=number]{font:inherit;min-height:44px;border:1px solid #7190ad;border-radius:.5rem;background:#213952;color:var(--fg)}button{cursor:pointer;padding:.4rem .65rem}button[aria-pressed=true],.primary{background:var(--mint);color:#0d2c2d;font-weight:750}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}[hidden]{display:none!important}
 .diagram{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.7rem;background:#0c1829}.wire{stroke:#91a4b9;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}.on{stroke:#8be5cf}.component{stroke:#f6cf91;stroke-width:4;fill:none;stroke-linejoin:round}.r2{stroke:var(--blue)}.node{fill:#e4edf8}.diagram text{fill:#edf5ff;font:16px system-ui,sans-serif}.diagram .small{font:14px system-ui,sans-serif;fill:#c4d2e4}.diagram .label{font-weight:730}.diagram .r1t{fill:var(--amber)}.diagram .r2t{fill:var(--blue)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.5rem;margin:.65rem 0}.metric{border:1px solid var(--line);border-radius:.55rem;background:#0e1a2b;padding:.5rem}.metric strong{display:block;font-size:1.24rem;font-variant-numeric:tabular-nums}.metric small{color:var(--muted)}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:.35rem .4rem;border-bottom:1px solid var(--line)}th[scope=row]{font-weight:600}caption{text-align:left;font-weight:700;padding:.3rem 0}summary{cursor:pointer;color:var(--mint);min-height:36px;padding:.2rem 0}.result{min-height:1.6em;color:var(--amber)}.preset{font-size:.91rem}.feedback{color:var(--mint)}code{font-family:inherit;background:#0c1829;padding:.12em .26em;border-radius:.25em}
-#advanced-circuits{scroll-margin-top:1rem}#advanced-circuits>summary{font-size:1.27rem;font-weight:750;color:var(--mint);cursor:pointer}.advanced-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:.7rem 0}.advanced-grid h3{margin-top:.3rem}.advanced-grid label{display:block;margin:.35rem 0 .15rem}.advanced-grid select{max-width:100%;width:100%;font:inherit;color:var(--ink);background:#192f47;border:1px solid #64819e;border-radius:.4rem;padding:.4rem;min-height:44px}.advanced-grid input[type=range]{width:100%;min-height:28px}.advanced-grid output{font-variant-numeric:tabular-nums;color:var(--mint)}#adv-reading{font-size:1.35rem;font-weight:750}.adv-table{overflow-x:auto;max-width:100%}#adv-svg{display:block;width:100%}#adv-svg text{font:700 15px system-ui,sans-serif;paint-order:stroke;stroke:#112234;stroke-width:3px;stroke-linejoin:round;fill:#f1f6ff}#adv-svg .net-wire{stroke:#91b5cf;stroke-width:2.5;fill:none}#adv-svg .net-res{stroke:#ffcf83;stroke-width:3.5;fill:none}#adv-svg .net-point{fill:#8be5cf;stroke:#15283c;stroke-width:2}#adv-svg .net-supply{stroke:#8be5cf;stroke-width:3;fill:none}#adv-hide{margin:.2rem 0 .5rem}#adv-kcl,#adv-kvl,#adv-balance{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}</style>
+#advanced-circuits{scroll-margin-top:1rem}#advanced-circuits>summary{font-size:1.27rem;font-weight:750;color:var(--mint);cursor:pointer}.advanced-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:.7rem 0}.advanced-grid h3{margin-top:.3rem}.advanced-grid label{display:block;margin:.35rem 0 .15rem}.advanced-grid select{max-width:100%;width:100%;font:inherit;color:var(--ink);background:#192f47;border:1px solid #64819e;border-radius:.4rem;padding:.4rem;min-height:44px}.advanced-grid input[type=range]{width:100%;min-height:28px}.advanced-grid output{font-variant-numeric:tabular-nums;color:var(--mint)}#adv-reading{font-size:1.35rem;font-weight:750}.adv-table{overflow-x:auto;max-width:100%}#adv-svg{display:block;width:100%}#adv-svg text{font:700 15px system-ui,sans-serif;paint-order:stroke;stroke:#112234;stroke-width:3px;stroke-linejoin:round;fill:#f1f6ff}#adv-svg .net-wire{stroke:#91b5cf;stroke-width:2.5;fill:none}#adv-svg .net-res{stroke:#ffcf83;stroke-width:3.5;fill:none}#adv-svg .net-point{fill:#8be5cf;stroke:#15283c;stroke-width:2}#adv-svg .net-supply{stroke:#8be5cf;stroke-width:3;fill:none}#adv-hide{margin:.2rem 0 .5rem}#adv-kcl,#adv-kvl,#adv-balance{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.field-error{grid-column:1/-1;color:#ffb4af;font-size:.9rem;margin:0;line-height:1.35}.field input[aria-invalid=true]{border-color:#ffb4af}
+</style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 </head><body><main>
 <nav><a href="./index.html">← Back to FPLab</a></nav>
@@ -102,14 +103,27 @@ function diagram(x,v,r1,r2){
  }
  $('diagram').innerHTML=h;
 }
+function showNumberError(c,invalid){
+ const input=$(c.id+'Number'),error=$(c.id+'Error');
+ if(invalid)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
+ error.hidden=!invalid;
+ const unit=c.id==='voltage'?'V':'Ω';
+ const message=invalid?'Enter a whole number from '+c.min+' to '+c.max+' '+unit+'. Readings still use '+values[c.id]+' '+unit+'.':'';
+ if(error.textContent!==message)error.textContent=message;
+}
 for(const c of config){
  const d=document.createElement('div');d.className='field';
- d.innerHTML='<label for="'+c.id+'Number">'+c.label+'</label><input type="number" id="'+c.id+'Number" min="'+c.min+'" max="'+c.max+'" step="1" value="'+c.val+'"><input type="range" id="'+c.id+'Slider" aria-label="'+c.label+' slider" min="'+c.min+'" max="'+c.max+'" step="1" value="'+c.val+'">';
+ d.innerHTML='<label for="'+c.id+'Number">'+c.label+'</label><input type="number" id="'+c.id+'Number" aria-describedby="'+c.id+'Error" min="'+c.min+'" max="'+c.max+'" step="1" value="'+c.val+'"><p class="field-error" id="'+c.id+'Error" role="status" hidden></p><input type="range" id="'+c.id+'Slider" aria-label="'+c.label+' slider" min="'+c.min+'" max="'+c.max+'" step="1" value="'+c.val+'">';
  $('sliders').append(d);
  const input=$(c.id+'Number'),slider=$(c.id+'Slider');
- slider.addEventListener('input',()=>{input.value=slider.value;values[c.id]=Number(slider.value);render();});
- input.addEventListener('input',()=>{if(input.validity.valid&&input.value!==''){slider.value=input.value;values[c.id]=Number(input.value);render();}});
- input.addEventListener('change',()=>{input.value=values[c.id];slider.value=values[c.id];});
+ slider.addEventListener('input',()=>{
+  input.value=slider.value;values[c.id]=Number(slider.value);showNumberError(c,false);render();
+ });
+ input.addEventListener('input',()=>{
+  const invalid=input.value===''||!input.validity.valid;
+  showNumberError(c,invalid);
+  if(!invalid){slider.value=input.value;values[c.id]=Number(input.value);render();}
+ });
 }
 function render(){
  const {voltage:v,r1,r2}=values,x=model(mode,closed,v,r1,r2);
@@ -129,7 +143,7 @@ function render(){
 }
 for(const m of ['series','parallel'])$(m).onclick=()=>{mode=m;render();};
 $('closed').onclick=()=>{closed=true;render();};$('open').onclick=()=>{closed=false;render();};
-function set(v,r1,r2){values={voltage:v,r1,r2};for(const c of config)$(c.id+'Number').value=$(c.id+'Slider').value=values[c.id];render();}
+function set(v,r1,r2){values={voltage:v,r1,r2};for(const c of config){$(c.id+'Number').value=$(c.id+'Slider').value=values[c.id];showNumberError(c,false);}render();}
 $('equal').onclick=()=>set(12,100,100);
 $('unequal').onclick=()=>set(12,100,300);
 $('reset').onclick=()=>{closed=true;mode='series';pick='';revealed=false;$('comparison').hidden=true;$('compare').setAttribute('aria-expanded','false');$('compare').textContent='Compare layouts';document.querySelectorAll('[data-pick]').forEach(el=>el.setAttribute('aria-pressed','false'));set(12,100,200);};

@@ -24,26 +24,63 @@ const $=id=>document.getElementById(id);
 const charts={box:'Box and whisker plot',hist:'Histogram',pie:'Pie chart',dot:'Dot plot',bar:'Frequency bar chart',line:'Line graph',stem:'Stem and leaf plot',table:'Frequency table'};
 const samples={times:{kind:'numbers',text:'9, 10, 10, 11, 12, 12, 13, 14, 15, 34',left:'pie'},fences:{kind:'numbers',text:'0, 3, 3, 4, 4, 5, 5, 8',left:'box'},temps:{kind:'ordered',text:'−2, −1, 0, 3, 6, 8, 7, 4, 1, −1',left:'hist'},preferences:{kind:'labels',text:'Hiking, Reading, Gaming, Hiking, Reading, Hiking, Drawing, Gaming, Hiking, Reading',left:'hist'}};
 const colours=['#8be5cf','#86b3ff','#ffbd8b','#daa4ff','#ffe087','#f6a7c0','#a5dc89','#85d9f7'];
-const fmt=x=>Number.isInteger(x)?String(x):Number(x.toPrecision(7)).toString();
+const fmt=x=>Number.isInteger(x)?String(x):Number(x.toPrecision(15)).toString();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const numeric=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+function decimal(s){
+ const [m,e='0']=s.toLowerCase().split('e'),[w,f='']=m.replace(/^[+-]/,'').split('.');
+ const n=BigInt((w||'0')+f)*(m[0]==='-'?-1n:1n);
+ return n===0n?{n:0n,e:0}:{n,e:Number(e)-f.length};
+}
+function decimalText(n,e){
+ if(n===0n)return '0';
+ const sign=n<0n?'-':'';
+ let s=(n<0n?-n:n).toString();
+ while(s.endsWith('0')){s=s.slice(0,-1);e++;}
+ const point=s.length+e;
+ if(point<=-6||point>=21)return sign+s[0]+(s.length>1?'.'+s.slice(1):'')+'e'+(point-1>=0?'+':'')+(point-1);
+ if(point<=0)return sign+'0.'+'0'.repeat(-point)+s;
+ if(point>=s.length)return sign+s+'0'.repeat(point-s.length);
+ return sign+s.slice(0,point)+'.'+s.slice(point);
+}
 function parse(text,kind){
  const tokens=kind==='labels'?text.split(/[,;\n\t]+/):text.trim().replace(/−/g,'-').split(/[,;\s]+/);
  const values=tokens.map(s=>s.trim()).filter(Boolean);
  if(!values.length)throw Error('Enter at least one observation.');
  if(values.length>400)throw Error('Use up to 400 observations at a time.');
  if(kind==='labels'){if(values.some(x=>x.length>70))throw Error('Keep each category label under 71 characters.');return values}
- return values.map(s=>{const x=Number(s);if(!numeric.test(s)||!Number.isFinite(x)||Math.abs(x)>1e12||(x!==0&&Math.abs(x)<1e-200))throw Error('“'+s+'” is not a supported number. Enter finite numbers from −10¹² to 10¹² (nonzero magnitudes at least 10⁻²⁰⁰).');return x;});
+ const exact=[];
+ const approximate=values.map(s=>{
+  const x=Number(s);
+  const valid=s.length<=80&&numeric.test(s)&&Number.isFinite(x)&&Math.abs(x)<=1e12;
+  if(!valid||((x===0&&/[1-9]/.test(s.split(/[eE]/)[0]))||(x!==0&&Math.abs(x)<1e-200))){
+   throw Error('“'+s.slice(0,80)+'” is not a supported number. Enter up to 80 characters per number from −10¹² to 10¹² (nonzero magnitudes at least 10⁻²⁰⁰).');
+  }
+  exact.push(decimal(s));
+  return x;
+ });
+ approximate.decimals=exact;
+ return approximate;
 }
 function median(a){const i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2}
 function summary(values){
  if(values.length<2)return null;
- const a=[...values].sort((x,y)=>x-y), i=Math.floor(a.length/2), q1=median(a.slice(0,i)), q2=median(a), q3=median(a.slice(Math.ceil(a.length/2)));
- const iqr=q3-q1, step=1.5*iqr, low=q1-step, high=q3+step;
- const tolerance=(x,fence)=>Number.EPSILON*8*Math.max(Math.abs(x),Math.abs(fence),Math.abs(q1),Math.abs(q3));
- const isOut=x=>x<low-tolerance(x,low)||x>high+tolerance(x,high);
- const out=a.filter(isOut), inside=a.filter(x=>!isOut(x));
- return {a,q1,q2,q3,iqr,step,low,high,out,w0:inside[0],w1:inside.at(-1)};
+ // Keep exact decimal values for classification. Every median is a multiple of half
+ // a common decimal unit and every Tukey fence is a multiple of one quarter unit.
+ const parts=values.decimals??values.map(x=>decimal(String(x)));
+ const exponent=Math.min(...parts.filter(p=>p.n!==0n).map(p=>p.e),0);
+ const units=parts.map(p=>p.n===0n?0n:p.n*10n**BigInt(p.e-exponent)).sort((a,b)=>a<b?-1:a>b?1:0);
+ const median2=a=>{const i=Math.floor(a.length/2);return a.length%2?2n*a[i]:a[i-1]+a[i];};
+ const i=Math.floor(units.length/2);
+ const q12=median2(units.slice(0,i)),q22=median2(units),q32=median2(units.slice(Math.ceil(units.length/2)));
+ const iqr2=q32-q12, step4=3n*iqr2, low4=2n*q12-step4, high4=2n*q32+step4;
+ const inside=units.filter(n=>4n*n>=low4&&4n*n<=high4);
+ const outside=units.filter(n=>4n*n<low4||4n*n>high4);
+ const txt=n=>decimalText(n,exponent), quarter=n=>decimalText(n*25n,exponent-2);
+ const exact={a:units.map(txt),q1:quarter(2n*q12),q2:quarter(2n*q22),q3:quarter(2n*q32),iqr:quarter(2n*iqr2),step:quarter(step4),
+  low:quarter(low4),high:quarter(high4),out:outside.map(txt),w0:txt(inside[0]),w1:txt(inside.at(-1))};
+ const approx=Object.fromEntries(Object.entries(exact).map(([k,v])=>[k,Array.isArray(v)?v.map(Number):Number(v)]));
+ return {...approx,exact};
 }
 function frequencies(values, numericSort){
  const count=new Map();for(const x of values)count.set(x,(count.get(x)||0)+1);
@@ -92,15 +129,15 @@ function histogram(values,n){
 function statsMarkup(values,kind,s){
  if(kind==='labels')return '<p>Quartiles, fences and numeric outliers are not defined for category names. A rare category is not an IQR outlier. There are <strong>'+values.length+'</strong> observations across <strong>'+new Set(values).size+'</strong> categories.</p>';
  if(!s)return '<p>Enter at least two numeric observations to split them into lower and upper halves.</p>';
- const {a,q1,q2,q3,iqr,step,low,high,w0,w1,out}=s;
+ const {a,q1,q2,q3,iqr,step,low,high,w0,w1,out}=s.exact;
  const tile=(label,math)=>'<div class="stat"><strong>'+label+'</strong><code>'+math+'</code></div>';
- return '<div class="stats">'+tile('Quartiles','Q₁ = '+fmt(q1)+' · Q₂ = '+fmt(q2)+' · Q₃ = '+fmt(q3))
- +tile('Interquartile range',fmt(q3)+' − '+fmt(q1)+' = '+fmt(iqr))
- +tile('Fence distance','1.5 × '+fmt(iqr)+' = '+fmt(step))
- +tile('Lower fence',fmt(q1)+' − '+fmt(step)+' = '+fmt(low))
- +tile('Upper fence',fmt(q3)+' + '+fmt(step)+' = '+fmt(high))
- +tile('Whisker endpoints',fmt(w0)+' and '+fmt(w1))+'</div><p class="sorted"><strong>Outliers ('+out.length+'):</strong> '+(out.length?out.map(fmt).join(', '):'none')+'. Values exactly on a fence are not outliers.</p>'
- +'<details><summary>Quartile method and sorted data</summary><p>Median of halves: sort the data; for odd n, leave the overall median out of both halves. Q₁ and Q₃ are the medians of the lower and upper halves. Whiskers stop at the most extreme observed values inside or on the fences, not necessarily at the fences themselves.</p><p class="sorted"><strong>Sorted observations (n = '+a.length+'):</strong> '+a.map(fmt).join(', ')+'</p></details>';
+ return '<div class="stats">'+tile('Quartiles','Q₁ = '+q1+' · Q₂ = '+q2+' · Q₃ = '+q3)
+ +tile('Interquartile range',q3+' − '+q1+' = '+iqr)
+ +tile('Fence distance','1.5 × '+iqr+' = '+step)
+ +tile('Lower fence',q1+' − '+step+' = '+low)
+ +tile('Upper fence',q3+' + '+step+' = '+high)
+ +tile('Whisker endpoints',w0+' and '+w1)+'</div><p class="sorted"><strong>Outliers ('+out.length+'):</strong> '+(out.length?out.join(', '):'none')+'. Values exactly on a fence are not outliers.</p>'
+ +'<details><summary>Quartile method and sorted data</summary><p>Median of halves: sort the data; for odd n, leave the overall median out of both halves. Q₁ and Q₃ are the medians of the lower and upper halves. Whiskers stop at the most extreme observed values inside or on the fences, not necessarily at the fences themselves.</p><p class="sorted"><strong>Sorted observations (n = '+a.length+'):</strong> '+a.join(', ')+'</p></details>';
 }
 const W=540,H=255,L=53,R=32,T=23,B=45, PW=W-L-R, PH=H-T-B;
 const svg=(desc,content,h=H)=>'<svg viewBox="0 0 '+W+' '+h+'" role="img" aria-label="'+esc(desc)+'"><title>'+esc(desc)+'</title>'+content+'</svg>';

@@ -35,7 +35,7 @@
 <p class="muted">Changing bond order replaces the bond between the selected atoms.</p>
 <div class="bar"><button data-order="1">Single</button><button data-order="2">Double</button><button data-order="3">Triple</button><button data-order="0">Remove bond</button><button id="clear">Clear selection</button></div>
 <div class="bar"><button class="primary" id="check">Check structure</button><button id="shapeLink" type="button" aria-describedby="shapeHint">See predicted 3D shape</button></div>
-<p class="muted" id="shapeHint">Choose the centre atom first. For a simple example, the app can choose the first atom with two or more neighbours.</p><p id="shapeStatus" role="status"></p></section>
+<p class="muted" id="shapeHint">Choose the centre atom first. For a diatomic molecule either atom works. In a larger example, the app can choose the first atom with two or more neighbours.</p><p id="shapeStatus" role="status"></p></section>
 <section class="panel"><h2>What the check means</h2><p>For a neutral drawing, the number of electrons used should equal the sum of the atoms’ valence electrons. Each bond counts once toward that total, but its shared electrons count around both atoms.</p><p class="muted">This tool checks a simple model: connected, neutral covalent Lewis drawings for H, C, N, O and F. It excludes ions, radicals, resonance and octet exceptions. Passing the checks does not prove a molecule exists or is stable.</p></section></div>
 </div></main>
 <script>
@@ -246,11 +246,12 @@ function audit(){
 function shapeModel(){
  if(selection.length>1)throw Error('Select just one centre atom for a shape prediction.');
  const edges=id=>bonds.filter(b=>b.a===id||b.b===id);
- const central=selection.length===1?atoms.find(a=>a.id===selection[0]):atoms.find(a=>a.symbol!=='H'&&edges(a.id).length>=2);
- if(!central)throw Error('Choose a centre atom with at least two bonded neighbours.');
+ const diatomic=atoms.length===2&&bonds.length===1;
+ const central=selection.length===1?atoms.find(a=>a.id===selection[0]):diatomic?atoms[0]:atoms.find(a=>a.symbol!=='H'&&edges(a.id).length>=2);
+ if(!central)throw Error('Choose a centre atom with at least two bonded neighbours, or use two bonded atoms for a diatomic model.');
  const neighbors=edges(central.id);
  const count=neighbors.length+central.pairs;
- if(neighbors.length<2||count<2||count>6)throw Error('This VSEPR view needs two or more bonded neighbours and at most six electron domains.');
+ if(neighbors.length<(diatomic?1:2)||count<1||count>6)throw Error('Choose a connected centre with at most six electron domains. Only diatomics can use a single bonded neighbour.');
  if(audit().issues.length)throw Error('Use Check structure and resolve the electron-count issues before opening a shape.');
  return {center:central.symbol,groups:neighbors.map(b=>({symbol:atoms.find(a=>a.id===(b.a===central.id?b.b:b.a)).symbol,order:b.order})),lonePairs:central.pairs};
 }

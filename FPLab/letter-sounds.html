@@ -77,7 +77,7 @@ function render(focus){
  el('feedback').textContent='';el('audioStatus').textContent='';el('picture').innerHTML='';
  el('teacher').open=false;el('choices').replaceChildren();
  if(mode==='ears'){
-  const items=['fan','pan'], pick=chooseItem(items,'ears');
+  const items=['fan','pan'], pick=items[Math.floor(Math.random()*items.length)];
   round={pick,text:pick,options:Math.random()<.5?items:items.slice().reverse()};
   el('question').textContent='Fan or pan?';
   el('instruction').textContent='Listen to the whole word. Then pick the picture.';
@@ -111,10 +111,11 @@ function render(focus){
    if(answered)return;
    if(item===round.pick){
     answered=true;el('next').textContent='Next word';b.classList.add('correct');
-    for(const choice of el('choices').children)choice.setAttribute('aria-disabled','true');
+    for(const choice of el('choices').children)choice.disabled=true;
     if(mode==='ears')el('feedback').textContent='You heard '+item+'.';
     else if(mode==='names')el('feedback').textContent='You found '+(lower?item.toLowerCase():item)+'.';
     else el('feedback').textContent=(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.';
+    el('next').focus();
    }else el('feedback').textContent='Not quite. Take another listen or try the other choice.';
   });
   el('choices').append(b);
@@ -123,6 +124,7 @@ function render(focus){
 }
 for(const id of ['mode','pack'])el(id).addEventListener('change',()=>render(false));
 el('letterCase').addEventListener('change',()=>{
+ if(el('mode').value==='ears')return;
  // Preserve the exercise when changing case.
  const lower=el('letterCase').value==='lower';
  [...el('choices').children].forEach((b,i)=>{const item=round.options[i];b.firstChild.textContent=lower?item.toLowerCase():item;b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)});

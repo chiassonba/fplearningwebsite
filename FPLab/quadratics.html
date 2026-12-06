@@ -14,14 +14,75 @@
 </main><script>
 'use strict';
 const Quad = (() => {
-const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
-const scale=(a,n)=>[a[0]*n,a[1]*n];
-const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
-const zero=()=>[0,0];
+/* Exact rational arithmetic for finite, typed decimal and fractional coefficients. */
+const qa=a=>a<0n?-a:a;
+const QCAP=10n**1024n;
+function qgcd(a,b){a=qa(a);b=qa(b);while(b){const r=a%b;a=b;b=r;}return a||1n;}
+function qr(n,d=1n){
+ if(!d)throw Error('A fraction cannot have a denominator of zero.');
+ if(!n)return [0n,1n];
+ if(qa(n)>=QCAP||qa(d)>=QCAP)throw Error('The exact arithmetic exceeds the supported size.');
+ const g=qgcd(n,d)*(d<0n?-1n:1n);return [n/g,d/g];
+}
+function qliteral(input){
+ const v=/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:e([+-]?\d+))?$/i.exec(String(input));
+ if(!v)throw Error('Use a finite decimal or integer coefficient.');
+ const scale=Number(v[5]||0),f=v[3]??v[4]??'',digits=(v[2]||'0')+f;
+ if(!Number.isSafeInteger(scale)||Math.abs(scale)>350||digits.length>120)throw Error('That coefficient is outside the supported numeric range.');
+ const a=(v[1]==='-'?-1n:1n)*BigInt(digits),power=scale-f.length;
+ return power<0?qr(a,10n**BigInt(-power)):qr(a*10n**BigInt(power));
+}
+const qplus=([a,b],[c,d])=>qr(a*d+b*c,b*d);
+const qneg=([a,b])=>[-a,b];
+const qminus=(a,b)=>qplus(a,qneg(b));
+const qtimes=([a,b],[c,d])=>qr(a*c,b*d);
+const qdiv=([a,b],[c,d])=>qr(a*d,b*c);
+const qequal=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+const qzero=()=>[0n,1n];
+const qone=()=>[1n,1n];
+function qnumber([a,b]){
+ if(!a)return 0;
+ const x=Number(a),y=Number(b);
+ if(Number.isFinite(x)&&Number.isFinite(y))return x/y;
+ const sg=a<0n?-1:1, ns=qa(a).toString(),ds=b.toString(), p=ns.length-ds.length;
+ const head=s=>Number(s.slice(0,17))/10**(Math.min(s.length,17)-1);
+ return sg*Number(String(head(ns)/head(ds))+'e'+String(p));
+}
+const qspell=([a,b])=>b===1n?String(a):String(a)+'/'+String(b);
+const exactC=(r,i=qzero())=>[qnumber(r),qnumber(i),[r,i]];
+const constC=n=>exactC(qr(BigInt(n)));
+const add=(a,b)=>a[2]&&b[2]?exactC(qplus(a[2][0],b[2][0]),qplus(a[2][1],b[2][1])):[a[0]+b[0],a[1]+b[1]];
+const scale=(a,n)=>a[2]?exactC(qtimes(a[2][0],qr(BigInt(n))),qtimes(a[2][1],qr(BigInt(n)))):[a[0]*n,a[1]*n];
+const mul=(a,b)=>a[2]&&b[2]?exactC(qminus(qtimes(a[2][0],b[2][0]),qtimes(a[2][1],b[2][1])),
+ qplus(qtimes(a[2][0],b[2][1]),qtimes(a[2][1],b[2][0]))):[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const zero=()=>constC(0);
+const isZero=a=>a[2]?a[2][0][0]===0n&&a[2][1][0]===0n:a[0]===0&&a[1]===0;
+function reciprocal(a){
+ if(isZero(a))throw Error('Cannot divide by zero.');
+ if(a[2]){
+  const [r,i]=a[2],d=qplus(qtimes(r,r),qtimes(i,i));
+  return exactC(qdiv(r,d),qneg(qdiv(i,d)));
+ }
+ const [r,i]=a,m=Math.max(Math.abs(r),Math.abs(i)),u=r/m,v=i/m,w=u*u+v*v;
+ return [u/w/m,-v/w/m];
+}
+function isqrt(n){
+ if(n<2n)return n;
+ let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+ for(;;){const y=(x+n/x)/2n;if(y>=x)return x;x=y;}
+}
+function sqrtC(a){
+ if(a[2]&&a[2][1][0]===0n){
+  const [signed,den]=a[2][0],n=qa(signed),rn=isqrt(n),rd=isqrt(den);
+  if(rn*rn===n&&rd*rd===den){const root=qr(rn,rd);return signed<0n?exactC(qzero(),root):exactC(root);}
+ }
+ return a[0]<0?[0,Math.sqrt(-a[0])]:[Math.sqrt(a[0]),0];
+}
 const poly=(a,b,sign=1)=>Array.from({length:Math.max(a.length,b.length)},(_,j)=>add(a[j]||zero(),scale(b[j]||zero(),sign)));
-function trim(a){while(a.length>1&&a.at(-1)[0]===0&&a.at(-1)[1]===0)a.pop();return a;}
+function trim(a){while(a.length>1&&isZero(a.at(-1)))a.pop();return a;}
 function times(a,b){if(a.length+b.length>34)throw Error('That expression has too high a degree.');const r=Array.from({length:a.length+b.length-1},zero);a.forEach((c,j)=>b.forEach((d,k)=>{r[j+k]=add(r[j+k],mul(c,d));}));return trim(r);}
 function parse(input){
+ if(input.length>300)throw Error('Use at most 300 characters.');
  let s=input.toLowerCase().replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/²/g,'^2').replace(/³/g,'^3').replaceAll('π','pi').replaceAll('√','sqrt').replace(/\[/g,'(').replace(/\]/g,')');
  const parts=s.split('=');if(parts.length>2)throw Error('Use just one equals sign.');
  if(parts.length===2){if(/^\s*(?:y|(?:f|g|h)\s*\(\s*[a-z]\s*\))\s*$/.test(parts[0]))s=parts[1];else if(/^\s*(?:y|(?:f|g|h)\s*\(\s*[a-z]\s*\))\s*$/.test(parts[1]))s=parts[0];else s='('+parts[0]+')-('+parts[1]+')';}
@@ -32,25 +93,50 @@ function parse(input){
  const id=t=>t&&/^[a-z]+$/.test(t);
  function atom(){
   let t=tokens[p++];if(t==='('){let a=expr();if(tokens[p++]!==')')throw Error('Check the parentheses.');return a;}
-  if(t==='sqrt'){let a=atom();if(a.length!==1||a[0][1]!==0)throw Error('Use square roots of constant real numbers.');return a[0][0]<0?[[0,Math.sqrt(-a[0][0])]]:[[Math.sqrt(a[0][0]),0]];}
-  if(t==='pi') return [[Math.PI,0]];if(t==='i')return [[0,1]];
-  if(isNum(t)&&Number.isFinite(+t))return [[+t,0]];
-  if(id(t)&&t.length===1){if(v&&t!==v)throw Error('Use just one independent variable.');v=t;return [zero(),[1,0]];}
+  if(t==='sqrt'){let a=atom();if(a.length!==1||(a[0][2]?a[0][2][1][0]!==0n:a[0][1]!==0))throw Error('Use square roots of constant real numbers.');return [sqrtC(a[0])];}
+  if(t==='pi') return [[Math.PI,0]];if(t==='i')return [exactC(qzero(),qone())];
+  if(isNum(t)&&Number.isFinite(+t))return [exactC(qliteral(t))];
+  if(id(t)&&t.length===1){if(v&&t!==v)throw Error('Use just one independent variable.');v=t;return [zero(),constC(1)];}
   throw Error('Expected a number, variable or parenthesis near '+(t||'the end')+'.');
  }
- function power(){let a=atom();if(at()==='^'){p++;let b=unary();let n=b[0][0];if(b.length!==1||b[0][1]||!Number.isInteger(n)||n<0||n>16)throw Error('Use a whole-number exponent from 0 to 16.');let r=[[1,0]];for(let j=0;j<n;j++)r=times(r,a);return r;}return a;}
+ function power(){let a=atom();if(at()==='^'){p++;let b=unary();let n=b[0][0];if(b.length!==1||b[0][1]||!Number.isInteger(n)||n<0||n>16)throw Error('Use a whole-number exponent from 0 to 16.');let r=[constC(1)];for(let j=0;j<n;j++)r=times(r,a);return r;}return a;}
  function unary(){if(at()==='+'||at()==='-'){let sign=tokens[p++]==='-'?-1:1;return unary().map(c=>scale(c,sign));}return power();}
- function product(){let a=unary();while(at()==='*'||at()==='/'||at()==='('||id(at())||isNum(at())){let op=at();if(op==='*'||op==='/')p++;let b=unary();if(op==='/'){if(b.length!==1)throw Error('The denominator must be a constant.');const [re,im]=b[0],d=re*re+im*im;if(!d)throw Error('Cannot divide by zero.');a=a.map(c=>mul(c,[re/d,-im/d]));}else a=times(a,b);}return a;}
+ function product(){let a=unary();while(at()==='*'||at()==='/'||at()==='('||id(at())||isNum(at())){let op=at();if(op==='*'||op==='/')p++;let b=unary();if(op==='/'){if(b.length!==1)throw Error('The denominator must be a constant.');const q=reciprocal(b[0]);a=a.map(c=>mul(c,q));}else a=times(a,b);}return a;}
  function expr(){let a=product();while(at()==='+'||at()==='-'){let sign=tokens[p++]==='-'?-1:1;a=trim(poly(a,product(),sign));}return a;}
  const co=trim(expr());if(p!==tokens.length)throw Error('Unexpected symbol: '+at());
  if(co.length!==3||co[2][0]===0)throw Error('This must simplify to a quadratic with a ≠ 0.');
- if(co.some(([re,im])=>!Number.isFinite(re)||!Number.isFinite(im)||Math.abs(im)>1e-12*Math.max(1,Math.abs(re))))throw Error('The simplified quadratic needs finite, real coefficients.');
- return {a:co[2][0],b:co[1][0],c:co[0][0],v:v||'x'};
+ if(co.some(([re,im,exact])=>!Number.isFinite(re)||!Number.isFinite(im)||(exact?exact[1][0]!==0n:Math.abs(im)>1e-12*Math.max(1,Math.abs(re)))))throw Error('The simplified quadratic needs finite, real coefficients.');
+ return {a:co[2][0],b:co[1][0],c:co[0][0],v:v||'x',exact:co.every(z=>z[2])?co.map(z=>z[2][0]).reverse():null};
 }
-function model({a,b,c}){const h=-b/(2*a),d4=4*a*c,bb=b*b,raw=bb-d4,D=Math.abs(raw)<=8*Number.EPSILON*Math.max(Math.abs(bb),Math.abs(d4))?0:raw,k=-D/(4*a);
- let roots=[];if(D===0)roots=[h,h];if(D>0){let q=-.5*(b+(b>=0?1:-1)*Math.sqrt(D));roots=[q/a,c/q].sort((x,y)=>x-y);}
- return {a,b,c,h,k,D,roots,im:D<0?Math.sqrt(-D)/(2*Math.abs(a)):0,bb,d4};}
-function from(a,b,c,mode,v='x'){if(mode==='vertex')return {a,b:-2*a*b,c:a*b*b+c,v};if(mode==='factored')return {a,b:-a*(b+c),c:a*b*c,v};return {a,b,c,v};}
+const qtwo=()=>qr(2n),qfour=()=>qr(4n),qsquare=p=>qtimes(p,p);
+function model({a,b,c,exact}){
+ const bb=b*b,d4=4*a*c,raw=bb-d4;
+ let h=-b/(2*a),k=-raw/(4*a),D=raw,uncertain=false,roundingNote='';
+ if(exact){
+  const [A,B,C]=exact,B2=qsquare(B),FourAC=qtimes(qfour(),qtimes(A,C)),delta=qminus(B2,FourAC);
+  const V=qdiv(qneg(delta),qtimes(qfour(),A));
+  h=qnumber(qdiv(qneg(B),qtimes(qtwo(),A)));k=qnumber(V);D=qnumber(delta);
+  if(!D&&delta[0])D=NaN; // Do not mislabel a nonzero discriminant below the graph's precision.
+  if(delta[0]&&(raw===0||Math.abs(raw)<=1e-8*Math.max(Math.abs(bb),Math.abs(d4)))){
+   const text=qspell(delta);
+   roundingNote=text.length<=65?'Exact Δ = '+text+'. Intermediate displays round the coefficient values.':'Exact input arithmetic determined the sign; intermediate displayed values are rounded.';
+  }
+ }else if(Math.abs(raw)<=8*Number.EPSILON*Math.max(Math.abs(bb),Math.abs(d4))&&(bb||d4)){
+  uncertain=true;roundingNote='The discriminant is near zero with approximate constants. More precision is needed to classify the roots.';
+ }
+ let roots=[];
+ if(D===0)roots=[h,h];
+ if(D>0){const q=-.5*(b+(b>=0?1:-1)*Math.sqrt(D));roots=[q/a,c/q].sort((x,y)=>x-y);}
+ return {a,b,c,h,k,D,roots,im:D<0?Math.sqrt(-D)/(2*Math.abs(a)):0,bb,d4,roundingNote,uncertain};
+}
+function from(a,b,c,mode,v='x'){
+ const A=qliteral(String(a)),B=qliteral(String(b)),C=qliteral(String(c));
+ let exact=[A,B,C];
+ if(mode==='vertex')exact=[A,qneg(qtimes(qtwo(),qtimes(A,B))),qplus(qtimes(A,qsquare(B)),C)];
+ if(mode==='factored')exact=[A,qneg(qtimes(A,qplus(B,C))),qtimes(A,qtimes(B,C))];
+ if(mode==='complex')exact=[A,qneg(qtimes(qtwo(),qtimes(A,B))),qtimes(A,qplus(qsquare(B),qsquare(C)))];
+ return {a:qnumber(exact[0]),b:qnumber(exact[1]),c:qnumber(exact[2]),v,exact};
+}
 return {parse,model,from};
 })();
 if(typeof module!=='undefined')module.exports=Quad;
@@ -68,19 +154,19 @@ function expression(q){
 }
 function factors(v,m){
  const {a,roots,h,im}=m;
- if(roots.length){if(roots[0]===roots[1])return co(a)+'('+sub(v,roots[0])+')²';return co(a)+'('+sub(v,roots[0])+')('+sub(v,roots[1])+')';}
+ if(roots.length){if(m.D===0)return co(a)+'('+sub(v,roots[0])+')²';return co(a)+'('+sub(v,roots[0])+')('+sub(v,roots[1])+')';}
  const pair=sign=>'('+v+' − ('+fmt(h)+sign+(im===1?'':fmt(im))+'i))';
  return co(a)+pair(' + ')+pair(' − ');
 }
 function renderAnswers(){
  const {v}=p,{a,b,c,h,k,D,roots,im,bb,d4}=M, vEquation=co(a)+'('+sub(v,h)+')²'+(k===0?'':(k<0?' − ':' + ')+fmt(Math.abs(k)));
- const arity=D<0?'No real roots':D===0?'One repeated real root':'Two distinct real roots';
+ const arity=M.uncertain?'Root count uncertain at this precision':D<0?'No real roots':D===0?'One repeated real root':'Two distinct real roots';
  const cards=[
  ['Standard',v+'², '+v+' and constant terms',expression(p),'Δ = b² − 4ac','Δ = '+sq(b)+' − 4('+fmt(a)+')('+fmt(c)+')','Δ = '+fmt(bb)+' − ('+fmt(d4)+')'],
  ['Vertex','Vertex: ('+fmt(h)+', '+fmt(k)+')',vEquation,'Δ = −4ak','Δ = −4('+fmt(a)+')('+fmt(k)+')',''],
- ['Factored',D<0?'No real factors · complex factors shown':'Roots: '+fmt(roots[0])+(D===0?' (double)':', '+fmt(roots[1])),factors(v,M),D<0?'Δ = −4a²q²  ·  roots h ± qi':'Δ = a²(r₁ − r₂)²',D<0?'Δ = −4'+sq(a)+sq(im):'Δ = '+sq(a)+'('+fmt(roots[0])+' − ('+fmt(roots[1])+'))²','']
+ ['Factored',M.uncertain?'Approximate factors':D<0?'No real factors · complex factors shown':'Roots: '+fmt(roots[0])+(D===0?' (double)':', '+fmt(roots[1])),factors(v,M),D<0?'Δ = −4a²q²  ·  roots h ± qi':'Δ = a²(r₁ − r₂)²',D<0?'Δ = −4'+sq(a)+sq(im):'Δ = '+sq(a)+'('+fmt(roots[0])+' − ('+fmt(roots[1])+'))²','']
  ];
- $('forms').innerHTML=cards.map(([title,note,eq,f,simple,work])=>'<article class="panel"><h2>'+title+' form</h2><div class="math">y = '+eq+'</div><p class="muted caption">'+note+'</p><div class="calculation"><p class="eyebrow">Discriminant</p><div class="math">'+f+'</div><div class="math">'+simple+'</div>'+(work?'<div class="math">'+work+'</div>':'')+'<div class="math">Δ = '+fmt(D)+'</div><p class="report">'+arity+'</p></div></article>').join('');
+ $('forms').innerHTML=cards.map(([title,note,eq,f,simple,work])=>'<article class="panel"><h2>'+title+' form</h2><div class="math">y = '+eq+'</div><p class="muted caption">'+note+'</p><div class="calculation"><p class="eyebrow">Discriminant</p><div class="math">'+f+'</div><div class="math">'+simple+'</div>'+(work?'<div class="math">'+work+'</div>':'')+'<div class="math">Δ '+(M.uncertain?'≈':'=')+' '+fmt(D)+'</div>'+(M.roundingNote?'<p class="muted caption">'+M.roundingNote+'</p>':'')+'<p class="report">'+arity+'</p></div></article>').join('');
  $('facts').innerHTML='<span class="b">Curve: y = f('+v+')</span><span class="m">Vertex ('+fmt(h)+', '+fmt(k)+')</span><span class="g">Vertical intercept (0, '+fmt(c)+')</span><span>'+arity+'</span>';
  cv.setAttribute('aria-label','Parabola opening '+(a>0?'up':'down')+', vertex '+fmt(h)+', '+fmt(k)+'. '+arity+'.');
 }
@@ -112,13 +198,13 @@ function updateParam(index,value,slide,inPlace=false){
  const old=mode==='factored'&&numeric[2]?.label==='q'&&M.D===0?[['a',M.a],['h',M.h],['q',0]]:paramSpec(), vals=old.map(row=>row[1]);vals[index]=slide?Math.round(value*1000)/1000:value;
  const [a,b,c]=vals, complex=mode==='factored'&&old[2][0]==='q';
  if(complex&&c<0){$('err').textContent='q must be zero or positive.';if(!inPlace)buildSliders();return;}
- const next=complex?{a,b:-2*a*b,c:a*(b*b+c*c),v:p.v}:Quad.from(a,b,c,mode,p.v);
+ let next;try{next=Quad.from(a,b,c,complex?'complex':mode,p.v);}catch(e){error(e.message);return;}
  if(!valid(next)){error('Those values exceed the graph’s numeric range.');if(!inPlace)buildSliders();return;}
  p=next;M=Quad.model(p);if(mode==='factored'&&!complex)editRoots=[b,c];error('');$('expr').value=expression(p);
  if(inPlace){const bar=numeric[index].slider;if(value<+bar.min)bar.min=value;if(value>+bar.max)bar.max=value;bar.value=value;}else if(!slide)buildSliders();else numeric[index].number.value=nstr(vals[index]);
  refresh();
 }
-function valid(q){let o=Quad.model(q);return q.a!==0&&[q.a,q.b,q.c,o.h,o.k,o.D].every(Number.isFinite);}
+function valid(q){try{const o=Quad.model(q);return q.a!==0&&[q.a,q.b,q.c,o.h,o.k,o.D].every(Number.isFinite);}catch{return false;}}
 function error(s){$('err').textContent=s;}
 function setEquation(s){try{let q=Quad.parse(s);if(!valid(q))throw Error('Those values exceed the graph’s numeric range.');p=q;M=Quad.model(p);editRoots=null;error('');buildSliders();manual=false;refresh();}catch(e){error(e.message);}}
 $('equation').addEventListener('submit',e=>{e.preventDefault();setEquation($('expr').value);});

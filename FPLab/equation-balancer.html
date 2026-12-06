@@ -92,14 +92,19 @@ function parseSpecies(raw){
 }
 function parseEquation(source){
  if(typeof source!=='string'||source.length>240)throw Error('Keep the equation under 241 characters.');
- const halves=source.split(/\s*(?:→|⟶|⇌|->|=>|=)\s*/);
- if(halves.length!==2||!halves[0].trim()||!halves[1].trim())throw Error('Use one arrow between the reactants and products.');
+ const separators=[...source.matchAll(/→|⟶|⇌|->|=>|=/g)];
+ if(separators.length!==1)throw Error('Use one arrow between the reactants and products.');
+ const [separator]=separators;
+ const halves=[source.slice(0,separator.index).trim(), source.slice(separator.index+separator[0].length).trim()];
+ if(!halves.every(Boolean))throw Error('Use one arrow between the reactants and products.');
+ if(halves.some(h=>/[⁺⁻^−-]|\+\s*\+|\+$/.test(h)))throw Error('Ion charge notation is not supported. Use neutral formulas; put + only between separate substances.');
  const pieces=halves.map(h=>h.split('+'));
+ const arrow=separator[0]==='⇌'?'⇌':'→';
  if(pieces[0].length+pieces[1].length>MAX_TERMS)throw Error('Use at most 12 terms altogether.');
  const left=pieces[0].map(parseSpecies),right=pieces[1].map(parseSpecies);
  const elementList=[...new Set([...left,...right].flatMap(s=>[...s.counts.keys()]))];
  if(elementList.length>32)throw Error('Use at most 32 distinct elements.');
- return {left,right,all:[...left,...right],elementList};
+ return {left,right,all:[...left,...right],elementList,arrow};
 }
 function totals(e,c){
  return e.elementList.map(el=>{
@@ -168,7 +173,7 @@ function equationMarkup(values){
   const c=values?values[i+offset]:null;
   return (c===null?'? ':c===1n?'':ord(c)+' ')+s.formula;
  }).join(' + ');
- return side(loaded.left,0)+' → '+side(loaded.right,loaded.left.length);
+ return side(loaded.left,0)+' '+loaded.arrow+' '+side(loaded.right,loaded.left.length);
 }
 function update(){
  const input=coeffInputs.map(c=>parseCoefficient(c.value));

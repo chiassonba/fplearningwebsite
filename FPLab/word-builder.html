@@ -43,6 +43,7 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <h2 id="board-title">Build the word</h2>
 <div class="slots" role="group" aria-label="Your letters" id="slots"></div>
 <div class="tiles" role="group" aria-label="Letter choices" id="tiles"></div>
+<div class="tools"><button type="button" id="choose-letters" hidden>Choose letters</button></div>
 <p class="live" id="feedback" role="status" aria-atomic="true"></p>
 <div class="tools">
 <button type="button" id="undo">Undo</button><button type="button" id="reset">Start over</button><button type="button" id="hint">Sound hint</button><button type="button" id="clue">Picture clue</button><button type="button" id="next" class="primary">Skip to next</button>
@@ -122,9 +123,11 @@ function paintBoard(){
   $('hint').disabled=solved||!answer(); $('clue').disabled=solved||!answer();
   const words=eligible();
   $('next').disabled=words.length<2;
+  $('choose-letters').hidden=free?pools[set].size>0:!!answer();
   $('next').textContent=!solved?'Skip to next':words.indexOf(target)===words.length-1?'Start new round':'Next word';
   $('round').textContent=free?'Try your own words. Tap a filled spot to change it.':target?'Word '+(words.indexOf(target)+1)+' of '+words.length:'No words match these letters';
   const word=free?built.join(''):answer();
+  if(free)$('teacher').textContent=solved&&Object.hasOwn(wordbank,word)?'Try “'+word.toLowerCase()+'.” '+wordbank[word][2]:'Let the learner choose any three letters and blend them. There is no target word in Free Build.';
   if((solved||clue)&&wordbank[word]){
     const [desc]=wordbank[word];
     if(!svg[word]){
@@ -133,7 +136,7 @@ function paintBoard(){
       clip.textContent=extra[word][1]; $('picture').replaceChildren(clip);
     }else $('picture').innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="'+desc+'" stroke="#183f55" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+svg[word]+'</svg>';
   }else{
-    $('picture').innerHTML='<p>'+(free?'Try three letters. See what you discover.':word?'Build the word to unlock its picture.':'A grown-up can add letters for a new word.')+'</p>';
+    $('picture').innerHTML='<p>'+(free?(pools[set].size?'Try three letters. See what you discover.':'No letters are turned on for this set.'):word?'Build the word to unlock its picture.':'A grown-up can add letters for a new word.')+'</p>';
   }
 }
 function teacherControls(){
@@ -171,7 +174,7 @@ function load(closeCue=true){
     button.addEventListener('click',()=>pick(letter));return button;
   }));
   paintBoard(); updateVoice();
-  say(free?'Pick any letters.':word?'Listen to a grown-up, hear the word, or try the picture clue.':'No words fit this letter pool yet.');
+  say(free?(pools[set].size?'Pick any letters.':'Choose letters to get started.'):word?'Listen to a grown-up, hear the word, or try the picture clue.':'No words fit this letter pool yet.');
 }
 function pick(letter){
   if(free){
@@ -204,6 +207,10 @@ $('next').addEventListener('click',()=>{
   target=words[(words.indexOf(target)+1)%words.length];
   load();
 });
+$('choose-letters').addEventListener('click',()=>{
+  $('grownup').open=true;
+  $('pool').querySelector('input')?.focus();
+});
 $('all-letters').addEventListener('click',()=>{pools[set]=new Set(defaults[set]);target='';teacherControls();load(false);});
 $('familiar-letters').addEventListener('click',()=>{pools[set]=new Set([...defaults[set]].filter(letter=>familiar.has(letter)));target='';teacherControls();load(false);});
 $('target').addEventListener('change',()=>{target=$('target').value;load(false);});
@@ -218,7 +225,7 @@ $('hint').addEventListener('click',()=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.matches('input,textarea,select,[contenteditable]'))return;
-  if(/^[a-z]$/i.test(e.key)){
+  if(e.target.closest('#tiles, #slots')&&/^[a-z]$/i.test(e.key)){
     const letter=e.key.toUpperCase();
     const tile=Array.from($('tiles').children).find(b=>b.textContent===letter);
     if(tile){e.preventDefault();tile.click();}

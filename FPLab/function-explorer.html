@@ -332,7 +332,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
   function render(n, minimum = 0) {
     const p = precedence(n);
     let s;
-    if (n.kind === 'number') s = String(n.value);
+    if (n.kind === 'number') s = n.raw;
     else if (n.kind === 'x') s = 'x';
     else if (n.kind === 'const') s = n.name;
     else if (n.kind === 'sign') s = n.op + render(n.arg, p);
@@ -344,9 +344,75 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
     return p < minimum ? '(' + s + ')' : s;
   }
 
+
+  // A bounded exact sidecar for low-degree polynomials with rational inputs.
+  // The ordinary evaluator still handles the complete expression grammar.
+  const absBig = n => n < 0n ? -n : n;
+  function gcdBig(a,b) { a=absBig(a); b=absBig(b); while(b)[a,b]=[b,a%b]; return a; }
+  function decimalBig(raw,limit=90){
+    if(!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw))return null;
+    const [m,e='0']=raw.toLowerCase().split('e'), places=(m.split('.')[1]||'').length-Number(e);
+    if(!Number.isSafeInteger(places)||Math.abs(places)>limit||m.length>150)return null;
+    const n=BigInt(m.replace('.',''));
+    return places>0?[n,10n**BigInt(places)]:[n*10n**BigInt(-places),1n];
+  }
+  function exactCoefficients(n,memo){
+    if(memo.has(n))return memo.get(n);
+    function packed(c,d=1n){
+      if(!d||c.length>7)return null;
+      while(c.length>1&&!c.at(-1))c.pop();
+      if(d<0n){d=-d;c=c.map(v=>-v);}
+      const g=c.reduce(gcdBig,d);
+      c=c.map(v=>v/g);d/=g;
+      return d.toString(2).length<=900&&c.every(v=>absBig(v).toString(2).length<=900)?{c,d}:null;
+    }
+    const mul=(a,b)=>{
+      if(a.c.length+b.c.length>8)return null;
+      const c=Array(a.c.length+b.c.length-1).fill(0n);
+      a.c.forEach((v,i)=>b.c.forEach((w,j)=>{c[i+j]+=v*w;}));
+      return packed(c,a.d*b.d);
+    };
+    let p=null;
+    if(n.kind==='number'){
+      const r=decimalBig(n.raw);if(r)p=packed([r[0]],r[1]);
+    }else if(n.kind==='x')p=packed([0n,1n]);
+    else if(n.kind==='sign'){
+      const a=exactCoefficients(n.arg,memo);
+      if(a)p=n.op==='-'?packed(a.c.map(v=>-v),a.d):a;
+    }else if(n.kind==='op'){
+      const a=exactCoefficients(n.left,memo),b=exactCoefficients(n.right,memo);
+      if(a&&b){
+        const ac=a.c,bc=b.c,ad=a.d,bd=b.d;
+        if(n.op==='+'||n.op==='-')p=packed(Array.from({length:Math.max(ac.length,bc.length)},(_,i)=>
+          (ac[i]||0n)*bd+(n.op==='+'?1n:-1n)*(bc[i]||0n)*ad),ad*bd);
+        else if(n.op==='*')p=mul(a,b);
+        else if(n.op==='/'&&bc.length===1&&bc[0])p=packed(ac.map(v=>v*bd),ad*bc[0]);
+        else if(n.op==='^'&&bc.length===1&&bd===1n&&bc[0]>0n&&bc[0]<=24n&&(ac.length-1)*Number(bc[0])<=6){
+          p=packed([1n]);for(let i=0;i<Number(bc[0])&&p;i++)p=mul(p,a);
+        }
+      }
+    }
+    memo.set(n,p);return p;
+  }
   function compile(source) {
     const ast = parse(lex(source)), evaluate = makeEvaluator(ast), c = coefficients(ast);
-    return {evaluate, coefficients: c, normalized: render(ast)};
+
+    const memo=new Map(), divisors=[];
+    function walk(n){
+      if(n.kind==='op'){
+        if(n.op==='/'){
+          const d=exactCoefficients(n.right,memo);
+          if(d&&d.c.length>1)divisors.push(d.c);
+        }
+        walk(n.left);walk(n.right);
+      }else if(n.kind==='sign')walk(n.arg);
+      else if(n.kind==='call')n.args.forEach(walk);
+    }
+    walk(ast);
+    const topRatio=ast.kind==='op'&&ast.op==='/'?[exactCoefficients(ast.left,memo),exactCoefficients(ast.right,memo)]:null;
+    const exact=exactCoefficients(ast,memo);
+    const numeric=exact?exact.c.map(v=>Number(v)/Number(exact.d)):c;
+    return {evaluate, coefficients:numeric, exact, divisors, topRatio, normalized:render(ast)};
   }
   window.FPLExpression = Object.freeze({compile});
 })();
@@ -379,19 +445,17 @@ const fmt=x=>{
  const abs=Math.abs(x);
  return (abs>=1e7||abs<1e-6?x.toExponential(4).replace(/\.?0+e/,'e'):String(Number(x.toPrecision(8)))).replace(/^-/, '−');
 };
-// Collapse tiny numeric residue only when reporting a graph feature, never in the evaluator or window controls.
-const featureNum=x=>Math.abs(x)<1e-12?'0':fmt(x);
+// Extra significant digits keep nearby roots distinct and never display a nonzero feature as zero.
+const featureNum=x=>{
+ if(!Number.isFinite(x)||x===0||Math.abs(x)<1e-6||Math.abs(x)>=1e7)return fmt(x);
+ return String(Number(x.toPrecision(13))).replace(/^-/,'−');
+};
 const xy=(x,y)=>'('+featureNum(x)+', '+featureNum(y)+')';
 const term=(a,n)=>n===0?fmt(a):(a===1?'':a===-1?'−':fmt(a))+'x'+(n===1?'':n===2?'²':n===3?'³':'^'+n);
 const pval=(c,x)=>{let y=0;for(let k=c.length-1;k>=0;k--)y=y*x+c[k];return y;};
 function trim(c){while(c.length>1&&c[c.length-1]===0)c.pop();return c;}
 const derivative=c=>c.slice(1).map((v,i)=>v*(i+1));
-function nearExactZero(c,x){
- const y=pval(c,x);
- if(y===0)return true;
- const scale=pval(c.map(Math.abs),Math.abs(x));
- return Math.abs(y)<=2*Number.EPSILON*scale;
-}
+
 function rootBound(c){
  const lead=Math.abs(c[c.length-1]),degree=c.length-1;
  let max=1;
@@ -407,31 +471,105 @@ function mergeRoots(roots){
  const sorted=roots.sort((a,b)=>a-b);
  return sorted.filter((r,i)=>i===0||Math.abs(r-sorted[i-1])>5e-13*Math.max(1,Math.abs(r)));
 }
-function bisect(c,a,b,fa){
- for(let i=0;i<120;i++){
-  const x=a+(b-a)/2, fx=pval(c,x);
-  if(x===a||x===b||fx===0)return x;
-  if((fa<0)===(fx<0)){a=x;fa=fx;}else b=x;
+
+function absInt(n){return n<0n?-n:n;}
+function gcdInt(a,b){a=absInt(a);b=absInt(b);while(b)[a,b]=[b,a%b];return a;}
+function primitive(c){
+ c=c.slice();while(c.length>1&&!c.at(-1))c.pop();
+ const factor=c.reduce(gcdInt,0n);
+ if(factor)c=c.map(x=>x/factor);
+ if(c.some(x=>absInt(x).toString(2).length>1800))throw Error('Exact feature limit');
+ return c;
+}
+function derivInt(c){return c.slice(1).map((x,i)=>x*BigInt(i+1));}
+function remainderInt(a,b){
+ let r=a.slice();
+ while(r.length>=b.length&&r.at(-1)){
+  const k=r.length-b.length, l=r.at(-1),m=b.at(-1);
+  r=primitive(r.map((v,i)=>v*m-(i>=k?l*b[i-k]:0n)));
+ }
+ return r;
+}
+function quotientInt(a,b){
+ const r=a.slice(), q=Array(Math.max(1,r.length-b.length+1)).fill(0n), lead=b.at(-1);
+ for(let k=r.length-b.length;k>=0;k--){
+  const l=r[k+b.length-1];
+  if(l%lead)return null;q[k]=l/lead;
+  for(let i=0;i<b.length;i++)r[k+i]-=q[k]*b[i];
+ }
+ return r.some(Boolean)?null:q;
+}
+function squareFree(c){
+ const a=primitive(c);
+ let p=a,q=primitive(derivInt(a));
+ while(q.some(Boolean))[p,q]=[q,remainderInt(p,q)];
+ const b=quotientInt(a,p);
+ if(!b)throw Error('Exact factor limit');
+ return primitive(b);
+}
+function signInt(c,x){
+ const [m,e='0']=String(x).split('e'),places=(m.split('.')[1]||'').length-Number(e);
+ let n=BigInt(m.replace('.','')),d=1n;
+ if(places>0)d=10n**BigInt(places);else n*=10n**BigInt(-places);
+ let h=c.at(-1),power=1n;
+ for(let i=c.length-2;i>=0;i--){power*=d;h=h*n+c[i]*power;}
+ return h<0n?-1:h>0n?1:0;
+}
+function signFloat(c,x){
+ const y=pval(c,x), scale=pval(c.map(Math.abs),Math.abs(x));
+ return Math.abs(y)>16*Number.EPSILON*scale?(y<0?-1:1):null;
+}
+function bracket(c,a,b,fa,sgn){
+ for(let i=0;i<125;i++){
+  const x=a+(b-a)/2;
+  if(x===a||x===b)return x;
+  const fx=sgn(c,x);
+  if(fx===0||fx===null)return x; // the endpoints have already established a crossing
+  if(fa===fx)a=x;else b=x;
  }
  return a+(b-a)/2;
 }
-function rootsIn(c,lo,hi){
- if(c.length<=1)return [];
- if(c.length===2){const x=-c[0]/c[1];return Number.isFinite(x)&&x>=lo&&x<=hi?[x]:[];}
- const cuts=[lo,...rootsIn(derivative(c),lo,hi).filter(x=>x>lo&&x<hi),hi];
- const exact=cuts.map(x=>nearExactZero(c,x)), fs=cuts.map(x=>pval(c,x)), roots=[];
+function crossings(c,lo,hi,exact){
+ if(c.length<2)return [];
+ if(c.length===2){const x=-Number(c[0])/Number(c[1]);return Number.isFinite(x)&&x>=lo&&x<=hi?[x]:[];}
+ const deriv=exact?derivInt:derivative, sign=exact?signInt:signFloat;
+ const cuts=[lo,...crossings(deriv(c),lo,hi,exact).filter(x=>x>lo&&x<hi),hi];
+ const fs=cuts.map(x=>sign(c,x)),roots=[];
  for(let i=0;i<cuts.length;i++){
-  if(exact[i])roots.push(cuts[i]);
-  if(i===0||exact[i]||exact[i-1])continue;
-  if((fs[i-1]<0)!==(fs[i]<0))roots.push(bisect(c,cuts[i-1],cuts[i],fs[i-1]));
+  if(fs[i]===0)roots.push(cuts[i]);
+  if(i>0&&fs[i]&&fs[i-1]&&fs[i]!==fs[i-1])roots.push(bracket(c,cuts[i-1],cuts[i],fs[i-1],sign));
  }
  return mergeRoots(roots);
 }
+function exactRoots(c,lo,hi){return crossings(squareFree(c),lo,hi,true);}
+function knownExclusions(compiled){
+ const xs=[];
+ for(const c of compiled.divisors){
+  // Bound to the maximum supported graph window; no claims outside it.
+  try{xs.push(...exactRoots(c,-1e9,1e9));}catch{}
+ }
+ let removable=null;
+ if(compiled.topRatio?.every(Boolean)){
+  const [a,b]=compiled.topRatio;
+  try{
+   if(b.c.length>1){
+    const q=quotientInt(primitive(a.c),primitive(b.c));
+    if(q){
+     const ga=a.c.reduce(gcdInt,0n),gb=b.c.reduce(gcdInt,0n);
+     const scale=(Number(ga)/Number(gb))*(Number(b.d)/Number(a.d));
+     if(Number.isFinite(scale))removable=q.map(x=>Number(x)*scale);
+    }
+   }
+  }catch{}
+ }
+ return mergeRoots(xs).map(x=>({x,y:removable?pval(removable,x):NaN}));
+}
 function analysis(compiled){
+ const exclusions=knownExclusions(compiled);
  const y0=compiled.evaluate(0), raw=compiled.coefficients;
- if(!Array.isArray(raw)||!raw.length||!raw.every(Number.isFinite))return {y0,poly:false};
+ if(!Array.isArray(raw)||!raw.length||!raw.every(Number.isFinite))return {y0,poly:false,exclusions};
  const c=trim(raw.slice()),n=c.length-1,lead=c[n];
- const a={y0,poly:true,zero:n===0&&lead===0,n,lead,roots:[],turns:[],limited:false};
+ const a={y0,poly:true,zero:n===0&&lead===0&&(!compiled.exact||!compiled.exact.c.some(Boolean)),n,lead,roots:[],turns:[],limited:false,exclusions,conservative:!compiled.exact};
  if(n===0)return a;
  if(n>6){a.limited=true;return a;}
  const max=Math.max(...c.map(Math.abs)), scaled=c.map(v=>v/max);
@@ -439,8 +577,14 @@ function analysis(compiled){
  const d=derivative(scaled);
  const bound=Math.max(rootBound(scaled),n===1?1:rootBound(d));
  if(!Number.isFinite(bound)||bound>1e7){a.limited=true;return a;}
- a.roots=rootsIn(scaled,-bound,bound);
- const stations=rootsIn(d,-bound,bound);
+
+ let stations;
+ try{
+  const exact=compiled.exact?.c;
+  a.roots=exact?exactRoots(exact,-bound,bound):crossings(scaled,-bound,bound,false);
+  stations=exact?exactRoots(derivInt(exact),-bound,bound):crossings(d,-bound,bound,false);
+ }catch{a.limited=true;return a;}
+
  for(let i=0;i<stations.length;i++){
   const x=stations[i], l=i===0?-bound:stations[i-1], r=i===stations.length-1?bound:stations[i+1];
   const before=pval(d,l+(x-l)/2),after=pval(d,x+(r-x)/2);
@@ -463,7 +607,7 @@ function report(){
   a.turns.map(t=>t.type+' ≈ '+xy(t.x,t.y)).join('; '):'None';
  $('features-note').textContent=!a.poly?'Use the graph and table to investigate this function. The applet does not infer domain, zeros, or end behaviour for general expressions.':
   a.limited?'Numerical zeros and turning points are shown only through degree 6 and within the solver’s scale limits. Degree and end behaviour remain available.':
-  a.n>0?'Zeros and turning points are numerical estimates. A turning point requires a change of direction; a flat point alone does not count. Very close roots may merge numerically.':'';
+  a.n>0?'Zeros and turning points are numerical estimates. A turning point requires a change of direction; a flat point alone does not count. Very close roots may merge numerically.'+(a.conservative?' For coefficients outside the exact arithmetic limits, only clear sign-change roots are shown.':'') + '':'';
 }
 function makeNode(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;}
 function renderTable(){
@@ -479,7 +623,7 @@ function tickStep(span,count){
  const target=span/count, base=Math.pow(10,Math.floor(Math.log10(target))), r=target/base;
  return base*(r<=1?1:r<=2?2:r<=5?5:10);
 }
-function sampledPath(evaluate, box, X, Y, isPoly){
+function sampledPath(evaluate, box, X, Y, isPoly, exclusions=[]){
  const [x0,x1,y0,y1]=box, count=800, dy=y1-y0, ec=1e4;
  const boundedY=y=>Math.max(-ec,Math.min(ec,(y-y0)/dy));
  const limitY=y=>Y(y0+boundedY(y)*dy);
@@ -488,7 +632,7 @@ function sampledPath(evaluate, box, X, Y, isPoly){
  for(let i=1;i<=count;i++){
   const x=i===count?x1:x0+(x1-x0)*i/count,y=evaluate(x);
   if(Number.isFinite(y)){valid++;if(y>=y0&&y<=y1)clipped++;}
-  if(!Number.isFinite(py)||!Number.isFinite(y)){draw=false;px=x;py=y;continue;}
+  if(exclusions.some(h=>h.x>=px&&h.x<=x)||!Number.isFinite(py)||!Number.isFinite(y)){draw=false;px=x;py=y;continue;}
   const p=boundedY(py),q=boundedY(y);
   if(!isPoly){
    const dx=x-px, middle=evaluate(px+dx/2), first=evaluate(px+dx/4), last=evaluate(px+dx*3/4);
@@ -524,10 +668,12 @@ function plot(){
   if(y>T+5&&y<B-5)chunks.push(tx(L-7,y+4,fmt(v),'text-anchor="end"'));
  }
  chunks.push(tx(R-2,B+34,'x','text-anchor="end" class="axis-label"'),tx(L-12,T-7,'y','text-anchor="end" class="axis-label"'));
- const sample=sampledPath(current.evaluate,view,X,Y,features.poly);
+ const exclusions=(features.exclusions||[]).filter(h=>h.x>=x0&&h.x<=x1);
+ const sample=sampledPath(current.evaluate,view,X,Y,features.poly,exclusions);
  chunks.push('<g clip-path="url(#frame)">');
  if(sample.path)chunks.push('<path class="plot-line" d="'+sample.path+'"/>');
  const within=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;
+ for(const h of exclusions)if(Number.isFinite(h.y)&&within(h.x,h.y))chunks.push('<circle class="domain-hole" cx="'+X(h.x)+'" cy="'+Y(h.y)+'" r="5" fill="#0f1b2b" stroke="#8be5cf" stroke-width="2"><title>Excluded point at x ≈ '+fmt(h.x)+'</title></circle>');
  for(const x of features.roots||[])if(within(x,0))chunks.push('<circle cx="'+X(x)+'" cy="'+Y(0)+'" r="4.5" fill="#ffbc82" stroke="#0f1b2b" stroke-width="1.6"/>');
  for(const t of features.turns||[])if(within(t.x,t.y)){
   const x=X(t.x),y=Y(t.y),r=6;
@@ -536,7 +682,7 @@ function plot(){
  chunks.push('<g id="probe-layer"></g></g>');
  $('plot').innerHTML=chunks.join('');
  updateProbe();
- $('graph-note').textContent=!sample.valid?'No finite real samples in this x-window. Try another interval.':!sample.clipped?'The sampled curve is outside the visible y-range. Try Fit key features.':'The graph is sampled. Zoom in to check narrow features or possible gaps.';
+ $('graph-note').textContent=!sample.valid?'No finite real samples in this x-window. Try another interval.':!sample.clipped?'The sampled curve is outside the visible y-range. Try Fit key features.':(exclusions.length?'Known excluded x-values: '+exclusions.map(h=>fmt(h.x)).join(', ')+'. An open circle marks a hole when polynomial division confirms the limit. Other gaps may be missed by sampling.':'The graph is sampled. Zoom in to check narrow features or possible gaps.');
 }
 function tangentAt(compiled,x,y){
  if(!Number.isFinite(y))return {kind:'undefined'};
@@ -674,7 +820,9 @@ function compileSource(newHome=null){
  try{
   const source=$('source').value;
   const compiled=window.FPLExpression.compile(source);
-  current=compiled;features=analysis(compiled);
+  features=analysis(compiled);
+  const evaluate=compiled.evaluate;
+  current={...compiled,evaluate:x=>(features.exclusions||[]).some(h=>h.x===x)?NaN:evaluate(x)};
   $('error').textContent='';$('source').removeAttribute('aria-invalid');
   report();
   if(newHome){home=newHome.slice();setWindow(newHome);}else refresh();
