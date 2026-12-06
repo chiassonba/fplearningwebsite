@@ -1,99 +1,191 @@
 <!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Monty Hall | FPLaboratory</title><meta name="description" content="Choose a door, decide whether to switch, and compare both strategies over many rounds.">
+<title>Monty Hall Lab | FPLaboratory</title><meta name="description" content="Play Monty Hall with up to 20 doors, change the host’s rule, and compare staying versus switching.">
 <style>
 :root{color-scheme:dark;--panel:#142236;--line:#415b77;--ink:#f3f7ff;--muted:#bed1e7;--mint:#8be5cf;--blue:#a8caff;--gold:#ffd28a}
 *{box-sizing:border-box}body{margin:0;background:#0c1422;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:60rem;margin:auto;padding:clamp(.8rem,4vw,2.4rem)}nav{margin-bottom:.8rem}a{color:var(--mint)}header{border-top:3px solid var(--mint);padding:.7rem 0 .85rem}.tag{font-size:.8rem;font-weight:750;letter-spacing:.15em;color:var(--mint);margin:.3rem 0}h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.1;margin:0}h2{line-height:1.2;margin:0 0 .55rem}p{margin:.5rem 0}.note{color:var(--muted);max-width:68ch}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(.7rem,2.4vw,1.2rem);margin:0 0 .9rem}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}button{font:inherit;border:1px solid #7893af;background:#223b57;color:var(--ink);border-radius:.6rem;padding:.45rem .75rem;min-height:44px;cursor:pointer}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.65;cursor:default}.primary{background:var(--mint);color:#0d2e31;font-weight:750}.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.35rem,2vw,.85rem);max-width:39rem;margin:.85rem 0}.door{position:relative;min-height:clamp(6.75rem,23vw,11rem);padding:.45rem .12rem;background:linear-gradient(135deg,#365777,#20354e);border:2px solid #7b9bc0;display:grid;align-content:center;justify-items:center;gap:.2rem;overflow:hidden;opacity:1!important}.door:not(.open)::after{content:"";position:absolute;right:10%;top:55%;width:.38rem;height:.38rem;border-radius:50%;background:#e2bd7d;box-shadow:0 0 .45rem #f8d491}.door.open{background:#101c2c;border-style:dashed}.door.picked{border-color:var(--mint)}.door.final-choice{border:2px solid var(--gold)}.number{font-weight:800;font-size:clamp(1rem,4vw,1.6rem);line-height:1.2}.figure{font-size:clamp(1.65rem,6vw,3.15rem);line-height:1.1}.legend{font-size:clamp(.73rem,2.8vw,.95rem);color:#e0edff}.result{min-height:3em;color:#d4ede8;font-weight:650}.track{height:.65rem;border-radius:1rem;background:#304862;overflow:hidden}.bar{height:100%;width:0;background:var(--blue)}#switchBar{background:var(--mint)}.meter{margin:.65rem 0}.meter-label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.2rem 1rem;font-variant-numeric:tabular-nums}summary{cursor:pointer;font-weight:750;color:var(--mint);min-height:36px}.reason{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.5rem;margin:.65rem 0}.reason div{padding:.6rem .75rem;background:#101e30;border:1px solid var(--line);border-radius:.55rem}
 </style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
+<style>
+select{font:inherit;color:var(--ink);background:#172c45;border:1px solid #7893af;border-radius:.45rem;min-height:44px;max-width:100%;padding:.35rem .45rem}
+select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{display:flex;flex-wrap:wrap;gap:.7rem 1rem}.settings label{display:grid;gap:.2rem;min-width:0}
+.advanced{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.7rem),1fr));max-width:none}
+.advanced .door{min-height:5.1rem}.advanced .number{font-size:1rem}.advanced .figure{font-size:1.65rem}.advanced .legend{font-size:.72rem}.advanced .door:not(.open)::after{right:8%;width:.25rem;height:.25rem}
+.door.last{border-color:#9dbfff}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.45rem}
+.stat-grid p{margin:0;background:#101e30;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .65rem}.stat-grid strong{display:block;font-variant-numeric:tabular-nums;color:var(--mint)}
+.minimal{color:var(--muted);font-size:.92rem}button[aria-pressed=true]{color:#0d2e31;background:var(--mint);font-weight:700}
+@media(max-width:390px){.advanced{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head><body><main>
 <nav><a href="./index.html">← Back to FPLab</a></nav>
-<header><p class="tag">FPLAB · CONJECTURES &amp; PUZZLES</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Monty Hall</h1><p class="note">One prize, two goats. The host opens a door you didn’t choose and always shows a goat. Do you keep your door or switch?</p></header>
-<section class="panel" aria-labelledby="game"><h2 id="game">Play a round</h2>
-<div class="doors" role="group" aria-label="Three doors"><button class="door" type="button" data-door="0" aria-label="Door 1, closed"><span class="number">1</span><span class="figure" aria-hidden="true"></span><span class="legend">Closed</span></button>
-<button class="door" type="button" data-door="1" aria-label="Door 2, closed"><span class="number">2</span><span class="figure" aria-hidden="true"></span><span class="legend">Closed</span></button>
-<button class="door" type="button" data-door="2" aria-label="Door 3, closed"><span class="number">3</span><span class="figure" aria-hidden="true"></span><span class="legend">Closed</span></button></div>
+<header><p class="tag">FPLAB · CONJECTURES &amp; PUZZLES</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Monty Hall Lab</h1><p class="note">One prize. Lots of goats. Is switching better, or does it depend on what the host knows? Make a prediction, then test it.</p></header>
+<section class="panel" aria-labelledby="settings-title"><h2 id="settings-title">1. Set the rules</h2>
+<div class="settings"><label>Number of doors <select id="door-count"></select></label><label>What does the host do?
+<select id="host-rule" aria-describedby="rule-note"><option value="knowing">Knows where the prize is</option><option value="random">Opens doors at random</option><option value="selective">Offers a switch only if you picked the prize</option></select></label></div>
+<p id="rule-note" class="note"></p>
+<p class="minimal">Changing the doors or the host starts a fresh game and clears the simulation, so results from different rules are never mixed.</p>
+<label for="prediction">If the host offers a switch, which strategy wins more often?</label>
+<div class="controls"><select id="prediction"><option value="">Choose a prediction</option><option value="stay">Stay</option><option value="switch">Switch</option><option value="same">They tie</option></select><button id="check-prediction" type="button">Check prediction</button></div>
+<p id="prediction-result" class="note" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="game"><h2 id="game">2. Play a round</h2>
+<div id="doors" class="doors" role="group" aria-label="Choose an initial door"></div>
 <p id="message" class="result" role="status"></p>
 <div class="controls"><button id="stay" type="button">Stay</button><button id="switch" type="button" class="primary">Switch</button><button id="next" type="button">New round</button></div></section>
-<section class="panel" aria-labelledby="sim"><h2 id="sim">Test both strategies</h2><p class="note">Every simulated round gives both strategies the same initial door, prize location and host reveal. A round counts as a win for exactly one strategy.</p>
-<div class="controls"><button type="button" data-batch="10">Run 10 rounds</button><button type="button" data-batch="1000">Run 1,000 rounds</button><button type="button" id="clear">Clear results</button></div>
-<div aria-live="polite"><p>Rounds: <strong id="rounds">0</strong></p>
+<section class="panel" aria-labelledby="sim"><h2 id="sim">3. Run the same experiment many times</h2>
+<p class="note">Both strategies share the same initial door, prize and host action. The percentages below count only rounds where the host actually offers a switch.</p>
+<div class="controls"><button type="button" data-batch="10">Run 10 rounds</button><button type="button" data-batch="1000">Run 1,000 rounds</button><button type="button" data-batch="10000">Run 10,000 rounds</button><button type="button" id="clear">Clear results</button></div>
+<div aria-live="polite"><div class="stat-grid">
+<p>Total rounds <strong id="rounds">0</strong></p><p>Switch offered <strong id="eligible">0</strong></p><p>Prize exposed <strong id="exposed">0</strong></p><p>Host declined <strong id="declined">0</strong></p>
+</div>
 <div class="meter"><div class="meter-label"><strong>Always stay</strong><span id="stayRate"></span></div><div class="track" aria-hidden="true"><div class="bar" id="stayBar"></div></div></div>
 <div class="meter"><div class="meter-label"><strong>Always switch</strong><span id="switchRate"></span></div><div class="track" aria-hidden="true"><div class="bar" id="switchBar"></div></div></div></div></section>
-<section class="panel"><details><summary>Why does one strategy have the edge?</summary><p>Before the host acts, your door has a 1 in 3 chance of hiding the prize. The other two doors together have a 2 in 3 chance.</p>
-<div class="reason"><div><strong>You picked the prize (1 in 3).</strong><br>Either other door is a goat, so switching loses.</div><div><strong>You picked a goat (2 in 3).</strong><br>The host must open the other goat. Switching wins.</div></div>
-<p>The host knows what’s behind every door, never opens your door, always reveals a goat, and always offers the switch. If the host can reveal either goat, this app chooses between them at random.</p></details></section>
+<section class="panel" aria-labelledby="explanation"><h2 id="explanation">4. Explain the results</h2><details><summary>Show exact probabilities for these rules</summary>
+<p id="exact-result"></p><div class="reason" id="reason"></div>
+<p class="note"><strong>Stretch it to 100 doors.</strong> A knowing host opens 98 goats. Your original door still has a 1 in 100 chance, and switching to the only other closed door wins 99 times in 100. A random host finds 98 goats in only 2 of 100 rounds, and in those rounds the two closed doors are equally likely.</p>
+</details></section>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id);
-const doors=[...document.querySelectorAll('[data-door]')];
-const numbers=[0,1,2];
-function chooseHost(prize,pick,rand=Math.random){
- const goats=numbers.filter(n=>n!==prize&&n!==pick);
- return goats[Math.floor(rand()*goats.length)];
+const range=n=>Array.from({length:n},(_,i)=>i);
+const rules={
+ knowing:'The host knows the prize location, never opens your door, opens only goats, and always offers a switch.',
+ random:'The host does not check for goats. They leave one unchosen door closed at random. If the prize is among the doors they open, that round ends without a stay-or-switch decision.',
+ selective:'The host knows the prize location but only makes an offer when you picked the prize first. If you picked a goat, the host declines; that round does not count as a stay-or-switch decision.'
+};
+let size=3, rule='knowing', stage='pick', active=null, prize=0, doors=[];
+const simulations={rounds:0,eligible:0,exposed:0,declined:0,stay:0,switch:0};
+$('door-count').replaceChildren(...range(18).map(i=>new Option(i+3+' doors',String(i+3))));
+function drawRound(pick,winning,n,policy,rand=Math.random){
+ const candidates=range(n).filter(i=>i!==pick);
+ const choose=()=>candidates[Math.floor(rand()*candidates.length)];
+ if(policy==='selective'&&pick!==winning)return {pick,prize:winning,other:null,opened:[],offer:false,reason:'declined'};
+ const other=policy==='random'||pick===winning?choose():winning;
+ const opened=candidates.filter(i=>i!==other);
+ const offer=!opened.includes(winning);
+ return {pick,prize:winning,other,opened,offer,reason:offer?'eligible':'exposed'};
 }
-function drawRound(pick,prize,rand=Math.random){
- const host=chooseHost(prize,pick,rand);
- return {pick,prize,host,other:numbers.find(n=>n!==pick&&n!==host)};
+function exact(n,policy){
+ return policy==='knowing'?{offered:1,stay:[1,n],switch:[n-1,n],best:'switch'}:
+ policy==='random'?{offered:2/n,stay:[1,2],switch:[1,2],best:'same'}:
+ {offered:1/n,stay:[1,1],switch:[0,1],best:'stay'};
 }
-const simulations={rounds:0,stay:0,switch:0};
-let stage='pick', active, prize;
-const prizeDoor=(rand=Math.random)=>Math.floor(rand()*3);
-function render(result=null){
+function runBatch(count,n,policy,rand=Math.random){
+ const result={rounds:count,eligible:0,exposed:0,declined:0,stay:0,switch:0};
+ for(let i=0;i<count;i++){
+  const trial=drawRound(Math.floor(rand()*n),Math.floor(rand()*n),n,policy,rand);
+  result[trial.reason]++;
+  if(trial.offer){if(trial.pick===trial.prize)result.stay++;else result.switch++;}
+ }
+ return result;
+}
+function showCounts(){
+ for(const k of ['rounds','eligible','exposed','declined'])$(k).textContent=simulations[k].toLocaleString('en-CA');
+ for(const k of ['stay','switch']){
+  const observed=simulations.eligible, wins=simulations[k], pct=observed?100*wins/observed:0;
+  $(k+'Rate').textContent=observed?wins.toLocaleString('en-CA')+' / '+observed.toLocaleString('en-CA')+' wins · '+pct.toFixed(1)+'%':'No offers yet';
+  $(k+'Bar').style.width=pct+'%';
+ }
+}
+function clearCounts(){for(const k of Object.keys(simulations))simulations[k]=0;showCounts();}
+function buildDoors(){
+ const container=$('doors');
+ container.classList.toggle('advanced',size>3);
+ doors=range(size).map(i=>{
+  const b=document.createElement('button');b.type='button';b.className='door';b.dataset.door=i;
+  const n=document.createElement('span'), f=document.createElement('span'), t=document.createElement('span');
+  n.className='number';n.textContent=i+1;f.className='figure';f.setAttribute('aria-hidden','true');t.className='legend';
+  b.append(n,f,t);b.addEventListener('click',()=>pickDoor(i));return b;
+ });
+ container.replaceChildren(...doors);
+}
+function render(final=null){
  for(const [i,door] of doors.entries()){
-  const open=stage==='finished'||(stage==='decide'&&i===active.host);
+  const open=stage==='finished'||(stage==='decide'&&active.opened.includes(i));
   const picked=stage!=='pick'&&i===active.pick;
-  const end=result!==null&&i===result;
+  const last=stage==='decide'&&i===active.other;
+  const selected=final===i;
   door.disabled=stage!=='pick';
-  door.classList.toggle('open',open);door.classList.toggle('picked',picked);door.classList.toggle('final-choice',end);
+  door.classList.toggle('open',open);
+  door.classList.toggle('picked',picked);
+  door.classList.toggle('last',last);
+  door.classList.toggle('final-choice',selected);
   door.querySelector('.figure').textContent=open?(i===prize?'🏆':'🐐'):'';
-  door.querySelector('.legend').textContent=open?(i===prize?'Prize':'Goat'):(picked?'Your pick':'Closed');
-  door.setAttribute('aria-label','Door '+(i+1)+(open?(i===prize?', prize':', goat'):picked?', your first pick':', closed')+(end?', final choice':''));
+  const label=open?(i===prize?'Prize':'Goat'):picked?'Your pick':last?'Switch here':'Closed';
+  door.querySelector('.legend').textContent=label;
+  door.setAttribute('aria-label','Door '+(i+1)+', '+label.toLowerCase()+(selected?', final choice':''));
  }
  $('stay').disabled=stage!=='decide';
  $('switch').disabled=stage!=='decide';
- $('next').disabled=stage!=='finished';
+ $('next').disabled=stage==='pick';
 }
 function newRound(){
- stage='pick';active=null;prize=prizeDoor();
+ stage='pick';active=null;prize=Math.floor(Math.random()*size);
  $('message').textContent='Pick a door to start.';
  render();
 }
 function pickDoor(i){
  if(stage!=='pick')return;
- active=drawRound(i,prize);stage='decide';
- $('message').textContent='The host opened Door '+(active.host+1)+' to show a goat. Stay with Door '+(i+1)+' or switch to Door '+(active.other+1)+'?';
+ active=drawRound(i,prize,size,rule);
+ if(!active.offer){
+  stage='finished';
+  $('message').textContent=active.reason==='exposed'?'The random host exposed the prize behind Door '+(prize+1)+'. No switch was offered.':'The host declined to offer a switch. You chose a goat; the prize was behind Door '+(prize+1)+'.';
+  render();$('next').focus();return;
+ }
+ stage='decide';
+ const goats=active.opened.length;
+ $('message').textContent='The host revealed '+goats+(goats===1?' goat.':' goats.')+' Stay with Door '+(i+1)+' or switch to Door '+(active.other+1)+'?';
  render();$('stay').focus();
 }
-function finish(wantSwitch){
+function finish(change){
  if(stage!=='decide')return;
- const final=wantSwitch?active.other:active.pick;
+ const final=change?active.other:active.pick;
  stage='finished';render(final);
  $('message').textContent=(final===prize?'You found the prize! ':'You found a goat. ')+'The prize was behind Door '+(prize+1)+'.';
  $('next').focus();
 }
-function runBatch(n,rand=Math.random){
- const result={rounds:n,stay:0,switch:0};
- for(let i=0;i<n;i++){
-  const trial=drawRound(prizeDoor(rand),prizeDoor(rand),rand);
-  if(trial.pick===trial.prize)result.stay++;
-  if(trial.other===trial.prize)result.switch++;
- }
- return result;
+function showTheory(){
+ const value=exact(size,rule);
+ const fraction=pair=>pair.join('/')+' ('+(100*pair[0]/pair[1]).toLocaleString('en-CA',{maximumFractionDigits:2})+'%)';
+ $('exact-result').textContent='Switch offered in '+(100*value.offered).toLocaleString('en-CA',{maximumFractionDigits:2})+'% of rounds. Among those offers: stay '+fraction(value.stay)+'; switch '+fraction(value.switch)+'.';
+ let cards;
+ if(rule==='knowing')cards=[
+  ['You picked the prize: 1 in '+size,'The host has a choice of goats but switching still loses.'],
+  ['You picked a goat: '+(size-1)+' in '+size,'The host must leave the prize as the only other closed door, so switching wins.']
+ ];
+ else if(rule==='random')cards=[
+  ['You picked the prize: 1 in '+size,'There is no other prize for the host to expose. All of these rounds get an offer and staying wins.'],
+  ['You picked a goat: '+(size-1)+' in '+size,'The host leaves the prize closed only 1 in '+(size-1)+' of those rounds. That is another 1 in '+size+' of all rounds, and switching wins in those.']
+ ];
+ else cards=[
+  ['An offer is evidence','The rule says the host offers only when you picked the prize. So among offers, staying always wins.'],
+  ['No offer is a different outcome','Your initial pick still wins just 1 in '+size+' of all rounds. The 100% stay rate applies only to rounds with an offer.']
+ ];
+ $('reason').replaceChildren(...cards.map(([title,body])=>{
+  const card=document.createElement('div'), h=document.createElement('strong'), p=document.createElement('p');
+  h.textContent=title;p.textContent=body;card.append(h,p);return card;
+ }));
 }
-function showCounts(){
- $('rounds').textContent=simulations.rounds.toLocaleString('en-CA');
- for(const key of ['stay','switch']){
-  const n=simulations[key], pct=simulations.rounds?100*n/simulations.rounds:0;
-  $(key+'Rate').textContent=n.toLocaleString('en-CA')+' wins'+(simulations.rounds?' · '+pct.toFixed(1)+'%':'');
-  $(key+'Bar').style.width=pct+'%';
- }
+function resetSettings(){
+ size=Number($('door-count').value);rule=$('host-rule').value;
+ $('rule-note').textContent=rules[rule];
+ $('prediction').value='';$('prediction-result').textContent='';
+ buildDoors();newRound();clearCounts();showTheory();
 }
-for(const [i,el] of doors.entries())el.addEventListener('click',()=>pickDoor(i));
+$('door-count').addEventListener('change',resetSettings);
+$('host-rule').addEventListener('change',resetSettings);
+$('prediction').addEventListener('change',()=>$('prediction-result').textContent='');
+$('check-prediction').onclick=()=>{
+ const guess=$('prediction').value, best=exact(size,rule).best;
+ $('prediction-result').textContent=!guess?'Choose a prediction first.':
+ (guess===best?'That matches the exact probabilities. ':'Not under this host rule. ')+
+ (best==='same'?'Staying and switching tie among the offered rounds.':(best==='stay'?'Staying':'Switching')+' wins more often among the offered rounds.');
+};
 $('stay').onclick=()=>finish(false);$('switch').onclick=()=>finish(true);
 $('next').onclick=()=>{newRound();doors[0].focus();};
 document.querySelectorAll('[data-batch]').forEach(button=>button.onclick=()=>{
- const more=runBatch(Number(button.dataset.batch));for(const k of Object.keys(more))simulations[k]+=more[k];
+ const more=runBatch(Number(button.dataset.batch),size,rule);for(const k of Object.keys(more))simulations[k]+=more[k];
  showCounts();
 });
-$('clear').onclick=()=>{simulations.rounds=simulations.stay=simulations.switch=0;showCounts();};
-newRound();showCounts();</script></body></html>
+$('clear').onclick=clearCounts;
+$('door-count').value='3';resetSettings();
+</script></body></html>

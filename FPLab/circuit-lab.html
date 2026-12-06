@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DC Circuit Lab | FPLaboratory</title><meta name="description" content="Build a virtual DC circuit and compare series and parallel currents, voltages and resistances.">
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--fg:#f3f7ff;--line:#49617b;--muted:#c4d2e4;--mint:#8be5cf;--amber:#ffdb92;--blue:#abd1ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}main{width:min(100%,70rem);margin:auto;padding:clamp(.75rem,3.5vw,2.5rem)}header{margin-top:1rem;padding:.5rem 0 1rem;border-top:3px solid var(--mint)}h1{font-size:clamp(2rem,7vw,3.4rem);margin:0;line-height:1.17}h2,h3{line-height:1.25;margin:0 0 .6rem}p{margin:.5rem 0}a,.kicker{color:var(--mint)}.kicker{font:.8rem/1.2 system-ui,sans-serif;font-weight:750;letter-spacing:.14em}.lead,.note{color:var(--muted);max-width:68ch}header img{margin-top:.4rem!important}
+.card{border:1px solid var(--line);border-radius:.9rem;background:var(--panel);padding:clamp(.67rem,3vw,1.1rem);margin:0 0 .9rem;min-width:0}.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}@media(min-width:770px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}.buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}.group{margin-bottom:.9rem}.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(4.4rem,6rem);gap:.15rem .65rem;align-items:center;margin:.5rem 0}.field label{font-weight:700}.field input[type=range]{width:100%;min-width:0;grid-column:1/-1;accent-color:var(--mint);min-height:35px}.field input[type=number]{width:100%;min-width:0;padding:.4rem}.field input[type=number]:invalid{border-color:#ffb4af}button,input[type=number]{font:inherit;min-height:44px;border:1px solid #7190ad;border-radius:.5rem;background:#213952;color:var(--fg)}button{cursor:pointer;padding:.4rem .65rem}button[aria-pressed=true],.primary{background:var(--mint);color:#0d2c2d;font-weight:750}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}[hidden]{display:none!important}
+.diagram{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.7rem;background:#0c1829}.wire{stroke:#91a4b9;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}.on{stroke:#8be5cf}.component{stroke:#f6cf91;stroke-width:4;fill:none;stroke-linejoin:round}.r2{stroke:var(--blue)}.node{fill:#e4edf8}.diagram text{fill:#edf5ff;font:16px system-ui,sans-serif}.diagram .small{font:14px system-ui,sans-serif;fill:#c4d2e4}.diagram .label{font-weight:730}.diagram .r1t{fill:var(--amber)}.diagram .r2t{fill:var(--blue)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.5rem;margin:.65rem 0}.metric{border:1px solid var(--line);border-radius:.55rem;background:#0e1a2b;padding:.5rem}.metric strong{display:block;font-size:1.24rem;font-variant-numeric:tabular-nums}.metric small{color:var(--muted)}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:.35rem .4rem;border-bottom:1px solid var(--line)}th[scope=row]{font-weight:600}caption{text-align:left;font-weight:700;padding:.3rem 0}summary{cursor:pointer;color:var(--mint);min-height:36px;padding:.2rem 0}.result{min-height:1.6em;color:var(--amber)}.preset{font-size:.91rem}.feedback{color:var(--mint)}code{font-family:inherit;background:#0c1829;padding:.12em .26em;border-radius:.25em}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
+</head><body><main>
+<nav><a href="./index.html">← Back to FPLab</a></nav>
+<header><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><p class="kicker">FPLAB · PHYSICS</p><h1>DC Circuit Lab</h1><p class="lead">Give the current one path or two. Make a prediction, then change the circuit and follow what happens to the voltage and current.</p></header>
+<div class="cols">
+<section class="card" aria-labelledby="controls-title"><h2 id="controls-title">Build the circuit</h2>
+<div class="group"><strong>Resistor layout</strong><div class="buttons" role="group" aria-label="Circuit layout"><button id="series" type="button" aria-pressed="true">Series</button><button id="parallel" type="button" aria-pressed="false">Parallel</button></div></div>
+<div class="group"><strong>Switch</strong><div class="buttons" role="group" aria-label="Switch position"><button id="closed" type="button" aria-pressed="true">Closed</button><button id="open" type="button" aria-pressed="false">Open</button></div></div>
+<div id="sliders"></div>
+<div class="buttons" aria-label="Example settings"><button class="preset" id="equal" type="button">Equal resistors</button><button class="preset" id="unequal" type="button">Unequal resistors</button><button class="preset" id="reset" type="button">Reset circuit</button></div>
+<p class="note">Ideal virtual battery, switch, wires and resistors. All values are simulated.</p></section>
+<section class="card" aria-labelledby="meter-title"><h2 id="meter-title">Circuit and meters</h2><svg class="diagram" id="diagram" viewBox="0 0 440 277" role="img" aria-labelledby="svgTitle svgDesc"></svg><p class="note" id="diagram-note"></p>
+<div class="metrics" aria-label="Circuit totals"><div class="metric"><small>Battery voltage</small><strong id="volts"></strong></div><div class="metric"><small>Total current</small><strong id="current"></strong></div><div class="metric"><small>Equivalent resistor load</small><strong id="equiv"></strong></div></div>
+<table><caption>Across each component</caption><thead><tr><th scope="col">Component</th><th scope="col">Voltage drop</th><th scope="col">Current</th></tr></thead><tbody><tr><th scope="row">R₁</th><td id="v1"></td><td id="i1"></td></tr><tr><th scope="row">R₂</th><td id="v2"></td><td id="i2"></td></tr><tr><th scope="row">Switch</th><td id="vs"></td><td id="is"></td></tr></tbody></table>
+</section></div>
+<section class="card" aria-labelledby="predict-title"><h2 id="predict-title">Predict, then compare</h2><p>Close the switch. Keep the battery voltage and both resistor values fixed. Which layout draws more total current?</p>
+<div class="buttons" role="group" aria-label="Predict which layout draws more current"><button type="button" data-pick="series" aria-pressed="false">Series</button><button type="button" data-pick="parallel" aria-pressed="false">Parallel</button><button type="button" data-pick="same" aria-pressed="false">Same current</button><button type="button" id="compare" class="primary" aria-expanded="false" aria-controls="comparison">Compare layouts</button></div>
+<div id="comparison" hidden><p id="result" class="result" role="status"></p><p id="comp-values"></p></div>
+<details><summary>Reveal the circuit rules</summary><div id="rules"></div></details>
+</section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const config=[{id:'voltage',label:'Battery (V)',min:1,max:24,step:1,val:12},{id:'r1',label:'Resistor R₁ (Ω)',min:10,max:1000,step:10,val:100},{id:'r2',label:'Resistor R₂ (Ω)',min:10,max:1000,step:10,val:200}];
+let mode='series',closed=true,pick='',revealed=false;
+let values={voltage:12,r1:100,r2:200};
+function model(mode,closed,v,r1,r2){
+ const resistance=mode==='series'?r1+r2:r1*r2/(r1+r2);
+ const current=closed?v/resistance:0;
+ const branch=closed?(mode==='series'?[current,current]:[v/r1,v/r2]):[0,0];
+ const drops=closed?(mode==='series'?[branch[0]*r1,branch[1]*r2]:[v,v]):[0,0];
+ return {resistance,current,branch,drops,switchDrop:closed?0:v};
+}
+const fmt=(n,d=2)=>Number(n.toFixed(d)).toLocaleString('en-CA',{maximumFractionDigits:d});
+const V=n=>fmt(n,3)+' V', M=n=>fmt(1000*n,2)+' mA', R=n=>fmt(n,2)+' Ω';
+function diagram(x,v,r1,r2){
+ const wired=closed?'wire on':'wire';
+ const svg=(name,attrs,content='')=>'<'+name+' '+attrs+'>'+content+'</'+name+'>';
+ const line=(d,cls=wired)=>svg('path','d="'+d+'" class="'+cls+'"');
+ const dot=(x,y)=>svg('circle','class="node" cx="'+x+'" cy="'+y+'" r="4"');
+ const label=(x,y,t,cls='')=>svg('text','x="'+x+'" y="'+y+'" class="'+cls+'"',t);
+ const desc=mode==='series'?'The resistors share a single loop.':'The resistors are on separate branches between common junctions.';
+ let h=svg('title','id="svgTitle"','Battery and two resistors in '+mode)+svg('desc','id="svgDesc"',desc+' The switch is '+(closed?'closed.':'open.')+' Battery '+V(v)+'; total current '+M(x.current)+'.');
+ h+=line('M50 125V64H130 M190 64H390V220H50V151');
+ h+=line('M130 64L190 '+(closed?'64':'34'),'component');
+ h+=dot(130,64)+dot(190,64);
+ h+=line('M34 125H66 M41 151H59','component');
+ h+=label(16,112,'+','small')+label(17,162,'−','small')+label(68,144,V(v),'label')+label(115,25,closed?'Switch closed':'Switch open','small');
+ if(mode==='series'){
+  h=h.replace('H390V220H50V151','H390V220H349 M256 220H214 M121 220H50V151');
+  h+=line('M121 220h10l8 -11 12 22 12 -22 12 22 12 -22 12 22 8 -11h7','component');
+  h+=line('M256 220h10l8 -11 12 22 12 -22 12 22 12 -22 12 22 8 -11h7','component r2');
+  h+=label(129,259,'R₁ '+R(r1),'label r1t')+label(264,259,'R₂ '+R(r2),'label r2t');
+ }else{
+  h=h.replace('H390V220H50V151','H390V103 M390 135V233H50V151');
+  h+=line('M270 64V103 M270 135V233');
+  for(const [i,cx,r] of [[0,270,r1],[1,390,r2]]){
+   // Separate branches descend from a common top rail to a common return.
+   h+=line('M'+cx+' 103l-10 4 20 6 -20 6 20 6 -20 6 10 4','component'+(i?' r2':''));
+   h+=label(cx-25,164,(i?'R₂ ':'R₁ ')+R(r),i?'small r2t':'small r1t');
+   h+=dot(cx,64)+dot(cx,233);
+  }
+ }
+ $('diagram').innerHTML=h;
+}
+for(const c of config){
+ const d=document.createElement('div');d.className='field';
+ d.innerHTML='<label for="'+c.id+'Number">'+c.label+'</label><input type="number" id="'+c.id+'Number" min="'+c.min+'" max="'+c.max+'" step="1" value="'+c.val+'"><input type="range" id="'+c.id+'Slider" aria-label="'+c.label+' slider" min="'+c.min+'" max="'+c.max+'" step="1" value="'+c.val+'">';
+ $('sliders').append(d);
+ const input=$(c.id+'Number'),slider=$(c.id+'Slider');
+ slider.addEventListener('input',()=>{input.value=slider.value;values[c.id]=Number(slider.value);render();});
+ input.addEventListener('input',()=>{if(input.validity.valid&&input.value!==''){slider.value=input.value;values[c.id]=Number(input.value);render();}});
+ input.addEventListener('change',()=>{input.value=values[c.id];slider.value=values[c.id];});
+}
+function render(){
+ const {voltage:v,r1,r2}=values,x=model(mode,closed,v,r1,r2);
+ $('series').setAttribute('aria-pressed',String(mode==='series'));$('parallel').setAttribute('aria-pressed',String(mode==='parallel'));
+ $('closed').setAttribute('aria-pressed',String(closed));$('open').setAttribute('aria-pressed',String(!closed));
+ $('volts').textContent=V(v);$('current').textContent=M(x.current);$('equiv').textContent=R(x.resistance);
+ for(let i=0;i<2;i++){$('v'+(i+1)).textContent=V(x.drops[i]);$('i'+(i+1)).textContent=M(x.branch[i]);}
+ $('vs').textContent=V(x.switchDrop);$('is').textContent=M(x.current);
+ $('diagram-note').textContent=closed?(mode==='series'?'One path: the same current passes through both resistors.':'Two paths: each branch sees the same battery voltage.'):'No closed path. No current flows; the battery voltage is across the open switch. The resistor-load value still describes the resistors by themselves.';
+ diagram(x,v,r1,r2);
+ $('rules').innerHTML=(mode==='series'?'<p><strong>Series:</strong> <code>Rₑq = R₁ + R₂</code> = '+R(x.resistance)+'. Both resistors carry the same current. Their individual voltage drops add to the voltage across the pair.</p>':'<p><strong>Parallel:</strong> <code>1/Rₑq = 1/R₁ + 1/R₂</code>, so the equivalent load is '+R(x.resistance)+'. The branches share a voltage. Their currents add to the total.</p>')+'<p><strong>Ohm’s law:</strong> <code>V = IR</code>. '+(closed?'The battery drives '+M(x.current)+' through the equivalent load.':'The switch is open, so no current flows even though the battery has a voltage.')+'</p>';
+ if(revealed){
+  const a=model('series',closed,v,r1,r2), b=model('parallel',closed,v,r1,r2);
+  $('result').textContent=closed?(pick?(pick==='parallel'?'You predicted it: ':'Not quite: '):'')+'Parallel draws more total current.':'With the switch open neither layout draws current. Close it to test the prediction.';
+  $('comp-values').textContent='Series: '+M(a.current)+' at '+R(a.resistance)+' · Parallel: '+M(b.current)+' at '+R(b.resistance)+'.';
+ }
+}
+for(const m of ['series','parallel'])$(m).onclick=()=>{mode=m;render();};
+$('closed').onclick=()=>{closed=true;render();};$('open').onclick=()=>{closed=false;render();};
+function set(v,r1,r2){values={voltage:v,r1,r2};for(const c of config)$(c.id+'Number').value=$(c.id+'Slider').value=values[c.id];render();}
+$('equal').onclick=()=>set(12,100,100);
+$('unequal').onclick=()=>set(12,100,300);
+$('reset').onclick=()=>{closed=true;mode='series';pick='';revealed=false;$('comparison').hidden=true;$('compare').setAttribute('aria-expanded','false');$('compare').textContent='Compare layouts';document.querySelectorAll('[data-pick]').forEach(el=>el.setAttribute('aria-pressed','false'));set(12,100,200);};
+document.querySelectorAll('[data-pick]').forEach(el=>el.onclick=()=>{pick=el.dataset.pick;document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===el)));render();});
+$('compare').onclick=()=>{revealed=!revealed;$('comparison').hidden=!revealed;$('compare').setAttribute('aria-expanded',String(revealed));$('compare').textContent=revealed?'Hide comparison':'Compare layouts';render();};
+render();
+</script></body></html>

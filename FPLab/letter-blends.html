@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Blending | FPLaboratory</title>
+<meta name="description" content="Touch a sound, slide the sounds together, and reveal a picture in this early reading lab.">
+<style>
+:root{color-scheme:dark;--ink:#f5f7ff;--muted:#c3d2e6;--line:#536d89;--mint:#a9eccf;--gold:#ffe29d;--panel:#152438}
+*{box-sizing:border-box}body{margin:0;background:#0c1422;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:49rem;margin:auto;padding:clamp(.75rem,4vw,2.5rem)}nav{margin-bottom:.8rem}a{color:var(--mint)}header{border-top:3px solid var(--mint);padding-top:.55rem}.eyebrow{color:var(--mint);font-weight:750;font-size:.78rem;letter-spacing:.14em}h1{margin:0;line-height:1.05;font-size:clamp(2.15rem,6vw,3.5rem)}h2{margin:.1rem 0 .48rem;font-size:1.3rem}p{margin:.5rem 0}.lead,.soft{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(.65rem,3vw,1.4rem);margin:.8rem 0}.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}button,select{max-width:100%;min-height:44px;border:1px solid #86a1ba;border-radius:.58rem;background:#20374f;color:var(--ink);padding:.42rem .75rem;font:inherit}button{cursor:pointer}button:disabled{opacity:.58;cursor:default}button[aria-pressed=true],.primary{font-weight:800;color:#132e2a;background:var(--mint);border-color:var(--mint)}label{display:inline-flex;flex-wrap:wrap;gap:.45rem;align-items:center}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.stage{background:#0c1929;border:1px solid #4e6683;border-radius:.9rem;padding:.75rem .42rem;text-align:center}.sounds{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(.2rem,1.7vw,.62rem);margin:.5rem 0;transition:gap .26s}.sounds.together{gap:.13rem}.sound{font-size:clamp(1.45rem,9vw,2.75rem);font-weight:800;line-height:1.15;padding:.35rem .36rem;width:clamp(2.55rem,14vw,4.15rem);min-height:clamp(3rem,15vw,4.35rem);background:#29445f}.sound.vowel:not([aria-pressed=true]){border-color:#c09eea;background:#3b3057}.sound.sampled:not([aria-pressed=true]){box-shadow:inset 0 -.22rem 0 #99dfcd}.stage .toolbar{justify-content:center}.status{min-height:2.8em;color:var(--muted)}.picture{margin:.6rem auto .3rem;max-width:23rem;background:#e6f7ff;color:#10354c;border-radius:.85rem;padding:.5rem}.art{display:block;min-height:4.5rem;font:clamp(3.2rem,12vw,5rem)/1.15 "Segoe UI Emoji","Apple Color Emoji",sans-serif}.art svg{height:5rem;width:8rem}.picture strong{font-size:clamp(1.5rem,7vw,2.35rem);display:block}.word-grid{display:flex;flex-wrap:wrap;gap:.35rem;margin:.65rem 0}.word-grid button{font-size:1.18rem;min-width:3.8rem}.word-grid button small{font-size:.7em;display:block}.controls{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.55rem}.controls summary{cursor:pointer;color:var(--mint);min-height:34px}.voice-note{font-size:.84rem;color:var(--muted);margin:.1rem 0}.badge{display:inline-block;margin:.3rem 0;color:var(--gold);font-size:.9rem}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.sounds{transition:none}}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
+</head><body><main>
+<nav><a href="./index.html">← Back to FPLab</a></nav>
+<header><p class="eyebrow">FPLAB · LITERACY</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Sound Blending</h1><p class="lead">Say the sounds. Slide them together. Find the picture.</p></header>
+<section class="panel" aria-label="Blend a word">
+<div class="toolbar" role="group" aria-label="Play mode"><button type="button" id="stepMode" aria-pressed="true">Blend a word</button><button type="button" id="exploreMode" aria-pressed="false">Word playground</button></div>
+<div class="toolbar"><label>Word deck <select id="deck"></select></label></div>
+<div id="explore" hidden><p class="soft">Pick any word. Try its sounds in any order, or look for a word with the same ending.</p><div class="word-grid" id="wordChoices" role="group" aria-label="Words to explore"></div><button type="button" id="sameEnd">Try the same ending</button></div>
+<div class="stage"><h2 id="cue">Tap the sounds, then try the whole word</h2>
+<p class="badge" id="deckHint"></p>
+<div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
+<p id="status" class="status" role="status" aria-atomic="true"></p>
+<div class="toolbar"><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
+<div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong></div>
+</div>
+<details class="controls"><summary>Grown-up cue and optional word voice</summary>
+<p>Point to each tile and model its sound, not its letter name. Hold a sound you can stretch, like /m/ or /f/. Keep quick sounds like /t/ and /p/ short, without adding an extra “uh”. Then sweep your finger across and say the word smoothly.</p><p id="adult"></p>
+<p class="soft">The device reads the whole word only. It does not try to say individual sounds.</p>
+<div class="toolbar"><button type="button" id="hear">Hear the word</button><label>Voice speed <select id="speed"><option value=".64">Slow</option><option value=".50">Slower</option><option value=".40">Slowest</option></select></label></div>
+<p class="voice-note" id="voiceNote" role="status"></p>
+</details>
+</section>
+<footer>First Principles Learning</footer>
+</main><script>
+'use strict';
+const decks=[{"title":"Short A","example":"apple","words":[["CAT","🐱","a cat"],["BAT","🦇","a bat with wings"],["HAT","👒","a hat"],["RAT","🐀","a rat"],["MAP","🗺️","a map"],["MAT","▧","a floor mat"],["TAP","🚰","a water tap"],["PAN","🍳","a frying pan"],["FAN","🌀","a fan that moves air"],["BAG","👜","a bag"],["CAP","🧢","a baseball cap"],["VAN","🚐","a van"],["JAM","🫙🍓","a jar of jam"]]},{"title":"Short I","example":"insect","words":[["PIG","🐷","a pig"],["PIN","📌","a pushpin"],["BIN","🗑️","a bin"],["FIN","🦈","the fin on a shark"],["LID","🫙","the lid on a can"],["KIT","🧰","a tool kit"],["LIP","👄","a lip"],["SIP","🧃","a sip of juice"],["WIG","👩‍🦱","a wig"],["SIT","🧘","someone sitting"],["DIP","🥣","a bowl of dip"],["RIP","📄⚡","a rip in a sheet of paper"]]},{"title":"Short O","example":"octopus","words":[["DOG","🐶","a dog"],["LOG","🪵","a log"],["POT","🍲","a cooking pot"],["DOT","🟣","a purple dot"],["MOP","🧹💧","a mop for the floor"],["TOP","","a spinning top"],["HOP","🐇","a hopping rabbit"],["POP","🍿","popcorn popping"],["COB","🌽","corn on the cob"],["HOT","🥵","a face feeling hot"]]},{"title":"Short E","example":"egg","words":[["HEN","🐔","a hen"],["PEN","🖊️","a pen"],["NET","🥅","a net"],["PET","🐕💛","a pet dog"],["BED","🛏️","a bed"],["WEB","🕸️","a spider web"],["JET","✈️","a jet"],["WET","☔","a wet umbrella"],["LEG","🦵","a leg"],["RED","🟥","the colour red"],["PEG","🧷","a peg that holds something"]]},{"title":"Short U","example":"umbrella","words":[["SUN","☀️","the sun"],["CUP","☕","a cup"],["BUS","🚌","a bus"],["BUG","🐞","a bug"],["MUG","☕⭐","a mug"],["RUG","▤","a striped rug"],["HUG","🫂","two people hugging"],["TUB","🛁","a bath tub"],["PUP","🐕","a pup"],["MUD","🥾💦","mud on a boot"],["NUT","🥜","a nut"],["CUT","✂️","scissors making a cut"]]},{"title":"Consonant blends","example":"keep each sound","words":[["FROG","🐸","a frog"],["CRAB","🦀","a crab"],["DRUM","🥁","a drum"],["FLAG","🚩","a flag"],["PLUG","🔌","an electric plug"],["CLAP","👏","hands clapping"],["SLIP","🧊","someone slipping on ice"],["NEST","🪺","a bird nest"],["TENT","⛺","a tent"],["BEND","↪️","a bend in a path"],["JUMP","🦘","a kangaroo jumping"],["STAMP","💌","a stamp on a letter"],["CLAMP","🗜️","a clamp"],["PLANT","🪴","a plant"],["SKIP","🪢","a skipping rope"]]}];
+const drawings={
+MOP:"<path d=\"M64 51L85 8\" stroke=\"#263d60\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M52 46q13-1 20 8l-3 16-13-3-11 3-10-6z\" fill=\"#86bad4\" stroke=\"#263d60\" stroke-width=\"3\"/><path d=\"m52 55-9 9m17-8-5 10m13-8-4 9\" stroke=\"#527b9e\" stroke-width=\"2\"/>",
+LID:"<path d=\"M17 58q11-24 43-24t43 24z\" fill=\"#a5d0e2\" stroke=\"#263d60\" stroke-width=\"4\"/><path d=\"M54 34v-8h12v8M14 59h92\" fill=\"none\" stroke=\"#263d60\" stroke-width=\"4\" stroke-linecap=\"round\"/>",
+RIP:"<path d=\"M23 12h33l-3 16 8 10-7 12 6 17H23zM66 12h31v55H71l-8-17 7-12-8-10z\" fill=\"#fff3d8\" stroke=\"#263d60\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M31 24h15M31 35h14M78 24h11M78 35h11\" stroke=\"#8ca5bd\" stroke-width=\"2\"/>",
+SIT:"<path d=\"M64 48h31v23m-30 0V48m22-4V24\" fill=\"none\" stroke=\"#31476c\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"69\" cy=\"14\" r=\"10\" fill=\"#f3baa7\" stroke=\"#31476c\" stroke-width=\"3\"/><path d=\"m69 26 1 19-25 1v21h-10m33-29-17 3m-6 6 8 20\" fill=\"none\" stroke=\"#804c90\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+WIG:"<path d=\"M32 37q0-23 28-23t28 23v16q12 11 2 17-8 4-16-6-8 13-14 3-7 10-14-3-9 10-17 5-9-6 3-16z\" fill=\"#873c5a\" stroke=\"#263d60\" stroke-width=\"3\"/><path d=\"M41 43q13-3 27-17 6 12 16 16\" fill=\"none\" stroke=\"#f39e91\" stroke-width=\"3\"/>",
+ MAT:'<rect x="7" y="17" width="106" height="46" rx="6" fill="#f7b869" stroke="#263d60" stroke-width="4"/><rect x="14" y="24" width="92" height="32" rx="4" fill="#e6a657" stroke="#263d60" stroke-width="2"/><path d="M24 34h71m-71 8h71m-71 8h71" stroke="#9a643e" stroke-width="2"/>',
+ RUG:'<rect x="13" y="17" width="94" height="46" rx="3" fill="#d5abe3" stroke="#263d60" stroke-width="4"/><path d="M23 24h74M23 33h74M23 42h74M23 51h74M14 25H3m11 7H3m11 7H3m11 7H3m11 7H3m115-28h-11m11 7h-11m11 7h-11m11 7h-11m11 7h-11" stroke="#72599c" stroke-width="3"/>',
+ FAN:'<circle cx="60" cy="33" r="27" fill="#c3e4f5" stroke="#263d60" stroke-width="4"/><path d="M60 33q-20-15-10-20t11 14q23-11 20 0t-16 9q9 21-2 20t-8-17q-23 5-19-6t18-5" fill="#6094c2"/><circle cx="60" cy="33" r="5" fill="#ffb35d"/><path d="M60 60v12M44 73h32" stroke="#263d60" stroke-width="4" stroke-linecap="round"/>',
+ TOP:'<path d="M57 20V8h6v12M21 33q0-12 39-12t39 12Q91 48 60 72 29 48 21 33z" fill="#f695a1" stroke="#263d60" stroke-width="3"/><ellipse cx="60" cy="34" rx="39" ry="9" fill="#f9ca70" stroke="#263d60" stroke-width="3"/><path d="M10 59q20 12 44 10m13 2q30-1 43-11" fill="none" stroke="#6086b0" stroke-width="3" stroke-linecap="round"/>',
+ SLIP:'<path d="M8 66h103" stroke="#6094c2" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="13" r="8" fill="#fac4a5"/><path d="m61 23-14 17 18 6 14-10M48 38 31 53l-13-2m33-8 21 12 18 1m-35-25-15-8-11 1m34 1 19 4 9-8" stroke="#513f77" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+};
+const $=id=>document.getElementById(id);
+let d=0,index=0,exploring=false,active=-1,blended=false,revealed=false,seen=new Set();
+const word=()=>decks[d].words[index];
+const note=msg=>{$('status').textContent=msg;};
+function chooseLabel(s){const n=document.createElement('option');n.value=String($('deck').children.length);n.textContent=s;return n;}
+for(const deck of decks)$('deck').append(chooseLabel(deck.title+' · '+deck.words.length+' words'));
+function stopVoice(){try{window.speechSynthesis?.cancel();}catch{}}
+function mark(i,focus=false){
+ const tiles=[...$('sounds').children];
+ active=i;seen.add(i);
+ tiles.forEach((tile,j)=>{tile.classList.toggle('sampled',seen.has(j));tile.setAttribute('aria-pressed',String(j===i));});
+ if(focus)tiles[i].focus();
+ const w=word()[0];
+ note('Say the '+w[i].toLowerCase()+' sound. '+(seen.size===w.length?'Ready to slide the sounds together?':'Then try the next sound.'));
+}
+function paintWords(){
+ $('wordChoices').replaceChildren();
+ for(const [i,[w]] of decks[d].words.entries()){
+  const b=document.createElement('button');b.type='button';b.textContent=w.toLowerCase();b.setAttribute('aria-pressed',String(i===index));
+  b.addEventListener('click',()=>{index=i;draw();$('wordChoices').children[i]?.focus();});
+  $('wordChoices').append(b);
+ }
+ $('sameEnd').disabled=!decks[d].words.some(([w],i)=>i!==index&&w.slice(1)===word()[0].slice(1));
+}
+function draw(){
+ stopVoice();active=-1;seen=new Set();blended=false;revealed=false;
+ const [spelling,,meaning]=word();
+ $('deck').value=String(d);$('sounds').replaceChildren();$('sounds').classList.remove('together');
+ [...spelling].forEach((letter,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=letter.toLowerCase();b.className='sound'+(/[AEIOU]/.test(letter)?' vowel':'');
+  b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Sound '+(i+1)+', letter '+letter);
+  b.addEventListener('click',()=>mark(i));
+  b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();mark((i+(e.key==='ArrowRight'?1:spelling.length-1))%spelling.length,true);});
+  $('sounds').append(b);
+ });
+ $('pictureButton').hidden=true;$('reward').hidden=true;$('art').replaceChildren();$('printed').textContent='';
+ $('blend').textContent='Slide together';$('next').textContent='Skip to next';
+ $('cue').textContent=exploring?'Try these sounds any way you like':'Tap the sounds, then try the whole word';
+ $('deckHint').textContent=d===5?'Two consonants can sit together. Keep both sounds.':decks[d].title+' as in '+decks[d].example;
+ $('adult').textContent='Today’s word: '+spelling.toLowerCase()+' ('+meaning+').';
+ $('voiceNote').textContent='';note('Touch a tile to try its sound.');
+ if(exploring)paintWords();
+}
+function showPicture(){
+ if(!blended||revealed)return;
+ revealed=true;
+ const [spelling,glyph,meaning]=word(), art=$('art');
+ art.setAttribute('aria-label',meaning);
+ if(drawings[spelling])art.innerHTML='<svg viewBox="0 0 120 80" aria-hidden="true">'+drawings[spelling]+'</svg>';
+ else art.textContent=glyph;
+ $('printed').textContent=spelling.toLowerCase();$('reward').hidden=false;$('pictureButton').hidden=true;
+ $('next').textContent='Next word';$('next').focus();
+ note('You found '+spelling.toLowerCase()+'. Try saying it all together once more.');
+}
+$('deck').addEventListener('change',()=>{d=Number($('deck').value);index=0;draw();});
+function mode(next){
+ exploring=next;$('explore').hidden=!next;$('stepMode').setAttribute('aria-pressed',String(!next));$('exploreMode').setAttribute('aria-pressed',String(next));draw();
+}
+$('stepMode').onclick=()=>mode(false);$('exploreMode').onclick=()=>mode(true);
+$('step').onclick=()=>mark((active+1)%word()[0].length);
+$('blend').onclick=()=>{
+ if(revealed)return;
+ if(blended){showPicture();return;}
+ blended=true;$('sounds').classList.add('together');$('pictureButton').hidden=false;
+ $('blend').textContent='Say it together';note('Sweep across the letters and say them as one word. Then check the picture.');
+};
+$('pictureButton').onclick=showPicture;
+$('next').onclick=()=>{index=(index+1)%decks[d].words.length;draw();};
+$('sameEnd').onclick=()=>{
+ const ending=word()[0].slice(1),size=decks[d].words.length;
+ for(let i=1;i<size;i++){const j=(index+i)%size;if(decks[d].words[j][0].slice(1)===ending){index=j;draw();return;}}
+};
+$('hear').onclick=()=>{
+ try{
+  const api=window.speechSynthesis;
+  const phones=api?.getVoices().filter(v=>v.localService&&/^en([-_]|$)/i.test(v.lang))||[];
+  const voice=phones.find(v=>/^en[-_]ca$/i.test(v.lang))||phones[0];
+  if(!voice)throw Error();
+  const u=new window.SpeechSynthesisUtterance(word()[0].toLowerCase());
+  u.voice=voice;u.lang=voice.lang;u.rate=Number($('speed').value);
+  u.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')$('voiceNote').textContent='Voice did not play. Read the grown-up cue above.';};
+  api.cancel();api.speak(u);$('voiceNote').textContent='';
+ }catch{$('voiceNote').textContent='No local English voice is ready. Read the grown-up cue above.';}
+};
+window.addEventListener('pagehide',stopVoice);
+draw();
+</script></body></html>

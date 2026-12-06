@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stoichiometry Lab | FPLaboratory</title>
+<meta name="description" content="Use a recipe, particles and moles to explore limiting reactants, leftovers and theoretical yield.">
+<style>
+:root{color-scheme:dark;--ink:#eff5ff;--muted:#b8cce0;--surface:#142337;--line:#416084;--mint:#8be5cf;--a:#ffcc85;--b:#98c8ff;--p:#aeeab5}
+*{box-sizing:border-box}body{margin:0;background:#0c1422;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:clamp(.75rem,4vw,2.8rem)}a{color:var(--mint)}header{border-top:3px solid var(--mint);margin:1rem 0;padding:.55rem 0 0}h1{font-size:clamp(2rem,7vw,3.55rem);line-height:1.1;margin:.2rem 0}h2,h3{line-height:1.2;margin:.2rem 0 .55rem}p{margin:.5rem 0}.eyebrow{font-weight:750;font-size:.8rem;letter-spacing:.13em;color:var(--mint)}.note{color:var(--muted)}.panel{background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:clamp(.72rem,3vw,1.2rem);margin-bottom:.9rem}
+.flex{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.5rem 0}button,select,input[type=number]{font:inherit;min-height:44px;border:1px solid #7895b4;border-radius:.5rem;background:#1f3854;color:var(--ink);padding:.35rem .65rem;max-width:100%}button{cursor:pointer}button.primary,button[aria-pressed=true]{background:var(--mint);color:#10252d;font-weight:750}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffdd91;outline-offset:2px}
+.equation{font-size:clamp(1.15rem,5vw,2.1rem);text-align:center;padding:.55rem;background:#0d1c2d;border:1px solid var(--line);border-radius:.6rem;font-weight:750}.equation sub{font-size:.64em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem}.control,.tally{padding:.6rem .72rem;border:1px solid var(--line);border-radius:.6rem;background:#101e2f;min-width:0}.control label{font-weight:700}.control input[type=range]{width:100%;min-height:40px;accent-color:var(--accent)}.control input[type=number]{width:7rem}.a{--accent:var(--a)}.b{--accent:var(--b)}.p{--accent:var(--p)}.tag{color:var(--accent);font-weight:750}.numbers{margin:.3rem 0;color:var(--muted)}
+.meter{height:.7rem;display:flex;overflow:hidden;background:#263a50;border:1px solid #53718e;border-radius:.3rem}.used{background:var(--accent)}.left{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,#1c3549 2px 5px)}.tokens{display:flex;flex-wrap:wrap;gap:.2rem;min-height:1.2rem;margin-top:.45rem}.tokens span{height:.85rem;width:.85rem;border-radius:.23rem;background:var(--accent)}.tokens .spare{background:transparent;border:2px solid var(--accent)}.tokens .overflow{width:auto;background:none;height:auto;font-size:.8rem;color:var(--muted)}.badge{font-weight:750;color:var(--mint)}#answer[hidden], [hidden]{display:none!important}.math{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.answer-summary{min-height:1.5em;color:var(--mint);font-weight:750}ol{padding-left:1.45rem}.stack{max-width:8rem}.meter-note{font-size:.9rem}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
+</head>
+<body><main>
+<nav><a href="./index.html">← Back to FPLab</a></nav>
+<header><p class="eyebrow">FPLAB · CHEMISTRY</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Stoichiometry Lab</h1><p class="note">A balanced equation works like a recipe. Change the starting amounts, predict what runs out first, and see how much product you can make.</p></header>
+<section class="panel" aria-labelledby="setup-heading">
+<h2 id="setup-heading">Set up a ratio</h2>
+<div class="flex"><label for="model">Model</label><select id="model"><option value="recipe">Snack stack analogy</option><option value="particles">Model particles</option><option value="moles">Iron oxidation · moles</option></select></div>
+<p class="equation" id="equation"></p><p id="modelNote" class="note"></p>
+<div class="flex" aria-label="Starting amount presets"><button type="button" data-preset="extraA">Extra first ingredient</button><button type="button" data-preset="extraB">Extra second ingredient</button><button type="button" data-preset="exact">Exact ratio</button></div>
+<div id="controls" class="grid"></div>
+</section>
+<section class="panel" aria-labelledby="predict-heading">
+<h2 id="predict-heading">Make a prediction</h2>
+<p id="question"></p>
+<div id="predictions" class="flex" role="group" aria-label="Your prediction"></div>
+<div class="flex"><button type="button" class="primary" id="reveal" aria-expanded="false" aria-controls="answer">Show results</button></div>
+<div id="answer" hidden>
+<p class="answer-summary" id="summary" role="status"></p><p id="predictionResult"></p>
+<div id="bars" class="grid"></div>
+<p class="note meter-note">Solid = used or made. Striped = left over. Both input bars use the same scale within this setup.</p>
+<details><summary>Show the calculation</summary><ol id="calculation" class="math"></ol></details>
+</div>
+</section>
+<section class="panel" aria-labelledby="try-heading"><h2 id="try-heading">Try this next</h2><p id="prompt"></p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const models={
+ recipe:{labels:['Crackers','Cheese slices','Snack stacks'],eq:'2 crackers + 1 cheese slice → 1 snack stack',coef:[2,1,1],units:['crackers','slices','stacks'],whole:true,values:[8,3],note:'This is an analogy, not a chemical reaction. A complete stack needs two crackers and one cheese slice; you cannot count a partial stack.',prompt:'Set both inputs to 5. What does the fifth cracker do? Now remove one cheese slice at a time until the limiting ingredient changes.'},
+ particles:{labels:['X₂ particles','Y₂ particles','X₂Y particles'],eq:'2 X<sub>2</sub> + Y<sub>2</sub> → 2 X<sub>2</sub>Y',coef:[2,1,2],units:['particles','particles','particles'],whole:true,values:[5,4],note:'X and Y are imaginary elements. This model counts whole reaction batches, so a single spare X₂ particle cannot start another batch by itself.',prompt:'Start with 5 X₂ and 4 Y₂. Then change X₂ from 5 to 6. Predict how many extra product particles appear.'},
+ moles:{labels:['Iron · Fe','Oxygen · O₂','Iron(III) oxide · Fe₂O₃'],eq:'4 Fe + 3 O<sub>2</sub> → 2 Fe<sub>2</sub>O<sub>3</sub>',coef:[4,3,2],units:['mol','mol','mol'],whole:false,values:[8,4.5],note:'A simplified model of iron oxidation. Moles measure an amount, so fractional batches are meaningful here. This is a theoretical calculation, not a lab procedure.',prompt:'Set Fe to 4.0 mol and O₂ to 4.5 mol. Which substance is left over? Then set Fe to 6.0 mol and compare.'}
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const colours=['a','b','p'];
+const fmt=n=>new Intl.NumberFormat('en-CA',{maximumFractionDigits:3}).format(Math.abs(n)<1e-9?0:n);
+let model='recipe', values=[], predict='', revealed=false;
+function result(m,q){
+ const [a,b,p]=m.coef;
+ const [x,y]=q.map(n=>Math.round(n*10));
+ const cross=x*b-y*a;
+ const ca=x/(10*a), cb=y/(10*b);
+ const caps=m.whole?[Math.floor(ca),Math.floor(cb)]:[ca,cb];
+ const batch=Math.min(...caps);
+ const kind=m.whole?(caps[0]===caps[1]?'tie':caps[0]<caps[1]?'a':'b'):(cross===0?'tie':cross<0?'a':'b');
+ const used=[batch*a,batch*b];
+ return {caps,batch,kind,used,left:[q[0]-used[0],q[1]-used[1]],product:batch*p};
+}
+function modelControls(){
+ const m=models[model];
+ $('equation').innerHTML=m.eq;
+ $('modelNote').textContent=m.note;
+ $('prompt').textContent=m.prompt;
+ $('question').textContent=m.whole?'Which input allows fewer complete batches?':'Which reactant allows fewer batches based on the mole ratio?';
+ $('controls').innerHTML=m.labels.slice(0,2).map((label,i)=>'<div class="control '+colours[i]+'"><label for="amount'+i+'" class="tag">'+esc(label)+'</label><div class="flex"><input type="number" id="amount'+i+'" value="'+values[i]+'" min="0" max="24" step="'+(m.whole?'1':'0.1')+'"> <span>'+m.units[i]+'</span></div><input id="range'+i+'" aria-label="'+esc(label)+' starting amount" type="range" min="0" max="24" step="'+(m.whole?'1':'0.1')+'" value="'+values[i]+'"></div>').join('');
+ $('predictions').innerHTML=[...m.labels.slice(0,2),'Both allow the same'].map((label,i)=>'<button type="button" data-choice="'+['a','b','tie'][i]+'" aria-pressed="false">'+esc(label)+'</button>').join('');
+ $('predictions').querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>{predict=b.dataset.choice;syncPrediction();render();}));
+ for(let i=0;i<2;i++){
+  const number=$('amount'+i),slider=$('range'+i);
+  number.addEventListener('input',()=>{if(number.value!==''&&Number.isFinite(number.valueAsNumber)&&number.validity.valid){values[i]=number.valueAsNumber;slider.value=String(values[i]);render();}});
+  number.addEventListener('change',()=>{number.value=String(values[i]);});
+  slider.addEventListener('input',()=>{values[i]=Number(slider.value);number.value=String(values[i]);render();});
+ }
+}
+function syncPrediction(){$('predictions').querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===predict)));}
+function render(){
+ const m=models[model],r=result(m,values);
+ $('answer').hidden=!revealed;
+ $('reveal').textContent=revealed?'Hide results':'Show results';
+ $('reveal').setAttribute('aria-expanded',String(revealed));
+ if(!revealed)return;
+ const limited=r.kind==='tie'?'Both allow the same number of batches.':m.labels[r.kind==='a'?0:1]+(m.whole?' allow fewer complete batches.':' is the limiting reactant.');
+ $('summary').textContent=(r.batch===0?'No product can form. ':'')+limited;
+ $('predictionResult').textContent=predict?(predict===r.kind?'Your prediction matches.':'Compare the batches below, then try another setup.'):'';
+ const q=[...values,r.product];
+ const allUsed=[...r.used,r.product];
+ const cap=Math.max(1,...values,r.product);
+ $('bars').innerHTML=m.labels.map((label,i)=>{
+  const amount=q[i],used=allUsed[i],left=Math.max(0,amount-used);
+  const n=i<2?fmt(used)+' '+m.units[i]+' used · '+fmt(left)+' left':fmt(amount)+' '+m.units[i]+' made';
+  const tokens=m.whole?'<div class="tokens" aria-hidden="true">'+Array.from({length:Math.min(16,amount)},(_,j)=>'<span'+(j>=used?' class="spare"':'')+'></span>').join('')+(amount>16?'<span class="overflow">+'+(amount-16)+'</span>':'')+'</div>':'';
+  return '<div class="tally '+colours[i]+'"><div class="tag">'+esc(label)+'</div><p class="numbers">'+n+'</p><div class="meter" aria-hidden="true"><div class="used" style="width:'+100*used/cap+'%"></div><div class="left" style="width:'+100*left/cap+'%"></div></div>'+tokens+'</div>';
+ }).join('');
+ const [a,b,p]=m.coef;
+ const possible=(i,c)=>fmt(values[i])+' ÷ '+c+(m.whole?' → '+fmt(r.caps[i])+' complete batches':' = '+fmt(r.caps[i])+' batches');
+ const leftover=m.whole&&r.kind==='tie'&&r.left.some(n=>n>0)?'<li>Even though both allow the same number of complete batches, there may still be leftovers that cannot form another batch.</li>':'';
+ $('calculation').innerHTML='<li>'+esc(m.labels[0])+': '+possible(0,a)+'</li><li>'+esc(m.labels[1])+': '+possible(1,b)+'</li><li>Use the smaller batch count: '+fmt(r.batch)+'. Each batch makes '+p+' '+m.units[2]+', so '+fmt(r.batch)+' × '+p+' = '+fmt(r.product)+' '+m.units[2]+'.</li>'+leftover;
+}
+function selectModel(){
+ model=$('model').value;values=models[model].values.slice();predict='';revealed=false;modelControls();render();
+}
+$('model').addEventListener('change',selectModel);
+$('reveal').addEventListener('click',()=>{revealed=!revealed;render();});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+ const [a,c]=models[model].coef;
+ values=b.dataset.preset==='exact'?[a*2,c*2]:b.dataset.preset==='extraA'?[a*3,c*2]:[a*2,c*3];
+ for(let i=0;i<2;i++){$('amount'+i).value=String(values[i]);$('range'+i).value=String(values[i]);}
+ render();
+}));
+selectModel();
+</script></body></html>
