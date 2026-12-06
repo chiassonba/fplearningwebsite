@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-CA">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Missing Square | FPLaboratory</title>
+<meta name="description" content="Rearrange four pieces and investigate a missing square with slopes and area.">
+<style>
+:root{color-scheme:dark;--ink:#f2f6ff;--muted:#b9cbe0;--panel:#142236;--line:#3b526c;--accent:#8be5cf}
+*{box-sizing:border-box}body{margin:0;background:#0c1422;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:clamp(.8rem,4vw,2.4rem)}nav{margin-bottom:.8rem}a{color:#a7ebdc}header{border-top:3px solid var(--accent);padding:.7rem 0 1rem}.eyebrow{font-size:.8rem;font-weight:750;letter-spacing:.15em;color:var(--accent);margin:.3rem 0}h1{font-size:clamp(2rem,6vw,3.4rem);margin:0;line-height:1.1}h2,h3{margin:0 0 .55rem;line-height:1.25}p{margin:.55rem 0}.lead{color:var(--muted);max-width:62ch}.panel{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:clamp(.65rem,2vw,1.15rem);margin:0 0 .9rem}.controls{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}button{font:inherit;min-height:44px;border:1px solid #65829f;border-radius:.55rem;background:#203750;color:#eef6ff;padding:.45rem .7rem;cursor:pointer}button[aria-pressed=true],.primary{background:var(--accent);color:#0b282c;border-color:#a9f8e2;font-weight:700}button:focus-visible,a:focus-visible,summary:focus-visible,.piece:focus-visible{outline:3px solid #ffd57a;outline-offset:3px}.board{display:block;width:100%;background:#0c1828;border:1px solid #435d78;border-radius:.65rem;user-select:none;touch-action:none}.piece{cursor:grab;touch-action:none}.piece.dragging{cursor:grabbing}.piece polygon{stroke:#151f2b;stroke-width:.06;stroke-linejoin:round}.piece text{pointer-events:none;fill:#111b28;font-size:.46px;font-weight:850;text-anchor:middle;dominant-baseline:central}.piece:focus-visible polygon{stroke:#fff;stroke-width:.13}.guide{fill:none;stroke-linejoin:round;stroke-width:.04;stroke-dasharray:.15 .14;opacity:.82}.hint{font-size:.92rem;color:var(--muted)}#status{min-height:1.5em;color:#bdf2e3;font-weight:650}.slope-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.55rem;margin:.65rem 0}.metric{background:#0d1b2c;border:1px solid var(--line);border-radius:.55rem;padding:.5rem .7rem}.metric strong{display:block;font-size:1.23rem}.red{color:#ff9a91}.blue{color:#90ceff}.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;color:var(--muted)}.comparison{display:block;width:100%;max-width:36rem;height:auto;margin:auto}.comparison text{font:12px system-ui,sans-serif;fill:#d7e6f7}[hidden]{display:none!important}summary{color:var(--accent);cursor:pointer;min-height:34px}
+</style>
+<style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
+</head><body><main>
+<nav><a href="./index.html">← Back to FPLab</a></nav>
+<header><p class="eyebrow">FPLAB · MATHEMATICS</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>The Missing Square</h1><p class="lead">Same four pieces. Same endpoints. Move them into a second arrangement and see what happens to the area.</p></header>
+<section class="panel" aria-labelledby="challenge"><h2 id="challenge">Rearrange the pieces</h2>
+<div class="controls" role="group" aria-label="Target arrangement"><button type="button" id="target-a" aria-pressed="true">Target A</button><button type="button" id="target-b" aria-pressed="false">Target B</button><button type="button" id="guides" aria-pressed="true">Guides</button></div>
+<p class="hint" id="move-help">Pick Target B and drag each piece to its matching outline. Pieces snap to the grid when you let go. With a keyboard, focus a piece and use the arrow keys.</p>
+<svg id="board" class="board" viewBox="-.55 -.35 16.1 9.1" aria-label="Square grid with four movable pieces" aria-describedby="move-help">
+<defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#36516c" stroke-width=".045"/></pattern></defs>
+<rect x="0" y="0" width="15" height="8" fill="url(#grid)"/><g id="plane" transform="translate(1 7) scale(1 -1)">
+<path d="M0 0H13V5" fill="none" stroke="#7893ad" stroke-width=".06"/>
+<g id="ghosts" aria-hidden="true"></g><g id="pieces"></g><g id="overlay" pointer-events="none" aria-hidden="true" hidden><path d="M0 0L13 5" fill="none" stroke="#fff1b6" stroke-width=".055" stroke-dasharray=".21 .15"/><circle id="bend" r=".14" fill="#fff1b6" stroke="#0e1825" stroke-width=".035"/></g>
+</g></svg>
+<p id="status" role="status" aria-live="polite"></p>
+<div class="controls"><button type="button" id="assemble">Arrange target for me</button><button type="button" id="reset">Reset to A</button><button type="button" id="reveal" class="primary" aria-expanded="false" aria-controls="answer">Reveal the explanation</button></div>
+</section>
+<section class="panel" id="answer" hidden aria-labelledby="why"><h2 id="why">The long edge is not straight</h2>
+<p>The two triangle edges have different slopes. In A the slope goes from shallow to steep, so the edge dips below a true diagonal. In B it goes from steep to shallow, so it rises above it.</p>
+<div class="slope-grid"><div class="metric red"><strong>Red: 3/8 = 0.375</strong>Rise 3, run 8</div><div class="metric blue"><strong>Blue: 2/5 = 0.400</strong>Rise 2, run 5</div><div class="metric"><strong>Straight: 5/13 ≈ 0.385</strong>From (0, 0) to (13, 5)</div></div>
+<h3>Compare the two long edges</h3><p class="hint">This chart subtracts the straight diagonal and magnifies the vertical difference. The zero line means the edge follows the true diagonal.</p>
+<svg class="comparison" viewBox="0 0 420 150" role="img" aria-label="Arrangement A dips 1 thirteenth of a square below the true diagonal at x 8; arrangement B rises 1 thirteenth above at x 5">
+<path d="M36 76H386" stroke="#ffe395" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+<path d="M36 76L251.38 118L386 76" fill="none" stroke="#8fd3ff" stroke-width="3"/>
+<path d="M36 76L170.62 34L386 76" fill="none" stroke="#fca495" stroke-width="3"/>
+<circle cx="251.38" cy="118" r="4" fill="#8fd3ff"/><circle cx="170.62" cy="34" r="4" fill="#fca495"/>
+<text x="31" y="97">0</text><text x="374" y="97">13</text><text x="145" y="23">B: +1/13</text><text x="225" y="138">A: −1/13</text><text x="291" y="68">true diagonal</text></svg>
+<div class="legend"><span>A: below the line</span><span>B: above the line</span></div>
+<p><strong>No piece lost any area.</strong> Each thin triangle between a bent edge and the straight diagonal has area ½ × 13 × 1/13 = ½ square unit. One is below and the other is above, so the outlines differ by exactly one square unit.</p>
+<details><summary>Check the areas</summary><p>The four pieces fill 12 + 5 + 8 + 7 = 32 square units. A encloses 32. B encloses 33, but its pieces still cover only 32. The spare square is the hole.</p></details>
+</section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+const shape={
+ red:{name:'Red triangle',mark:'R',colour:'#fa8b83',poly:[[0,0],[8,0],[8,3]],label:[5.8,.7]},
+ blue:{name:'Blue triangle',mark:'B',colour:'#83c8ff',poly:[[0,0],[5,0],[5,2]],label:[3.6,.5]},
+ orange:{name:'Orange stair',mark:'O',colour:'#ffca75',poly:[[0,0],[3,0],[3,1],[5,1],[5,2],[0,2]],label:[1.45,1]},
+ green:{name:'Green stair',mark:'G',colour:'#86d5b2',poly:[[0,0],[5,0],[5,2],[3,2],[3,1],[0,1]],label:[3.8,.8]}
+};
+const solutions={A:{red:[0,0],blue:[8,3],orange:[8,1],green:[8,0]},B:{red:[5,2],blue:[0,0],orange:[5,0],green:[8,0]}};
+let target='A',guides=true,revealed=false,drag=null;
+const locations={},pieces={};
+const make=(tag,attrs)=>{const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);return node;};
+const polygon=(key,attrs)=>make('polygon',{points:shape[key].poly.map(p=>p.join(',')).join(' '),...attrs});
+const keys=Object.keys(shape);
+function place(key,x,y){
+ locations[key]=[x,y];
+ pieces[key].setAttribute('transform','translate('+x+' '+y+')');
+}
+function clamp(key,x,y){
+ const corners=shape[key].poly;
+ return [Math.max(-1,Math.min(14-Math.max(...corners.map(p=>p[0])),x)),Math.max(-1,Math.min(7-Math.max(...corners.map(p=>p[1])),y))];
+}
+const ref=(event)=>new DOMPoint(event.clientX,event.clientY).matrixTransform($('plane').getScreenCTM().inverse());
+function status(){
+ const count=keys.filter(key=>locations[key].every((v,i)=>v===solutions[target][key][i])).length;
+ $('status').textContent=count===4?(target==='A'?'A is assembled. Can you make B with the same pieces?':'B is assembled. Can you see the empty square?'):(count+' of 4 pieces in position for '+target+'.');
+ $('overlay').toggleAttribute('hidden',!revealed||count!==4);
+ $('bend').setAttribute('cx',target==='A'?8:5);
+ $('bend').setAttribute('cy',target==='A'?3:2);
+}
+function select(next){
+ target=next;
+ for(const k of ['A','B'])$('target-'+k.toLowerCase()).setAttribute('aria-pressed',String(k===target));
+ $('ghosts').replaceChildren(...(guides?keys.map(key=>polygon(key,{class:'guide',stroke:shape[key].colour,transform:'translate('+solutions[target][key].join(' ')+')'})):[]));
+ status();
+}
+function arrange(){
+ if(drag)return;
+ for(const key of keys)place(key,...solutions[target][key]);
+ status();
+}
+for(const key of keys){
+ const part=shape[key], node=make('g',{class:'piece',tabindex:'0',role:'group','aria-label':part.name+', arrow keys move','data-piece':key});
+ node.append(polygon(key,{fill:part.colour}));
+ const label=make('text',{transform:'translate('+part.label.join(' ')+') scale(1 -1)'});
+ label.textContent=part.mark;
+ node.append(label);$('pieces').append(node);pieces[key]=node;
+ node.addEventListener('pointerdown',event=>{
+  if(drag||event.button!==0)return;
+  const start=ref(event);
+  drag={key,id:event.pointerId,x:start.x,y:start.y,original:locations[key].slice()};
+  $('pieces').append(node);node.focus({preventScroll:true});node.classList.add('dragging');node.setPointerCapture(event.pointerId);
+  event.preventDefault();
+ });
+ node.addEventListener('pointermove',event=>{
+  if(drag?.id!==event.pointerId||drag.key!==key)return;
+  const now=ref(event);
+  place(key,...clamp(key,drag.original[0]+now.x-drag.x,drag.original[1]+now.y-drag.y));
+  $('overlay').setAttribute('hidden','');
+ });
+ function finish(event,cancel=false){
+  if(drag?.id!==event.pointerId||drag.key!==key)return;
+  if(cancel)place(key,...drag.original);else place(key,...clamp(key,...locations[key].map(Math.round)));
+  drag=null;node.classList.remove('dragging');status();
+ }
+ node.addEventListener('pointerup',e=>finish(e));
+ node.addEventListener('pointercancel',e=>finish(e,true));
+ node.addEventListener('lostpointercapture',e=>finish(e,true));
+ node.addEventListener('keydown',event=>{
+  const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];
+  if(!step||drag)return;
+  event.preventDefault();place(key,...clamp(key,locations[key][0]+step[0],locations[key][1]+step[1]));status();
+ });
+}
+$('target-a').onclick=()=>select('A');
+$('target-b').onclick=()=>select('B');
+$('guides').onclick=()=>{guides=!guides;$('guides').setAttribute('aria-pressed',String(guides));select(target);};
+$('assemble').onclick=arrange;
+$('reset').onclick=()=>{select('A');arrange();};
+$('reveal').onclick=()=>{
+ revealed=!revealed;$('answer').hidden=!revealed;$('reveal').setAttribute('aria-expanded',String(revealed));
+ $('reveal').textContent=revealed?'Hide the explanation':'Reveal the explanation';status();
+};
+arrange();select('A');
+</script></body></html>
