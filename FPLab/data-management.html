@@ -103,7 +103,7 @@ function pairedFit(xs,ys){
 function pairTable(tokens){
  return '<div class="pair-table" tabindex="0" role="region" aria-label="Ordered-pair table"><table><caption>'+tokens.length+' ordered pair'+(tokens.length===1?'':'s')+' in entry order</caption><thead><tr><th scope="col">#</th><th scope="col">x</th><th scope="col">y</th></tr></thead><tbody>'+tokens.map(([x,y],i)=>'<tr><th scope="row">'+(i+1)+'</th><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function drawScatter({tokens,columns:[xs,ys]},showFit){
+function drawPairedPlot({tokens,columns:[xs,ys]},showFit,connected=false){
  const [x0,x1]=range(xs),[y0,y1]=range(ys), l=90,r=W-50,t=22,b=H-48;
  const xp=scale(x0,x1,r-l-18,l+9),yp=scale(y0,y1,-(b-t-18),b-9);
  const tick=v=>String(Number(v.toPrecision(5)));
@@ -115,6 +115,11 @@ function drawScatter({tokens,columns:[xs,ys]},showFit){
  let p=ln(l,t,l,b)+ln(l,b,r,b)+txt((l+r)/2,H-6,'x')+txt(l-42,t,'y');
  for(const [v,label] of distinctTicks(x0,x1))p+=ln(xp(v),t,xp(v),b,'grid')+txt(xp(v),b+20,label);
  for(const [v,label] of distinctTicks(y0,y1))p+=ln(l,yp(v),r,yp(v),'grid')+txt(l-8,yp(v)+4,label,'end');
+ if(connected&&xs.length>1){
+  const indices=xs.map((_,i)=>i).sort((a,b)=>xs[a]-xs[b]);
+  const points=indices.map(i=>xp(xs[i])+','+yp(ys[i])).join(' ');
+  p+='<polyline points="'+points+'" fill="none" stroke="#8be5cf" stroke-width="2"><title>Observations connected by x value</title></polyline>';
+ }
  let result='';
  if(showFit){
   const fit=pairedFit(xs,ys);
@@ -133,7 +138,7 @@ function drawScatter({tokens,columns:[xs,ys]},showFit){
   g.count++;g.labels.add('('+x+', '+y+')');groups.set(key,g);
  });
  for(const g of groups.values())p+=dot(xp(xs[g.i]),yp(ys[g.i]),g.count>1?6:4.5,'#8be5cf',[...g.labels].slice(0,3).join('; ')+(g.count>1?' · '+g.count+' overlapping observations':''));
- return svg('Scatter plot of '+tokens.length+' ordered pairs.',p)+'<p class="muted">Each dot uses the x and y from the same observation.'+(groups.size<tokens.length?' Larger dots mark overlapping observations.':'')+'</p>'+result;
+ return svg((connected?'Line graph of ':'Scatter plot of ')+tokens.length+' ordered pairs.',p)+'<p class="muted">Each dot uses the x and y from the same observation.'+(connected?' Points are connected from smallest to largest x. If x repeats, those points stay in their original order.':'')+(groups.size<tokens.length?' Larger dots mark overlapping observations.':'')+'</p>'+result;
 }
 function median(a){const i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2}
 function summary(values){
@@ -320,10 +325,14 @@ function suggested(type,kind){
  return 'hist';
 }
 function renderChart(target,type,kind,values,s,bins,paired,column){
+ if(type==='line'&&paired){
+  target.innerHTML='<p class="verdict note"><strong>Depends on the question:</strong> Use a line when connecting successive x values makes sense, such as measurements over time. Use a scatter plot if those connections would imply a change you did not measure.</p><div class="plot">'+drawPairedPlot(paired,false,true)+'</div>';
+  return;
+ }
  if(type==='scatter'||type==='pairsTable'){
   if(!paired){target.innerHTML='<p class="verdict bad"><strong>Needs ordered pairs:</strong> Enter (x, y) observations to use this view.</p>';return;}
   const msg=type==='scatter'?'A scatter plot keeps each pair intact, so you can see how y varies with x.':'The table keeps the exact x and y together. Compare with a scatter plot to see the pattern.';
-  target.innerHTML='<p class="verdict"><strong>Good fit:</strong> '+msg+'</p><div class="plot">'+(type==='scatter'?drawScatter(paired,$('fit').checked?target.id:false):pairTable(paired.tokens))+'</div>';
+  target.innerHTML='<p class="verdict"><strong>Good fit:</strong> '+msg+'</p><div class="plot">'+(type==='scatter'?drawPairedPlot(paired,$('fit').checked?target.id:false):pairTable(paired.tokens))+'</div>';
   return;
  }
  const categorical=kind==='labels',pairs=frequencies(values,!categorical);
