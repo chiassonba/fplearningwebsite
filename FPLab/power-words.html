@@ -9,7 +9,7 @@
 <section class="shell" aria-label="Choose a reading theme">
 <fieldset class="filter"><legend class="eyebrow">Choose your themes</legend>
 <div id="themes" class="bar topic-list"></div>
-<div class="filter-tools"><button id="selectAll" type="button">Select all themes</button><button id="clearThemes" type="button">Clear themes</button></div>
+<div class="filter-tools"><button id="selectAll" type="button">Select all themes</button><button id="clearThemes" type="button">Clear themes</button><button id="defaultThemes" type="button">Use default themes</button></div>
 </fieldset>
 <div class="level"><label for="level">Reading level</label><select id="level"><option value="short">Short sentences</option><option value="standard" selected>Full sentences</option><option value="all">Mix both lengths</option></select></div>
 <p id="intro" class="intro mix-help" role="status"></p>
@@ -72,7 +72,8 @@ const shapes={
  ring:'<path d="M13 62 50 78 88 62 50 46zM13 62V31m37 47V47m38 15V31M13 32l37 16 38-16M13 42l37 16 38-16M13 52l37 16 38-16" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
  brick:'<path d="m49 14 7 23 30 18v9l-29-7 3 17-10 7-10-7 3-17-29 7v-9l30-18z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M49 36v20m-24 7v7m50-7v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
 };
-let theme='ring',mode='explore',level='standard',picked=new Set(['ring','brick']),queue=[],card=null,selected=null,checked=false,assisted=false,savedNote=false;
+const defaults=['brick','mine','ring'];
+let theme='ring',mode='explore',level='standard',picked=new Set(defaults),queue=[],card=null,selected=null,checked=false,assisted=false,savedNote=false;
 const preferenceKey='fpl-power-words-choices-v1';
 try{
  const pref=JSON.parse(localStorage.getItem(preferenceKey));
@@ -118,6 +119,7 @@ for(const [id,category] of Object.entries(themes)){
 }
 $('selectAll').addEventListener('click',()=>{picked=new Set(Object.keys(themes));updateFilters();});
 $('clearThemes').addEventListener('click',()=>{picked.clear();updateFilters();});
+$('defaultThemes').addEventListener('click',()=>{picked=new Set(defaults);updateFilters();});
 $('level').addEventListener('change',()=>{level=$('level').value;updateFilters();});
 for(const id of ['explore','check','transfer'])$(id).addEventListener('click',()=>{if(mode===id)return;mode=id;resetQueue();open(false,true);});
 function renderSentence(template,verb,highlight){const [l,r]=template.split('|');$('sentence').replaceChildren(document.createTextNode(l));const word=document.createElement(highlight?'strong':'span');word.textContent=verb;$('sentence').append(word,document.createTextNode(r));}
