@@ -17,7 +17,7 @@
 <label for="fit"><input type="checkbox" id="fit"> Show line of best fit</label>
 </div><p id="error" class="err" role="status" hidden></p></section>
 <section class="panel" aria-labelledby="centreHead"><h2 id="centreHead">2. Mean, median and mode</h2><div id="centre"></div></section>
-<section class="panel" aria-labelledby="iqrHead"><h2 id="iqrHead">3. Find the fences</h2><div id="fences"></div></section>
+<section class="panel" aria-labelledby="iqrHead"><h2 id="iqrHead">3. Find the fences <small>(lower and upper bounds for identifying outliers)</small></h2><div id="fences"></div></section>
 <section class="panel" aria-labelledby="compareHead"><h2 id="compareHead">4. Compare representations</h2><p class="muted">Try a different chart on the left. On the right, choose <strong>Suggested comparison</strong> or pick a chart yourself. Some choices use a labelled reinterpretation when the data do not naturally fit the chart.</p>
 <div class="compare">
 <article class="card"><h3>Chart to try</h3><div class="field"><label for="left">Choose a representation</label><select id="left"></select></div><div id="a"></div></article>
@@ -214,7 +214,7 @@ function statsMarkup(values,kind,s){
  +tile('Fence distance','1.5 × '+iqr+' = '+step)
  +tile('Lower fence',q1+' − '+step+' = '+low)
  +tile('Upper fence',q3+' + '+step+' = '+high)
- +tile('Whisker endpoints',w0+' and '+w1)+'</div><p class="sorted"><strong>Outliers ('+out.length+'):</strong> '+(out.length?out.join(', '):'none')+'. Values exactly on a fence are not outliers.</p>'
+ +tile('Whisker endpoints',w0+' and '+w1)+'</div><p class="sorted"><strong>Outliers ('+out.length+'):</strong> '+(out.length?out.join(', '):'none')+'. A value below the lower fence or above the upper fence is an outlier. Values exactly on a fence are not outliers.</p>'
  +'<details><summary>Quartile method and sorted data</summary><p>Median of halves: sort the data; for odd n, leave the overall median out of both halves. Q₁ and Q₃ are the medians of the lower and upper halves. Whiskers stop at the most extreme observed values inside or on the fences, not necessarily at the fences themselves.</p><p class="sorted"><strong>Sorted observations (n = '+a.length+'):</strong> '+a.join(', ')+'</p></details>';
 }
 const W=540,H=255,L=53,R=32,T=23,B=45, PW=W-L-R, PH=H-T-B;
