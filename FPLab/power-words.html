@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Power Words Lab · FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f8ff;--muted:#becbd9;--accent:#98e4bd;--wash:#15332e;--bg:#0c1625;--panel:#142236;--edge:#3b4c61}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.55 system-ui,sans-serif}main{max-width:66rem;margin:auto;padding:clamp(.8rem,4vw,2.8rem)}a{color:var(--accent)}p{margin:.4em 0 .75em}h1,h2,h3{line-height:1.14;margin:.35em 0}h1{font-size:clamp(2.5rem,8vw,5rem);letter-spacing:-.055em}h2{font-size:clamp(1.5rem,5vw,2.2rem)}.eyebrow{color:var(--accent);letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:.78rem}.intro,.helper{color:var(--muted);max-width:62ch}header{border-top:3px solid var(--accent);padding-top:1rem}.hero{display:flex;align-items:center;justify-content:space-between;gap:1rem}.hero svg{width:clamp(4.4rem,17vw,10rem);height:auto;flex:none;color:var(--accent)}.shell{background:var(--panel);border:1px solid var(--edge);border-radius:1rem;padding:clamp(.85rem,3vw,1.6rem);margin-top:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.45em 0 1em}button,select{font:inherit;font-weight:650;min-height:44px;padding:.48em .8em;border-radius:.5rem;border:1px solid var(--edge);color:var(--ink);background:var(--bg);max-width:100%}button{cursor:pointer}button:hover:not(:disabled),select:hover{border-color:var(--accent)}button[aria-pressed="true"],button.primary{background:var(--accent);border-color:var(--accent);color:#102127}button:disabled{opacity:.54;cursor:default}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.sentence{font-size:clamp(1.45rem,5vw,2.4rem);font-weight:650;line-height:1.4;background:var(--wash);padding:clamp(.6rem,3vw,1.1rem);border-radius:.6rem;margin:.65em 0}.sentence strong{color:var(--accent);text-decoration:underline;text-underline-offset:.16em}.clue{font-size:clamp(1.12rem,3vw,1.38rem);max-width:58ch}.detail{min-height:3.8rem;border-left:3px solid var(--accent);padding:.4rem .75rem;background:var(--bg);border-radius:.25rem}.actions{margin-top:1rem}.notes{margin-top:1em;border-top:1px solid var(--edge);padding-top:.75em}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.6rem}.controls label{display:grid;gap:.3rem;align-content:start}summary{cursor:pointer;min-height:44px;font-weight:700}.record{max-height:18rem;overflow:auto}.record ol{padding-inline-start:1.3rem}.record li{margin:.5em 0}.phase{min-height:1.5rem;margin:0}.stage-title:focus{outline:none}.support-note{font-size:.95rem}.subhead{margin-top:1.3rem}.fine{font-size:.92rem;color:var(--muted)}[hidden]{display:none!important}
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head>
+<body><main>
+<header><a href="./index.html">Applet index</a><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="hero"><div><p class="eyebrow">FPLaboratory · Reading &amp; word choice</p><h1>Power Words Lab</h1></div><div id="illustration" aria-hidden="true"></div></div><p class="intro">Read the sentence. Swap one verb. See what changes.</p></header>
+<section class="shell" aria-label="Choose a reading theme">
+<p class="eyebrow">Choose a world</p><div id="themes" class="bar"></div><p id="intro" class="intro"></p>
+<div class="bar" aria-label="Choose an activity"><button id="explore" aria-pressed="true" type="button">Explore words</button><button id="check" aria-pressed="false" type="button">Read &amp; check</button><button id="transfer" aria-pressed="false" type="button">Your own sentence</button></div>
+</section>
+<section class="shell" aria-labelledby="stage">
+<p id="phase" class="eyebrow phase"></p><h2 id="stage" class="stage-title" tabindex="-1"></h2>
+<p id="instruction" class="helper"></p><p id="clue" class="clue" hidden></p>
+<p id="sentence" class="sentence" aria-live="polite"></p><div id="choices" class="bar" role="group" aria-label="Power words"></div>
+<p id="detail" class="detail" role="status"></p><div class="bar actions">
+<button id="submit" class="primary" type="button" hidden disabled>Check my choice</button>
+<button id="hint" type="button" hidden>Word help</button>
+<button id="next" type="button">Next sentence</button></div>
+<div id="tutorControls" class="notes" hidden>
+<details><summary>Tutor: log what you heard</summary><div class="controls">
+<label>Reading aloud<select id="reading"><option value="">Not observed</option><option value="Independent">Independent</option><option value="Word cue">With a word cue</option><option value="Read to student">Read to student</option></select></label>
+<label>Explanation or original sentence<select id="meaning"><option value="">Not observed</option><option value="Meaning clear">Meaning clear</option><option value="With prompting">With prompting</option><option value="Not clear yet">Not clear yet</option></select></label>
+</div><p class="fine">Log an observation after the learner reads, explains or tries a new sentence. The app cannot judge speech or understanding by itself.</p><button id="save" type="button" disabled>Save observation</button> <span id="saved" role="status"></span></details></div>
+</section>
+<section class="shell" aria-label="Tutor view">
+<details id="report"><summary>Tutor view · Session notes</summary>
+<p>Let the learner read before giving a cue, then ask which clue supports the choice. In <b>Your own sentence</b>, listen for whether the new verb actually adds meaning.</p>
+<p>Use different sentences next session. More first choices that fit without in-app help, clearer explanations and less reading support are stronger evidence than repeated clicks.</p>
+<p id="counts" role="status"></p><div id="records" class="record"></div>
+<p class="fine">No account, microphone or uploads. Notes stay in this browser, when local storage is available. Clear them at the start of a different learner’s session.</p>
+<button id="clear" type="button">Clear local notes</button><button id="confirmClear" type="button" hidden>Confirm clear</button>
+</details>
+</section><p class="fine">Unofficial reading activities. Not affiliated with Minecraft, WWE, LEGO or Star Wars.</p>
+</main>
+<script>
+'use strict';
+const themes={"mine":{"name":"Minecraft","badge":"Overworld","intro":"From a dark mineshaft to an Elytra run, choose the verb that puts the action on the page.","sets":[["Across the lava","Alex | over the lava gap.","went",["leapt","took a long jump"],["stepped","took one ordinary step"],["stumbled","lost their footing"],[["There was no block in the gap. Alex pushed off hard and landed on the far edge.","Alex | across the gap.","went",0],["The bridge was level and safe. Alex put one foot onto the first stone block.","Alex | onto the bridge.","went",1]],"Tell what a player does to cross a gap with no bridge. Use a stronger verb than went."],["Past the Warden","Steve | through the deep dark.","moved",["crept","moved slowly and quietly"],["dashed","moved in a sudden rush"],["stomped","walked with loud, heavy steps"],[["A sculk sensor was close. Steve wanted to stay as quiet as possible.","Steve | past the sensor.","moved",0],["The floor shook under each heavy step as Steve made as much noise as he could.","Steve | across the stone floor.","moved",2]],"Write or say what a player does when sneaking past something that can hear."],["The minecart","The minecart | down the rail.","went",["rattled","made quick, repeated clacks"],["rolled","moved on its wheels"],["sped","moved very quickly"],[["The wheels clacked over every joint in the rails.","The minecart | down the track.","went",0],["A powered rail sent the cart down the hill so fast it was gone in a blink.","The minecart | down the slope.","went",2]],"Describe a minecart by its sound or its speed. Read your new sentence aloud."],["Elytra run","Alex | above the spruce trees.","flew",["glided","moved smoothly through the air"],["swooped","moved down in a quick curve"],["soared","flew high up in the open air"],[["Alex held the wings steady and drifted smoothly over the lake.","Alex | over the lake.","flew",0],["Alex dropped low in one fast curve to pass beneath a cliff.","Alex | under the cliff.","flew",1]],"Describe an Elytra flight near a waterfall without using flew. Say what your verb shows."]]},"ring":{"name":"WWE","badge":"Ringside","intro":"Read the action from the entrance ramp, the ring, and the crowd.","sets":[["The entrance","The wrestler | down the ramp.","went",["strode","walked with long, confident steps"],["rushed","moved quickly to get somewhere"],["limped","walked unevenly with one leg"],[["The wrestler took long, steady steps with their head up.","The wrestler | towards the ring.","went",0],["The wrestler needed to reach the ring in a hurry before the bell.","The wrestler | down the ramp.","went",1]],"Describe an entrance that looks confident. Use a verb more precise than went."],["Ringside voices","A fan | to a friend.","spoke",["whispered","said it in a very quiet voice"],["shouted","said it in a very loud voice"],["murmured","said it softly and not very clearly"],[["The fan leaned close so that only their friend could hear.","The fan | to a friend.","spoke",0],["The fan wanted to be heard over the entrance music.","A fan | across the row.","spoke",1]],"Choose a verb for how someone calls out over a loud crowd. Give a clue in your sentence."],["Rope break","The wrestler | the top rope.","held",["gripped","held it firmly and did not let go"],["grabbed","took hold of it suddenly"],["touched","made light contact without holding on"],[["The wrestler squeezed the rope tightly to keep their balance.","The wrestler | the rope.","held",0],["The wrestler reached out in a flash and took hold of the rope.","The wrestler | the rope.","held",1]],"Use one verb to show the difference between taking hold suddenly and holding on tightly."],["The crowd","The crowd | from the stands.","called out",["cheered","called out to show support"],["chanted","repeated the same words in rhythm"],["gasped","took a quick breath in surprise"],[["The fans called the same name over and over in rhythm.","The crowd | in the stands.","made a sound",1],["The referee raised the winner's hand. The fans called out to show their support.","The crowd | for the winner.","called out",0]],"Write or say how the crowd reacted to a surprise. Use one verb to show the reaction."]]},"brick":{"name":"Star Wars LEGO","badge":"Brick hangar","intro":"Read about brick-built ships and parts. The build stays in the story, not on your desk.","sets":[["The X-wing test flight","The X-wing | past the hangar.","flew",["glided","moved smoothly through the air"],["shot","moved suddenly and very fast"],["banked","tilted to one side while turning"],[["The pilot dipped one wing to turn around the tower.","The X-wing | around the tower.","flew",2],["The X-wing moved steadily without a bump or a sway.","The X-wing | over the landing pads.","flew",0]],"Describe how a model X-wing moves past a tower. Use a word that tells us more than flew."],["The Falcon's side hatch","The hatch | open.","moved",["slid","moved smoothly along a surface"],["swung","moved around a hinge"],["popped","moved suddenly with a little snap"],[["The hatch moved sideways along two smooth tracks.","The hatch | open.","moved",0],["The hatch turned outwards on a hinge in the model.","The hatch | open.","moved",1]],"Describe a hatch opening. Choose a verb that shows whether it uses a track or a hinge."],["A plate for the AT-AT","The thin plate | between two bricks.","went",["snapped","clicked firmly into place"],["slipped","moved in smoothly and easily"],["jammed","got stuck and stopped moving"],[["The plate gave a sharp click and stayed firmly in place.","The plate | into place.","went",0],["The plate wedged between two studs and would not move.","The plate | between the studs.","went",2]],"Tell what happened when a LEGO plate got stuck. Replace went with a more exact verb."],["The missing TIE Fighter piece","Rin | inside the parts drawer.","looked",["searched","looked carefully in several places"],["scanned","looked quickly across a whole area"],["peeked","took a quick look into a small or hidden place"],[["Rin lifted the lid and took a quick look through the small opening.","Rin | into the box.","looked",2],["Rin checked the parts tray, the floor, and two drawers, one at a time.","Rin | around the workshop.","looked",0]],"Describe looking quickly across a parts tray versus checking several spots carefully."]]}};
+const $=id=>document.getElementById(id);
+const key='fpl-power-words-v1';
+let log=[],seen={};
+try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved?.log))log=saved.log.slice(-160).filter(x=>x&&typeof x==='object');if(saved?.seen&&typeof saved.seen==='object')seen=saved.seen;}catch{}
+const day=()=>new Date().toLocaleDateString('en-CA');
+function persist(){try{localStorage.setItem(key,JSON.stringify({log,seen}));}catch{}}
+const accents={mine:['#98e4bd','#15332e'],ring:['#ffac9e','#3a2531'],brick:['#a6caff','#1d3352']};
+const shapes={
+ mine:'<path d="M13 37 50 18l37 19-37 19zM13 37v30l37 18 37-18V37M50 56v29M27 31l37 19M62 25l-37 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M13 46h8v9h9v8h10v7h10" fill="none" stroke="currentColor" stroke-width="3"/>',
+ ring:'<path d="M13 62 50 78 88 62 50 46zM13 62V31m37 47V47m38 15V31M13 32l37 16 38-16M13 42l37 16 38-16M13 52l37 16 38-16" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
+ brick:'<path d="m49 14 7 23 30 18v9l-29-7 3 17-10 7-10-7 3-17-29 7v-9l30-18z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M49 36v20m-24 7v7m50-7v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
+};
+let theme='mine',mode='explore',pos={},queue=[],card=null,selected=null,checked=false,assisted=false,savedNote=false,
+ token=0;
+const current=()=>themes[theme];
+function shuffle(input){const a=[...input];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function checkPool(){return current().sets.flatMap((set,i)=>set[6].map((item,j)=>({set,item,id:theme+'-'+i+'-'+j})))}
+function resetQueue(){const pool=checkPool(),valid=new Set(pool.map(x=>x.id));const used=new Set((Array.isArray(seen[theme])?seen[theme]:[]).filter(x=>valid.has(x)));if(used.size===pool.length){used.clear();seen[theme]=[];persist();}queue=shuffle(pool.filter(c=>!used.has(c.id)));}
+function makeButton(title,parent,onClick,pressed){const el=document.createElement('button');el.type='button';el.textContent=title;if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));el.addEventListener('click',onClick);parent.append(el);return el;}
+for(const [id,category] of Object.entries(themes)){const b=makeButton(category.name,$('themes'),()=>{theme=id;resetQueue();open(false,true)},id===theme);b.dataset.theme=id;}
+for(const id of ['explore','check','transfer'])$(id).addEventListener('click',()=>{mode=id;if(mode==='check')resetQueue();open(false,true)});
+function renderSentence(template,verb,highlight){const [l,r]=template.split('|');$('sentence').replaceChildren(document.createTextNode(l));const word=document.createElement(highlight?'strong':'span');word.textContent=verb;$('sentence').append(word,document.createTextNode(r));}
+function clearTutor(){$('reading').value='';$('meaning').value='';$('saved').textContent='';$('save').disabled=true;$('tutorControls').querySelector('details').open=false;savedNote=false;}
+function add(entry){log.push({date:day(),theme,...entry});log=log.slice(-160);persist();renderLog();}
+function open(advance,moveFocus){
+ token++;selected=null;checked=false;assisted=false;clearTutor();
+ for(const b of $('themes').children)b.setAttribute('aria-pressed',String(b.dataset.theme===theme));
+ for(const id of ['explore','check','transfer'])$(id).setAttribute('aria-pressed',String(id===mode));
+ const [accent,wash]=accents[theme];document.documentElement.style.setProperty('--accent',accent);document.documentElement.style.setProperty('--wash',wash);
+ $('illustration').innerHTML='<svg viewBox="0 0 100 96" focusable="false">'+shapes[theme]+'</svg>';
+ $('intro').textContent=current().intro;
+ const setKey=theme+'-'+mode;if(advance&&mode!=='check')pos[setKey]=((pos[setKey]||0)+1)%current().sets.length;
+ if(mode==='check'){
+  if(!queue.length)resetQueue();
+  card=queue.shift();
+ }else card={set:current().sets[pos[setKey]||0]};
+ const [title,template,base,...rest]=card.set,variants=rest.slice(0,3);
+ $('stage').textContent=mode==='check'?'Choose what fits':mode==='transfer'?'Try it in your own words':title;
+ $('phase').textContent=current().badge+' · '+(mode==='explore'?'Explore':mode==='check'?'Read & check':'Transfer');
+ $('instruction').textContent=mode==='explore'?'Read the whole sentence first. Then try each verb and read it again.':mode==='check'?'Read the clue and the whole sentence. Pick the verb that fits the clue, then tell someone why.':'Read the prompt. Say or write your own sentence without a word bank.';
+ $('clue').hidden=mode!=='check';$('clue').textContent=card.item?.[0]||'';
+ $('choices').replaceChildren();$('choices').hidden=mode==='transfer';
+ $('submit').hidden=mode!=='check';$('submit').disabled=true;$('hint').hidden=mode!=='check';$('hint').disabled=false;
+ $('tutorControls').hidden=mode==='explore';
+ $('next').textContent=mode==='check'?'Skip for now':mode==='transfer'?'Next prompt':'Next sentence';
+ $('detail').textContent=mode==='explore'?'Tap a verb to see what it adds. More than one can make sense here.':mode==='check'?'Read first. Word help is there if you need it.':'What does your verb tell a reader that the ordinary verb did not?';
+ if(mode==='transfer')$('sentence').textContent=rest[4];
+ else {
+  renderSentence(mode==='check'?card.item[1]:template,mode==='check'?card.item[2]:base,false);
+  const order=mode==='check'?shuffle([0,1,2]):[-1,0,1,2];
+  for(const i of order){
+   const label=i===-1?base:variants[i][0];
+   const b=makeButton(label,$('choices'),()=>{
+    if(checked)return;selected=i;
+    for(const el of $('choices').children)el.setAttribute('aria-pressed',String(el===b));
+    renderSentence(mode==='check'?card.item[1]:template,label,i!==-1);
+    if(mode==='explore')$('detail').textContent=i===-1?'Original sentence: the action is there, but how it happened is less clear.':label+' means '+variants[i][1]+'. Read the new sentence. What picture changed?';
+    else $('submit').disabled=false;
+   },mode==='explore'&&i===-1);
+  }
+ }
+ if(moveFocus)$('stage').focus();
+}
+function markSeen(){const local=Array.isArray(seen[theme])?seen[theme]:[];seen[theme]=[...new Set([...local,card.id])];persist();}
+$('hint').addEventListener('click',()=>{
+ if(checked)return;assisted=true;$('hint').disabled=true;
+ $('detail').textContent=card.set.slice(3,6).map(([word,gloss])=>word+': '+gloss).join('. ')+'.';
+});
+$('submit').addEventListener('click',()=>{
+ if(mode!=='check'||selected===null||checked)return;
+ checked=true;markSeen();const best=card.item[3],win=selected===best,variants=card.set.slice(3,6);
+ add({kind:'check',correct:win,help:assisted,answer:variants[selected][0],best:variants[best][0]});
+ if(win)$('detail').textContent='That fits the clue: '+variants[best][0]+' means '+variants[best][1]+'. Point to the words that helped you choose.';
+ else $('detail').textContent='For this clue, try '+variants[best][0]+' ('+variants[best][1]+'). Your choice, '+variants[selected][0]+', means '+variants[selected][1]+'. Read both versions. What changes?';
+ for(const b of $('choices').children)b.disabled=true;$('hint').disabled=true;$('submit').disabled=true;$('next').textContent='Next sentence';$('next').focus();
+});
+$('next').addEventListener('click',()=>{if(mode==='check'&&!checked)markSeen();open(true,true);});
+for(const id of ['reading','meaning'])$(id).addEventListener('change',()=>{$('save').disabled=savedNote||!($('reading').value||$('meaning').value);});
+$('save').addEventListener('click',()=>{
+ if(savedNote||!($('reading').value||$('meaning').value))return;
+ savedNote=true;add({kind:'tutor',mode,reading:$('reading').value,meaning:$('meaning').value});$('save').disabled=true;$('saved').textContent='Saved on this device.';
+});
+function renderLog(){
+ const independent=log.filter(x=>x.kind==='check'&&!x.help),supported=log.filter(x=>x.kind==='check'&&x.help),obs=log.filter(x=>x.kind==='tutor');
+ const count=a=>a.filter(x=>x.correct===true).length+' of '+a.length;
+ $('counts').textContent='Matching first choices without app help: '+count(independent)+'. With word help: '+count(supported)+'. Tutor observations: '+obs.length+'.';
+ $('records').replaceChildren();
+ if(!log.length){$('records').textContent='No attempts or tutor observations yet.';return;}
+ const ol=document.createElement('ol');$('records').append(ol);
+ for(const x of log.slice(-12).reverse()){
+  const li=document.createElement('li'),name=Object.hasOwn(themes,x.theme)?themes[x.theme].name:'Session';
+  li.textContent=x.date+' · '+name+' · '+(x.kind==='check'?x.answer+' '+(x.correct?'fit':'did not match the clue; best fit: '+x.best)+' ('+(x.help?'word help used':'no app help')+')':(x.mode==='transfer'?'Own sentence':'Read & check')+': '+(x.reading||'reading not observed')+'; '+(x.meaning||'meaning not observed'));
+  ol.append(li);
+ }
+}
+$('clear').addEventListener('click',()=>{$('confirmClear').hidden=!$('confirmClear').hidden;});
+$('confirmClear').addEventListener('click',()=>{log=[];persist();renderLog();$('confirmClear').hidden=true;$('clear').focus();});
+resetQueue();open(false,false);renderLog();
+</script></body></html>
