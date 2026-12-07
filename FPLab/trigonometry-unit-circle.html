@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Trigonometry Unit Circle · FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1423;--panel:#132238;--ink:#f4f7fe;--muted:#c3cfdf;--edge:#43536c;--a:#72e2ff}*{box-sizing:border-box}body{margin:0;background:#0c1422 linear-gradient(#080f19c7,#080f19da) fixed;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#080f19c4,#080f19d4),url("./fplab-assets/background.webp") center/cover}main{max-width:75rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}header{border-top:3px solid var(--a);padding-top:.8rem}a{color:var(--a)}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}h1{font-size:clamp(2.2rem,7vw,4.4rem);letter-spacing:-.055em;line-height:1.03;margin:.16em 0}h2,h3,p{margin:.22em 0 .6em}.eyebrow{color:var(--a);text-transform:uppercase;letter-spacing:.11em;font-size:.78rem;font-weight:750}.dim,small{color:var(--muted)}.panel{min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:1rem;padding:clamp(.75rem,2vw,1.2rem);margin-top:1rem}.board{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1rem}.row,.preset{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}.field{flex:1 1 9rem;min-width:0}.field label{display:block;font-weight:750}.field input{width:100%}button,input:not([type=range]):not([type=checkbox]),select{font:inherit;color:var(--ink);border:1px solid var(--edge);border-radius:.5rem;background:var(--bg);min-height:42px;padding:.35rem .65rem;max-width:100%}button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--a)}button.primary{background:var(--a);color:#0b2634;font-weight:800;border:0}button[aria-pressed=true]{background:#1f4357}button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid var(--a);outline-offset:3px}input[type=checkbox],input[type=range]{accent-color:var(--a)}input[type=range]{width:100%;margin:.4rem 0}#error{color:#ffadad;min-height:1.5em;margin:.3em 0}.math{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.2em;font-variant-numeric:tabular-nums}.preset{margin:.45rem 0}.preset button{font-size:.94rem;min-height:38px}.plot{background:#0a1423;border:1px solid var(--edge);border-radius:.75rem;overflow:hidden}.plot svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}.plot svg>*{pointer-events:none}.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.65rem 0}.readings div{border:1px solid var(--edge);border-radius:.5rem;padding:.35rem .5rem;min-width:0;overflow-wrap:anywhere}.readings strong{display:block}.gold{color:#ffd775}.green{color:#83f4b3}.angle-cards{display:grid;gap:.48rem}.angle{border:1px solid var(--edge);border-left:4px solid var(--swatch);border-radius:.52rem;padding:.46rem .6rem;background:var(--bg)}.angle label{display:flex;gap:.45rem;align-items:center;color:var(--swatch);font-weight:780;cursor:pointer;min-height:28px}.angle input{margin:0;width:1.05rem;height:1.05rem;accent-color:var(--swatch)}.angle p{margin:.05rem 0;overflow-wrap:anywhere}.angle .math{font-size:1.1rem}.selected-title{font-size:clamp(1.4rem,4vw,2.05rem);color:var(--a);overflow-wrap:anywhere}.table-wrap{max-width:100%;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;padding:.42rem .65rem;border-bottom:1px solid var(--edge)}th{background:#0d1c2d}tr.active td{background:#203d50}summary{cursor:pointer;font-weight:750;min-height:30px}details:not([open])>:not(summary){display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.feedback{min-height:1.6em;margin:.5em 0 0}footer{color:var(--muted);margin:1.4rem 0 .4rem}@media(max-width:830px){.board{grid-template-columns:1fr}.plot{max-width:37rem;margin:auto}}
+</style></head><body><main>
+<header><a href="./index.html">Applet index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory · Grade 11/12 Trigonometry</div><h1>Trigonometry Unit Circle</h1><p class="dim">Enter an angle, then see its terminal arm, exact trig values and related angles together.</p></header>
+<section class="panel" aria-labelledby="input-heading"><h2 id="input-heading">Set the angle</h2>
+<form id="angle-form"><div class="row"><div class="field"><label for="degree">Degrees</label><input id="degree" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −150"></div><div class="field"><label for="radian">Radians</label><input id="radian" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −5π/6"></div><button class="primary" type="submit">Plot angle</button></div></form>
+<p id="error" role="status"></p><p class="dim" id="syntax">Edit either field and press Enter. Try <span class="math">−150°</span>, <span class="math">7π/6</span>, <span class="math">pi/4</span> or a decimal. Positive angles turn counterclockwise; negative angles turn clockwise.</p>
+<p id="conversion" class="math"></p>
+<div id="presets" class="preset" aria-label="Common angle buttons"></div>
+<div class="row"><label for="sweep"><strong>Angle slider</strong></label><span class="dim">−3 to +3 turns</span><label><input type="checkbox" id="snap" checked> Snap near common angles when dragging</label></div>
+<input type="range" id="sweep" min="-1080" max="1080" step="1" value="30">
+</section>
+<div class="board">
+<section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><p id="angle-summary" class="math selected-title"></p>
+<div class="plot"><svg id="circle" viewBox="0 0 460 460" role="img" aria-label="Interactive unit circle" aria-describedby="plot-help graph-text"><defs><marker id="turn-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7Z" fill="#72e2ff"/></marker></defs><g id="base"></g><g id="arms"></g></svg></div>
+<p id="plot-help" class="dim"><small>Drag on the circle to rotate. Controls above also work with the keyboard. Coloured arcs show the partial turns; read the legend for the full rotations. Coterminal arms share the same endpoint.</small></p><p id="graph-text" class="sr"></p>
+<p id="point" class="math"></p><div class="readings"><div><strong class="gold">cos θ = x</strong><span class="math" id="cos"></span></div><div><strong class="green">sin θ = y</strong><span class="math" id="sin"></span></div><div><strong>tan θ = y/x</strong><span class="math" id="tan"></span></div></div>
+<p class="dim" id="signs"></p>
+</section>
+<section class="panel" aria-labelledby="compare-heading"><h2 id="compare-heading">Compare angles</h2><p class="dim">The input angle stays cyan. Toggle each overlay to see its relationship to θ.</p>
+<div class="row"><button type="button" id="all">Show all</button><button type="button" id="none">Hide overlays</button></div>
+<div class="angle-cards" id="related" style="margin-top:.65rem"></div>
+<p class="dim" style="margin-top:.6rem">A negative difference is still a valid directed rotation, but it isn’t a positive geometric complement or supplement.</p>
+</section></div>
+<details class="panel" id="common"><summary>Exact values table · all standard angles</summary><p class="dim">Pick a row to plot its angle. Values repeat after a full turn.</p><div class="table-wrap"><table><thead><tr><th>Degrees</th><th>Radians</th><th>cos θ</th><th>sin θ</th><th>tan θ</th></tr></thead><tbody id="table"></tbody></table></div></details>
+<details class="panel"><summary>Try it: predict, plot, explain</summary><ol><li>Plot 30°. Why does its complement, 60°, swap the sine and cosine values?</li><li>Plot 150°. Why is its reference angle 30°, even though 90° − 150° is negative?</li><li>Plot −5π/6 and then 7π/6. Explain what changes and what stays the same.</li><li>Plot 90° and 270°. Why is tangent undefined at both?</li><li>Plot 395°. Explain why the standard angle is 35° but 90° − 395° is not a positive complement.</li></ol></details>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id), pi = Math.PI, eps=1e-9, cap=360000;
+const angles=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];
+const axSigns=[[1,1],[-1,1],[-1,-1],[1,-1]];
+const vals={0:['1','0','0'],30:['√3/2','1/2','√3/3'],45:['√2/2','√2/2','1'],60:['1/2','√3/2','√3'],90:['0','1','undefined']};
+const comp=[
+{id:'comp',name:'Complement',c:'#ff85bb',r:49},
+{id:'sup',name:'Supplement',c:'#ffc66e',r:66},
+{id:'ref',name:'Reference angle',c:'#8df1aa',r:83},
+{id:'full',name:'Explement (360° partner)',c:'#c6a1ff',r:100},
+{id:'cot',name:'Coterminal angles',c:'#f5e883',r:117}
+];
+let angle=30, active='degree', drag=null;
+const mod=x=>{const a=x%360;return Math.abs(a)<eps?0:a<0?a+360:a};
+const clean=n=>Math.abs(n-Math.round(n))<eps?Math.round(n):n;
+const dec=(n,k=8)=>{const t=Number(n.toFixed(k));return (t===0&&n!==0?n.toExponential(2):String(t)).replace(/-/g,'−')};
+const deg=n=>dec(n)+'°';
+const divisor=(a,b)=>b?divisor(b,a%b):Math.abs(a);
+function fmtRad(d){
+ if(d===0)return {value:'0',exact:true};
+ const x=d/180;
+ for(let den=1;den<=720;den++){
+  let num=Math.round(x*den);
+  if(num && Math.abs(x-num/den)<2e-12){
+   const g=divisor(num,den);num/=g;
+   const q=den/g;
+   return {value:(num<0?'−':'')+(Math.abs(num)===1?'':Math.abs(num))+'π'+(q===1?'':'/'+q),exact:true};
+  }
+ }
+ return {value:dec(d*pi/180,12),exact:false};
+}
+const pair=d=>{const f=fmtRad(d);return deg(d)+(f.exact?' = ':' ≈ ')+f.value+' rad'};
+function numeric(s){
+ const parts=s.split('/');
+ if(parts.length>2 || !parts.every(v=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)))return NaN;
+ return parts.length===2?Number(parts[0])/Number(parts[1]):Number(parts[0]);
+}
+function parse(s,unit){
+ let t=s.trim().toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/×/g,'*');
+ if(!t)return NaN;
+ if(/°$|deg$/.test(t)){if(unit==='radian')return NaN;t=t.replace(/(?:°|deg)$/,'')}
+ else if(/rad$/.test(t)){if(unit==='degree')return NaN;t=t.slice(0,-3)}
+ if(unit==='radian'){
+  t=t.replace(/pi/g,'π').replace(/^\(([^()]+)\)$/,'$1').replace(/^([+-]?)\(([^()]+)\)(\*?π)$/,'$1$2$3');
+  if(t.includes('π')){
+   const match=t.match(/^([+-]?)(.*?)(?:\*)?π(?:\/([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);
+   if(!match)return NaN;
+   const v=(match[1]==='-'?-1:1)*(match[2]?numeric(match[2]):1)/(match[3]===undefined?1:Number(match[3]));
+   return 180*v;
+  }
+ }
+ return numeric(t)*(unit==='radian'?180/pi:1);
+}
+function analyze(d){
+ const a=mod(d), axis=[0,90,180,270].includes(a), quadrant=Math.floor(a/90);
+ const ref=Math.min(a%180,180-a%180);
+ const x=Math.cos(a*pi/180),y=Math.sin(a*pi/180);
+ const coords=axis?[[1,0],[0,1],[-1,0],[0,-1]][quadrant]:[x,y];
+ const [sx,sy]=axSigns[quadrant];
+ const v=Object.keys(vals).find(k=>Math.abs(+k-ref)<eps);
+ let exact;
+ if(axis)exact=[dec(coords[0]),dec(coords[1]),coords[0]===0?'undefined':'0'];
+ else if(v!==undefined){
+  const signed=(value,sign)=>sign<0&&value!=='0'?'−'+value:value;
+  exact=[signed(vals[v][0],sx),signed(vals[v][1],sy),signed(vals[v][2],sx*sy)];
+ }
+ return {a,axis,quadrant,ref,coords,display:exact??[x,y,y/x].map(i=>'≈ '+dec(i,6))};
+}
+function el(type,at={},txt=''){
+ const e=document.createElementNS('http://www.w3.org/2000/svg',type);
+ for(const [k,v] of Object.entries(at))e.setAttribute(k,v);
+ if(txt)e.textContent=txt;
+ return e;
+}
+const C=230,R=165;
+function pt(d,r=R){
+ const a=mod(d)*pi/180;
+ return [C+r*Math.cos(a),C-r*Math.sin(a)];
+}
+function line(x,y,u,v,attrs){return el('line',{x1:x,y1:y,x2:u,y2:v,...attrs})}
+function svgText(t,x,y,attrs={}){return el('text',{x,y,'text-anchor':'middle',fill:'#a8bdd1','font-size':14,...attrs},t)}
+function initPlot(){
+ const base=$('base');
+ base.append(el('circle',{cx:C,cy:C,r:R,fill:'#101f32',stroke:'#8aa6bf','stroke-width':1.7}));
+ for(const k of [38,76,114])base.append(el('circle',{cx:C,cy:C,r:k,fill:'none',stroke:'#29425b','stroke-width':1}));
+ base.append(line(26,C,434,C,{stroke:'#8095af'}),line(C,26,C,434,{stroke:'#8095af'}));
+ [0,90,180,270].forEach((a,i)=>{const [x,y]=pt(a,198);base.append(svgText(['0°','90°','180°','270°'][i],x,y+5,{'font-weight':700}));});
+ [45,135,225,315].forEach((d,i)=>{const [x,y]=pt(d,111);base.append(svgText(['I','II','III','IV'][i],x,y+5,{fill:'#627e9a','font-size':17}));});
+ angles.slice(0,-1).forEach(a=>{const [x,y]=pt(a,160),[u,v]=pt(a,170);base.append(line(x,y,u,v,{stroke:'#a1b7cc','stroke-width':1.5}));});
+}
+function related(d,info){
+ let q=info.quadrant, a=info.a;
+ return [
+  {d:90-d,note:d>0&&d<90?'θ and this angle add to 90°. Their sine and cosine swap.':d<0||d>90?'90° − θ is a directed result, not a pair of positive complementary angles.':'Boundary case: one of the angles is zero; the sum is 90°.'},
+  {d:180-d,note:d>0&&d<180?'Sum = 180°. Same sine, opposite cosine.':d<0||d>180?'180° − θ is a directed result, not a pair of positive supplementary angles.':'Boundary case: one of the angles is zero; the sum is 180°.'},
+  {d:info.ref,start:q===0||q===3?0:180,delta:q===0||q===2?info.ref:-info.ref,note:info.axis?'Axis case: shown as the distance to the nearest x-axis ray. Some classes reserve “reference angle” for acute angles.':'The acute angle between the terminal arm and the nearest x-axis ray. The green arc measures it on this quadrant.'},
+  {d:360-d,note:d>0&&d<360?'θ and this angle add to a full turn. Their endpoints reflect across the x-axis.':'360° − θ is the directed difference from one full turn.'},
+  {d:a,minus:d-360,plus:d+360,note:'Same terminal arm as θ. Add any whole number of turns: θ + 360°k in degrees, or θ + 2πk in radians, for any integer k.'}
+ ];
+}
+function arc(g,start,delta,r,colour,arrow=false){
+ if(Math.abs(delta)<eps)return;
+ const [x,y]=pt(start,r),[u,v]=pt(start+delta,r);
+ const attrs={d:'M '+x+' '+y+' A '+r+' '+r+' 0 '+(Math.abs(delta)>180?1:0)+' '+(delta>0?0:1)+' '+u+' '+v,fill:'none',stroke:colour,'stroke-width':2.8,'stroke-linecap':'round'};
+ if(arrow)attrs['marker-end']='url(#turn-arrow)';
+ g.append(el('path',attrs));
+}
+function draw(info,relations){
+ const g=$('arms');g.replaceChildren();
+ relations.forEach((z,i)=>{
+  const m=comp[i];if(!$('show-'+m.id).checked)return;
+  if(m.id==='ref'){arc(g,z.start,z.delta,m.r,m.c);return}
+  const [x,y]=pt(z.d,myRadius(m.id));
+  const dz=m.id==='cot'?0:z.d%360;
+  if(m.id==='cot'){
+   arc(g,0,179.99,m.r,m.c);arc(g,179.99,179.99,m.r,m.c);
+   g.append(el('circle',{cx:x,cy:y,r:9,fill:'none',stroke:m.c,'stroke-width':2.2}));
+   return;
+  }
+  arc(g,0,dz,m.r,m.c);
+  g.append(line(C,C,x,y,{stroke:m.c,'stroke-width':2,'stroke-dasharray':i===0?'3 5':i===1?'9 5':'12 5 3 5',opacity:.9}),el('circle',{cx:x,cy:y,r:4,fill:m.c}));
+ });
+ const [x,y]=pt(angle);
+ g.append(line(C,C,x,C,{stroke:'#ffd775','stroke-width':3,'stroke-dasharray':'6 4'}),line(x,C,x,y,{stroke:'#83f4b3','stroke-width':3,'stroke-dasharray':'6 4'}));
+ if(Math.abs(angle)>=360){arc(g,0,Math.sign(angle)*179.99,28,'#72e2ff');arc(g,Math.sign(angle)*179.99,Math.sign(angle)*179.99,28,'#72e2ff',true)}
+ arc(g,0,angle%360,34,'#72e2ff',true);
+ g.append(line(C,C,x,y,{stroke:'#72e2ff','stroke-width':3.4}),el('circle',{cx:x,cy:y,r:5.1,fill:'#72e2ff'}));
+}
+const myRadius=id=>id==='cot'?R:({comp:R-6,sup:R-12,full:R-19})[id]??R;
+function render(keep=null){
+ const info=analyze(angle),r=fmtRad(angle),source=keep||active,rs=related(angle,info),fullTurns=Math.trunc(angle/360),dir=angle<0?'clockwise':'counterclockwise';
+ if(keep!=='degree')$('degree').value=String(Number(angle.toFixed(12)));
+ if(keep!=='radian')$('radian').value=r.value;
+ $('sweep').value=Math.max(-1080,Math.min(1080,angle));
+ $('sweep').setAttribute('aria-valuetext',deg(Number($('sweep').value)));
+ $('angle-summary').textContent=pair(angle);
+ $('conversion').textContent=source==='radian'?'Radians × 180/π → degrees: '+r.value+' × 180/π '+(r.exact?'= ':'≈ ')+deg(angle):'Degrees × π/180 → radians: '+deg(angle)+' × π/180 '+(r.exact?'= ':'≈ ')+r.value+' rad';
+ const [x,y,t]=info.display;
+ $('point').textContent='P '+(x.startsWith('≈')?'≈ ':'= ')+'('+x.replace('≈ ','')+', '+y.replace('≈ ','')+')';
+ $('cos').textContent=x;$('sin').textContent=y;$('tan').textContent=t;
+ const quadrant=info.axis?['Positive x-axis','Positive y-axis','Negative x-axis','Negative y-axis'][info.quadrant]:'Quadrant '+['I','II','III','IV'][info.quadrant];
+ $('signs').textContent=quadrant+' · Standard angle: '+deg(info.a)+(angle===0?'':' · '+dir+(fullTurns?', '+Math.abs(fullTurns)+' complete '+(Math.abs(fullTurns)===1?'turn':'turns'):''));
+ $('graph-text').textContent=quadrant+', standard angle '+deg(info.a)+', cosine '+x+', sine '+y+'.';
+ comp.forEach((m,i)=>{
+  const z=rs[i];
+  $('value-'+m.id).textContent=m.id==='cot'?'Standard: '+pair(z.d)+' · −1 turn: '+pair(z.minus)+' · +1 turn: '+pair(z.plus):pair(z.d);
+  $('note-'+m.id).textContent=z.note;
+ });
+ document.querySelectorAll('[data-preset]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.preset===angle));if(b.closest('tr'))b.closest('tr').classList.toggle('active',+b.dataset.preset===angle);});
+ draw(info,rs);
+}
+function set(n,keep=null){angle=clean(n);$('error').textContent=Math.abs(n)>1080?'This angle is outside the slider range. Use the input fields to edit it.':'';render(keep)}
+$('angle-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=parse($(active).value,active);
+ if(!Number.isFinite(n)||Math.abs(n)>cap){
+  $('error').textContent='Enter a valid angle up to 360,000° in magnitude. For radians, try 7π/6, pi/4 or 1.2.';$(active).focus();return;
+ }
+ set(n,active);
+});
+for(const id of ['degree','radian'])$(id).addEventListener('input',()=>{active=id;$('error').textContent=''});
+$('sweep').addEventListener('input',()=>{active='degree';set(+$('sweep').value)});
+for(const m of comp){
+ const card=document.createElement('div');card.className='angle';card.style.setProperty('--swatch',m.c);
+ const label=document.createElement('label'),check=document.createElement('input');
+ check.type='checkbox';check.id='show-'+m.id;check.checked=true;
+ label.append(check,document.createTextNode(m.name));
+ const p=document.createElement('p');p.id='value-'+m.id;p.className='math';
+ const note=document.createElement('p');note.className='dim';note.id='note-'+m.id;
+ card.append(label,p,note);$('related').append(card);
+ check.addEventListener('change',()=>{const info=analyze(angle);draw(info,related(angle,info));});
+}
+for(const id of ['all','none'])$(id).addEventListener('click',()=>{for(const m of comp)$('show-'+m.id).checked=id==='all';const info=analyze(angle);draw(info,related(angle,info));});
+for(const n of angles){
+ const make=()=>{const b=document.createElement('button');b.type='button';b.textContent=deg(n);b.dataset.preset=n;b.setAttribute('aria-label','Plot '+n+' degrees');b.onclick=()=>{active='degree';set(n)};return b};
+ $('presets').append(make());
+ const row=document.createElement('tr');
+ row.insertCell().append(make());
+ for(const v of [fmtRad(n).value,...analyze(n).display]){const td=row.insertCell();td.textContent=v;td.className='math'}
+ $('table').append(row);
+}
+function move(e){
+ const svg=$('circle'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ if(Math.hypot(p.x-C,p.y-C)<18)return;
+ let a=mod(Math.atan2(C-p.y,p.x-C)*180/pi);
+ let nearest=angles.reduce((b,v)=>Math.abs(v-a)<Math.abs(b-a)?v:b,0);
+ if($('snap').checked&&Math.abs(nearest-a)<=3)a=nearest;
+ else a=Math.round(a*10)/10;
+ let n=a+360*Math.round((angle-a)/360);
+ if(Math.abs(n)>cap)n-=360*Math.sign(n);
+ active='degree';set(n);
+}
+$('circle').addEventListener('pointerdown',e=>{if(e.button!==0||drag!==null)return;drag=e.pointerId;$('circle').setPointerCapture(drag);move(e)});
+$('circle').addEventListener('pointermove',e=>{if(drag===e.pointerId)move(e)});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('circle').addEventListener(type,e=>{if(drag===e.pointerId)drag=null});
+initPlot();render();
+})();
+</script></body></html>
