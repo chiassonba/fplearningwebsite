@@ -1,0 +1,49 @@
+/* Match the FPLaboratory applet frame without changing the graph or work panels. */
+.iroc-applet-frame,#root > main,#root > footer,#root > .site-header {
+  box-sizing:border-box;
+  width:100%;
+  max-width:1420px;
+  margin-inline:auto;
+  padding-inline:clamp(15px,3vw,42px);
+}
+.iroc-applet-frame {
+  padding-block:clamp(15px,3vw,42px) 0;
+  margin-block:0 1.35rem;
+  font:16px system-ui,sans-serif;
+  color:#edf8ff;
+}
+.iroc-applet-frame .fpl-lab-return {
+  display:inline-block;margin:0 0 .75rem;color:#8be5cf;
+  font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em;
+}
+.iroc-applet-frame .fpl-lab-return:focus-visible {outline:2px solid currentColor;outline-offset:4px}
+.iroc-applet-eyebrow {color:#6de6fc;font-weight:800;font-size:.81rem;letter-spacing:.14em}
+.iroc-applet-frame .fpl-site-stamp {
+  display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain;
+}
+.iroc-applet-frame h1 {
+  margin:.2rem 0 .4rem;font:800 clamp(2.25rem,5vw,4rem)/1.05 system-ui,sans-serif;
+  letter-spacing:-.055em;
+}
+.iroc-applet-frame p {margin:.45rem 0;color:#c2d4e5;line-height:1.45}
+[data-theme="light"] .iroc-applet-frame {color:#182f49}
+[data-theme="light"] .iroc-applet-eyebrow,[data-theme="light"] .iroc-applet-frame p {color:#344f69}
+[data-theme="light"] .iroc-applet-frame .fpl-lab-return {color:#14614b}
+
+/* The former navigation and intro are not part of the applet frame.
+   The theme stays available at the end of the page. */
+#root {display:flex;flex-direction:column}
+#root > main > .public-intro,#root > .site-header > :is(.wordmark,nav) {display:none}
+#root > .site-header {
+  order:2;justify-content:flex-end;padding-block:0 1.15rem;margin-block:0;
+  border:0;background:transparent;box-shadow:none;
+}
+#root > main > #function-explorer {
+  margin-top:0;padding:clamp(.85rem,2vw,1.45rem);border:0;
+  box-shadow:none;
+}
+/* The page title already identifies the lab; keep the workbench label available to assistive technology. */
+#function-explorer > .lab-heading {
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
