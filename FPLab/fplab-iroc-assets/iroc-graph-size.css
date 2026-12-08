@@ -1,0 +1,67 @@
+
+.iroc-graph-size-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: .35rem .4rem .2rem;
+}
+.iroc-graph-size-toggle {
+  color: var(--plot-ink);
+  background: var(--plot);
+  border: 1px solid var(--plot-muted);
+  border-radius: .4rem;
+  padding: .3rem .65rem;
+  line-height: 1.35;
+  font-size: .9rem;
+  min-height: 2.35rem;
+  cursor: pointer;
+}
+.iroc-graph-size-toggle:hover,
+.iroc-graph-size-toggle[aria-pressed="true"] {
+  color: var(--button-ink);
+  background: var(--button);
+  border-color: var(--button);
+}
+.iroc-graph-size-toggle:focus-visible {
+  outline-offset: 2px;
+}
+html.iroc-graph-expanded #root > main {
+  width: calc(100% - 24px);
+  max-width: none;
+}
+html.iroc-graph-expanded #function-explorer .lab-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+html.iroc-graph-expanded #function-explorer .lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .55rem .85rem;
+}
+html.iroc-graph-expanded #function-explorer .lab-controls fieldset {
+  grid-column: 1 / -1;
+}
+html.iroc-graph-expanded #function-explorer .lab-investigation {
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 20vw, 310px);
+  align-items: start;
+  gap: 12px;
+}
+html.iroc-graph-expanded #function-explorer .lab-investigation .lab-graph-card {
+  position: static;
+  min-width: 0;
+  scroll-margin-block-start: .75rem;
+}
+html.iroc-graph-expanded #function-explorer .lab-probe {
+  position: sticky;
+  top: 12px;
+}
+@media (max-width: 760px) {
+  html.iroc-graph-expanded #root > main {
+    width: calc(100% - 12px);
+  }
+  html.iroc-graph-expanded #function-explorer .lab-investigation {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  html.iroc-graph-expanded #function-explorer .lab-probe {
+    position: static;
+  }
+}

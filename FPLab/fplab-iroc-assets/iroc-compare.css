@@ -1,0 +1,24 @@
+
+.iroc-compare{--iroc-b:#f6a5da;--iroc-cross:#f7ec86;--iroc-mark-edge:#17253b;border:1px solid var(--line,#38506c);border-radius:.65rem;margin:.65rem 0 1rem;padding:.25rem .75rem .5rem;min-width:0;}
+[data-theme=light] .iroc-compare{--iroc-b:#8b205d;}
+.iroc-compare [hidden]{display:none!important}
+.iroc-compare-toggle{display:flex;align-items:center;gap:.52rem;min-height:2.75rem;font:700 .94rem system-ui,sans-serif;cursor:pointer}
+.iroc-compare-toggle input{margin:0;accent-color:var(--iroc-b);width:1.12rem;height:1.12rem;flex:none}
+.iroc-compare-form label{font-weight:750;color:var(--iroc-b)}
+.iroc-compare-row{display:flex;flex-wrap:wrap;align-items:stretch;gap:.5rem;margin-top:.3rem}
+#iroc-compare-expression{flex:1 1 12rem;min-width:0;width:100%;font-family:Cambria,Georgia,serif;font-size:1.06rem}
+.iroc-compare-row button{min-height:2.75rem}
+.iroc-compare-help,.iroc-compare-status,.iroc-compare-error{font-size:.89rem;margin:.4rem 0;}
+.iroc-compare-error{color:var(--iroc-b)}
+.iroc-compare-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.88rem;font-weight:700;margin:.55rem 0}
+.iroc-compare-a-key:before,.iroc-compare-b-key:before{display:inline-block;content:'';width:1em;border-top:3px solid currentColor;vertical-align:middle;margin-right:.3em}
+.iroc-compare-b-key{color:var(--iroc-b)}
+.iroc-compare-b-key:before{border-top-style:dashed}
+.iroc-compare-point-key:before{content:'◆';font-size:.82em;color:#907500;margin-right:.33em}
+.iroc-compare-list{display:flex;gap:.25rem 1rem;flex-wrap:wrap;max-height:9rem;overflow:auto;padding-left:1.2rem;font:0.9rem system-ui,sans-serif;margin:.25rem 0}
+.iroc-compare-list li{white-space:nowrap}
+.lab-graph [data-fpl-compare]{pointer-events:none;--iroc-b:#f6a5da;--iroc-cross:#f7ec86;--iroc-mark-edge:#17253b;--iroc-hole:#17253b}
+[data-theme=light] .lab-graph [data-fpl-compare]{--iroc-b:#8b205d;--iroc-cross:#fce458;--iroc-hole:#fff}
+.lab-graph .iroc-compare-curve{stroke:var(--iroc-b);stroke-width:2.15;stroke-dasharray:7 4;fill:none;vector-effect:non-scaling-stroke}
+.lab-graph .iroc-compare-point{stroke:var(--iroc-mark-edge);stroke-width:1.25;fill:var(--iroc-cross);vector-effect:non-scaling-stroke}
+.lab-graph .iroc-compare-hole{stroke:var(--iroc-b);stroke-width:2;fill:var(--iroc-hole);vector-effect:non-scaling-stroke}
