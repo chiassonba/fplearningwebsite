@@ -12,7 +12,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <link
       rel="icon"
@@ -25,9 +25,25 @@
     <link rel="stylesheet" href="./fplab-iroc-assets/index-copkdeU-.css">
   <link rel="stylesheet" href="./fplab-iroc-assets/applet-nav.css">
     <script defer src="./fplab-iroc-assets/applet-nav.js"></script>
+    <link rel="stylesheet" href="./fplab-iroc-assets/rational-workbench.css">
+    <script defer src="./fplab-iroc-assets/rational-workbench.js"></script>
   </head>
   <body>
     <div class="iroc-return"><a id="iroc-index-back" href="./index.html">← FPLaboratory applet index</a></div>
     <div id="root"></div><noscript>This applet needs JavaScript.</noscript>
+
+    <template id="iroc-rational-markup">
+      <button id="iroc-rational-open" type="button" aria-controls="iroc-rational-workbench">Open Rational Workbench</button>
+      <details id="iroc-rational-workbench">
+        <summary>Rational Workbench</summary>
+        <p class="iroc-rational-intro">Explore the same rational function in more detail: inspect its zeros, holes and asymptotes, and work through polynomial division. Change its numerator or denominator here, then use it in the IROC graph above.</p>
+        <div class="iroc-rational-tools">
+          <button id="iroc-rational-sync" type="button" disabled>Use the IROC function</button>
+          <p id="iroc-rational-status" role="status" aria-live="polite"></p>
+        </div>
+        <iframe id="iroc-rational-frame" title="Rational Function Explorer workbench"></iframe>
+      </details>
+    </template>
+
   </body>
 </html>

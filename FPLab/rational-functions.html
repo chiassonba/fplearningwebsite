@@ -3,6 +3,7 @@
 <style>
 :root{color-scheme:dark;--ink:#edf5fc;--muted:#b5c9dd;--base:#0b1523;--pane:#112237;--edge:#415978;--mint:#a3ecd3;--gold:#ffda94;--blue:#a5d6ff;--rose:#ffc2d7;--shade:#142c46}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(#0a1526df,#0a1526ef),url("./fplab-assets/background.webp") center/cover fixed,var(--base);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.9rem,4vw,3rem)}a{color:var(--blue)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}header{border-top:3px solid var(--mint);padding:1rem 0}.mast,.row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.mast{justify-content:space-between}.brand{display:flex;align-items:center;gap:.6rem}.brand img{width:2.7rem;height:auto}.eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800}.lede,.muted{color:var(--muted)}h1{font-size:clamp(2.15rem,7vw,4.6rem);line-height:1;letter-spacing:-.05em;margin:.23em 0}h2{font-size:clamp(1.35rem,3.5vw,1.9rem);line-height:1.2;margin:.2em 0 .65em}h3{font-size:1.06rem;margin:.1em 0 .35em}p{margin:.4em 0 .7em}.panel{background:var(--pane);padding:clamp(.78rem,2.4vw,1.35rem);border:1px solid var(--edge);border-radius:.95rem;margin:.85rem 0;min-width:0}.field{flex:1 1 13rem;min-width:0}label{display:block;font-weight:700}input,button{font:inherit;color:var(--ink);background:var(--base);border:1px solid var(--edge);border-radius:.45rem;min-height:43px;padding:.42rem .7rem;max-width:100%}input{width:100%}button{cursor:pointer;font-weight:700}button:hover{border-color:var(--mint)}.primary{background:var(--mint);color:#143227}.presets{margin-top:.7rem}.presets button{font-size:.91rem}.msg{color:var(--rose);font-weight:650;margin:.35rem 0 .1rem}.msg:empty{display:none}summary{cursor:pointer;color:var(--mint);font-weight:740;padding:.42rem 0}details{margin:.55rem 0}.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:.75rem}.grid>.panel{margin:0}.math{font:1.16em/1.42 Cambria,"Cambria Math",Georgia,serif;overflow-wrap:anywhere}.facts{display:grid;gap:.5rem}.fact{background:var(--base);border:1px solid var(--edge);border-radius:.6rem;padding:.54rem .72rem}.fact span{display:block;color:var(--muted);font-size:.85rem}.fact output{display:block}.key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--muted);font-size:.82rem;margin:.65rem 0}.key b{color:var(--swatch,white)}canvas{width:100%;height:clamp(260px,45vw,410px);display:block;background:var(--base);border:1px solid var(--edge);border-radius:.7rem}.zoom{margin-top:.55rem}.zoom button{min-height:39px}.summaryline{background:var(--base);border-left:3px solid var(--mint);padding:.55rem .8rem}.scroll{overflow:auto}.division{border-collapse:collapse;min-width:max-content;width:100%;font-variant-numeric:tabular-nums}.division :is(th,td){text-align:right;padding:.46rem .6rem;min-width:2.3rem;border-bottom:1px solid var(--edge);white-space:nowrap}.division th:first-child{text-align:left}.division thead{background:var(--shade)}.division tbody tr.subline td{border-top:2px solid var(--gold)}.division tbody tr.output td{border-top:2px solid var(--mint);color:var(--mint)}.steps{display:grid;gap:.5rem;padding-left:1.25rem}.steps li{padding:.45rem .55rem;background:var(--base);border-radius:.45rem}.steps p{margin:0}.steps .math{display:block}footer{margin:1.3rem 0;color:var(--muted);border-top:1px solid var(--edge);padding-top:1rem}@media(max-width:790px){.grid{grid-template-columns:1fr}}
+html.iroc-embed body{background:var(--base)}html.iroc-embed main{padding:.15rem;max-width:none}html.iroc-embed header,html.iroc-embed footer{display:none}html.iroc-embed main>section:first-of-type{margin-top:.15rem}.bridge-state{color:var(--muted);font-size:.9rem;margin:.2rem 0}
 </style></head><body><main>
 <header><div class="mast"><div class="brand"><img src="./fplab-assets/stamp.webp" width="192" height="176" alt="First Principles Learning"><span class="eyebrow">FPLaboratory · Mathematics</span></div><a href="./index.html">Applet index</a></div>
 <h1>Rational Function Explorer</h1><p class="lede">See where a rational function crosses, breaks, or approaches another graph. Then work out its quotient and remainder by hand.</p></header>
@@ -10,15 +11,19 @@
 <form id="entry" novalidate><div class="row"><div class="field"><label for="numerator">Numerator P(x)</label><input class="math" id="numerator" value="x^2 + 1" autocomplete="off" spellcheck="false"></div><div class="field"><label for="denominator">Denominator D(x)</label><input class="math" id="denominator" value="x - 2" autocomplete="off" spellcheck="false"></div><button class="primary" type="submit">Analyse and graph</button></div></form>
 <details><summary>Paste a single fraction instead</summary><form id="paste"><div class="row"><div class="field"><label for="fraction">Typed quotient</label><input id="fraction" placeholder="f(x) = (x^2 + 1)/(x - 2)" autocomplete="off" spellcheck="false"></div><button type="submit">Use this quotient</button></div></form></details>
 <div class="row presets" id="presets" aria-label="Example functions"></div>
-<p class="msg" id="error" role="alert"></p>
+<div class="row" id="bridge-bar" hidden><button id="send-iroc" type="button">Use this function in IROC</button><output class="bridge-state" id="bridge-status" aria-live="polite"></output></div><p class="msg" id="error" role="alert"></p>
 <p class="muted">Use factored or expanded polynomials, including fractions such as <span class="math">(1/2)x</span>. Inputs support degree 6 or lower. Division arithmetic is exact for integer, decimal and fractional coefficients. Displayed real-root coordinates may be approximate.</p></section>
 <div class="grid"><section class="panel"><h2>2 · Read the graph</h2>
-<canvas id="graph" role="img" aria-label="Graph of the rational function"></canvas><div class="key"><span><b style="--swatch:#a3ecd3">━━</b> f(x)</span><span><b style="--swatch:#ffc2d7">┄┄</b> vertical asymptote</span><span><b style="--swatch:#ffda94">┄┄</b> quotient / end behaviour</span><span><b>○</b> hole</span><span><b>●</b> real zero</span></div><div class="row zoom"><button id="zoomIn" type="button">Zoom in</button><button id="zoomOut" type="button">Zoom out</button><button id="fit" type="button">Fit features</button></div></section>
+<canvas id="graph" role="img" aria-label="Graph of the rational function"></canvas><div class="key"><span><b style="--swatch:#a3ecd3">━━</b> f(x)</span><span><b style="--swatch:#ffc2d7">┄┄</b> vertical asymptote</span><span><b style="--swatch:#ffda94">┄┄</b> quotient / end behaviour</span><span><b>○</b> hole</span><span><b>●</b> real zero</span><span><b style="--swatch:#c7b2ff">◆</b> critical point</span><span><b style="--swatch:#a5d6ff">▲</b> inflection point</span></div><div class="row zoom"><button id="zoomIn" type="button">Zoom in</button><button id="zoomOut" type="button">Zoom out</button><button id="fit" type="button">Fit features</button></div></section>
 <section class="panel"><h2>3 · Check the features</h2><div class="facts">
-<div class="fact"><span>Original expression</span><output class="math" id="original"></output></div><div class="fact"><span>Simplified rule</span><output class="math" id="simplified"></output></div><div class="fact"><span>Domain exclusions</span><output class="math" id="domain"></output></div><div class="fact"><span>All real zeros (x-intercepts)</span><output class="math" id="zeros"></output></div><div class="fact"><span>Holes</span><output class="math" id="holes"></output></div><div class="fact"><span>Vertical asymptotes</span><output class="math" id="poles"></output></div><div class="fact"><span>End behaviour</span><output class="math" id="end"></output></div>
+<div class="fact"><span>Original expression</span><output class="math" id="original"></output></div><div class="fact"><span>Simplified rule</span><output class="math" id="simplified"></output></div><div class="fact"><span>Domain exclusions</span><output class="math" id="domain"></output></div><div class="fact"><span>All real zeros (x-intercepts)</span><output class="math" id="zeros"></output></div><div class="fact"><span>Holes</span><output class="math" id="holes"></output></div><div class="fact"><span>Vertical asymptotes</span><output class="math" id="poles"></output></div><div class="fact"><span>End behaviour</span><output class="math" id="end"></output></div><div class="fact"><span>Limits towards infinity</span><output class="math" id="inf-limits"></output></div><div class="fact"><span>One-sided limits at vertical asymptotes</span><output class="math" id="pole-limits"></output></div>
 </div><p class="muted">A canceled factor can leave a hole. A factor that remains in the denominator gives a pole. A hole is never an x-intercept, even when its missing y-coordinate is zero.</p></section></div>
-<section class="panel"><h2>4 · Work through polynomial long division</h2><p class="summaryline math" id="identity"></p><p class="muted" id="why"></p><div class="scroll" tabindex="0" aria-label="Aligned polynomial long division"><table class="division" id="longTable"></table></div><ol class="steps" id="longSteps"></ol></section>
-<section class="panel"><h2>5 · Compare with synthetic division</h2><p id="synthWhy" class="muted"></p><div class="scroll" tabindex="0" aria-label="Synthetic division table"><table class="division" id="synthTable"></table></div><ol class="steps" id="synthSteps"></ol><p class="math" id="synthResult"></p></section>
+<section class="panel"><h2>4 · Critical points and concavity</h2>
+<p class="muted">For a rational function, a critical point must be in its domain. A candidate for inflection is counted only if concavity changes at a point on the graph. Holes and vertical asymptotes are never counted as either.</p>
+<div class="grid"><div class="fact"><h3>First derivative</h3><output class="math" id="crit"></output><p id="first-form" class="math"></p><p class="muted" id="first-signs"></p></div><div class="fact"><h3>Second derivative</h3><output class="math" id="infl"></output><p id="second-form" class="math"></p><p class="muted" id="second-signs"></p></div></div>
+<p class="muted">Derivative formulas use exact coefficient arithmetic. Coordinates and sign checks use numerical isolation; if nearby roots cannot be separated reliably, the app flags that analysis rather than guessing.</p></section>
+<section class="panel"><h2>5 · Work through polynomial long division</h2><p class="summaryline math" id="identity"></p><p class="muted" id="why"></p><div class="scroll" tabindex="0" aria-label="Aligned polynomial long division"><table class="division" id="longTable"></table></div><ol class="steps" id="longSteps"></ol></section>
+<section class="panel"><h2>6 · Compare with synthetic division</h2><p id="synthWhy" class="muted"></p><div class="scroll" tabindex="0" aria-label="Synthetic division table"><table class="division" id="synthTable"></table></div><ol class="steps" id="synthSteps"></ol><p class="math" id="synthResult"></p></section>
 <footer>First Principles Learning · Building Understanding. Developing Independence.</footer></main><script>
 
 'use strict';
@@ -26,7 +31,7 @@ const R=(()=>{
 const A=(n)=>n<0n?-n:n,gcd=(a,b)=>{a=A(a);b=A(b);while(b)[a,b]=[b,a%b];return a};
 const q=(n,d=1n)=>{if(!d)throw Error('Division by zero.');if(d<0n){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(A(n).toString().length+d.toString().length>500)throw Error('Exact coefficients grew too large. Try smaller numbers.');return [n,d]};
 const z=q(0n),o=q(1n),plus=(a,b)=>q(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>plus(a,neg(b)),mul=(a,b)=>q(a[0]*b[0],a[1]*b[1]),div=(a,b)=>q(a[0]*b[1],a[1]*b[0]);
-const num=a=>Number(a[0])/Number(a[1]),qs=([n,d])=>d===1n?String(n):n+'/'+d,iszero=a=>a[0]===0n;
+const num=a=>{if(!a[0])return 0;const n=A(a[0]).toString(),d=a[1].toString(),nn=n.slice(0,16),dd=d.slice(0,16);return (a[0]<0n?-1:1)*(Number(nn)/Number(dd))*10**(n.length-nn.length-d.length+dd.length)},qs=([n,d])=>d===1n?String(n):n+'/'+d,iszero=a=>a[0]===0n;
 const trim=p=>{while(p.length>1&&iszero(p.at(-1)))p.pop();return p}, isZ=p=>p.length===1&&iszero(p[0]);
 const add=(a,b,sign=1)=>trim(Array.from({length:Math.max(a.length,b.length)},(_,i)=>sign===1?plus(a[i]||z,b[i]||z):sub(a[i]||z,b[i]||z)));
 const scale=(p,t)=>trim(p.map(c=>mul(c,t)));
@@ -65,11 +70,36 @@ while(!isZ(r)&&r.length>=d.length){const i=r.length-d.length,t=div(r.at(-1),d.at
 return {quot:trim(quot),remainder:r,work};
 }
 function monic(a){return isZ(a)?a:scale(a,div(o,a.at(-1)))}
-function pgcd(a,b){let i=0;while(!isZ(b)){if(i++>8)throw Error('Could not simplify these polynomials.');[a,b]=[b,divide(a,b).remainder]}return monic(a)}
+function pgcd(a,b){
+ function primitive(xs){
+   while(xs.length>1&&!xs.at(-1))xs.pop();
+   let content=0n;for(const k of xs)content=gcd(content,k);
+   if(!content)return [0n];
+   if(xs.at(-1)<0n)content=-content;
+   const clean=xs.map(k=>k/content);
+   if(clean.some(k=>A(k).toString().length>1800))throw Error('Exact root arithmetic grew too large. Try rescaling or simplifying.');
+   return clean;
+ }
+ function integral(p){
+   let den=1n;for(const x of p)den=den/gcd(den,x[1])*x[1];
+   return primitive(p.map(v=>v[0]*(den/v[1])));
+ }
+ let x=integral(a),y=integral(b),loops=0,nonzero=t=>t.length>1||t[0]!==0n;
+ while(nonzero(y)){
+   let r=x;
+   while(nonzero(r)&&r.length>=y.length){
+    const k=r.length-y.length,c=r.at(-1),l=y.at(-1);
+    r=primitive(r.map((v,i)=>v*l-(i>=k&&i-k<y.length?c*y[i-k]:0n)));
+    if(++loops>170)throw Error('Could not simplify these polynomials.');
+   }
+   x=y;y=r;
+ }
+ return nonzero(x)?x.map(t=>q(t,x.at(-1))):[z];
+}
 function sqfree(a){const g=pgcd(a,deriv(a));return divide(a,g).quot}
 function realSimple(a){
 if(a.length<2)return [];
-if(a.length===2)return [num(div(neg(a[0]),a[1]))];
+if(a.length===2){const x=num(div(neg(a[0]),a[1]));if(!Number.isFinite(x)||Math.abs(x)>1e15)throw Error('The real-root search exceeds its supported range.');return [x]}
 const d=deriv(a),crit=realSimple(sqfree(d));
 const lim=2+Math.max(...a.slice(0,-1).map(c=>Math.abs(num(div(c,a.at(-1))))));
 if(!Number.isFinite(lim)||lim>1e15)throw Error('The real-root search exceeds its supported range. Rescale the variable or use smaller coefficient ratios.');
@@ -84,7 +114,7 @@ return roots;
 function realRoots(poly){
 if(poly.length<=1)return [];
 let g=pgcd(poly,deriv(poly)), w=divide(poly,g).quot, results=[];
-for(let m=1;w.length>1&&m<=6;m++){
+for(let m=1;w.length>1&&m<poly.length;m++){
  const y=pgcd(w,g), f=divide(w,y).quot; if(f.length>1)for(const x of realSimple(f))results.push({x,m});w=y;g=divide(g,y).quot;
 }
 return results.sort((a,b)=>a.x-b.x);
@@ -118,12 +148,52 @@ for(let i=0;i<count;i++){
 }
 return {lead,feedback,top,bottom,count,steps,quot:count?trim(bottom.slice(0,count).reverse().map(c=>div(c,lead))):[z],remainder:trim(bottom.slice(count).reverse())};
 }
-return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,isZ,z}
+function signAt(p,x){
+ const y=evalp(p,x), guard=128*Number.EPSILON*absEval(p,x);
+ return Number.isFinite(y)&&Number.isFinite(guard)&&Math.abs(y)>guard?Math.sign(y):0;
+}
+function midpoint(lo,hi){return lo===-Infinity?hi===Infinity?0:hi-Math.max(1,Math.abs(hi)*.2):hi===Infinity?lo+Math.max(1,Math.abs(lo)*.2):lo+(hi-lo)/2}
+function checkSeparations(sorted){
+ for(let i=1;i<sorted.length;i++)if(sorted[i]-sorted[i-1]<=128*Number.EPSILON*Math.max(1,Math.abs(sorted[i])))
+ throw Error('Some boundary and derivative roots are too close to separate reliably.');
+}
+function directionalPole(a){
+ const all=[...a.poles,...a.holes,...a.zeros].map(t=>t.x).sort((x,y)=>x-y);
+ return a.poles.map(p=>{
+  if(a.zeroEverywhere)return null;
+  const i=all.indexOf(p.x), pm=x=>signAt(a.rn,x)*signAt(a.rd,x);
+  return {...p,left:pm(midpoint(all[i-1]??-Infinity,p.x)),right:pm(midpoint(p.x,all[i+1]??Infinity))}
+ }).filter(Boolean);
+}
+function derivativeData(a){
+ const {rn,rd,d}=a, rem1=add(multiply(deriv(rn),rd),multiply(rn,deriv(rd)),-1);
+ const rem2=add(multiply(deriv(rem1),rd),scale(multiply(rem1,deriv(rd)),q(2n)),-1);
+ const excluded=[...a.holes,...a.poles].map(x=>x.x);
+ function drop(p){if(isZ(p))return p;const forbidden=sqfree(d);for(let i=0;i<20&&p.length>1;i++){
+  const common=pgcd(p,forbidden);if(common.length===1)break;p=divide(p,common).quot;
+ }return p}
+ function diagnostics(n,second=false){
+  if(isZ(n))return {identically:true,roots:[],intervals:[],numerator:n};
+  const roots=realRoots(drop(n)), split=[...excluded,...roots.map(x=>x.x)].sort((x,y)=>x-y);
+  checkSeparations(split);const bound=[-Infinity,...split,Infinity];
+  const intervals=bound.slice(0,-1).map((lo,i)=>{const hi=bound[i+1],at=midpoint(lo,hi);return {lo,hi,sign:signAt(n,at)*(second?signAt(rd,at):1)}});
+  return {numerator:n,intervals,roots:roots.map(p=>{const i=split.indexOf(p.x),left=intervals[i].sign,right=intervals[i+1].sign;return {...p,y:evalp(rn,p.x)/evalp(rd,p.x),left,right}})};
+ }
+ function attempt(fn){try{return fn()}catch(e){return {error:e.message}}}
+ return {first:attempt(()=>diagnostics(rem1)),second:attempt(()=>diagnostics(rem2,true))};
+}
+function infinity(a){
+ const q0=a.long.quot,degree=q0.length-1;
+ if(!degree)return {left:fmt(num(q0[0])),right:fmt(num(q0[0]))};
+ const r=q0.at(-1)[0]>0n?1:-1,l=degree%2?-r:r;
+ return {left:l<0?'−∞':'+∞',right:r<0?'−∞':'+∞'};
+}
+return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z}
 })();
 if(typeof module!=='undefined')module.exports=R;
 
 const $=id=>document.getElementById(id), {parse,split,poly,qs,fmt,evalp,analyze,synth,isZ,z}=R;
-const cv=$('graph'),ctx=cv.getContext('2d');let current,box;
+const cv=$('graph'),ctx=cv.getContext('2d');let current,box,lastApplied;
 const set=(id,t)=>{$(id).textContent=t};
 function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
 function row(table,label,data,cls=''){const tr=node('tr');tr.className=cls;const h=node('th',label);h.scope='row';tr.append(h,...data.map(x=>node('td',x)));table.append(tr)}
@@ -180,10 +250,38 @@ for(let i=1;i<s.top.length;i++)sl.append(node('li','Multiply '+qs(s.bottom[i-1])
 if(m!=='1')sl.append(node('li','Scale only the synthetic quotient by 1/('+m+') to use the original divisor.'));
 set('synthResult','Quotient = '+poly(s.quot)+'. Remainder = '+qs(s.remainder)+'.');
 }
+function calculus(a){
+ const inf=R.infinity(a), asymptote=a.exactPolynomial?'':(()=>{
+  const r=a.long.remainder, d=a.d, right=(r.at(-1)[0]>0n)===(d.at(-1)[0]>0n), left=(d.length-r.length)%2?!right:right;
+  const side=b=>b?'above':'below';return ' Approaches the quotient from '+side(left)+' on the left and from '+side(right)+' on the right.';
+ })();set('inf-limits','As x → −∞: '+inf.left+'; as x → +∞: '+inf.right+'.'+asymptote);
+ const direction=s=>s===0?'undetermined':s<0?'−∞':'+∞';
+ const sides=R.directionalPole(a);set('pole-limits',sides.length?sides.map(p=>'At x = '+fmt(p.x)+': left → '+direction(p.left)+', right → '+direction(p.right)).join('; '):'None');
+ let data;try{data=R.derivativeData(a)}catch(e){data={first:{error:e.message},second:{error:e.message}}}
+ a.critical=[];a.inflection=[];
+ const ss=x=>x===-Infinity?'−∞':x===Infinity?'+∞':fmt(x), xy=p=>'('+fmt(p.x)+', '+fmt(p.y)+')';
+ for(const second of [false,true]){
+  const info=second?data.second:data.first,out=second?'infl':'crit',pre=second?'second':'first';
+  set(pre+'-form',info.error?'':(second?'f″(x)':'f′(x)')+' = ('+poly(info.numerator)+') / ('+poly(a.rd)+')'+(second?'³':'²')+' on the original domain.');
+  if(info.error){set(out,'Could not resolve reliably. '+info.error);set(pre+'-signs','');continue}
+  if(info.identically){set(out,second?'None; concavity does not change.':'Derivative is zero throughout the domain; no isolated critical points.');set(pre+'-signs',second?'Second derivative is zero throughout the domain.':'Constant on the domain.');continue}
+  if(second){
+   a.inflection=info.roots.filter(p=>p.left*p.right===-1);
+   const uncertain=info.roots.filter(p=>!p.left||!p.right);
+   set(out,(a.inflection.length?a.inflection.map(xy).join('; '):uncertain.length?'No inflection points confirmed.':'No inflection points.')+(uncertain.length?' Could not classify '+uncertain.map(xy).join('; ')+'.':''));
+  }else{
+   a.critical=info.roots;
+   const type=p=>!p.left||!p.right?'classification uncertain':p.left===p.right?'stationary; not an extremum':p.left<0?'local minimum':'local maximum';
+   set(out,a.critical.length?a.critical.map(p=>xy(p)+' '+type(p)).join('; '):'No critical points in the domain.');
+  }
+  const keys=second?['Concave down','Sign unresolved','Concave up']:['Decreasing','Sign unresolved','Increasing'];
+  set(pre+'-signs',[-1,1,0].map(s=>{const group=info.intervals.filter(v=>v.sign===s);return group.length?keys[s+1]+': '+group.map(v=>'('+ss(v.lo)+', '+ss(v.hi)+')').join(' ∪ ')+'.':''}).filter(Boolean).join(' '));
+ }
+}
 function fit(){
- const a=current, vals=[...a.zeros,...a.holes,...a.poles].map(p=>p.x).filter(v=>Math.abs(v)<1e12);
+ const a=current, vals=[...a.zeros,...a.holes,...a.poles,...a.critical,...a.inflection].map(p=>p.x).filter(v=>Math.abs(v)<1e12);
  const xmin=Math.min(-5,...vals),xmax=Math.max(5,...vals),dx=(xmax-xmin)*.13;
- const samples=[-3,-1,0,1,3,...a.holes.map(t=>t.y)].filter(y=>Math.abs(y)<1e5);
+ const samples=[-3,-1,0,1,3,...[...a.holes,...a.critical,...a.inflection].map(t=>t.y)].filter(y=>Math.abs(y)<1e5);
  for(const x of [-4,-2,-1,0,1,2,4]){const y=evalp(a.rn,x)/evalp(a.rd,x);if(Number.isFinite(y)&&Math.abs(y)<25)samples.push(y)}
  const ymin=Math.min(-5,...samples),ymax=Math.max(5,...samples),dy=(ymax-ymin)*.13;box=[xmin-dx,xmax+dx,ymin-dy,ymax+dy];draw();
 }
@@ -203,16 +301,18 @@ function plot(f,color,split,dash=[]){
 ctx.strokeStyle=color;ctx.lineWidth=dash.length?1.6:2.1;ctx.setLineDash(dash);
 const edges=[x0,...split.filter(x=>x>x0&&x<x1).sort((a,b)=>a-b),x1];
 for(let k=0;k<edges.length-1;k++){const l=edges[k],r=edges[k+1],n=Math.max(8,Math.ceil((r-l)/dx*w*1.4));ctx.beginPath();let start=false;
-for(let i=0;i<=n;i++){const x=l+(r-l)*i/n,y=f(x);if(!Number.isFinite(y)){start=false;continue}const pa=X(x),pb=Math.max(-4*h,Math.min(5*h,Y(y)));if(start)ctx.lineTo(pa,pb);else{ctx.moveTo(pa,pb);start=true}}
+for(let i=0;i<=n;i++){const j=(i===0&&k>0)?.18:(i===n&&k<edges.length-2)?n-.18:i,x=l+(r-l)*j/n,y=f(x);if(!Number.isFinite(y)){start=false;continue}const pa=X(x),pb=Math.max(-4*h,Math.min(5*h,Y(y)));if(start)ctx.lineTo(pa,pb);else{ctx.moveTo(pa,pb);start=true}}
 ctx.stroke()}ctx.setLineDash([]);
 }
 if(!current.exactPolynomial)plot(x=>evalp(current.long.quot,x),'#ffda94',[],[7,4]);
 plot(x=>evalp(current.rn,x)/evalp(current.rd,x),'#a3ecd3',[...current.holes,...current.poles].map(t=>t.x));
 function marker(x,y,open){if(x<x0||x>x1||y<y0||y>y1)return;ctx.beginPath();ctx.arc(X(x),Y(y),open?5:4,0,Math.PI*2);ctx.fillStyle=open?'#0b1523':'#e8fff9';ctx.fill();ctx.strokeStyle='#e8fff9';ctx.lineWidth=1.7;ctx.stroke()}
+function shape({x,y},triangle,color){if(x<x0||x>x1||y<y0||y>y1||!Number.isFinite(y))return;const a=X(x),b=Y(y),r=5.5;ctx.beginPath();ctx.moveTo(a,b-r);ctx.lineTo(a+r,triangle?b+r:b);if(!triangle)ctx.lineTo(a,b+r);ctx.lineTo(a-r,triangle?b+r:b);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#0b1523';ctx.lineWidth=1.4;ctx.stroke()}
+current.critical.forEach(t=>shape(t,false,'#c7b2ff'));current.inflection.forEach(t=>shape(t,true,'#a5d6ff'));
 current.zeros.forEach(({x})=>marker(x,0,false));current.holes.forEach(({x,y})=>marker(x,y,true));
-cv.setAttribute('aria-label','Graph of f(x). '+$('domain').textContent+'. Real zeros: '+$('zeros').textContent+'. Holes: '+$('holes').textContent+'. Vertical asymptotes: '+$('poles').textContent+'. End behaviour: '+$('end').textContent+'.');
+cv.setAttribute('aria-label','Graph of f(x). '+$('domain').textContent+'. Real zeros: '+$('zeros').textContent+'. Holes: '+$('holes').textContent+'. Vertical asymptotes: '+$('poles').textContent+'. End behaviour: '+$('end').textContent+'. Critical points: '+$('crit').textContent+' Inflections: '+$('infl').textContent);
 }
-function submit(a,b,updateFields=false){try{const next=analyze(parse(a),parse(b));if(updateFields){$('numerator').value=a;$('denominator').value=b}current=next;algebra(next);fit();set('error','');return true}catch(e){set('error',e.message+(current?' Still showing the last valid graph.':''));return false}}
+function submit(a,b,updateFields=false){try{const next=analyze(parse(a),parse(b));if(updateFields){$('numerator').value=a;$('denominator').value=b}current=next;lastApplied=[a,b];algebra(next);calculus(next);fit();set('error','');return true}catch(e){set('error',e.message+(current?' Still showing the last valid graph.':''));return false}}
 $('entry').addEventListener('submit',e=>{e.preventDefault();submit($('numerator').value,$('denominator').value)});
 $('paste').addEventListener('submit',e=>{e.preventDefault();try{submit(...split($('fraction').value),true)}catch(e){set('error',e.message+' Still showing the last valid graph.')}});
 for(const [n,d,label] of [['x^2+1','x-2','Oblique and a pole'],['x^2-1','x-1','Removable hole'],['(x-1)^3','(x-1)^2(x+2)','Hole on the x-axis'],['2x^2+3x-1','2x-4','Nonmonic synthetic'],['x^2+1','x^2-4','Horizontal asymptote'],['x^4+1','x^2+1','Polynomial asymptote'],['(x-2)^2(x+1)','x^2+1','Repeated zero']]){
@@ -221,4 +321,33 @@ const b=node('button',label);b.type='button';b.onclick=()=>submit(n,d,true);$('p
 $('zoomIn').onclick=()=>zoom(.72);$('zoomOut').onclick=()=>zoom(1/.72);$('fit').onclick=fit;
 new ResizeObserver(draw).observe(cv);
 submit($('numerator').value,$('denominator').value);
+
+if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='iroc'){
+ const ownOrigin=location.protocol==='file:'?'null':location.origin,
+   target=ownOrigin==='null'?'*':ownOrigin,
+   send=(type,data={})=>parent.postMessage({type,...data},target);
+ document.documentElement.classList.add('iroc-embed');
+ $('bridge-bar').hidden=false;
+ $('send-iroc').onclick=()=>{
+   const a=$('numerator').value,b=$('denominator').value;
+   if(!submit(a,b))return;
+   send('fpl-rational-send',{numerator:lastApplied[0],denominator:lastApplied[1]});
+   set('bridge-status','Sending the function to IROC…');
+ };
+ addEventListener('message',event=>{
+   if(event.source!==parent||event.origin!==ownOrigin||!event.data||typeof event.data!=='object')return;
+   const {type,numerator,denominator,ok,message}=event.data;
+   if(type==='fpl-rational-load'){
+     const safe=typeof numerator==='string'&&typeof denominator==='string'&&numerator.length<=150&&denominator.length<=150;
+     const valid=safe&&submit(numerator,denominator,true);
+     const note=valid?'Loaded from IROC.':(safe?$('error').textContent:'Numerator or denominator is outside the supported input limits.');
+     set('bridge-status',note);send('fpl-rational-status',{ok:valid,message:note});
+   }else if(type==='fpl-rational-status'&&typeof ok==='boolean'&&typeof message==='string'){
+     set('bridge-status',message.slice(0,300));
+   }
+ });
+ let last=0;
+ new ResizeObserver(()=>{const height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+8);if(height!==last&&height<15000){last=height;send('fpl-rational-resize',{height})}}).observe(document.querySelector('main'));
+ send('fpl-rational-ready');
+}
 </script></body></html>

@@ -1,0 +1,13 @@
+
+#iroc-rational-open{margin-top:12px;padding:.45rem .7rem;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--surface);cursor:pointer}
+#iroc-rational-workbench{margin:1.5rem 0 2rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);scroll-margin-top:1rem}
+#iroc-rational-workbench summary{cursor:pointer;font-size:1.13rem;font-weight:700}
+#iroc-rational-workbench summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.iroc-rational-intro{margin:.6rem 0;color:var(--muted)}
+.iroc-rational-tools{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin:.6rem 0 1rem}
+#iroc-rational-sync{padding:.35rem .65rem;border:1px solid var(--line);border-radius:5px;background:var(--button);color:var(--button-ink);cursor:pointer}
+#iroc-rational-sync:disabled{opacity:.68;cursor:default}
+#iroc-rational-status{font-size:.88rem;color:var(--muted);flex:1 1 15rem}
+#iroc-rational-status[data-kind="error"]{color:var(--failure)}
+#iroc-rational-frame{display:block;width:100%;height:820px;border:1px solid var(--line);border-radius:6px;background:#081321}
+@media(max-width:550px){#iroc-rational-workbench{padding:.65rem .45rem}#iroc-rational-frame{height:1250px}}
