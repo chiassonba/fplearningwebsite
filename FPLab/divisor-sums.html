@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Divisor Sum Lab | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--ink:#edf5fc;--muted:#b4c5da;--base:#0b1523;--pane:#101e31;--soft:#172a41;--edge:#394f6b;--mint:#9cecc9;--gold:#f8d489;--blue:#9ecfff;--rose:#ffc3c2}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:linear-gradient(#0a1526d9,#0a1526ea),url("./fplab-assets/background.webp") center/cover fixed,var(--base);font:1rem/1.55 system-ui,sans-serif}a{color:var(--blue)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}main{max-width:70rem;margin:auto;padding:clamp(.9rem,4vw,3rem)}
+header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{display:flex;align-items:center;gap:.75rem}.brand img{width:3rem;height:auto}.eyebrow{margin:0;color:var(--mint);letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;font-weight:780}h1{font-size:clamp(2.5rem,8vw,5.4rem);letter-spacing:-.065em;line-height:1.02;margin:.2em 0 .12em}h2{margin:.15em 0 .35em;font-size:clamp(1.35rem,4vw,2rem);line-height:1.22}h3{font-size:1.05rem;margin:.25em 0 .5em}p{margin:.45em 0 .75em}.lede{font-size:clamp(1rem,2vw,1.18rem);color:var(--muted);max-width:66ch}.principle{border-left:3px solid var(--mint);background:#142538;border-radius:.3rem;padding:.55rem .75rem;margin:1em 0 0}.principle strong{color:var(--mint)}.panel{border:1px solid var(--edge);background:var(--pane);min-width:0;border-radius:1rem;padding:clamp(.8rem,3vw,1.5rem);margin:.85rem 0}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;margin:.85rem 0}.pair>.panel{margin:0}.muted{color:var(--muted)}.small{font-size:.91rem}.row,.presets,.chips{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.row{align-items:end;margin:.65rem 0}.field{flex:1 1 10rem;min-width:0}.field input{width:100%}label{display:block;font-weight:675;margin-bottom:.2rem}input,button,select{font:inherit;color:var(--ink);border:1px solid var(--edge);border-radius:.55rem;min-height:44px;padding:.38rem .7rem;background:var(--base);max-width:100%}button{cursor:pointer;font-weight:680}button:hover{border-color:var(--mint)}button[aria-pressed=true]{background:#224536;border-color:var(--mint)}.primary{color:#10251f;background:var(--mint);border-color:var(--mint)}button:disabled{cursor:not-allowed;opacity:.55}.feedback{color:var(--rose);min-height:1.45em}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}.metric{background:var(--base);border:1px solid var(--edge);border-radius:.6rem;padding:.45rem .65rem;min-width:0}.metric small{color:var(--muted);display:block}.metric strong{display:block;font-size:clamp(1.05rem,3vw,1.6rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tag{display:inline-block;border-radius:1rem;padding:.16rem .6rem;color:var(--base);background:var(--blue);font-weight:790}.tag.perfect{background:var(--mint)}.tag.abundant{background:var(--gold)}.math{font-family:"Cambria Math","Times New Roman",serif;font-size:1.2em}.evidence{min-width:0;margin:.65rem 0 0;padding:.7rem;background:var(--base);border-radius:.55rem;border:1px solid var(--edge);overflow-wrap:anywhere}.valuebox{padding:.65rem .75rem;border:1px solid var(--edge);border-radius:.55rem;background:var(--base);margin:.65rem 0}.bars{margin:.65rem 0}.bars div{display:grid;grid-template-columns:4.4rem 1fr;gap:.5rem;align-items:center;font-variant-numeric:tabular-nums;margin:.3rem 0}.bars span{color:var(--muted)}.rail{height:.65rem;background:#243b54;border-radius:1rem;overflow:hidden}.rail i{display:block;height:100%;min-width:0;background:var(--blue);border-radius:1rem}.bars div+div .rail i{background:var(--mint)}.chips{margin:.4rem 0;max-height:13rem;overflow:auto;padding:.18rem}.chip{font-variant-numeric:tabular-nums;background:var(--soft);border-radius:.35rem;padding:.1rem .5rem}.chain{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.55rem 0;font-variant-numeric:tabular-nums}.node{font-variant-numeric:tabular-nums;padding:.3rem .55rem;background:var(--base);min-height:37px}.node.loop{border-color:var(--gold);color:var(--gold)}.arrow{color:var(--muted)}.scan-tabs{display:grid;gap:.6rem}.scanbox{background:var(--base);border:1px solid var(--edge);border-radius:.7rem;padding:.65rem .8rem}.scanbox h3{color:var(--mint)}summary{cursor:pointer;font-weight:750;padding:.3rem 0;color:var(--mint)}summary::marker{color:var(--gold)}details:not([open])>:not(summary){display:none}.table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:.35rem .15rem;text-align:left;border-bottom:1px solid var(--edge)}footer{padding:1rem 0;border-top:1px solid var(--edge);color:var(--muted);margin-top:1.3rem}
+@media(max-width:730px){.pair{grid-template-columns:1fr}.mast{align-items:start}.mast>a{max-width:8rem;text-align:right}.metrics .metric{padding:.4rem}.bars div{grid-template-columns:3.7rem 1fr}.principle{margin-bottom:0}}[hidden]{display:none!important}
+</style></head><body><main>
+<header><div class="mast"><div class="brand"><img width="192" height="176" src="./fplab-assets/stamp.webp" alt="First Principles Learning"><p class="eyebrow">FPLaboratory · Number Theory</p></div><a href="./index.html">Applet index</a></div>
+<h1>Divisor Sum Lab</h1><p class="lede">When does a number equal the sum of its own factors? When do two numbers send each other back? Follow the arithmetic and see where it leads.</p>
+<p class="principle"><strong>One rule:</strong> <span class="math">s(n)</span> adds the positive divisors of <span class="math">n</span> smaller than <span class="math">n</span>. For example: <span class="math">s(12) = 1 + 2 + 3 + 4 + 6 = 16</span>.</p></header>
+<section class="panel" aria-labelledby="choose"><h2 id="choose">1 · Choose a number</h2>
+<form id="inspect-form" class="row" novalidate><div class="field"><label for="number">Positive whole number</label><input id="number" type="text" inputmode="numeric" maxlength="16" autocomplete="off" value="220" aria-describedby="int-help int-error"></div><button class="primary">Explore</button></form>
+<p class="muted small" id="int-help">Enter a whole number from 1 to 1,000,000,000.</p><p class="feedback small" id="int-error" role="alert" hidden></p>
+<div class="presets" id="presets" aria-label="Examples"></div></section>
+<div class="pair">
+<section class="panel" aria-labelledby="breakdown"><p class="eyebrow">Proper divisors</p><h2 id="breakdown">2 · Build the sum</h2>
+<div class="metrics" aria-label="Number and divisor sum"><div class="metric"><small>Number</small><strong id="nvalue"></strong></div><div class="metric"><small>Divisors used</small><strong id="count"></strong></div><div class="metric"><small>Sum s(n)</small><strong id="total"></strong></div></div>
+<div class="valuebox"><span id="classification" class="tag"></span><p id="reason"></p><div class="bars" aria-hidden="true"><div><span>n</span><span class="rail"><i id="number-bar"></i></span></div><div><span>s(n)</span><span class="rail"><i id="sum-bar"></i></span></div></div></div>
+<p class="math evidence" id="addition"></p>
+<details class="evidence"><summary>Show the factor pairs</summary><p class="muted small" id="pair-note"></p><table class="table"><thead><tr><th scope="col">Factor pair</th><th scope="col">Proper divisors used</th></tr></thead><tbody id="factors"></tbody></table></details></section>
+<section class="panel" aria-labelledby="follow"><p class="eyebrow">Aliquot sequence</p><h2 id="follow">3 · Follow the sums</h2>
+<p class="muted">Start at your number. Replace it with its proper-divisor sum, then do the same again. Select a term to inspect its factors.</p>
+<div class="valuebox" id="connection" aria-live="polite"></div>
+<label for="steps">Maximum transitions</label><select id="steps"><option value="10">10 steps</option><option value="25" selected>25 steps</option><option value="50">50 steps</option></select>
+<div id="chain" class="chain" aria-label="Terms in the aliquot sequence"></div><p id="chain-note" class="muted small"></p>
+<details class="evidence"><summary>What counts as a loop?</summary><p>A loop of length 1 is a <strong>perfect number</strong>. Two distinct numbers that send each other back are an <strong>amicable pair</strong>. A loop of length 3 or more is a <strong>sociable cycle</strong>. A starting number can lead into a loop without belonging to it.</p></details></section>
+</div>
+<section class="panel" aria-labelledby="many"><p class="eyebrow">Finite search</p><h2 id="many">4 · Check a whole range</h2>
+<p class="muted">For each divisor <span class="math">d</span>, add <span class="math">d</span> to the totals for <span class="math">2d, 3d, 4d, …</span> in your range. What patterns survive as you look farther?</p>
+<form id="scan-form" class="row" novalidate><div class="field"><label for="limit">Check 1 through</label><input id="limit" type="text" inputmode="numeric" value="10000" maxlength="9" autocomplete="off" aria-describedby="scan-help scan-error"></div><button class="primary">Run search</button></form>
+<p class="muted small" id="scan-help">Maximum 100,000. An amicable pair is listed only if both partners are in the range.</p><p class="feedback small" id="scan-error" role="alert" hidden></p>
+<div id="scan-result" hidden><p role="status" id="scan-summary"></p><div class="scan-tabs"><div class="scanbox"><h3>Perfect numbers</h3><div class="chips" id="perfects"></div></div><div class="scanbox"><h3>Amicable pairs</h3><div class="chips" id="amicables"></div></div></div></div></section>
+<section class="panel" aria-labelledby="patterns"><h2 id="patterns">Prediction vs. proof</h2>
+<p><strong>Try it:</strong> Predict what happens to 28, 30, 220 and 12,496 before clicking each preset. Does the first sum tell you the eventual stopping point?</p>
+<details class="evidence"><summary>Why do 6, 28, 496 and 8,128 look alike?</summary><p>The Euclid–Euler theorem says an even perfect number has the form <span class="math">2<sup>p−1</sup>(2<sup>p</sup>−1)</span>, with <span class="math">2<sup>p</sup>−1</span> prime. Try <span class="math">p = 2, 3, 5, 7</span>. For <span class="math">p = 11</span>, the second factor is <span class="math">2047 = 23 × 89</span>, so the formula does not yield a perfect number.</p></details>
+<details class="evidence"><summary>Why doesn't the search settle odd perfect numbers?</summary><p>It only checks the integers you asked it to check. Even if every perfect number found is even, your result says nothing about odd numbers beyond that range. The existence of an odd perfect number remains an open problem. <a href="https://www.ams.org/journals/mcom/2012-81-279/S0025-5718-2012-02563-4/" rel="noopener">Research: a lower bound if one exists</a></p></details></section>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+'use strict';
+(()=>{
+const MAX=1_000_000_000,SCAN_MAX=100_000,$=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat('en-CA'),fmt=n=>nf.format(n);
+const presets=[[6,'6 · Perfect'],[28,'28 · Perfect'],[12,'12 · Abundant'],[30,'30 · Abundant'],[13,'13 · Prime'],[220,'220 · Amicable'],[284,'284 · Partner'],[12496,'12,496 · Five-term loop'],[1,'1 · Boundary']];
+let current=220;
+const make=(tag,txt,cls)=>{const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;return el};
+function strictInt(raw,max){
+ const t=raw.trim();
+ if(!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(t))return null;
+ const n=Number(t.replace(/,/g,''));
+ return Number.isSafeInteger(n)&&n>=1&&n<=max?n:null;
+}
+function divisorData(n){
+ const pairs=[],proper=[];
+ if(n===1)return {pairs:[[1,1]],proper,sum:0};
+ for(let i=1;i*i<=n;i++)if(n%i===0){
+  const q=n/i;pairs.push([i,q]);proper.push(i);
+  if(q!==i&&q!==n)proper.push(q);
+ }
+ proper.sort((a,b)=>a-b);return {pairs,proper,sum:proper.reduce((s,x)=>s+x,0)};
+}
+function sumOnly(n){
+ if(n<=1)return 0;
+ let total=1;
+ for(let i=2;i*i<=n;i++)if(n%i===0){const q=n/i;total+=i===q?i:i+q;}
+ return total;
+}
+function sequence(n,max){
+ const terms=[n],seen=new Map([[n,0]]);
+ for(let k=1;k<=max;k++){
+  n=sumOnly(n);terms.push(n);
+  if(n===0)return {terms,stop:'zero'};
+  if(n>MAX)return {terms,stop:'bound'};
+  if(seen.has(n))return {terms,stop:'cycle',cycleStart:seen.get(n),length:terms.length-1-seen.get(n)};
+  seen.set(n,k);
+ }
+ return {terms,stop:'steps'};
+}
+function rangeSums(limit){
+ const s=new Uint32Array(limit+1),perfect=[],amicable=[];let abundant=0,deficient=0,oddPerfect=0;
+ for(let d=1;d*2<=limit;d++)for(let m=d+d;m<=limit;m+=d)s[m]+=d;
+ for(let i=1;i<=limit;i++){
+  if(s[i]===i){perfect.push(i);if(i%2)oddPerfect++;}
+  else if(s[i]>i)abundant++;
+  else deficient++;
+  if(s[i]>i&&s[i]<=limit&&s[s[i]]===i)amicable.push([i,s[i]]);
+ }
+ return {perfect,amicable,abundant,deficient,oddPerfect};
+}
+function setError(id,field,txt){
+ const e=$(id);e.hidden=!txt;e.textContent=txt;$(field).setAttribute('aria-invalid',String(Boolean(txt)));
+}
+function learn(n){current=n;$('number').value=fmt(n);setError('int-error','number','');render();}
+function action(n,label=fmt(n),css='node'){
+ const b=make('button',label,css);b.type='button';b.addEventListener('click',()=>learn(n));return b;
+}
+function render(){
+ const {pairs,proper,sum}=divisorData(current),kind=sum===current?'perfect':sum>current?'abundant':'deficient';
+ $('nvalue').textContent=fmt(current);$('count').textContent=fmt(proper.length);$('total').textContent=fmt(sum);
+ $('classification').className='tag '+kind;$('classification').textContent=kind[0].toUpperCase()+kind.slice(1);
+ const relation=sum===current?'equals':sum>current?'is greater than':'is less than';
+ $('reason').textContent='s('+fmt(current)+') = '+fmt(sum)+' '+relation+' '+fmt(current)+(current>1&&proper.length===1?'. Only 1 is a proper divisor, so the number is prime.':'.');
+ const max=Math.max(current,sum);$('number-bar').style.width=(current/max*100)+'%';$('sum-bar').style.width=(sum/max*100)+'%';
+ $('addition').textContent='s('+fmt(current)+') = '+(proper.length?proper.map(fmt).join(' + ')+' = '+fmt(sum):'0 (empty sum)');
+ $('pair-note').textContent='Test divisors up to √n. Each match a × b = n yields both factors, except n itself. A repeated square-root factor counts once.';
+ $('factors').replaceChildren(...pairs.map(([a,b])=>{const tr=make('tr');tr.append(make('td',fmt(a)+' × '+fmt(b)),make('td',[...new Set([a,b])].filter(x=>x!==current).map(fmt).join(', ')||'None'));return tr;}));
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.n)===current)));
+ renderChain();
+}
+function renderChain(){
+ const result=sequence(current,Number($('steps').value));
+ const {terms,stop,cycleStart,length}=result;
+ const chain=$('chain');chain.replaceChildren();
+ for(let i=0;i<terms.length;i++){
+  if(i){const a=make('span','→','arrow');a.setAttribute('aria-hidden','true');chain.append(a);}
+  const n=terms[i],isLoop=stop==='cycle'&&i>=cycleStart;
+  const node=n>=1&&n<=MAX?action(n,fmt(n),'node'+(isLoop?' loop':'')):make('span',fmt(n),'chip');
+  if(node.tagName==='BUTTON')node.setAttribute('aria-label','Inspect term '+(i+1)+': '+fmt(n)+(isLoop?', in the loop':''));
+  chain.append(node);
+ }
+ let heading, detail;
+ if(stop==='zero'){
+  heading='Reaches 1 → 0';
+  detail='There are no positive proper divisors of 1. Its sum is 0, and the sequence stops here.';
+ }else if(stop==='bound'){
+  heading='Leaves the calculation range';
+  detail='The app stops at '+fmt(terms.at(-1))+', above '+fmt(MAX)+'. This does not tell us the eventual outcome.';
+ }else if(stop==='steps'){
+  heading='No repeat within the selected steps';
+  detail='Increase the limit to continue the experiment. No repeat yet is not proof that the sequence never repeats.';
+ }else{
+  const kind=length===1?'Perfect number':length===2?'Amicable pair':'Sociable cycle';
+  heading=cycleStart?'Enters a loop · '+kind:kind+' · loop of '+length;
+  const group=terms.slice(cycleStart,-1).map(fmt);
+  detail=(cycleStart?fmt(current)+' is outside the loop. ':'')+'s('+fmt(terms.at(-2))+') = '+fmt(terms.at(-1))+' closes the loop: '+group.join(' → ')+' → '+group[0]+'.';
+ }
+ $('connection').replaceChildren(make('strong',heading),make('p',detail,'small muted'));
+ $('chain-note').textContent='Gold outlines mark terms in the loop, including the one repeated to show closure.';
+ $('chain-note').hidden=stop!=='cycle';
+}
+$('inspect-form').addEventListener('submit',e=>{e.preventDefault();const n=strictInt($('number').value,MAX);if(n===null){setError('int-error','number','Enter a whole number from 1 to '+fmt(MAX)+'.');$('number').focus();return;}learn(n);});
+$('number').addEventListener('input',()=>setError('int-error','number',''));
+$('limit').addEventListener('input',()=>setError('scan-error','limit',''));
+$('steps').addEventListener('change',renderChain);
+for(const [n,txt] of presets){const b=action(n,txt);b.dataset.n=n;$('presets').append(b);}
+$('scan-form').addEventListener('submit',e=>{
+ e.preventDefault();const max=strictInt($('limit').value,SCAN_MAX);
+ if(max===null){setError('scan-error','limit','Enter a whole number from 1 to '+fmt(SCAN_MAX)+'.');$('limit').focus();return;}
+ setError('scan-error','limit','');$('limit').value=fmt(max);
+ const data=rangeSums(max);
+ $('scan-summary').textContent='Checked 1–'+fmt(max)+': '+fmt(data.perfect.length)+' perfect, '+fmt(data.abundant)+' abundant, '+fmt(data.deficient)+' deficient. '+(data.oddPerfect?fmt(data.oddPerfect)+' odd perfect found.':'No odd perfect numbers in this range.');
+ const p=$('perfects'),a=$('amicables');
+ p.replaceChildren(...(data.perfect.length?data.perfect.map(n=>action(n)):[make('span','None in the range.')]));
+ a.replaceChildren(...(data.amicable.length?data.amicable.map(([x,y])=>action(x,fmt(x)+' ↔ '+fmt(y))):[make('span','None with both partners in the range.')]));
+ $('scan-result').hidden=false;
+});
+render();
+})();
+</script></body></html>

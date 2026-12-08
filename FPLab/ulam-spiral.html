@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-CA">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ulam Spiral · Prime Patterns | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f8ff;--muted:#becde0;--deep:#0a1527;--panel:#152437;--line:#445b77;--aqua:#8be9cf;--rose:#fbaad9;--gold:#fbd279}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0c1422 linear-gradient(#0b1420bf,#0b1420e8) fixed;font:1rem/1.52 system-ui,sans-serif}body::before{position:fixed;inset:0;z-index:-1;content:"";background:linear-gradient(#0b1420c9,#0b1420ed),url("./fplab-assets/background.webp") center/cover;background-position:center;background-size:cover}
+main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.2rem)}header{border-top:3px solid var(--aqua);padding-top:.8rem}a{color:var(--aqua)}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}.eyebrow{color:var(--aqua);text-transform:uppercase;letter-spacing:.12em;font-size:.77rem;font-weight:760}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4.2rem);letter-spacing:-.052em;line-height:1.06}h2{font-size:1.27rem}small,.dim{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.75rem,2vw,1.25rem);min-width:0}
+.sheet{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:1rem;margin-top:1rem;align-items:start}.side{display:grid;gap:1rem;min-width:0}.row{display:flex;gap:.6rem;align-items:end;flex-wrap:wrap}.field label{display:block;font-weight:720;margin-bottom:.24rem}.field input{width:9rem;max-width:100%}input,select,button{font:inherit;min-height:42px;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:.42rem;padding:.36rem .55rem}button{cursor:pointer}button:hover{border-color:var(--aqua)}button.primary{background:var(--aqua);color:#072b22;font-weight:780;border-color:var(--aqua);padding-inline:.9rem}.check{display:inline-flex;align-items:center;gap:.4rem;min-height:42px;cursor:pointer}.check input{width:1.1rem;height:1.1rem;min-height:0;accent-color:var(--aqua)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}canvas{display:block;aspect-ratio:1;width:100%;height:auto;cursor:crosshair;image-rendering:auto;border:1px solid var(--line);border-radius:.4rem;touch-action:manipulation}.key{display:flex;gap:.45rem 1.05rem;flex-wrap:wrap;margin:.7rem 0 0;color:var(--muted);font-size:.91rem}.swatch{display:inline-block;width:.85rem;height:.85rem;border:2px solid currentColor;border-radius:.15rem;vertical-align:-.12rem;margin-right:.3rem}.prime{color:var(--aqua)}.nw{color:var(--rose)}.ne{color:var(--gold)}.chosen{color:#fff}.num{font-size:clamp(1.5rem,5vw,2.65rem);font-weight:810;line-height:1.08}.tag{font-weight:740;color:var(--aqua)}.readout{min-height:7rem}.err{color:#ffb7b1;margin-top:.4rem;min-height:1.5em}.stat{display:grid;grid-template-columns:1fr auto;gap:.04rem .55rem;align-items:baseline;padding:.47rem 0;border-bottom:1px solid var(--line)}.stat strong{font-variant-numeric:tabular-nums}.stat progress{width:100%;height:.68rem;grid-column:1/-1;accent-color:var(--aqua)}.stat.nwrow progress{accent-color:var(--rose)}.stat.nerow progress{accent-color:var(--gold)}.stat:last-child{border:0}.small-head{font-weight:745}.numeric{font-variant-numeric:tabular-nums}summary{cursor:pointer;font-weight:750;min-height:34px}footer{margin-top:1.4rem;color:var(--muted)}@media(max-width:800px){.sheet{grid-template-columns:1fr}.plot{max-width:42rem;width:100%;margin:auto}}
+</style></head>
+<body><main>
+<header><a href="./index.html">Applet index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176">
+<div class="eyebrow">FPLaboratory · Number theory</div><h1>Ulam Spiral</h1>
+<p class="dim">Wrap the counting numbers around a square. Which tracks do the primes seem to follow?</p></header>
+<div class="sheet">
+<section class="panel plot" aria-labelledby="board-title">
+<h2 id="board-title">The prime map</h2>
+<form id="options" novalidate><div class="row"><div class="field"><label for="size">Grid size</label>
+<select id="size"><option>9</option><option>15</option><option>21</option><option selected>31</option><option>41</option><option>51</option><option>61</option></select>
+</div><div class="field"><label for="start">Centre number</label><input id="start" type="number" min="1" max="100000" step="1" value="1"></div><button class="primary" type="submit">Redraw</button></div>
+<p id="option-message" class="err" role="status"></p></form>
+<div class="row"><label class="check"><input id="diagonal" type="checkbox" checked> Trace both diagonals</label><label class="check"><input id="all" type="checkbox"> Show composites too</label></div>
+<p id="grid-help" class="dim"><small>Tap a square, or focus the map and use the arrow keys. Press Home to jump to the centre. The spiral starts by moving right, then up.</small></p>
+<canvas id="map" tabindex="0" aria-label="Ulam spiral map" aria-describedby="grid-help point-status">The map requires a browser with canvas support. Use Find a number to inspect an entry.</canvas>
+<div class="key" aria-label="Map legend"><span><i class="swatch prime"></i> Prime</span><span><i class="swatch nw"></i> NW ↔ SE</span><span><i class="swatch ne"></i> NE ↔ SW</span><span><i class="swatch chosen"></i> Selected</span></div>
+</section>
+<div class="side">
+<section class="panel" aria-labelledby="inspect-title"><h2 id="inspect-title">Inspect a square</h2>
+<form id="find" novalidate><div class="row"><div class="field"><label for="value">Find a number</label><input id="value" type="number" min="1" step="1" value="1"></div><button type="submit">Find</button></div><p id="find-error" class="err" role="status"></p></form>
+<div id="point-status" class="readout" role="status" aria-live="polite" aria-atomic="true"><p class="num" id="n"></p><p class="tag" id="kind"></p><p id="position" class="dim"></p></div>
+</section>
+<section class="panel" aria-labelledby="counts-title"><h2 id="counts-title">Compare prime densities</h2><p class="dim">Each bar counts the primes among the squares in that group. Both diagonals include the centre.</p>
+<div id="counts"></div>
+</section>
+<section class="panel"><details><summary>Three investigations</summary><ol>
+<li>Start at 1 and switch to 9 × 9. Find 9, 25, 49 and 81. Why do the odd squares land at the same corner of successive rings?</li>
+<li>Compare the two diagonals with the grid. Predict what happens to their prime densities when you change the centre from 1 to 2. Redraw, then explain what changed. Hint: numbers on each diagonal have the same parity as the centre.</li>
+<li>Set the centre to 41 and inspect the NE ↔ SW diagonal. Its values are 41, 43, 47, 53, … in increasing order. Find 1681 to see where this prime streak breaks. What is its factorisation?</li>
+</ol><p class="dim">A visible streak describes the numbers you tested. It is not a proof that a diagonal contains infinitely many primes.</p>
+<p class="dim">For investigation 3, enter a 61 × 61 grid: the entry 1681 is within that range. On this diagonal the consecutive terms have the form 41 + k(k + 1).</p>
+</details></section>
+</div></div>
+<footer>Building Understanding. Developing Independence.</footer>
+</main><script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const PRIME='#8be9cf',ROSE='#fbaad9',GOLD='#fbd279',BG='#0b1828',GRID='#122238',WHITE='#fff',MAX_START=100000;
+function makeSpiral(size,start){
+ const lo=-(size>>1),hi=size>>1,byPosition=new Map(),byNumber=new Map(),cells=[];
+ let x=0,y=0,n=start,dir=0,run=1;
+ const vectors=[[1,0],[0,1],[-1,0],[0,-1]];
+ const add=()=>{const z={x,y,n,nw:x===-y,ne:x===y};cells.push(z);byPosition.set(x+','+y,z);byNumber.set(n,z);};
+ add();
+ while(cells.length<size*size){
+  for(let leg=0;leg<2 && cells.length<size*size;leg++){
+   const [dx,dy]=vectors[dir++%4];
+   for(let j=0;j<run&&cells.length<size*size;j++){
+    x+=dx;y+=dy;n++;
+    if(x<lo||x>hi||y<lo||y>hi)throw Error('Spiral stepped outside the grid');
+    add();
+   }
+  }
+  run++;
+ }
+ return {cells,byPosition,byNumber,lo,hi};
+}
+function primeSieve(max){
+ const flags=new Uint8Array(max+1).fill(1);flags[0]=0;flags[1]=0;
+ for(let p=2;p*p<=max;p++)if(flags[p])for(let j=p*p;j<=max;j+=p)flags[j]=0;
+ return flags;
+}
+function factors(n){
+ const list=[];
+ for(let p=2;p*p<=n;p++)while(n%p===0){list.push(p);n/=p;}
+ if(n>1)list.push(n);
+ return list;
+}
+function tally(cells,flags){
+ const t={whole:[0,0],nw:[0,0],ne:[0,0]};
+ for(const c of cells){
+  const groups=['whole'];
+  if(c.nw)groups.push('nw');if(c.ne)groups.push('ne');
+  for(const g of groups){t[g][1]++;t[g][0]+=flags[c.n];}
+ }
+ return t;
+}
+const pad=$('map'),ctx=pad.getContext('2d');
+let size=31,start=1,spiral,flags,selection;
+function stats(){
+ const data=tally(spiral.cells,flags), out=$('counts');out.replaceChildren();
+ for(const [key,name,sty] of [['whole','All squares',''],['nw','NW ↔ SE','nwrow'],['ne','NE ↔ SW','nerow']]){
+  const [p,n]=data[key],row=document.createElement('div'),label=document.createElement('span'),read=document.createElement('strong'),bar=document.createElement('progress');
+  row.className='stat '+sty;label.textContent=name;read.textContent=p+' / '+n+' · '+(100*p/n).toFixed(1)+'%';
+  bar.max=n;bar.value=p;bar.setAttribute('aria-label',name+': '+p+' prime squares out of '+n);
+  row.append(label,read,bar);out.append(row);
+ }
+}
+function paint(){
+ if(!ctx)return;
+ const css=pad.getBoundingClientRect().width;
+ const side=Math.max(2,Math.round(css*Math.min(2,window.devicePixelRatio||1))), u=side/size;
+ if(pad.width!==side||pad.height!==side){pad.width=side;pad.height=side}
+ ctx.clearRect(0,0,side,side);ctx.fillStyle=BG;ctx.fillRect(0,0,side,side);
+ const showingAll=$('all').checked,dx=$('diagonal').checked, numberLabels=showingAll&&u>=22;
+ if(numberLabels){ctx.font=Math.floor(Math.min(18,u*0.32))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';}
+ for(const c of spiral.cells){
+  const x=(c.x-spiral.lo)*u,y=(spiral.hi-c.y)*u;
+  ctx.fillStyle=dx&&c.nw&&c.ne?'#6a4e65':dx&&c.nw?'#4b3154':dx&&c.ne?'#51432b':showingAll&&((c.x+c.y)&1)?GRID:BG;
+  ctx.fillRect(x,y,u,u);
+  if(showingAll){ctx.strokeStyle='#24354c';ctx.lineWidth=0.75;ctx.strokeRect(x+.35,y+.35,u-.7,u-.7)}
+  if(flags[c.n]){
+   ctx.fillStyle=PRIME;
+   if(numberLabels) ctx.fillRect(x+1,y+1,u-2,u-2);
+   else {const inset=Math.max(.6,u*.16);ctx.fillRect(x+inset,y+inset,u-2*inset,u-2*inset);}
+  }
+  if(numberLabels){
+   ctx.fillStyle=flags[c.n]?'#0a221c':'#b9cbe0';
+   if(ctx.measureText(String(c.n)).width < u-3)ctx.fillText(String(c.n),x+u/2,y+u/2);
+  }
+ }
+ const x=(selection.x-spiral.lo)*u,y=(spiral.hi-selection.y)*u;
+ ctx.strokeStyle='#02121c';ctx.lineWidth=Math.max(2,u*.16);ctx.strokeRect(x+1.5,y+1.5,u-3,u-3);
+ ctx.strokeStyle=WHITE;ctx.lineWidth=Math.max(1.25,u*.1);ctx.strokeRect(x+1.5,y+1.5,u-3,u-3);
+}
+function show(c){
+ selection=c;const nn=c.n;
+ $('value').value=nn;
+ $('n').textContent=nn.toLocaleString('en-CA');
+ $('kind').textContent=nn===1?'Neither prime nor composite':flags[nn]?'Prime · only positive factors: 1 and '+nn:'Composite · '+factors(nn).join(' × ')+' = '+nn;
+ const ring=Math.max(Math.abs(c.x),Math.abs(c.y));
+ let on=c.nw&&c.ne?'both diagonals':c.nw?'NW ↔ SE diagonal':c.ne?'NE ↔ SW diagonal':'neither diagonal';
+ $('position').textContent='(x, y) = ('+c.x+', '+c.y+') · '+(ring?'ring '+ring:'centre')+' · '+on+'.';
+ paint();
+}
+function reset(){
+ spiral=makeSpiral(size,start);flags=primeSieve(start+size*size-1);
+ $('value').min=start;$('value').max=start+size*size-1;
+ $('map').setAttribute('aria-label','Ulam spiral map, '+size+' by '+size+' squares, numbers '+start+' to '+(start+size*size-1));
+ stats();show(spiral.byNumber.get(start));$('find-error').textContent='';
+}
+$('options').addEventListener('submit',e=>{
+ e.preventDefault();const next=$('start').valueAsNumber;
+ if(!Number.isInteger(next)||next<1||next>MAX_START){$('option-message').textContent='Enter a whole centre number from 1 to 100,000.';$('start').focus();return;}
+ start=next;size=+$('size').value;$('option-message').textContent='';reset();
+});
+$('find').addEventListener('submit',e=>{
+ e.preventDefault();const z=spiral.byNumber.get($('value').valueAsNumber);
+ if(!z){$('find-error').textContent='Choose a whole number from '+start+' to '+(start+size*size-1)+'.';return;}
+ $('find-error').textContent='';show(z);
+});
+pad.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ const bounds=pad.getBoundingClientRect(),col=Math.min(size-1,Math.max(0,Math.floor((e.clientX-bounds.left)*size/bounds.width))),row=Math.min(size-1,Math.max(0,Math.floor((e.clientY-bounds.top)*size/bounds.height)));
+ $('find-error').textContent='';show(spiral.byPosition.get((spiral.lo+col)+','+(spiral.hi-row)));
+});
+const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+pad.addEventListener('keydown',e=>{
+ if(e.key==='Home'){e.preventDefault();show(spiral.byNumber.get(start));return;}
+ if(!Object.hasOwn(moves,e.key))return;
+ e.preventDefault();
+ const [dx,dy]=moves[e.key],c=spiral.byPosition.get((selection.x+dx)+','+(selection.y+dy));if(c)show(c);
+});
+for(const ctrl of ['all','diagonal'])$(ctrl).addEventListener('change',paint);
+reset();new ResizeObserver(paint).observe(pad);
+})();
+</script></body></html>
