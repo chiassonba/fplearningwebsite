@@ -4,7 +4,30 @@
 <style>
 :root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#344a65;--text:#f3f7ff;--muted:#b9c9dd;--mint:#8be5cf;--pink:#ffac9c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 system-ui,sans-serif}main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1.25rem}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.04em;line-height:1.08;margin:.3em 0}h2{line-height:1.2;margin:0 0 .65em}p{margin:.55em 0}.kicker{color:var(--mint);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}.muted,small{color:var(--muted)}a{color:var(--mint)}.panel{margin-top:1.1rem;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.85rem,2vw,1.5rem);background:var(--panel)}.controls,.compare,.stats{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));margin-top:.65rem}.field{display:grid;gap:.3rem;align-content:start}label{font-weight:650}select,textarea,button{color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.45rem;padding:.5rem .65rem;font:inherit}textarea{width:100%;resize:vertical;min-height:4.5rem}button{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.dataLabel{display:block;margin-top:.8rem}output{font-variant-numeric:tabular-nums}code{font-size:1em;color:var(--mint);overflow-wrap:anywhere}.stat{background:var(--bg);border-radius:.5rem;padding:.55rem .7rem;overflow-wrap:anywhere}.stat strong{display:block}.card{background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.8rem;min-width:0}.card h3{margin:0 0 .35em}.card .field{margin-bottom:.65rem}.verdict{padding:.6rem;border-left:3px solid var(--mint);background:#172b3a;min-height:4rem}.verdict.bad{border-color:var(--pink);background:#33263a}.verdict.note{border-color:#ffd68c}.plot{min-height:10rem;overflow:auto}.plot svg{display:block;width:100%;height:auto}.plot pre{margin:.35em 0;white-space:pre-wrap;overflow-wrap:anywhere}.key{margin:.25em 0;padding-left:1.2em;max-height:10rem;overflow:auto}.axis{stroke:#8195af;stroke-width:1.2}.grid{stroke:#2a415b;stroke-width:1}.tick{fill:#d9e5f4;font:12px system-ui}.clabel{fill:#d9e5f4;font:11px system-ui}.err{color:var(--pink)}[hidden]{display:none!important}.sorted{overflow-wrap:anywhere}.card p{font-size:.94rem}table{border-collapse:collapse;width:100%;font-size:.92rem}caption{text-align:left;margin-bottom:.3rem}td,th{padding:.3em .4em;text-align:left;border-bottom:1px solid var(--line)}td{overflow-wrap:anywhere}details{margin-top:.65rem}summary{cursor:pointer}
 .pair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;margin:.85rem 0 0}.pair-tools label{display:inline-flex;align-items:center;gap:.45rem}.pair-tools input{accent-color:var(--mint)}.pair-note{font-size:.94rem}.pair-table{max-height:18rem;overflow:auto}
-</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head><body><main>
+</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css">
+<style>
+.fpl-chart-head{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:space-between;align-items:start}
+.fpl-chart-head h3{margin:0 0 .45rem}
+.fpl-chart-head button,.fpl-chart-toolbar button{font-size:.94rem;padding:.4rem .65rem}
+.fpl-chart-dialog{padding:0;border:0;inset:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;margin:0;background:#0c1422;color:#f3f7ff}
+.fpl-chart-dialog::backdrop{background:#0c1422}
+.fpl-chart-dialog:not([open]){display:none}
+.fpl-chart-dialog.fpl-faux-open{display:block;position:fixed;z-index:1000}
+.fpl-chart-shell{height:100%;width:100%;margin:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;background:#0c1422;color:#f3f7ff}
+.fpl-chart-shell:fullscreen{height:100vh;height:100dvh;width:100vw;background:#0c1422}
+.fpl-chart-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.55rem;padding:.65rem clamp(.7rem,2vw,1.25rem);border-bottom:1px solid #344a65;background:#142236;position:sticky;top:0;z-index:1}
+.fpl-chart-toolbar h2{margin:0;font-size:clamp(1.05rem,3vw,1.55rem)}
+.fpl-chart-toolbar .fpl-chart-keys{color:#bdcde1;font-size:.84rem}
+.fpl-chart-stage{flex:1;padding:clamp(.55rem,2vw,1.25rem);min-height:0}
+.fpl-chart-stage .card{padding:clamp(.65rem,2vw,1.2rem);margin:0 auto;max-width:106rem;min-width:0}
+.fpl-chart-stage .fpl-chart-head{display:none}
+.fpl-chart-stage .field{max-width:32rem}
+.fpl-chart-stage .plot svg{max-height:min(70vh,60rem);max-height:min(70dvh,60rem);width:100%;height:auto;margin-inline:auto}
+.fpl-chart-stage .plot table{width:100%;max-width:60rem}
+.fpl-chart-stage .plot pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:480px){.fpl-chart-toolbar .fpl-chart-keys{display:none}}
+</style>
+</head><body><main>
 <header><a id="back" href="./index.html">Applet index</a><div class="kicker">First Principles Learning · Data Management</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>How should we graph it?</h1><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
 <section class="panel" aria-labelledby="dataHead"><h2 id="dataHead">1. Set the data</h2>
 <div class="controls">
@@ -21,8 +44,8 @@
 <section class="panel" aria-labelledby="iqrHead"><h2 id="iqrHead">3. Find the fences <small>(lower and upper bounds for identifying outliers)</small></h2><div id="fences"></div></section>
 <section class="panel" aria-labelledby="compareHead"><h2 id="compareHead">4. Compare representations</h2><p class="muted">Try a different chart on the left. On the right, choose <strong>Suggested comparison</strong> or pick a chart yourself. Some choices use a labelled reinterpretation when the data do not naturally fit the chart.</p>
 <div class="compare">
-<article class="card"><h3>Chart to try</h3><div class="field"><label for="left">Choose a representation</label><select id="left"></select></div><div id="a"></div></article>
-<article class="card"><h3>Comparison</h3><div class="field"><label for="right">Compare against</label><select id="right"></select></div><div id="b"></div></article>
+<article class="card"><div class="fpl-chart-head"><h3>Chart to try</h3><button id="fpl-chart-expand-a" type="button" aria-label="Full screen: chart to try" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="left">Choose a representation</label><select id="left"></select></div><div id="a"></div></article>
+<article class="card"><div class="fpl-chart-head"><h3>Comparison</h3><button id="fpl-chart-expand-b" type="button" aria-label="Full screen: comparison" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="right">Compare against</label><select id="right"></select></div><div id="b"></div></article>
 </div><p class="muted">Ask: Which graph preserves the information needed for your question? Which choices throw information away or suggest a pattern that is not really there?</p></section>
 </main><script>
 'use strict';
@@ -402,4 +425,80 @@ $('kind').addEventListener('change',()=>{$('preset').value='custom';update()});
 for(const id of ['bins','left','right','column','fit'])$(id).addEventListener('change',update);
 
 preset();
-</script></body></html>
+</script><dialog id="fpl-chart-dialog" class="fpl-chart-dialog" aria-labelledby="fpl-chart-dialog-title">
+<section id="fpl-chart-shell" class="fpl-chart-shell">
+<div class="fpl-chart-toolbar"><h2 id="fpl-chart-dialog-title">Full screen chart</h2><div class="fpl-chart-keys" aria-hidden="true">Esc to close</div><button id="fpl-chart-close" type="button" autofocus>Exit full screen</button></div>
+<div id="fpl-chart-stage" class="fpl-chart-stage"></div>
+</section>
+</dialog>
+<script>
+(() => {
+'use strict';
+const by=id=>document.getElementById(id),dialog=by('fpl-chart-dialog'),shell=by('fpl-chart-shell'),stage=by('fpl-chart-stage'),title=by('fpl-chart-dialog-title'),close=by('fpl-chart-close');
+let active=null;
+function restore(){
+ const prev=active;if(!prev)return;
+ active=null;
+ prev.marker.replaceWith(prev.card);
+ prev.trigger.setAttribute('aria-expanded','false');
+ if(prev.faux){
+  dialog.classList.remove('fpl-faux-open');dialog.removeAttribute('open');
+  for(const node of prev.inerted)node.inert=false;
+ }else if(dialog.open)dialog.close();
+ prev.trigger.focus({preventScroll:true});
+}
+function exit(){
+ if(!active)return;
+ const fromFull=document.fullscreenElement===shell;
+ restore();
+ if(fromFull&&document.exitFullscreen)Promise.resolve(document.exitFullscreen()).catch(()=>{});
+}
+function open(card,trigger,label){
+ if(active)return;
+ const marker=document.createComment('Comparison chart position'),inerted=[];
+ card.before(marker);stage.append(card);title.textContent=label;
+ const faux=typeof dialog.showModal!=='function';
+ active={card,trigger,marker,faux,inerted,entered:false};
+ trigger.setAttribute('aria-expanded','true');
+ if(faux){
+  dialog.setAttribute('open','');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+  dialog.classList.add('fpl-faux-open');
+  for(const node of document.body.children){
+   if(node!==dialog&&node.tagName!=='SCRIPT'&&!node.inert){node.inert=true;inerted.push(node);}
+  }
+ }else dialog.showModal();
+ close.focus({preventScroll:true});
+ if(typeof shell.requestFullscreen==='function'&&document.fullscreenEnabled!==false){
+  const opening=active;
+  try{
+   Promise.resolve(shell.requestFullscreen()).then(()=>{
+    if(active===opening)opening.entered=document.fullscreenElement===shell;
+    else if(document.fullscreenElement===shell&&document.exitFullscreen)Promise.resolve(document.exitFullscreen()).catch(()=>{});
+   }).catch(()=>{});
+  }catch(_){/* Keep the full-viewport dialog open. */}
+ }
+}
+for(const spec of [['fpl-chart-expand-a','Chart to try'],['fpl-chart-expand-b','Comparison']]){
+ const trigger=by(spec[0]),card=trigger.closest('.card');
+ trigger.addEventListener('click',()=>open(card,trigger,spec[1]+' · full screen'));
+}
+close.addEventListener('click',exit);
+dialog.addEventListener('cancel',event=>{event.preventDefault();exit();});
+dialog.addEventListener('close',()=>{if(active)exit();});
+document.addEventListener('fullscreenchange',()=>{
+ if(!active)return;
+ if(document.fullscreenElement===shell)active.entered=true;
+ else if(active.entered)exit();
+});
+dialog.addEventListener('keydown',event=>{
+ if(!active)return;
+ if(event.key==='Escape'){event.preventDefault();exit();return;}
+ if(!active.faux||event.key!=='Tab')return;
+ const list=[...dialog.querySelectorAll('button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href],summary')].filter(el=>el.getClientRects().length);
+ if(!list.length)return;
+ if(event.shiftKey&&document.activeElement===list[0]){event.preventDefault();list.at(-1).focus();}
+ else if(!event.shiftKey&&document.activeElement===list.at(-1)){event.preventDefault();list[0].focus();}
+});
+})();
+</script>
+</body></html>
