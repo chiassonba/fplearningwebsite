@@ -3,14 +3,14 @@
 <style>
 :root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp") center/cover fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
-</style></head><body><main>
+</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head><body><main>
 <header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory · Geometry</div><h1>Composite Area</h1><p class="dim">Split a figure into pieces, or draw a bigger shape and subtract what doesn’t belong.</p></header>
 <div class="layout"><div class="stack"><section class="panel"><h2>Build the figure</h2><div class="row"><label for="shape">Figure</label><select id="shape"></select><label for="unit">Units</label><select id="unit"><option>cm</option><option>m</option><option>mm</option><option>in</option></select></div>
 <svg class="stage" id="board" viewBox="0 0 530 377" role="img" aria-label="Composite geometry figure"></svg>
 <div class="row key" id="key" aria-label="Highlight a piece"></div>
 <p class="dim" id="caption"></p>
 <div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button></div></section>
-<section class="panel"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
+<section class="panel"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Compare the circle and circular ring. If both radii double, how much larger is the ring’s area?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
 <div class="stack"><section class="panel"><h2>Dimensions</h2><div id="sizes" class="sliders"></div></section>
 <section class="panel"><h2>Find the area</h2><div class="row"><label for="method">Method</label><select id="method"></select></div>
 <label class="inline"><input type="checkbox" id="work" checked> Show worked solution</label><div id="steps"></div></section>
@@ -24,6 +24,7 @@ const piece=(name,d,a,b,calc)=>({name,d,a,b,calc});
 const rect=(name,x,y,w,h,sgn=1)=>piece(name,r(x,y,w,h),sgn*w*h,0,`${w} × ${h}`);
 const tri=(name,points,w,h)=>piece(name,path(points),w*h/2,0,`${w} × ${h} ÷ 2`);
 const rounded=(name,x,y,d,down,sign)=>piece(name,`M${x},${y} a${d/2},${d/2} 0 0 ${down?0:1} ${d},0 Z`,0,sign*d*d/8,`π × (${d} ÷ 2)² ÷ 2`);
+const disk=(x,y,r)=>'M'+(x+r)+','+y+' a'+r+','+r+' 0 1 0 '+(-2*r)+',0 a'+r+','+r+' 0 1 0 '+(2*r)+',0 Z';
 const dims=(...x)=>x;
 const definitions={
  L:{name:'L shape', caption:'Find the missing side lengths by subtracting. Compare two ways to split the L with taking a corner out of a big rectangle.', fields:dims(['Full width',12,4,24],['Full height',10,4,24],['Notch width',5,1,23],['Notch height',4,1,23]), methods:['Split horizontally','Split vertically','Subtract a corner'],model:([w,h,u,v],m)=>{
@@ -42,6 +43,14 @@ const definitions={
  const roof=[[0,t],[w/2,0],[w,t]];
  return {w,h:h+t,d:path([[0,t],[w/2,0],[w,t],[w,t+h],[0,t+h]]),guide:`M${w/2},0 V${t}`,ps:[rect('Walls',0,t,w,h),tri('Roof',roof,w,t)]};
  }},
+ Circle:{name:'Circle',caption:'The radius runs from the centre to the rim. The diameter goes all the way across. Where do you see each measurement in the formula?',fields:dims(['Radius',5,1,12]),methods:['Area from radius','Area from diameter'],model:([r],m)=>({
+  w:2*r,h:2*r,d:disk(r,r,r),guide:'M'+r+','+r+' H'+2*r,
+  ps:[piece('Circle',disk(r,r,r),0,r*r,m?'π × ('+2*r+' ÷ 2)²':'π × '+r+'²')]
+ })},
+ Ring:{name:'Circular ring',caption:'Subtract the inner circle, not its radius. Doubling both radii multiplies the area of the ring by four.',fields:dims(['Outside radius',8,2,12],['Inside radius',4,1,11]),methods:['Subtract the inner circle'],model:([a,b])=>({
+  w:2*a,h:2*a,d:disk(a,a,a)+disk(a,a,b),guide:'M'+a+','+a+' H'+2*a,
+  ps:[piece('Outer circle',disk(a,a,a),0,a*a,'π × '+a+'²'),piece('Inner circle',disk(a,a,b),0,-b*b,'π × '+b+'²')]
+ })},
  Bay:{name:'Rounded extension',caption:'The semicircle’s straight edge is its diameter. Divide that measurement by two before squaring the radius.',fields:dims(['Rectangle width',14,4,24],['Rectangle height',7,2,20],['Semicircle diameter',8,2,24]),methods:['Add rectangle and semicircle'],model:([w,h,d])=>{
  const x=(w-d)/2,t=d/2,c=rounded('Semicircle',x,t,d,false,1);
  return {w,h:h+t,d:r(0,t,w,h)+c.d,outline:`M0,${t}H${x} a${t},${t} 0 0 1 ${d},0 H${w} V${h+t} H0 Z`,ps:[rect('Rectangle',0,t,w,h),c]};
@@ -57,7 +66,7 @@ let active=-1,total=0;
 function options(el,arr){el.replaceChildren(...arr.map(([v,t])=>new Option(t,v)))}
 options($('shape'),Object.entries(definitions).map(([id,x])=>[id,x.name]));
 const selected=()=>definitions[$('shape').value];
-function caps(id,v){const [w,h]=v; switch(id){case'L':return {2:w-1,3:h-1};case'T':return {2:w-2};case'Frame':return {2:w-2,3:h-2};case'Bay':return {2:w};case'Cut':return {2:Math.min(w,2*(h-1))};default:return {}}}
+function caps(id,v){const [w,h]=v; switch(id){case'L':return {2:w-1,3:h-1};case'T':return {2:w-2};case'Frame':return {2:w-2,3:h-2};case'Ring':return {1:w-1};case'Bay':return {2:w};case'Cut':return {2:Math.min(w,2*(h-1))};default:return {}}}
 function mount(){
  const def=selected();active=-1;options($('method'),def.methods.map((n,i)=>[i,n]));
  $('sizes').innerHTML=def.fields.map(([label,val,lo,hi],i)=>`<label for="d${i}"><span>${label}</span><output for="d${i}"></output><input type="range" id="d${i}" min="${lo}" max="${hi}" value="${val}" step="1"></label>`).join('');

@@ -1,0 +1,10 @@
+/* Dragging a drawing or slider should manipulate it, not select its labels.
+   Keep ordinary explanations, equation fields, and editable controls selectable. */
+svg, svg *, canvas, input[type="range"], [data-drag-surface], [data-drag-surface] *, [draggable="true"], [draggable="true"] * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:is(svg, [data-drag-surface], [draggable="true"]) :is(input:not([type="range"]), textarea, [contenteditable="true"], [contenteditable="true"] *) {
+  -webkit-user-select: text;
+  user-select: text;
+}
