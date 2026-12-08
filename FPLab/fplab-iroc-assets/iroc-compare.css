@@ -22,3 +22,6 @@
 .lab-graph .iroc-compare-curve{stroke:var(--iroc-b);stroke-width:2.15;stroke-dasharray:7 4;fill:none;vector-effect:non-scaling-stroke}
 .lab-graph .iroc-compare-point{stroke:var(--iroc-mark-edge);stroke-width:1.25;fill:var(--iroc-cross);vector-effect:non-scaling-stroke}
 .lab-graph .iroc-compare-hole{stroke:var(--iroc-b);stroke-width:2;fill:var(--iroc-hole);vector-effect:non-scaling-stroke}
+
+/* Comparing A and B suppresses only the single-equation parent reference. */
+#function-explorer:has(#iroc-compare-enabled:checked) :is(.lab-baseline,.iroc-parent-reference){display:none!important}
