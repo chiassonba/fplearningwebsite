@@ -4,6 +4,10 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Add FPLaboratory to LCARS navigation, opening https://fplearning.ca/FPLab/ inside the main screen. Upgrade saved link lists once without resetting their order or colours; later editor removals remain respected.
+
 ### Fixed
 
 - Restore the LCARS browser tab title to FP-LCARS.
