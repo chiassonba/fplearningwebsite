@@ -1,0 +1,19 @@
+#function-explorer .lab-facts {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: clamp(.75rem, 1.65vw, 1.15rem);
+  min-width: 0;
+  align-items: start;
+}
+#function-explorer .lab-facts > dl { margin-block: 0; min-width: 0; }
+
+/* The chalkboard is only the page backdrop. Every reading/work area is opaque. */
+#root > :is(header,footer), #root > main > section {
+  background-color: var(--paper);
+  border-radius: .85rem;
+  box-shadow: 0 0 0 clamp(.3rem, .9vw, .9rem) var(--paper);
+}
+#root > main > section { margin-block: clamp(.95rem,2vw,1.65rem); }
+#root > footer { margin-block: 1.25rem; }
+#root > header { margin-block: .6rem 1rem; }
