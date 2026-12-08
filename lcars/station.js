@@ -90,6 +90,13 @@ if(read('lcars.local-archives-installed',false)!==true){
   if(write('voyager.shared-links',destinations))write('lcars.local-archives-installed',true);
 }
 
+// Add FPLaboratory once without resetting saved labels, colours or order.
+if(read('lcars.fplaboratory-installed',false)!==true){
+  const isLab=d=>{const u=safeURL(d.url);return u&&['fplearning.ca','www.fplearning.ca'].includes(u.hostname)&&u.pathname.replace(/\/$/,'')==='/FPLab';};
+  if(destinations.some(isLab))destinations=destinations.map(d=>isLab(d)?{...d,url:'https://fplearning.ca/FPLab/',mode:'screen'}:d);
+  else destinations.push({name:'FPLaboratory',url:'https://fplearning.ca/FPLab/',mode:'screen'});
+  if(write('voyager.shared-links',destinations))write('lcars.fplaboratory-installed',true);
+}
 // Assign legacy links a palette entry once, so their colour follows manual moves.
 if(destinations.some(d=>!Object.prototype.hasOwnProperty.call(LINK_PALETTE,d.color))){
   destinations=destinations.map((d,i)=>({...d,color:linkColour(d,i)}));
