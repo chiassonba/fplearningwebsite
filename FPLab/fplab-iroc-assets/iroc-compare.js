@@ -257,7 +257,7 @@ function repaint(){
  // Tag the single-equation reference controls without changing their saved state.
  const explorer=svg.closest("#function-explorer");
  for(const item of explorer?.querySelectorAll("label.lab-check, .lab-legend > span")??[]){
-  if(["Compare with parent function","Dashed: parent function"].includes(item.textContent.trim())) item.classList.add("iroc-parent-reference");
+  if(["Show parent function","Dashed: parent function"].includes(item.textContent.trim())) item.classList.add("iroc-parent-reference");
  }
  const previousGraph=graph;graph=svg;
  if(!enabled){$('[data-fpl-compare]',svg)?.remove();return;}
