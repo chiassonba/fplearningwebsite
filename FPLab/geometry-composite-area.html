@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Composite Area | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp") center/cover fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory · Geometry</div><h1>Composite Area</h1><p class="dim">Split a figure into pieces, or draw a bigger shape and subtract what doesn’t belong.</p></header>
+<div class="layout"><div class="stack"><section class="panel"><h2>Build the figure</h2><div class="row"><label for="shape">Figure</label><select id="shape"></select><label for="unit">Units</label><select id="unit"><option>cm</option><option>m</option><option>mm</option><option>in</option></select></div>
+<svg class="stage" id="board" viewBox="0 0 530 377" role="img" aria-label="Composite geometry figure"></svg>
+<div class="row key" id="key" aria-label="Highlight a piece"></div>
+<p class="dim" id="caption"></p>
+<div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button></div></section>
+<section class="panel"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
+<div class="stack"><section class="panel"><h2>Dimensions</h2><div id="sizes" class="sliders"></div></section>
+<section class="panel"><h2>Find the area</h2><div class="row"><label for="method">Method</label><select id="method"></select></div>
+<label class="inline"><input type="checkbox" id="work" checked> Show worked solution</label><div id="steps"></div></section>
+<section class="panel answer"><h2>Check your answer</h2><p class="dim">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section></div></div>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), fmt=n=>String(Math.round(n*100)/100);
+const r=(x,y,w,h)=>`M${x},${y}h${w}v${h}h${-w}z`, path=ps=>'M'+ps.map(s=>s.join(',')).join('L')+'Z';
+const piece=(name,d,a,b,calc)=>({name,d,a,b,calc});
+const rect=(name,x,y,w,h,sgn=1)=>piece(name,r(x,y,w,h),sgn*w*h,0,`${w} × ${h}`);
+const tri=(name,points,w,h)=>piece(name,path(points),w*h/2,0,`${w} × ${h} ÷ 2`);
+const rounded=(name,x,y,d,down,sign)=>piece(name,`M${x},${y} a${d/2},${d/2} 0 0 ${down?0:1} ${d},0 Z`,0,sign*d*d/8,`π × (${d} ÷ 2)² ÷ 2`);
+const dims=(...x)=>x;
+const definitions={
+ L:{name:'L shape', caption:'Find the missing side lengths by subtracting. Compare two ways to split the L with taking a corner out of a big rectangle.', fields:dims(['Full width',12,4,24],['Full height',10,4,24],['Notch width',5,1,23],['Notch height',4,1,23]), methods:['Split horizontally','Split vertically','Subtract a corner'],model:([w,h,u,v],m)=>{
+ let d=path([[0,0],[w-u,0],[w-u,v],[w,v],[w,h],[0,h]]);
+ return {w,h,d,ps:m===0?[rect('Top left',0,0,w-u,v),rect('Bottom strip',0,v,w,h-v)]:m===1?[rect('Left strip',0,0,w-u,h),rect('Lower right',w-u,v,u,h-v)]:[rect('Full rectangle',0,0,w,h),rect('Missing corner',w-u,0,u,v,-1)]};
+ }},
+ T:{name:'T shape',caption:'The top bar and stem touch at an edge. Do not count the top bar a second time when finding the stem area.',fields:dims(['Bar width',14,5,24],['Bar height',3,1,12],['Stem width',6,1,22],['Stem length below bar',8,1,16]),methods:['Add bar and stem','Subtract two corners'],model:([w,b,u,v],m)=>{
+ let x=(w-u)/2, h=b+v, d=path([[0,0],[w,0],[w,b],[x+u,b],[x+u,h],[x,h],[x,b],[0,b]]);
+ return {w,h,d,ps:m?[rect('Bounding rectangle',0,0,w,h),rect('Left corner',0,b,x,v,-1),rect('Right corner',x+u,b,x,v,-1)]:[rect('Top bar',0,0,w,b),rect('Stem',x,b,u,v)]};
+ }},
+ Frame:{name:'Rectangular frame',caption:'The centre is a hole. Its boundary belongs to the frame, but the area inside it does not.',fields:dims(['Outside width',14,5,24],['Outside height',11,5,24],['Opening width',8,1,22],['Opening height',5,1,22]),methods:['Subtract the opening','Add four strips'],model:([w,h,u,v],m)=>{
+ let x=(w-u)/2,y=(h-v)/2,d=r(0,0,w,h)+r(x,y,u,v);
+ return {w,h,d,ps:m?[rect('Top strip',0,0,w,y),rect('Bottom strip',0,h-y,w,y),rect('Left strip',0,y,x,v),rect('Right strip',w-x,y,x,v)]:[rect('Outside rectangle',0,0,w,h),rect('Opening',x,y,u,v,-1)]};
+ }},
+ House:{name:'House shape',caption:'The roof is a triangle. Its perpendicular height is not the length of a sloping edge.',fields:dims(['Base width',12,3,24],['Wall height',7,2,18],['Roof height',5,1,15]),methods:['Add rectangle and triangle'],model:([w,h,t])=>{
+ const roof=[[0,t],[w/2,0],[w,t]];
+ return {w,h:h+t,d:path([[0,t],[w/2,0],[w,t],[w,t+h],[0,t+h]]),guide:`M${w/2},0 V${t}`,ps:[rect('Walls',0,t,w,h),tri('Roof',roof,w,t)]};
+ }},
+ Bay:{name:'Rounded extension',caption:'The semicircle’s straight edge is its diameter. Divide that measurement by two before squaring the radius.',fields:dims(['Rectangle width',14,4,24],['Rectangle height',7,2,20],['Semicircle diameter',8,2,24]),methods:['Add rectangle and semicircle'],model:([w,h,d])=>{
+ const x=(w-d)/2,t=d/2,c=rounded('Semicircle',x,t,d,false,1);
+ return {w,h:h+t,d:r(0,t,w,h)+c.d,outline:`M0,${t}H${x} a${t},${t} 0 0 1 ${d},0 H${w} V${h+t} H0 Z`,ps:[rect('Rectangle',0,t,w,h),c]};
+ }},
+ Cut:{name:'Round cutout',caption:'The boundary looks partly curved, but the calculation is still a rectangle minus a semicircle.',fields:dims(['Rectangle width',14,4,24],['Rectangle height',10,3,20],['Cutout diameter',8,2,24]),methods:['Subtract a semicircle'],model:([w,h,d])=>{
+ const x=(w-d)/2,t=d/2,c=rounded('Semicircular cutout',x,0,d,true,-1);
+ return {w,h,d:r(0,0,w,h)+c.d,outline:`M0,0 H${x} a${t},${t} 0 0 0 ${d},0 H${w} V${h} H0 Z`,ps:[rect('Full rectangle',0,0,w,h),c]};
+ }}
+};
+const colors=['#8be9cf','#fbd279','#c3adff','#9ed3ff'], minus='#ffb4cf';
+const colour=(p,i)=>p.a<0||p.b<0?minus:colors[i];
+let active=-1,total=0;
+function options(el,arr){el.replaceChildren(...arr.map(([v,t])=>new Option(t,v)))}
+options($('shape'),Object.entries(definitions).map(([id,x])=>[id,x.name]));
+const selected=()=>definitions[$('shape').value];
+function caps(id,v){const [w,h]=v; switch(id){case'L':return {2:w-1,3:h-1};case'T':return {2:w-2};case'Frame':return {2:w-2,3:h-2};case'Bay':return {2:w};case'Cut':return {2:Math.min(w,2*(h-1))};default:return {}}}
+function mount(){
+ const def=selected();active=-1;options($('method'),def.methods.map((n,i)=>[i,n]));
+ $('sizes').innerHTML=def.fields.map(([label,val,lo,hi],i)=>`<label for="d${i}"><span>${label}</span><output for="d${i}"></output><input type="range" id="d${i}" min="${lo}" max="${hi}" value="${val}" step="1"></label>`).join('');
+ $('caption').textContent=def.caption;$('answer').value='';render();
+}
+function render(){
+ const id=$('shape').value, def=selected(), u=$('unit').value, inputs=[...$('sizes').querySelectorAll('input')], limits=caps(id,inputs.map(x=>x.valueAsNumber));
+ inputs.forEach((s,i)=>{const old=s.valueAsNumber;s.max=limits[i]??def.fields[i][3];s.value=Math.min(old,+s.max); s.previousElementSibling.textContent=s.value+' '+u});
+ const W=$('work').checked, m=+ $('method').value, g=def.model(inputs.map(x=>x.valueAsNumber),m);
+ if(active>=g.ps.length)active=-1;
+ const unit=u+'²', scale=Math.min(420/g.w,280/g.h), x=(530-g.w*scale)/2, y=(377-g.h*scale)/2, R=Math.max(.13,6/scale);
+ const whole=`<path d="${g.d}" fill="#294962" fill-rule="evenodd"/>`;
+ const colored=g.ps.map((p,i)=>{const c=colour(p,i),negative=p.a<0||p.b<0, focus=i===active;return `<path d="${p.d}" fill="${negative?'url(#hatch)':c}" fill-opacity="${negative?1:focus?.72:active<0?.30:.10}" stroke="${c}" stroke-width="${focus?4:1.7}" vector-effect="non-scaling-stroke" ${negative?'stroke-dasharray="5 4"':''}/>`}).join('');
+ const border=`<path d="${g.outline??g.d}" fill="none" stroke="#f4f8ff" stroke-width="2.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+ const grid=$('grid').checked?`<rect width="530" height="377" fill="url(#grid-pattern)"/>`:'';
+ const metric=(xx,yy,t)=>`<text x="${xx}" y="${yy}" fill="#e6f1ff" text-anchor="middle" font-size="18" paint-order="stroke" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round">${t}</text>`;
+ const guide=g.guide?`<path d="${g.guide}" fill="none" stroke="#e6f1ff" stroke-dasharray="4 4" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:'';
+ $('board').innerHTML=`<defs><pattern id="grid-pattern" x="${x}" y="${y}" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse"><path d="M ${scale} 0 H 0 V ${scale}" fill="none" stroke="#30445d" stroke-width="1"/></pattern><pattern id="hatch" width="${R}" height="${R}" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="${R}" height="${R}" fill="#251d36"/><path d="M0 0V${R}" stroke="#ffb4cf" stroke-width="${R*.24}"/></pattern></defs>${grid}<g transform="translate(${x} ${y}) scale(${scale})">${whole}${active>=0||W?colored:''}${border}${guide}</g><path d="M${x},${y-15}h${g.w*scale} m${-g.w*scale},-4v8 m${g.w*scale},-8v8 M${x-14},${y}v${g.h*scale} m-4,${-g.h*scale}h8 m-8,${g.h*scale}h8" stroke="#a8c4df" fill="none"/>${metric(265,y-22,fmt(g.w)+' '+u)}<g transform="translate(${x-23} 188.5) rotate(-90)">${metric(0,0,fmt(g.h)+' '+u)}</g>`;
+ $('key').innerHTML=g.ps.map((p,i)=>`<button type="button" data-piece="${i}" aria-pressed="${active===i}"><span style="color:${active===i?'#082c26':colour(p,i)}">${p.a<0||p.b<0?'−':'+'}</span>${p.name}</button>`).join('');
+ const pi=n=>n===1?'π':String(n)+'π', a=g.ps.reduce((s,p)=>s+p.a,0), b=g.ps.reduce((s,p)=>s+p.b,0);
+ total=a+b*Math.PI;
+ const exact=b?(a?fmt(a)+(b<0?' − ':' + '):b<0?'−':'')+pi(Math.abs(b)):fmt(a);
+ $('steps').hidden=!W;
+ $('steps').innerHTML=g.ps.map((p,i)=>`<div class="step" style="--mark:${colour(p,i)}"><strong>${p.a<0||p.b<0?'Subtract':'Add'} ${p.name.toLowerCase()}:</strong> ${p.calc} = ${p.b?pi(Math.abs(p.b)):fmt(Math.abs(p.a))} ${unit}</div>`).join('')+`<p class="readout" id="total">Area = ${exact} ${unit}${b?' ≈ '+fmt(total)+' '+unit:''}</p>`;
+ $('unitAnswer').textContent=unit;$('feedback').textContent='';
+}
+$('shape').addEventListener('change',mount);$('reset').addEventListener('click',mount);
+for(const id of ['unit','method','grid','work']) $(id).addEventListener('change',()=>{active=-1;render()});
+$('sizes').addEventListener('input',render);
+$('key').addEventListener('click',e=>{const b=e.target.closest('button[data-piece]');if(!b)return;const n=+b.dataset.piece;active=active===n?-1:n;render();$('key').querySelectorAll('button')[n].focus()});
+$('check').addEventListener('submit',e=>{e.preventDefault();const gap=Math.abs($('answer').valueAsNumber-total), ok=gap<=.00500000001; $('feedback').className=ok?'right':'wrong'; $('feedback').textContent=ok?'Correct. Now try finding the same area a different way.':$('answer').valueAsNumber>total?'A little too high. Did you count any missing area?':'Too low. Check whether you left out a piece.'});
+mount();
+</script></body></html>
