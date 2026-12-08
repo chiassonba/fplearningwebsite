@@ -4,15 +4,17 @@
 :root{color-scheme:dark;--bg:#081421;--panel:#102238;--edge:#29435d;--ink:#edf8ff;--muted:#a8bed2;--blue:#6de6fc;--mint:#a5f0be;--gold:#ffce8d;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 5%,#123148,var(--bg) 58%);color:var(--ink)}main{max-width:1420px;margin:auto;padding:clamp(15px,3vw,42px)}h1{margin:.2rem 0 .4rem;font-size:clamp(2.25rem,5vw,4rem);letter-spacing:-.055em;line-height:1.05}h2{font-size:1.15rem;margin:0}p{margin:.45rem 0;line-height:1.45}.eyebrow{color:var(--blue);font-weight:800;font-size:.81rem;letter-spacing:.14em;text-transform:uppercase}.muted,small{color:var(--muted)}header{margin-bottom:1.35rem}header .eyebrow{text-transform:none}.work{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,2.05fr);gap:1rem;align-items:stretch}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:clamp(13px,2vw,22px)}.control h2{margin-bottom:.65rem}.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}button,input,select{font:inherit}button{background:#17334c;color:var(--ink);border:1px solid #41617a;border-radius:9px;padding:.49rem .69rem;cursor:pointer;min-height:42px}button:hover{background:#214b65}button[aria-pressed=true],button.primary{background:var(--blue);color:#092436;border-color:var(--blue);font-weight:750}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input[type=text],input[type=number]{color:var(--ink);background:#081725;border:1px solid #42627d;border-radius:8px;padding:.55rem .6rem;min-width:0}#expr{width:100%;font-family:Cambria,Georgia,serif;font-size:1.24rem;margin:.4rem 0}.split{margin:1.25rem 0;border-top:1px solid var(--edge)}.slider{display:grid;grid-template-columns:2rem 1fr 6rem;gap:.5rem;align-items:center;margin:.65rem 0}.slider input{width:100%}.slider input[type=range]{accent-color:var(--blue);min-width:0;cursor:ew-resize}.slider label{font:1.35rem Cambria,Georgia,serif}.caption{font-size:.88rem}.error{min-height:1.2em;color:var(--gold);font-size:.92rem}.graph-panel{display:flex;flex-direction:column;gap:.65rem;min-width:0}.graphbar{justify-content:space-between}.viewport{position:relative;background:#09192b;border:1px solid var(--edge);border-radius:12px;overflow:hidden;flex:1;min-height:360px}.viewport canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}.viewport canvas:active{cursor:grabbing}.graph-panel:fullscreen{background:var(--bg);border-radius:0}.facts{display:flex;flex-wrap:wrap;gap:.45rem .9rem;color:var(--muted);font-size:.96rem}.facts span{white-space:nowrap}.b{color:var(--blue)}.m{color:var(--mint)}.g{color:var(--gold)}.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}.forms article{min-width:0;border-top:3px solid var(--blue)}.forms article:nth-child(2){border-top-color:var(--mint)}.forms article:nth-child(3){border-top-color:var(--gold)}.math{font:clamp(1.18rem,2.1vw,1.65rem)/1.25 Cambria,Georgia,serif;margin:.7rem 0;overflow-wrap:anywhere;font-variant-numeric:lining-nums}.calculation{padding-top:.7rem;border-top:1px solid var(--edge)}.calculation .math{font-size:clamp(1.13rem,1.55vw,1.4rem);margin:.34rem 0}.report{font-weight:650;color:var(--mint);margin-top:.65rem}button[hidden],div[hidden]{display:none!important}.presets{margin-top:1rem}.presets button{font-size:.9rem}@media(max-width:840px){.work{grid-template-columns:minmax(0,1fr)}.forms{grid-template-columns:1fr}.viewport{min-height:340px}}@media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
 
 .compare-controls{background:#0c1b2d;border:1px solid var(--edge);border-radius:10px;padding:.65rem .75rem}.compare-controls p{margin:.4rem 0 0}.compare-controls .row{align-items:stretch;margin-top:.35rem}#expr2{flex:1 1 11rem;font-family:Cambria,Georgia,serif;font-size:1.15rem}#err2:empty{display:none}.compare-toggle{display:inline-flex;gap:.45rem;align-items:center;font-size:.9rem;font-weight:650;min-height:42px}.compare-toggle input{width:1.05rem;height:1.05rem;accent-color:#f9a8db}.curve-a{color:var(--blue)}.curve-b{color:#f9a8db}.legend-mark{width:1.25rem;display:inline-block;border-top:3px solid currentColor;vertical-align:middle;margin-right:.35rem}.curve-b .legend-mark{border-top-style:dashed}.facts span{white-space:normal}.compare-results{padding-top:.5rem;border-top:1px solid var(--edge);display:grid;gap:.35rem;font-size:.94rem;overflow-wrap:anywhere}.compare-results strong{color:var(--ink)}.compare-results p{margin:0}
+.compare-parameters{border-top:1px solid var(--edge);margin-top:1rem;padding-top:1rem}.compare-parameters .slider input[type=range]{accent-color:#f9a8db}#expr2{min-width:0;width:100%;flex:1 1 10rem}.compare-toggle{margin-top:.2rem}.has-compare .viewport{flex:none;min-height:0;height:clamp(340px,48vh,565px)}@media(min-width:841px) and (min-height:710px){.graph-panel.has-compare{align-self:start;position:sticky;top:.7rem}}
 </style><style>.fpl-lab-return{display:inline-block;margin:0 0 .75rem;color:#8be5cf;font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em}.fpl-lab-return:focus-visible{outline:2px solid #8be5cf;outline-offset:4px}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style></head><body><main><a class="fpl-lab-return" href="./index.html">FPLaboratory index</a>
 <header><div class="eyebrow">FPLaboratory · Algebra</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Quadratic Explorer</h1><p class="muted">Explore one parabola in three forms, or compare two equations on the same axes.</p></header>
 <section class="work" aria-label="Interactive workbench">
 <div class="panel control"><h2><label for="expr">Enter a quadratic</label></h2><form id="equation"><input id="expr" type="text" autocomplete="off" spellcheck="false" value="x^2 - x - 6" placeholder="e.g. 2(x − 3)² + 5" aria-describedby="grammar err"><div class="row"><button class="primary">Plot equation</button></div></form><p class="muted caption" id="grammar">Use x or t. Fractions, parentheses and a leading y = or f(x) = work.</p><div id="err" class="error" role="status"></div>
-<div class="split"></div><h2>Adjust the parameters</h2><div class="row" aria-label="Edit form" id="tabs"><button data-mode="standard" aria-pressed="true">Standard</button><button data-mode="vertex" aria-pressed="false">Vertex</button><button data-mode="factored" aria-pressed="false">Factored</button></div>
-<p class="muted caption" id="meaning"></p><div id="params"></div><div class="row presets" id="presets"><button data-eq="x^2 - x - 6">Two roots</button><button data-eq="-(x-2)^2">Double root</button><button data-eq="14t^2+820t+42000">No real roots</button></div></div>
-<div class="panel graph-panel" id="graphPanel"><div class="row graphbar"><h2>Graph</h2><div class="row"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit graph</button><button id="full">Full screen</button></div></div>
-<label class="compare-toggle"><input id="compare" type="checkbox" aria-controls="compare-controls comparison"> Compare a second equation</label>
+<label class="compare-toggle"><input id="compare" type="checkbox" aria-controls="compare-controls compare-parameters comparison"> Compare a second equation</label>
 <div id="compare-controls" class="compare-controls" hidden><form id="equation2"><label class="curve-b" for="expr2"><strong>Curve B</strong></label><div class="row"><input id="expr2" type="text" autocomplete="off" spellcheck="false" value="-x^2 + x + 2" aria-describedby="grammar2 err2"><button type="submit">Plot B</button></div></form><p id="grammar2" class="muted caption">Enter a quadratic or a line, such as y = 2x + 1, 2x + 3y = 6, or x = 2. Both use the same horizontal axis.</p><div id="err2" class="error" role="alert"></div></div>
+
+<div class="split"></div><h2 id="primary-params-heading">Adjust the parameters</h2><div class="row" aria-label="Edit form" id="tabs"><button data-mode="standard" aria-pressed="true">Standard</button><button data-mode="vertex" aria-pressed="false">Vertex</button><button data-mode="factored" aria-pressed="false">Factored</button></div>
+<p class="muted caption" id="meaning"></p><div id="params"></div><div class="row presets" id="presets"><button data-eq="x^2 - x - 6">Two roots</button><button data-eq="-(x-2)^2">Double root</button><button data-eq="14t^2+820t+42000">No real roots</button></div><div id="compare-parameters" class="compare-parameters" hidden><h2 class="curve-b">Adjust Curve B</h2><p class="muted caption" id="meaning2"></p><div id="params2"></div><p class="muted caption">Use the typed field to switch between a quadratic and a line.</p></div></div>
+<div class="panel graph-panel" id="graphPanel"><div class="row graphbar"><h2>Graph</h2><div class="row"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit graph</button><button id="full">Full screen</button></div></div>
 <div class="viewport" id="viewport"><canvas id="canvas" role="img" aria-label="Graph of the parabola" tabindex="0"></canvas></div><div class="facts" id="facts"></div><div class="compare-results" id="comparison" hidden><p id="curve2-facts" class="curve-b"></p><p id="intersections" aria-live="polite"></p></div><small>Drag to pan. Scroll to zoom, or use + and −.</small></div>
 </section>
 <section class="forms" id="forms" aria-label="Equivalent forms and discriminant"></section><p class="muted caption">Display values are rounded when needed. The plots and discriminants use the unrounded coefficients.</p>
@@ -195,7 +197,29 @@ function realCrossings(left,right){
   return result.D<0?{kind:'none',xs:[]}:result.D===0?{kind:'tangent',xs:[result.h]}:{kind:'two',xs:result.roots};
  }catch{return {kind:'uncertain',xs:[]};}
 }
-return {parse,model,from,parseComparison,realCrossings};
+
+function withComparisonParameter(q,key,input){
+ const v=qliteral(input),n=qnumber(v);
+ if(!Number.isFinite(n)||(n===0&&v[0]!==0n))throw Error('That value is outside the supported numeric range.');
+ if(key==='x')return {...q,vertical:exactC(v),x:n};
+ const index='abc'.indexOf(key);
+ const exact=q.exact?q.exact.map((current,i)=>i===index?v:current):null;
+ return {...q,[key]:n,exact};
+}
+function comparisonSource(q){
+ const v=q.v||'x';
+ if(q.vertical)return v+' = '+(q.vertical[2]?qspell(q.vertical[2][0]):String(q.x));
+ const ns=[q.a,q.b,q.c], vars=[v+'^2',v,''];
+ const terms=[];
+ ns.forEach((n,i)=>{
+  if(n===0)return;
+  const positive=q.exact?qspell([qa(q.exact[i][0]),q.exact[i][1]]):String(Math.abs(n));
+  const term=(vars[i]&&positive==='1'?'':positive)+vars[i];
+  terms.push((n<0?(terms.length?' - ':'-'):(terms.length?' + ':''))+term);
+ });
+ return 'y = '+(terms.join('')||'0');
+}
+return {parse,model,from,parseComparison,realCrossings,withComparisonParameter,comparisonSource};
 })();
 if(typeof module!=='undefined')module.exports=Quad;
 
@@ -224,7 +248,9 @@ function valueAt(q,m,x){
 const linearForm=q=>q.b===0?fmt(q.c):co(q.b)+p.v+(q.c===0?'':(q.c<0?' - ':' + ')+fmt(Math.abs(q.c)));
 function renderComparison(){
  const on=comparing();
- $('compare-controls').hidden=$('comparison').hidden=!on;
+ $('compare-controls').hidden=$('compare-parameters').hidden=$('comparison').hidden=!on;
+ $('primary-params-heading').textContent=on?'Adjust Curve A':'Adjust the parameters';
+ $('graphPanel').classList.toggle('has-compare',on);
  crossings=[];
  if(!on)return;
  const q=compareCurve,m=compareModel;
@@ -288,15 +314,92 @@ function setEquation(s){try{let q=Quad.parse(s);if(!valid(q))throw Error('Those 
 $('equation').addEventListener('submit',e=>{e.preventDefault();setEquation($('expr').value);});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;editRoots=null;[...$('tabs').children].forEach(t=>t.setAttribute('aria-pressed',String(t===b)));buildSliders();});
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(!b)return;$('expr').value=b.dataset.eq;setEquation(b.dataset.eq);});
+
+const editableB=()=>$('expr2'), errB=()=>$('err2');
+let bDraft=false;
+function errorB(message,field){
+ errB().textContent=message;
+ field?.setAttribute('aria-invalid','true');
+}
+function clearErrorB(){
+ errB().textContent='';
+ editableB().removeAttribute('aria-invalid');
+ $('params2').querySelectorAll('[aria-invalid]').forEach(n=>n.removeAttribute('aria-invalid'));
+}
+function comparisonIsValid(next){
+ return next.vertical?Number.isFinite(next.x):next.a?valid(next):[next.b,next.c].every(Number.isFinite);
+}
+function updateB(next){
+ if(!comparisonIsValid(next))throw Error('Those values exceed the graph numeric range.');
+ compareCurve=next; compareModel=next.a?Quad.model(next):null;
+}
+function bSpec(){
+ const q=compareCurve;
+ if(q.vertical)return [['x','x','horizontal position',q.x,12]];
+ if(q.a)return [['a','a','quadratic coefficient',q.a,5],['b','b','linear coefficient',q.b,14],['c','c','constant term',q.c,20]];
+ return [['b','m','slope',q.b,8],['c','b','vertical intercept',q.c,20]];
+}
+function syncBSource(){
+ if(!bDraft){editableB().value=Quad.comparisonSource(compareCurve);clearErrorB();}
+ else{
+  const keepInvalid=editableB().hasAttribute('aria-invalid');
+  errB().textContent='The controls changed Curve B on the graph. Your unsubmitted equation is still in the text field.';
+  if(keepInvalid)editableB().setAttribute('aria-invalid','true');
+ }
+ manual=false;refresh();
+}
+function buildBSliders(){
+ const box=$('params2');
+ box.replaceChildren();
+ const q=compareCurve;
+ $('meaning2').textContent=q.vertical?'Move the vertical line sideways.':q.a?'Change a, b and c for Curve B without changing Curve A.':'Adjust the slope m and vertical intercept b. Use m = 0 for a horizontal line.';
+ bSpec().forEach(([key,symbol,title,n,base],i)=>{
+  const wrap=document.createElement('div');wrap.className='slider';
+  const label=document.createElement('label');label.textContent=symbol;label.htmlFor='b-value-'+i;
+  const bar=document.createElement('input');bar.type='range';bar.id='b-slider-'+i;bar.min=-1000;bar.max=1000;bar.step=1;
+  bar.setAttribute('aria-label','Curve B '+title+' slider');
+  const num=document.createElement('input');num.type='number';num.id='b-value-'+i;num.step='any';num.value=String(n);
+  num.setAttribute('aria-label','Curve B '+title+' value');
+  const raw=Math.max(base,Math.abs(n)+(Math.abs(n)*.25));
+  const span=Number.isFinite(raw)?Math.ceil(raw):Math.max(base,Math.abs(n));
+  const tick=value=>Math.max(-1000,Math.min(1000,Math.round(value/span*1000)));
+  const setBar=value=>{bar.value=tick(value);bar.setAttribute('aria-valuetext',fmt(value));};
+  setBar(n);
+  function apply(input,field,slider){
+   const previous=bSpec()[i]?.[3];
+   try{
+    if(!input.trim())throw Error('Enter a finite number.');
+    const next=Quad.withComparisonParameter(compareCurve,key,input);
+    updateB(next);field.removeAttribute('aria-invalid');
+    syncBSource();
+    if(!slider){buildBSliders();const target=$(num.id);if(document.activeElement===document.body&&target)target.focus({preventScroll:true});}
+    else {num.value=String(next.vertical?next.x:next[key]);setBar(Number(num.value));}
+   }catch(e){
+    if(slider&&Number.isFinite(previous))setBar(previous);
+    errorB(e.message,field);
+   }
+  }
+  bar.addEventListener('input',()=>{
+   let value=(Number(bar.value)/1000)*span;
+   if(key==='a'&&value===0)value=(Math.sign(compareCurve.a)||1)*(span/1000);
+   apply(String(Number(value.toPrecision(13))),bar,true);
+  });
+  num.addEventListener('change',()=>apply(num.value,num,false));
+  num.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();num.blur();}});
+  wrap.append(label,bar,num);box.append(wrap);
+ });
+}
+editableB().addEventListener('input',()=>{bDraft=true;clearErrorB();});
 $('compare').addEventListener('change',()=>{manual=false;refresh();});
 $('equation2').addEventListener('submit',e=>{
  e.preventDefault();
  try{
-  const next=Quad.parseComparison($('expr2').value);
-  const ok=next.vertical?Number.isFinite(next.x):next.a?valid(next):[next.b,next.c].every(Number.isFinite);
-  if(!ok)throw Error('Those values exceed the graph numeric range.');
-  compareCurve=next;compareModel=next.a?Quad.model(next):null;$('err2').textContent='';$('expr2').removeAttribute('aria-invalid');manual=false;refresh();
- }catch(err){$('err2').textContent=err.message+' Still showing the last valid Curve B.';$('expr2').setAttribute('aria-invalid','true');}
+  updateB(Quad.parseComparison(editableB().value));
+  bDraft=false;clearErrorB();buildBSliders();manual=false;refresh();
+ }catch(err){
+  bDraft=true;
+  errorB(err.message+' Still showing the last valid Curve B.',editableB());
+ }
 });
 function fit(){
  const q=compareCurve,m=compareModel;
@@ -365,6 +468,6 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;manual=true;camera.cx=drag
 for(const name of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(name,()=>{drag=null;});
 cv.addEventListener('keydown',e=>{const key=e.key;if(!['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(key))return;e.preventDefault();if(key==='Home'){$('fit').click();return;}if(key==='+'||key==='='){zoom(.75);return;}if(key==='-'){zoom(4/3);return;}manual=true;camera.cx+=key==='ArrowLeft'?-.15*camera.rx:key==='ArrowRight'?.15*camera.rx:0;camera.cy+=key==='ArrowDown'?-.15*camera.ry:key==='ArrowUp'?.15*camera.ry:0;draw();});
 new ResizeObserver(draw).observe($('viewport'));
-buildSliders();refresh();
+buildSliders();buildBSliders();refresh();
 
 </script></body></html>
