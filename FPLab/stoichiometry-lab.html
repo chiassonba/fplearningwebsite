@@ -12,16 +12,18 @@
 .flex{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.5rem 0}button,select,input[type=number]{font:inherit;min-height:44px;border:1px solid #7895b4;border-radius:.5rem;background:#1f3854;color:var(--ink);padding:.35rem .65rem;max-width:100%}button{cursor:pointer}button.primary,button[aria-pressed=true]{background:var(--mint);color:#10252d;font-weight:750}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffdd91;outline-offset:2px}
 .equation{font-size:clamp(1.15rem,5vw,2.1rem);text-align:center;padding:.55rem;background:#0d1c2d;border:1px solid var(--line);border-radius:.6rem;font-weight:750}.equation sub{font-size:.64em}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.65rem}.control,.tally{padding:.6rem .72rem;border:1px solid var(--line);border-radius:.6rem;background:#101e2f;min-width:0}.control label{font-weight:700}.control input[type=range]{width:100%;min-height:40px;accent-color:var(--accent)}.control input[type=number]{width:7rem}.a{--accent:var(--a)}.b{--accent:var(--b)}.p{--accent:var(--p)}.tag{color:var(--accent);font-weight:750}.numbers{margin:.3rem 0;color:var(--muted)}
 .meter{height:.7rem;display:flex;overflow:hidden;background:#263a50;border:1px solid #53718e;border-radius:.3rem}.used{background:var(--accent)}.left{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,#1c3549 2px 5px)}.tokens{display:flex;flex-wrap:wrap;gap:.2rem;min-height:1.2rem;margin-top:.45rem}.tokens span{height:.85rem;width:.85rem;border-radius:.23rem;background:var(--accent)}.tokens .spare{background:transparent;border:2px solid var(--accent)}.tokens .overflow{width:auto;background:none;height:auto;font-size:.8rem;color:var(--muted)}.badge{font-weight:750;color:var(--mint)}#answer[hidden], [hidden]{display:none!important}.math{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.answer-summary{min-height:1.5em;color:var(--mint);font-weight:750}ol{padding-left:1.45rem}.stack{max-width:8rem}.meter-note{font-size:.9rem}
-.apply-values{margin-top:.75rem}.apply-status{min-height:1.5em;color:var(--muted)}.apply-status[data-state="pending"]{color:var(--a)}.apply-status[data-state="invalid"]{color:#ffc0a6}input[aria-invalid=true]{border-color:#ffc0a6}
+.reaction-picker select{min-width:0;width:min(21rem,100%)}.quiz-launch{margin:0 0 .9rem}.quiz-fields{margin:.75rem 0}.quiz-fields label{display:grid;gap:.28rem;align-content:start}.quiz-fields input{width:8rem}.quiz-equation{font-weight:750;font-size:1.2rem}.term{display:inline-block;white-space:nowrap}.apply-values{margin-top:.75rem}.apply-status{min-height:1.5em;color:var(--muted)}.apply-status[data-state="pending"]{color:var(--a)}.apply-status[data-state="invalid"]{color:#ffc0a6}input[aria-invalid=true]{border-color:#ffc0a6}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 <link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head>
 <body><main>
 <nav><a href="./index.html">← Back to FPLab</a></nav>
 <header><p class="eyebrow">FPLAB · CHEMISTRY</p><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><h1>Stoichiometry Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="note">A balanced equation works like a recipe. Change the starting amounts, predict what runs out first, and see how much product you can make.</p></header>
+<button id="quiz-mode" type="button" class="primary quiz-launch" aria-expanded="false" aria-controls="stoich-quiz">Quiz mode</button>
 <section class="panel" aria-labelledby="setup-heading">
 <h2 id="setup-heading">Set up a ratio</h2>
-<div class="flex"><label for="model">Model</label><select id="model"><option value="recipe">Snack stack analogy</option><option value="particles">Model particles</option><option value="moles">Iron oxidation · moles</option></select></div>
+<div class="flex"><label for="model">Mode</label><select id="model"><option value="moles">Real chemical equations</option><option value="recipe">Snack stack analogy</option><option value="particles">Advanced: model particles (X and Y)</option></select></div>
+<div class="flex reaction-picker" id="reaction-picker"><label for="reaction">Reaction</label><select id="reaction"></select><button type="button" id="new-reaction">New reaction</button></div>
 <p class="equation" id="equation"></p><p id="modelNote" class="note"></p>
 <div class="flex" aria-label="Starting amount presets"><button type="button" data-preset="extraA">Extra first ingredient</button><button type="button" data-preset="extraB">Extra second ingredient</button><button type="button" data-preset="exact">Exact ratio</button></div>
 <form id="amount-form" novalidate aria-describedby="amount-status">
@@ -30,6 +32,16 @@
 <p id="amount-status" class="apply-status" role="status"></p>
 </form>
 </section>
+<section class="panel" id="stoich-quiz" aria-labelledby="quiz-title" hidden>
+<div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
+<p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p>
+<p class="note">Use the balanced coefficients. Round nonterminating answers to three decimal places. Adjusting the Explore tools above does not change your quiz problem.</p>
+<form id="quiz-check" novalidate><div class="grid quiz-fields">
+<label>Limiting reactant <select id="quiz-limit" required></select></label>
+<label><span id="quiz-target"></span> <input id="quiz-yield" type="number" min="0" step="any" inputmode="decimal" required></label>
+<label>Excess left over (mol; 0 if neither) <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label>
+</div><button class="primary" type="submit">Check answers</button><p id="quiz-feedback" role="status"></p></form>
+<details id="quiz-work" hidden><summary>Show worked solution</summary><ol id="quiz-steps" class="math"></ol></details></section>
 <section class="panel" aria-labelledby="predict-heading">
 <h2 id="predict-heading">Make a prediction</h2>
 <p id="question"></p>
@@ -50,18 +62,18 @@ const $=id=>document.getElementById(id);
 const models={
  recipe:{labels:['Crackers','Cheese slices','Snack stacks'],eq:'2 crackers + 1 cheese slice → 1 snack stack',coef:[2,1,1],units:['crackers','slices','stacks'],whole:true,values:[8,3],note:'This is an analogy, not a chemical reaction. A complete stack needs two crackers and one cheese slice; you cannot count a partial stack.',prompt:'Set both inputs to 5. What does the fifth cracker do? Now remove one cheese slice at a time until the limiting ingredient changes.'},
  particles:{labels:['X₂ particles','Y₂ particles','X₂Y particles'],eq:'2 X<sub>2</sub> + Y<sub>2</sub> → 2 X<sub>2</sub>Y',coef:[2,1,2],units:['particles','particles','particles'],whole:true,values:[5,4],note:'X and Y are imaginary elements. This model counts whole reaction batches, so a single spare X₂ particle cannot start another batch by itself.',prompt:'Start with 5 X₂ and 4 Y₂. Then change X₂ from 5 to 6. Predict how many extra product particles appear.'},
- moles:{labels:['Iron · Fe','Oxygen · O₂','Iron(III) oxide · Fe₂O₃'],eq:'4 Fe + 3 O<sub>2</sub> → 2 Fe<sub>2</sub>O<sub>3</sub>',coef:[4,3,2],units:['mol','mol','mol'],whole:false,values:[8,4.5],note:'A simplified model of iron oxidation. Moles measure an amount, so fractional batches are meaningful here. This is a theoretical calculation, not a lab procedure.',prompt:'Set Fe to 4.0 mol and O₂ to 4.5 mol. Which substance is left over? Then set Fe to 6.0 mol and compare.'}
+ moles:null
 };
 const examples={
  recipe:[['Use 5 crackers and 5 slices',[5,5]],['Then try 5 crackers and 1 slice',[5,1]]],
  particles:[['Use 5 X₂ and 4 Y₂',[5,4]],['Use 6 X₂ and 4 Y₂',[6,4]]],
- moles:[['Use 4.0 mol Fe and 4.5 mol O₂',[4,4.5]],['Use 6.0 mol Fe and 4.5 mol O₂',[6,4.5]]]
+ moles:[]
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const colours=['a','b','p'];
 const unitName=(unit,n)=>n===1?({crackers:'cracker',slices:'slice',stacks:'stack',particles:'particle'}[unit]??unit):unit;
 const fmt=n=>new Intl.NumberFormat('en-CA',{maximumFractionDigits:3}).format(Math.abs(n)<1e-9?0:n);
-let model='recipe', values=[], predict='', revealed=false;
+let model='moles', values=[], predict='', revealed=false;
 function result(m,q){
  const [a,b,p]=m.coef;
  const [x,y]=q.map(n=>Math.round(n*10));
@@ -162,7 +174,7 @@ function render(){
  $('calculation').innerHTML='<li>'+esc(m.labels[0])+': '+possible(0,a)+'</li><li>'+esc(m.labels[1])+': '+possible(1,b)+'</li><li>Use the smaller batch count: '+fmt(r.batch)+'. Each batch makes '+p+' '+unitName(m.units[2],p)+', so '+fmt(r.batch)+' × '+p+' = '+fmt(r.product)+' '+unitName(m.units[2],r.product)+'.</li>'+leftover;
 }
 function selectModel(){
- model=$('model').value;values=models[model].values.slice();predict='';revealed=false;modelControls();render();status('ready',startingAmounts());
+ model=$('model').value;$('reaction-picker').hidden=model!=='moles';values=models[model].values.slice();predict='';revealed=false;modelControls();render();status('ready',startingAmounts());
 }
 $('model').addEventListener('change',selectModel);
 $('reveal').addEventListener('click',()=>{revealed=!revealed;render();});
@@ -170,7 +182,101 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click'
  const [a,c]=models[model].coef;
  applyAmounts(b.dataset.preset==='exact'?[a*2,c*2]:b.dataset.preset==='extraA'?[a*3,c*2]:[a*2,c*3]);
 }));
-selectModel();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1" data-quiz="stoichiometry-lab"></script>
+
+const reactions=[];
+for(const [m,n] of [['Li',1],['Na',1],['K',1],['Mg',2],['Ca',2],['Sr',2],['Ba',2]])for(const h of ['Cl','Br','I'])
+ reactions.push([[n,'H'+h],[1,m+(n===1?'OH':'(OH)2')],[1,m+h+(n===1?'':'2')],[n,'H2O']]);
+reactions.push(
+ [[1,'CaCl2'],[1,'Na2CO3'],[1,'CaCO3'],[2,'NaCl']],
+ [[1,'CaBr2'],[1,'K2CO3'],[1,'CaCO3'],[2,'KBr']],
+ [[1,'CaI2'],[1,'Na2CO3'],[1,'CaCO3'],[2,'NaI']],
+ [[1,'SrCl2'],[1,'K2CO3'],[1,'SrCO3'],[2,'KCl']],
+ [[1,'SrBr2'],[1,'Na2SO4'],[1,'SrSO4'],[2,'NaBr']],
+ [[1,'BaCl2'],[1,'Na2SO4'],[1,'BaSO4'],[2,'NaCl']],
+ [[1,'BaBr2'],[1,'K2SO4'],[1,'BaSO4'],[2,'KBr']],
+ [[1,'CaCl2'],[2,'NaF'],[1,'CaF2'],[2,'NaCl']],
+ [[1,'CaBr2'],[2,'KF'],[1,'CaF2'],[2,'KBr']]
+);
+const chemical=(f,markup)=>markup?f.replace(/\d+/g,n=>'<sub>'+n+'</sub>'):f;
+function eq(r,markup=false){
+ const one=([n,f])=>(n>1?n+' ':'')+chemical(f,markup);
+ const [a,b,c,d]=r.map(x=>markup?'<span class="term">'+one(x)+'</span>':one(x));
+ return a+' + '+b+(markup?' &rarr; ':' \u2192 ')+c+' + '+d;
+}
+let current=12, bag=[], challenge=null;
+const chooser=$('reaction');
+for(const [label,start,end] of [['Neutralization',0,21],['Precipitation',21,reactions.length]]){
+ const group=document.createElement('optgroup');group.label=label;
+ for(let i=start;i<end;i++){const o=document.createElement('option');o.value=i;o.textContent=reactions[i][0][1]+' + '+reactions[i][1][1];group.append(o);}chooser.append(group);
+}
+function draw(){
+ if(!bag.length){
+  bag=reactions.map((_,i)=>i);
+  for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+ }
+ if(bag.at(-1)===current){if(bag.length===1){bag=[];return draw();}[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];}
+ return bag.pop();
+}
+function amounts(r,ties){
+ const b=1+Math.floor(Math.random()*11)/2,extra=(1+Math.floor(Math.random()*8))/2,k=Math.floor(Math.random()*(ties?3:2));
+ return [r[0][0]*(b+(k===0?extra:0)),r[1][0]*(b+(k===1?extra:0))];
+}
+function install(i,q,target=2){
+ current=i;chooser.value=i;
+ const r=reactions[i],tracked=[r[0],r[1],r[target]],labels=tracked.map(x=>x[1]);
+ models.moles={labels,coef:tracked.map(x=>x[0]),eq:eq(r,true),units:['mol','mol','mol'],whole:false,values:q,
+  note:'This model tracks the yield of '+labels[2]+'. The equation shows both products.',
+  prompt:'Try the exact ratio, then put either reactant in excess. What happens to the yield of '+labels[2]+'?'};
+ const [a,b]=models.moles.coef;
+ examples.moles=[['Use the exact ratio',[2*a,2*b]],['Give the first reactant excess',[4*a,2*b]],['Give the second reactant excess',[2*a,4*b]]];
+ $('model').value='moles';selectModel();
+}
+function startQuiz(){
+ const i=draw(),r=reactions[i],q=amounts(r,true),target=Math.random()<.35?3:2;
+ install(i,q,target);
+ const m=models.moles,ans=result(m,q);
+ challenge={r,q,target,m,ans};
+ $('quiz-equation').innerHTML=eq(r,true);
+ $('quiz-givens').textContent='Start with '+fmt(q[0])+' mol '+m.labels[0]+' and '+fmt(q[1])+' mol '+m.labels[1]+'.';
+ $('quiz-target').textContent='Yield of '+m.labels[2]+' (mol)';
+ $('quiz-limit').replaceChildren(...[['','Choose an answer'],['a',m.labels[0]],['b',m.labels[1]],['tie','Neither is in excess']].map(([value,label])=>new Option(label,value)));
+ for(const id of ['quiz-yield','quiz-spare'])$(id).value='';
+ $('quiz-feedback').textContent='';$('quiz-work').open=false;$('quiz-work').hidden=true;
+ $('stoich-quiz').hidden=false;$('quiz-mode').setAttribute('aria-expanded','true');$('quiz-title').focus();
+}
+$('quiz-mode').addEventListener('click',()=>{if($('stoich-quiz').hidden)startQuiz();else $('quiz-title').focus();});
+$('new-problem').addEventListener('click',startQuiz);
+$('hide-quiz').addEventListener('click',()=>{$('stoich-quiz').hidden=true;$('quiz-mode').setAttribute('aria-expanded','false');$('quiz-mode').focus();});
+$('quiz-check').addEventListener('submit',event=>{
+ event.preventDefault();if(!challenge)return;
+ const {r,q,target,m,ans}=challenge,limit=$('quiz-limit'),yieldField=$('quiz-yield'),leftField=$('quiz-spare');
+ const bad=[limit,yieldField,leftField].find(x=>!x.validity.valid);if(bad){$('quiz-feedback').textContent='Enter all three answers before checking.';bad.focus();return;}
+ const spare=ans.kind==='b'?0:1,left=Math.max(0,ans.left[spare]);
+ const limiting=ans.kind==='tie'?'Neither is in excess':m.labels[ans.kind==='a'?0:1];
+ const close=(field,n)=>Math.abs(field.valueAsNumber-n)<.00050001;
+ const verdict=[limit.value===ans.kind,close(yieldField,ans.product),close(leftField,left)],correct=verdict.every(Boolean);
+ $('quiz-feedback').textContent=correct?'All three are correct.':verdict.map((v,i)=>['Limiting reactant','Yield','Leftover'][i]+': '+(v?'correct':'try again')).join(' \u00b7 ');
+ const [a,b,z]=m.coef,steps=[
+  m.labels[0]+': '+fmt(q[0])+' \u00f7 '+a+' = '+fmt(ans.caps[0])+' reaction units.',
+  m.labels[1]+': '+fmt(q[1])+' \u00f7 '+b+' = '+fmt(ans.caps[1])+' reaction units.',
+  ans.kind==='tie'?'Both reactants are used up.':limiting+' limits the reaction because it supports fewer reaction units.',
+  'Yield: '+fmt(ans.batch)+' \u00d7 '+z+' = '+fmt(ans.product)+' mol '+m.labels[2]+'.',
+  'Left over: '+fmt(q[spare])+' \u2212 '+fmt(ans.used[spare])+' = '+fmt(left)+' mol '+m.labels[spare]+'.'
+ ];
+ $('quiz-steps').replaceChildren(...steps.map(line=>{const li=document.createElement('li');li.textContent=line;return li;}));
+ $('quiz-work').hidden=false;
+ globalThis.FPLTrackCheck?.('real-reaction',[eq(r),...q,target],correct,{
+  prompt:eq(r)+'. Start with '+q[0]+' mol '+m.labels[0]+' and '+q[1]+' mol '+m.labels[1]+'. Find the limiting reactant, yield of '+m.labels[2]+', and excess left over.',
+  formula:'Reaction units = moles / coefficient. Yield = smaller extent x product coefficient.',
+  answer:[limit.selectedOptions[0].textContent,yieldField.value+' mol',leftField.value+' mol'],
+  correctAnswer:[limiting,fmt(ans.product)+' mol '+m.labels[2],fmt(left)+' mol left over'],solution:steps
+ });
+});
+$('reaction').addEventListener('change',()=>{const i=Number(chooser.value);install(i,amounts(reactions[i],false));});
+$('new-reaction').addEventListener('click',()=>{const i=draw();install(i,amounts(reactions[i],false));});
+install(current,[6,4]);
+
+
+</script>
 <script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
 </body></html>
