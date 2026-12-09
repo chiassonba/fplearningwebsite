@@ -93,7 +93,8 @@ $('dimensions-form').addEventListener('input',()=>{$('input-error').textContent=
 $('quizMode').addEventListener('click',()=>volumeMode(true));$('exploreMode').addEventListener('click',()=>volumeMode(false));$('newProblem').addEventListener('click',newVolume);$('quizScope').addEventListener('change',newVolume);
 $('solid').addEventListener('change',event=>select(event.target.value));$('reset').addEventListener('click',()=>select(kind));$('method').addEventListener('change',()=>{updateMath();draw();});
 $('show').addEventListener('change',event=>{$('calculation').hidden=!event.target.checked;});
-$('check').addEventListener('submit',event=>{event.preventDefault();const g=$('guess').valueAsNumber;if(!Number.isFinite(g))return;const correct=Math.abs(g-total)<=.00500000001;if(quiz){revealed=true;updateMath();draw()}$('feedback').dataset.correct=String(correct);$('feedback').textContent=correct?(quiz?'Correct. Compare your work with the steps below.':'Correct. Your volume matches the model.'):(g<total?'Your result is too small. ':'Your result is too large. ')+(quiz?'Compare your work with the steps below.':'Recheck the parts and operation.');});
+$('check').addEventListener('submit',event=>{event.preventDefault();const g=$('guess').valueAsNumber;if(!Number.isFinite(g))return;const correct=Math.abs(g-total)<=.00500000001;if(quiz){revealed=true;updateMath();draw()}if(quiz)globalThis.FPLTrackCheck?.(kind,dims,correct,{prompt:'Find the volume of the given figure (cm). '+Object.entries(dims).map(([k,v])=>k+' = '+v).join('; ')+'.',formula:$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:[$('workings').textContent,$('answer').textContent],figure:['model','figure']});
+$('feedback').dataset.correct=String(correct);$('feedback').textContent=correct?(quiz?'Correct. Compare your work with the steps below.':'Correct. Your volume matches the model.'):(g<total?'Your result is too small. ':'Your result is too large. ')+(quiz?'Compare your work with the steps below.':'Recheck the parts and operation.');});
 $('separate').addEventListener('input',draw);$('rotate').addEventListener('input',draw);
 let drag=null;
 $('model').addEventListener('pointerdown',event=>{if(event.pointerType==='touch'||event.button!==0)return;event.preventDefault();drag=[event.clientX,+$('rotate').value];$('model').setPointerCapture(event.pointerId);});
@@ -160,4 +161,5 @@ function draw(){
  $('model').innerHTML=markup;$('model').setAttribute('aria-label',presets[kind].prompt+' Dimensions in centimetres: '+labels);
 }
 select('stack');
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>

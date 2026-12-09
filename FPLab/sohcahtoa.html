@@ -188,9 +188,11 @@ $('entry').addEventListener('submit',e=>{
  const val=$('guess').valueAsNumber,msg=$('feedback');msg.classList.remove('good');
  if(!Number.isFinite(val)){msg.textContent='Enter a number to check.';return;}
  if(val<0){msg.textContent='Enter a non-negative answer.';return;}
+globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'})[field.value],[$('plan').value,$('first').value,$('second').value],Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8,{prompt:field.selectedOptions[0].textContent+'. '+$('first-label').textContent+': '+$('first').value+'; '+$('second-label').textContent+': '+$('second').value+'.',formula:globalThis.FPLMathText?.('#formula')??$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['diagram','triangle']});
  if(Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8){msg.textContent='Correct.';msg.classList.add('good');return;}
  msg.textContent=field.value==='T'?'Not quite. Check your ratio and make sure your calculator is in degree mode.':'Not quite. Check which side is opposite and whether your rearranged formula calls for multiplying or dividing.';
 });
 preset(0);
 })();
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>

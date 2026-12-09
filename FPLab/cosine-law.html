@@ -192,9 +192,11 @@ $('quiz').addEventListener('submit',e=>{
   out.dataset.level='error';out.textContent=mode==='side'?'Enter a non-negative side length.':'Enter an angle from 0 to 180 degrees.';return;
  }
  const correct=Math.abs(val-expected)<=.005+Number.EPSILON*Math.max(1,expected);
+globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:mode==='side'?'Find c. a = '+$('a').value+', b = '+$('b').value+', C = '+$('C').value+' degrees.':'Find angle C. a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos C':'C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
  out.dataset.level=correct?'success':'error';
  out.textContent=correct?'Correct. Nice work.':'Not quite. Check the substitution and make sure your calculator is in degree mode.';
 });
 switchMode('side');
 })();
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>

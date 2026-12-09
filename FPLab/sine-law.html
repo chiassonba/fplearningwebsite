@@ -337,20 +337,23 @@ $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if (!quiz||calculation.error) return;
   const sols=calculation.solutions, x=num('guess-1'), y=num('guess-2');
+  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit, and what are all possible angles B? A = '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find side b. A = '+$('A').value+' degrees; '+(mode==='asa'?'B = '+$('B').value+' degrees; c = '+$('c').value:'B = '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...(Number.isFinite(x)?['B: '+$('guess-1').value]:[]),...(Number.isFinite(y)?['Second B: '+$('guess-2').value]:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
+return feedback(msg,correct?'good':'bad');};
   if (mode!=='ssa'){
     if (!Number.isFinite(x)) return feedback('Enter a length for side b.','bad');
     return agrees(x,sols[0].b)
-      ? feedback('Correct. Your length matches.','good')
-      : feedback('Not quite. Check which side and angle form the given opposite pair.','bad');
+      ? grade(true,'Correct. Your length matches.')
+      : grade(false,'Not quite. Check which side and angle form the given opposite pair.');
   }
   if ($('count').value==='') return feedback('Choose how many triangles you found.','bad');
   const count=Number($('count').value);
-  if (count!==sols.length) return feedback('Not quite. Check both candidates and whether A + B is less than 180\u00b0.','bad');
+  if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether A + B is less than 180\u00b0.');
   if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter every angle B that you found.','bad');
-  if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return feedback('Correct. Your answer matches.','good');
-  return feedback('The number of triangles is right. Check your angle values and degree mode.','bad');
+  if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return grade(true,'Correct. Your answer matches.');
+  return grade(false,'The number of triangles is right. Check your angle values and degree mode.');
 });
 selectMode();
 })();
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>
 

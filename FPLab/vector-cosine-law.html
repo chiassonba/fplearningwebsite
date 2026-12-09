@@ -99,6 +99,7 @@ $('practice').addEventListener('submit',e=>{
   const ok=v>=0&&(!name.includes('degrees')||v<=180)&&Math.abs(v-want)<=.005+2*Number.EPSILON*Math.abs(want);
   if(ok)box.removeAttribute('aria-invalid');else{box.setAttribute('aria-invalid','true');misses.push(name);}
  });
+globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find both magnitudes, the tip distance, and the included angle where defined. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find tip distance c. a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the included angle. a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+f(n)),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
  fb.className=misses.length?'wrong':'right';
  fb.textContent=misses.length?'Recheck: '+misses.join(', ')+'.':'Correct. Open the worked solution to compare your steps.';
 });
@@ -178,4 +179,5 @@ tips.forEach((tip,i)=>{
 });
 switchMode('components');
 })();
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>

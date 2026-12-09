@@ -146,6 +146,7 @@ function showQuestion(focus){
 function answer(id){
  if(locked||complete)return;
  const q=round[index],yes=id===q.id;
+globalThis.FPLTrackCheck?.('cell-structures',[cell,$('question').textContent],yes,{prompt:$('diagramHeading').textContent+': '+$('question').textContent,formula:'',answer:title(id),correctAnswer:title(q.id),solution:U[q.id][2],figure:['diagram','figure']});
  locked=true;attempted++; if(yes)score++;
  $('meter').value=attempted;$('count').textContent='Question '+(index+1)+' of '+round.length+' · '+score+' correct';
  $('result').textContent=(yes?'Correct. ':'Not quite. The answer is '+title(q.id)+'. ')+U[q.id][2];
@@ -172,4 +173,5 @@ $('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true
 $('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
 renderModel();
 </script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js" data-quiz="cellular-model"></script>
+<script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
 </body></html>

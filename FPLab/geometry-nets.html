@@ -352,6 +352,7 @@ get('net-quiz-form').onsubmit=e=>{
  const total=model(problem.mode,0).total;
  const correct=prediction?val===(problem.mode==='strip'?'no':'yes'):Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);
  out.dataset.result=correct?'correct':'retry';out.textContent=correct?'Correct. Compare your work with the solution below.':'Not quite. Use the worked solution below to see where your calculation differs.';
+globalThis.FPLTrackCheck?.(prediction?'net-prediction':'surface-area',[problem.mode,problem.v,problem.lid],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:prediction?'Check whether the six faces fold without overlap.':'Total surface area = sum of the areas of all faces.',answer:String(val),correctAnswer:prediction?(problem.mode==='strip'?'No':'Yes'):String(total)+' cm²',solution:workSteps(problem),figure:['view','net']});
  const ol=get('net-work-steps');ol.replaceChildren();
  for(const line of workSteps(problem)){const li=document.createElement('li');li.textContent=line;ol.append(li);}
  get('net-quiz-work').hidden=false;get('net-quiz-work').open=true;
@@ -359,4 +360,5 @@ get('net-quiz-form').onsubmit=e=>{
  problem.checked=true;
 };
 rebuildDims();render();
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>

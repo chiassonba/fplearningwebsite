@@ -96,6 +96,7 @@ function fillPractice(data){
    e.preventDefault();
    if(!$('invalid').hidden)return;
    const correct=values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&Math.abs(x-v)<=Math.max(.005+1e-12,Math.abs(v)*Number.EPSILON*4)});
+globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:'Find '+title.replace(/&middot;/g,'·').replace(/&times;/g,'×')+'. a = ('+vals.slice(0,3).join(', ')+'); b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:ids.map(id=>$(id).value),correctAnswer:values.map(pretty),solution:globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
    feedback.dataset.state=correct?'right':'wrong';
    feedback.textContent=correct?'Correct.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Check your substitution and try again.';
   });
@@ -188,4 +189,5 @@ scene.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId)setCamera(
 for(const k of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(k,e=>{if(gesture?.id===e.pointerId)gesture=null});
 scene.addEventListener('keydown',e=>{const shift=e.shiftKey?15:5,dirs={ArrowLeft:[-shift,0],ArrowRight:[shift,0],ArrowUp:[0,-shift],ArrowDown:[0,shift]};if(dirs[e.key]){e.preventDefault();const [x,y]=dirs[e.key];setCamera(az+x,el+y)}});
 setCamera(az,el);render();
-</script></body></html>
+</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</body></html>
