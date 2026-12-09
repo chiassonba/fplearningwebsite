@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370" role="img" aria-labelledby="title">
+<title id="title">FPLab A plus plus, graded graph-paper edition</title>
+<defs>
+<pattern id="ruling" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M0 30.5H31M30.5 0V31" fill="none" stroke="#c6dce9" stroke-width="1.4"/></pattern>
+<clipPath id="paper"><path d="M29 25H746L774 53V329H29Z"/></clipPath>
+</defs>
+<g transform="rotate(-3 400 185)">
+<path d="M33 34H749L778 63V339H33Z" fill="#000" opacity=".28"/>
+<g clip-path="url(#paper)">
+<rect x="29" y="25" width="745" height="304" fill="#fffdf6"/>
+<rect x="29" y="25" width="745" height="304" fill="url(#ruling)"/>
+<path d="M70 25V329" stroke="#e99f9f" stroke-width="1.5"/>
+<path d="M746 25V53H774Z" fill="#d9e5ea"/>
+<text x="412" y="88" fill="#152943" font-family="Arial,sans-serif" font-size="15" font-weight="bold" letter-spacing="4" text-anchor="middle">FIRST PRINCIPLES LEARNING</text>
+<g transform="translate(42 73) scale(.94)"><g fill="#152943">
+ <path d="M61 60h94v19H83v29h58v19H83v42H61Z"/>
+ <path fill-rule="evenodd" d="M179 60h58c28 0 45 14 45 35s-17 35-45 35h-36v39h-22Zm22 19v32h35c15 0 23-6 23-16s-8-16-23-16Z"/>
+ <path d="M304 60h22v89h66v20h-88Z"/>
+ <path fill-rule="evenodd" d="M615 60h61c26 0 41 11 41 29 0 11-6 19-17 23 15 4 23 13 23 26 0 19-15 31-43 31h-65Zm22 19v25h38c13 0 20-4 20-13 0-8-7-12-20-12Zm0 43v28h42c14 0 21-4 21-14s-7-14-21-14Z"/>
+</g>
+<g fill="none" stroke="#BD242D" stroke-linecap="round" stroke-linejoin="round">
+ <path stroke-width="4.5" d="M575 57C559 40 532 38 507 41c-42 5-77 23-92 51-15 28-11 57 13 76 23 18 60 24 98 16 39-8 70-30 77-56 8-28-6-57-34-68"/>
+ <path stroke-width="2" opacity=".78" d="M416 140c4 15 18 29 33 36 29 14 66 11 92 3"/>
+ <path stroke-width="8" d="M443 158c15-29 28-56 45-88 3-4 6-4 8 1 11 35 19 62 34 86M455 130c19-4 50-7 68-7"/>
+ <path stroke-width="4.8" d="M535 74c-1 10-3 18-4 28m-11-13c9-1 17-2 27-3m18-16c-1 8-3 18-4 26m-10-12c8-1 17-2 25-2"/>
+</g></g>
+<text x="412" y="283" fill="#152943" font-family="Arial,sans-serif" font-size="18" font-weight="bold" text-anchor="middle">From A, B, C to dy/dt!</text>
+</g>
+</g>
+</svg>
