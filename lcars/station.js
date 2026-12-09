@@ -106,7 +106,7 @@ if(destinations.some(d=>!Object.prototype.hasOwnProperty.call(LINK_PALETTE,d.col
 // DataHub keeps one app session while the host sidebar changes its active page.
 const DATAHUB_ORIGINS = ['http://localhost:8501','http://127.0.0.1:8501'];
 let dataHubOrigin = null;
-const DATAHUB_PAGES = ['Schedule','Workspace','Add Session','Students','Invoicing','Reports','Journal','Admin'];
+const DATAHUB_PAGES = ['Schedule','Workspace','Add Session','Students','Invoicing','Reports','FPLab','Journal','Admin'];
 let dataHubActive = false;
 function resetDataHub() {
   dataHubActive = false;
