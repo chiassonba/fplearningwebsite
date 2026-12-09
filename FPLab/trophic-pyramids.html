@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trophic Pyramids Lab | First Principles Learning</title>
+<link rel="stylesheet" href="./fplab-assets/drag-surfaces.css">
+<style>
+:root{color-scheme:dark;--bg:#0b1423;--panel:#152437;--border:#506b8a;--fg:#f4f8ff;--muted:#c0cee0;--mint:#8be9cf;--warn:#ffda91}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#0b1423bf,#0b1423f5),url("./fplab-assets/background.webp") center/cover fixed,var(--bg);color:var(--fg);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:76rem;padding:clamp(.8rem,3vw,2.4rem);margin:auto}
+header{border-top:3px solid var(--mint);padding:.8rem 0 1rem}
+h1,h2,h3,p{margin:.2em 0 .55em}h1{font-size:clamp(2.1rem,5.5vw,4rem);line-height:1.04;letter-spacing:-.05em}
+header img{display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.4rem 0 .6rem}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:var(--mint);font-size:.8rem;font-weight:750}
+a{color:var(--mint)}.subtle{color:var(--muted)}.motto{color:var(--mint);font-weight:740}.card{min-width:0;background:var(--panel);padding:clamp(.75rem,2vw,1.25rem);border:1px solid var(--border);border-radius:.75rem;margin-bottom:1rem}
+button,input,select{font:inherit;color:inherit}button,select,input[type=number]{background:var(--bg);border:1px solid var(--border);border-radius:.45rem;padding:.45rem .62rem;min-height:44px}button,select{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+button[aria-pressed=true],button.primary{background:var(--mint);border-color:var(--mint);color:#092822;font-weight:750}.row{display:flex;flex-wrap:wrap;align-items:end;gap:.65rem}.field{display:grid;gap:.28rem;font-weight:650;min-width:0}.field select{width:100%;max-width:100%}.field input[type=number]{max-width:100%;width:11rem}
+input[type=range]{width:100%;accent-color:var(--mint)}.twocol{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem}
+.pyramid{display:flex;flex-direction:column-reverse;gap:.42rem;align-items:center;margin:.8rem 0}.tier{width:var(--w);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;text-align:left;background:var(--tone);padding:.52rem .65rem;align-items:center;overflow-wrap:anywhere}.tier[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:1px}.tier strong,.tier small{display:block}.tier small{color:inherit;font-weight:620;font-size:.8rem}.energy{text-align:right;font-variant-numeric:tabular-nums}.energy small{display:inline}
+.trail{list-style:none;display:flex;flex-wrap:wrap;gap:.32rem .65rem;padding:0;margin:.7rem 0}.trail li{display:flex;align-items:center;gap:.45rem}.trail button{min-height:39px;padding:.3rem .5rem}.ribbon{border-left:3px solid var(--mint);background:#0b182a;padding:.7rem .8rem;border-radius:.35rem;overflow-wrap:anywhere}.equation{font-variant-numeric:tabular-nums;color:#ffdf9f;font-weight:700}
+.web-results{margin-top:.7rem}.web-results ul{padding-left:1.2rem;margin:.45rem 0}.web-results li{margin:.4rem 0}.web-results button{min-height:39px;padding:.25rem .55rem}.catalog{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));list-style:none;padding:0}.catalog li{background:#0b182a;border:1px solid #3d5674;border-radius:.55rem;padding:.65rem;overflow-wrap:anywhere}.catalog strong{display:block}.catalog p{margin:.25rem 0 0}.tag{font-size:.78rem;font-weight:680;color:var(--mint)}.choice{display:flex;align-items:center;gap:.55rem;min-height:43px}.choice input{accent-color:var(--mint);width:1.12rem;height:1.12rem}.right{color:var(--mint)}.retry{color:var(--warn)}#feedback{min-height:1.6em}fieldset{min-width:0;border:0;padding:0;margin:.5rem 0}[hidden]{display:none!important}
+@media(max-width:760px){.twocol{grid-template-columns:1fr}.tier{width:max(80%,var(--w))}.row .field{flex:1 1 10rem}.catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}}
+@media(max-width:360px){.tier{width:100%}.energy{font-size:.85em}}
+</style>
+</head>
+<body><main>
+<header><a href="./index.html">FPLaboratory index</a><p class="eyebrow">Biology &middot; Ecology</p><img src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"><h1>Trophic Pyramids Lab</h1><p class="motto">From A, B, C to dy/dt!</p><p class="subtle">Follow energy from producers to top predators. This is an ecological food pyramid, not a guide to human nutrition.</p><button type="button" id="quizMode" class="primary" aria-controls="quiz" aria-expanded="false">Quiz mode</button></header>
+<section class="card" aria-labelledby="graph-heading"><h2 id="graph-heading">Build an energy pyramid</h2>
+<div class="row"><label class="field">Food chain <select id="chain"></select></label><label class="field">Producer energy (kJ) <input type="number" id="energy" min="1" max="1000000000" step="any" value="10000" inputmode="decimal"></label><label class="field">Transfer at each link: <output id="rateOut" for="rate">10%</output><input type="range" id="rate" min="1" max="40" value="10"></label><button type="button" id="reset">Reset energy</button></div>
+
+<div class="twocol"><div><div id="pyramid" class="pyramid" aria-label="Energy pyramid; producers are at the bottom"></div><p class="subtle">Tier widths are schematic; compare the labelled energy values.</p><details><summary>About the 10% estimate</summary><p class="subtle">Use 10% as a starting estimate, not a rule for every ecosystem. The model holds efficiency constant across links; real values vary. Energy shown is the amount incorporated into biomass available to the next level. The remainder includes metabolic heat and material not passed to that next level.</p></details></div>
+<div><h3>Follow the arrows</h3><p class="subtle">Each arrow points <strong>from food to the organism that eats it</strong>. A chain is one path through a much larger food web.</p><ol class="trail" id="trail"></ol><div class="ribbon" id="detail" role="status" aria-live="polite"></div></div></div>
+</section>
+<section class="card" aria-labelledby="web-heading"><h2 id="web-heading">Branch out into a food web</h2><p class="subtle">The pyramid above follows one route. In a web, organisms can have more than one food source or predator. Choose an organism, then follow any linked organism to see the next set of relationships.</p><div class="row"><label class="field">Web habitat <select id="webHabitat"><option value="field">Field edge</option><option value="pond">Freshwater pond</option><option value="kelp">Kelp forest</option></select></label><label class="field">Explore links for <select id="webOrganism"></select></label></div><div id="webResult" class="twocol web-results" aria-live="polite"></div></section>
+<section class="card" aria-labelledby="catalog-heading"><h2 id="catalog-heading">Browse examples by role</h2>
+<p class="subtle">Pick a role to compare organisms. “Apex” means the top predator in the food web being considered, not a fixed tier number. The highest predator shown in a path is not always an apex predator in the wider ecosystem.</p>
+<div class="row"><label class="field">Trophic role <select id="role"><option value="all">All roles</option><option value="producer">Producers</option><option value="primary">Primary consumers</option><option value="secondary">Secondary consumers</option><option value="tertiary">Tertiary and higher consumers</option><option value="apex">Apex predators</option><option value="decomposer">Decomposers and detritivores</option></select></label><label class="field">Habitat <select id="habitat"><option value="all">All habitats</option><option value="land">Land</option><option value="fresh">Freshwater</option><option value="marine">Marine</option></select></label></div>
+<p id="catalogCount" class="subtle" role="status"></p><ul id="catalog" class="catalog"></ul></section>
+<section class="card" aria-labelledby="switch-title"><h2 id="switch-title">Same organism, different tier</h2>
+<label class="field">Compare feeding paths <select id="switchRole"><option value="bear">Brown bear: berries or salmon?</option><option value="fox">Red fox: berries or a vole?</option><option value="bluegill">Bluegill: copepods or insect larvae?</option></select></label><div id="switchResult" class="ribbon" role="status"></div><p class="subtle">A food web can show several feeding paths at once. A single chain does not describe an organism’s whole diet.</p>
+<details><summary>Where do decomposers go?</summary><p>Fungi and bacteria break down dead material from <strong>every level</strong>. Earthworms and other detritivores help by eating and fragmenting it. Nutrients cycle back through the ecosystem; energy does not cycle back up the pyramid.</p></details></section>
+<section id="quiz" class="card" aria-labelledby="quiz-heading" hidden><h2 id="quiz-heading" tabindex="-1">QUIZ</h2><p class="subtle">Keep the pyramid and the example browser open above while you work.</p><form id="practice" novalidate><p id="question"></p><div id="answers"></div><div class="row"><button class="primary" type="submit">Check answer</button><button type="button" id="next">New question</button><button type="button" id="hideQuiz">Hide quiz</button></div><p id="feedback" role="status" aria-live="polite"></p></form></section>
+<footer><details><summary>References and model notes</summary><p>Food chains here illustrate selected plausible feeding paths, not exclusive diets or predictions about populations.</p><ul><li><a href="https://www.noaa.gov/education/resource-collections/marine-life/aquatic-food-webs">NOAA: Aquatic food webs</a></li><li><a href="https://sanctuaries.noaa.gov/media/docs/ogdc/2024-ogdc-ocnms-lesson-plan.pdf">NOAA: Olympic Coast food chains</a></li><li><a href="https://dnr.wisconsin.gov/sites/default/files/topic/Research/Creating%20Chains%20and%20Webs%20Student%20Handout.pdf">Wisconsin DNR: Creating chains and webs</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13330895/">Research synthesis: variation in trophic transfer efficiency</a></li></ul></details></footer>
+</main>
+<script>
+(()=>{'use strict';
+const get=id=>document.getElementById(id);
+const el=(tag,text,attrs={})=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
+const tierNames=['Producer','Primary consumer','Secondary consumer','Tertiary consumer','Quaternary consumer','Quinary consumer'];
+const colours=['#203d34','#2b4255','#34405e','#453c64','#513753','#614056'];
+const chains=[
+{id:'meadow',name:'Meadow · grass to hawk',hab:'land',apex:false,org:['Meadow grasses','Grasshopper','Frog','Garter snake','Hawk'],why:['Grasses capture sunlight and store energy in sugars.','The grasshopper eats blades and shoots.','The frog catches grasshoppers and other insects.','Some garter snakes hunt frogs.','Some hawks prey on snakes.']},
+{id:'grain',name:'Farm edge · grain to barn owl',hab:'land',apex:false,org:['Wheat','Field mouse','Barn owl'],why:['Wheat makes sugars through photosynthesis and stores some energy in grain.','Mice can feed on spilled wheat kernels.','Barn owls hunt mice and other small mammals.']},
+{id:'woodland',name:'Woodland · oak to fox',hab:'land',apex:false,org:['Oak tree','Wood mouse','Red fox'],why:['Oaks use sunlight to build sugars and store energy in acorns.','Wood mice feed on acorns and other seeds.','Red foxes prey on small rodents, including mice.']},
+{id:'prairie',name:'Grassland · grasses to wolf',hab:'land',apex:true,org:['Prairie grasses','Elk','Grey wolf'],why:['Grasses build new biomass using sunlight.','Elk graze on grasses and other plants.','In some grassland systems, wolves prey on elk and occupy the top of this food web.']},
+{id:'flowers',name:'Meadow blooms · flower to spider',hab:'land',apex:false,org:['Aster','Adult hoverfly','Flower crab spider'],why:['Asters use sunlight to make sugars, some of which are secreted in nectar.','Adult hoverflies can feed on nectar and pollen.','Flower crab spiders can catch flies that visit flowers.']},
+{id:'pond',name:'Freshwater pond · algae to heron',hab:'fresh',apex:false,org:['Freshwater phytoplankton','Water flea (Daphnia)','Bluegill','Great blue heron'],why:['Microscopic algae make organic matter using sunlight.','Daphnia graze on small algae and other particles.','Bluegill can eat zooplankton such as water fleas.','Great blue herons catch small freshwater fish.']},
+{id:'lake',name:'Freshwater lake · algae to pike',hab:'fresh',apex:true,org:['Freshwater phytoplankton','Plant-eating zooplankton','Yellow perch','Northern pike'],why:['Phytoplankton photosynthesize near the surface.','Many zooplankton eat phytoplankton.','Young perch feed on zooplankton.','Northern pike prey on smaller fish, including perch, and can be apex predators in this lake web.']},
+{id:'kelp',name:'Kelp forest · kelp to sea otter',hab:'marine',apex:false,org:['Giant kelp','Sea urchin','Sea otter'],why:['Kelp is a large brown alga that photosynthesizes.','Sea urchins graze on kelp.','Sea otters eat sea urchins. They top this path, but may be prey in other paths.']},
+{id:'ocean',name:'Pacific coast · plankton to orca',hab:'marine',apex:true,org:['Marine phytoplankton','Plant-eating copepod','Pacific herring','Pacific salmon','Steller sea lion','Orca'],why:['Phytoplankton turn sunlight into biomass.','Plant-eating copepods graze on microscopic algae.','Pacific herring feed on zooplankton.','Some Pacific salmon eat small fish such as herring.','Steller sea lions can eat salmon and other fish.','Some orca populations hunt marine mammals. In this marine pathway the orca is an apex predator.']},
+{id:'antarctic',name:'Southern Ocean · plankton to whale',hab:'marine',apex:false,org:['Marine phytoplankton','Antarctic krill','Humpback whale'],why:['Marine phytoplankton photosynthesize in sunlit waters.','Antarctic krill eat phytoplankton.','Humpback whales can feed on krill. A very large animal can be a secondary consumer.']}
+];
+const extra=[
+['producer','land','Rye, oats and barley','Cereal grasses capture light; their seeds are rich in starch.'],
+['producer','land','Sunflower and coneflower','Flowering plants pass energy to insects through leaves, nectar and pollen, and to animals through seeds.'],
+['producer','land','White clover and alfalfa','Legumes capture energy by photosynthesis. Their foliage supports herbivores, and flowers feed pollinators.'],
+['producer','land','Maple and pine','Deciduous and evergreen trees are both producers; leaves, seeds and cones can enter food webs.'],
+['producer','land','Ferns and mosses','These are photosynthetic plants even though they do not make flowers or seeds.'],
+['producer','land','Blueberry shrubs','Photosynthesis supplies energy for the plant and for the berries eaten by wildlife.'],
+['producer','fresh','Duckweed and water lilies','Floating and rooted freshwater plants both make sugars using light.'],
+['producer','fresh','Cattails and pondweeds','Emergent cattails and submerged pondweeds both photosynthesize.'],
+['producer','fresh','Filamentous green algae','Algal strands make organic matter in the sunlit shallows.'],
+['producer','marine','Eelgrass','This underwater flowering plant differs from seaweed, but both are producers.'],
+['producer','marine','Diatoms','Many diatoms are microscopic algae that use light and have silica shells.'],
+['producer','marine','Sea lettuce','This sheetlike green seaweed photosynthesizes in coastal waters.'],
+['primary','land','Honeybee','When feeding on nectar or pollen, a bee gets energy directly from a producer.'],
+['primary','land','Bison','Grazes grasses and other plants.'],
+['primary','land','Snowshoe hare','Eats leaves, grasses, twigs and bark depending on season.'],
+['primary','fresh','Grazing freshwater snail','Feeds on algae growing on submerged surfaces.'],
+['primary','marine','Green sea turtle','Many adult green turtles graze primarily on seagrasses and algae. Diet changes with age and habitat.'],
+['secondary','land','Lady beetle','When it eats a plant-feeding aphid, it is a secondary consumer.'],
+['secondary','land','Lynx','A lynx eating a plant-eating snowshoe hare is a secondary consumer in that path.'],
+['secondary','fresh','Dragonfly nymph','A nymph that catches a plant-eating water flea occupies the secondary tier.'],
+['secondary','marine','Anchovy','An anchovy eating a plant-eating copepod is a secondary consumer in that path.'],
+['tertiary','land','American kestrel','It can be a tertiary consumer when it eats a bird that fed on plant-eating insects.'],
+['tertiary','fresh','Largemouth bass','When eating a small fish that ate herbivorous zooplankton, it is a tertiary consumer.'],
+['tertiary','marine','Tuna','In a phytoplankton → copepod → small fish → tuna path, tuna is a tertiary consumer.'],
+['apex','land','Lion','A top predator of large herbivores in many African savanna food webs.'],
+['apex','land','Jaguar','A top predator in many tropical American forest and wetland webs.'],
+['apex','fresh','American alligator','Large adults can occupy the top of a freshwater wetland food web.'],
+['apex','marine','Great white shark','An apex predator in many coastal webs; interactions with orcas make the local context important.'],
+['apex','marine','Polar bear','An apex predator in Arctic sea-ice food webs, where seals are its main prey.'],
+['decomposer','land','Saprotrophic fungi','Break down dead plant material and release nutrients.'],
+['decomposer','land','Earthworm','A detritivore: ingests and fragments dead material rather than absorbing it like a fungus.'],
+['decomposer','fresh','Aquatic fungi','Break down submerged leaf litter in streams and ponds.'],
+['decomposer','marine','Marine decomposer bacteria','Break down organic material at many depths and recycle nutrients.']
+];
+const varied={
+bear:[['Berry shrub','Brown bear'],['Algae','Aquatic grazer','Juvenile salmon','Brown bear'],'A bear is a primary consumer when eating berries, but a tertiary consumer along this simplified salmon path.'],
+fox:[['Berry shrub','Red fox'],['Grass','Vole','Red fox'],'A fox is a primary consumer when eating berries, but a secondary consumer when eating a plant-eating vole.'],
+bluegill:[['Algae','Plant-eating copepod','Bluegill'],['Algae','Water flea','Dragonfly nymph','Bluegill'],'A bluegill is a secondary consumer when eating plant-eating copepods and a tertiary consumer when it eats a predatory dragonfly nymph that ate a water flea.']
+};
+const roleTags={producer:'Producer',primary:'Primary consumer',secondary:'Secondary consumer',tertiary:'Tertiary or higher consumer',apex:'Apex predator',decomposer:'Decomposer / detritivore'};
+const habitats={land:'Land',fresh:'Freshwater',marine:'Marine'};
+const records=[],keys=new Set();
+function add(role,hab,name,why){const k=role+'|'+hab+'|'+name;if(!keys.has(k)){keys.add(k);records.push({role,hab,name,why});}}
+for(const {hab,org,why,apex} of chains){org.forEach((name,i)=>add(['producer','primary','secondary'][i]||'tertiary',hab,name,why[i]));if(apex)add('apex',hab,org.at(-1),why.at(-1));}
+extra.forEach(row=>add(...row));
+for(const c of chains)get('chain').append(el('option',c.name,{value:c.id}));
+let selected=0;
+const clean=n=>new Intl.NumberFormat('en-CA',{maximumSignificantDigits:5}).format(n);
+function current(){return chains.find(c=>c.id===get('chain').value)||chains[0];}
+function amount(){const n=get('energy').valueAsNumber;return Number.isFinite(n)&&n>=1&&n<=1e9?n:null;}
+function inspect(i){selected=i;const c=current(),rate=Number(get('rate').value),e=amount(),root=get('detail');root.replaceChildren();
+ for(const b of get('pyramid').querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.tier)===i));
+ root.append(el('h3','Tier '+(i+1)+' · '+tierNames[i]),el('p',c.why[i]));
+ if(i===c.org.length-1)root.append(el('p',c.apex?'This predator is apex in the selected web. Its tier number depends on the path.':'This organism tops this example path; that does not make it apex everywhere.'));
+ if(e!==null){const level=e*(rate/100)**i;root.append(el('p',i===0?clean(level)+' kJ at the producer base':clean(e*(rate/100)**(i-1))+' × '+rate+'% = '+clean(level)+' kJ',{class:'equation'}));}
+ else root.append(el('p','Enter a producer energy from 1 to 1,000,000,000 kJ.'));
+}
+function pyramid(){const c=current(),e=amount(),rate=Number(get('rate').value),p=get('pyramid'),path=get('trail'); get('rateOut').textContent=rate+'%';p.replaceChildren();path.replaceChildren();
+ c.org.forEach((name,i)=>{const b=el('button',undefined,{type:'button',class:'tier','data-tier':i,'aria-pressed':String(selected===i),style:'--w:'+Math.max(53,100-i*10)+'%;--tone:'+colours[i]});const label=el('span'),number=el('span',e===null?'—':clean(e*(rate/100)**i),{class:'energy'});label.append(el('small','Tier '+(i+1)+' · '+tierNames[i]+(i===c.org.length-1&&c.apex?' · Apex':'')),el('strong',name));number.append(el('small',' kJ'));b.append(label,number);b.onclick=()=>inspect(i);p.append(b);
+ const li=el('li');if(i)li.append(el('span','→',{'aria-hidden':'true'}));const item=el('button',name,{type:'button','aria-label':'Inspect tier '+(i+1)+': '+name});item.onclick=()=>inspect(i);li.append(item);path.append(li);});
+ inspect(Math.min(selected,c.org.length-1));
+}
+function catalogue(){const role=get('role').value,hab=get('habitat').value,out=get('catalog');out.replaceChildren();const list=records.filter(r=>(role==='all'||r.role===role)&&(hab==='all'||r.hab===hab));get('catalogCount').textContent=list.length+' of '+records.length+' examples'+(!list.length?'. Try a different habitat.':'.');for(const r of list){const li=el('li');li.append(el('span',roleTags[r.role]+' · '+habitats[r.hab],{class:'tag'}),el('strong',r.name),el('p',r.why));out.append(li);}}
+function switchRole(){const [one,two,why]=varied[get('switchRole').value];get('switchResult').replaceChildren(el('p',one.join(' → ')),el('p',two.join(' → ')),el('p',why));}
+get('chain').onchange=()=>{selected=0;pyramid();};get('rate').oninput=pyramid;get('energy').oninput=pyramid;get('reset').onclick=()=>{get('energy').value=10000;get('rate').value=10;pyramid();};
+get('role').onchange=get('habitat').onchange=catalogue;get('switchRole').onchange=switchRole;
+pyramid();catalogue();switchRole();
+
+const webs={
+field:{links:[['Wheat','Grain aphid'],['Wheat','Field mouse'],['Meadow grasses','Grasshopper'],['Meadow grasses','Field mouse'],['Grain aphid','Lady beetle'],['Grasshopper','Frog'],['Field mouse','Barn owl'],['Field mouse','Red fox']],start:'Wheat'},
+pond:{links:[['Freshwater algae','Daphnia'],['Freshwater algae','Grazing snail'],['Daphnia','Bluegill'],['Daphnia','Dragonfly nymph'],['Dragonfly nymph','Bluegill'],['Bluegill','Largemouth bass'],['Bluegill','Great blue heron']],start:'Bluegill'},
+kelp:{links:[['Giant kelp','Sea urchin'],['Giant kelp','Abalone'],['Sea urchin','Sea otter'],['Abalone','Sea otter']],start:'Sea otter'}
+};
+function webOrganisms(){const net=webs[get('webHabitat').value],out=get('webOrganism');out.replaceChildren();
+ for(const name of new Set(net.links.flat()))out.append(el('option',name,{value:name}));out.value=net.start;showWeb();}
+function showWeb(){const net=webs[get('webHabitat').value],name=get('webOrganism').value,result=get('webResult');result.replaceChildren();
+ const fed=net.links.filter(x=>x[1]===name).map(x=>x[0]),feeds=net.links.filter(x=>x[0]===name).map(x=>x[1]);
+ const addSection=(title,list,before)=>{const box=el('div',undefined,{class:'ribbon'});box.append(el('h3',title));
+ if(!list.length)box.append(el('p','No linked examples in this model.'));else {const rows=el('ul');for(const other of list){const li=el('li'),b=el('button',other,{type:'button'});b.onclick=()=>{get('webOrganism').value=other;showWeb();get('webOrganism').focus();};if(before)li.append(b,el('span',' → '+name));else li.append(el('span',name+' → '),b);rows.append(li);}box.append(rows);}result.append(box);};
+ addSection('Food that supplies energy',fed,true);addSection('Consumers that receive energy',feeds,false);
+}
+get('webHabitat').onchange=webOrganisms;get('webOrganism').onchange=showWeb;webOrganisms();
+
+
+let problem=null,round=0;
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function newQuestion(){const c=current(),e=amount(),r=Number(get('rate').value),depth=1+Math.floor(Math.random()*(c.org.length-1)),kind=round++%4;let q;
+ if(kind===0&&e!==null){const exact=e*(r/100)**depth;q={prompt:'In '+c.name+', begin with '+String(e)+' kJ and transfer '+r+'% per link. How many kJ reach tier '+(depth+1)+' ('+c.org[depth]+')? Round to four significant figures if needed.',answer:exact,seed:[c.id,e,r,depth],formula:'Energy at tier n = producer energy × (transfer fraction)^(n − 1)',work:['Convert '+r+'% to '+r/100+'.','Apply '+depth+' transfer'+(depth===1?'':'s')+': '+clean(e)+' × ('+r/100+')^'+depth+' ≈ '+clean(exact)+' kJ.']};}
+ else if(kind===1){const n=pick(c.org),idx=c.org.indexOf(n);q={prompt:'What is the trophic role of '+n+' along this selected path?',answer:tierNames[idx],choices:tierNames.slice(0,c.org.length),seed:[c.id,n],work:['Count the producer as level 1. '+n+' is at level '+(idx+1)+'.',c.why[idx]]};}
+ else if(kind===2){const roles=[['Which organism makes organic matter from sunlight?',c.org[0],[...new Set([c.org[0],c.org[1],c.org.at(-1)])]],['Which direction does the arrow show?', 'Energy travels from food to eater',['Energy travels from food to eater','Energy travels from eater to food','Energy moves in both directions equally']]];const [prompt,answer,choices]=pick(roles);q={prompt,answer,choices,seed:[c.id,prompt],work:['The arrow starts at the food and points toward its consumer. Photosynthetic producers form the base.']};}
+ else {const [a,b,why]=varied[pick(Object.keys(varied))];q={prompt:'Compare '+a.join(' → ')+' with '+b.join(' → ')+'. Why does the same final organism land on different tiers?',answer:'It eats at different positions in the two paths',choices:['It eats at different positions in the two paths','Its body size changes the tier automatically','Every species has exactly one tier'],seed:[a,b],work:[why]};}
+ problem=q;get('question').textContent=q.prompt;const out=get('answers');out.replaceChildren();
+ if(q.choices){const group=el('fieldset'),legend=el('legend','Choose your answer');group.append(legend);[...q.choices].sort(()=>Math.random()-.5).forEach(answer=>{const label=el('label',undefined,{class:'choice'});label.append(el('input',undefined,{type:'radio',name:'answer',value:answer}),el('span',answer));group.append(label)});out.append(group);}
+ else {const label=el('label','Your answer (kJ)',{class:'field'});label.append(el('input',undefined,{type:'number',name:'answer',step:'any',inputmode:'decimal'}));out.append(label);}
+ get('feedback').textContent='';get('feedback').className='';}
+const quiz=get('quiz'),mode=get('quizMode');
+mode.onclick=()=>{quiz.hidden=false;mode.setAttribute('aria-expanded','true');if(!problem)newQuestion();get('quiz-heading').focus();};
+get('hideQuiz').onclick=()=>{quiz.hidden=true;mode.setAttribute('aria-expanded','false');mode.focus();};get('next').onclick=newQuestion;
+get('practice').onsubmit=e=>{e.preventDefault();if(!problem)return;const raw=new FormData(e.currentTarget).get('answer'),f=get('feedback');if(raw===null||!raw.trim()){f.textContent='Enter or choose an answer first.';return;}
+ const numeric=typeof problem.answer==='number',v=numeric?Number(raw):raw,allowed=numeric?Number.isFinite(v):problem.choices.includes(v);if(!allowed){f.textContent='Enter a valid answer.';return;}
+ const correct=numeric?Math.abs(v-problem.answer)<=Math.max(1e-12,Math.abs(problem.answer)*.0005):v===problem.answer;
+ f.className=correct?'right':'retry';f.textContent=(correct?'Correct. ':'Not quite. ')+problem.work.join(' ');
+ globalThis.FPLTrackCheck?.(numeric?'energy-transfer':'feeding-roles',problem.seed,correct,{prompt:problem.prompt,formula:problem.formula||'',answer:String(v),correctAnswer:numeric?clean(problem.answer)+' kJ':problem.answer,solution:problem.work});
+};
+})();
+</script>
+<script defer src="./fplab-assets/progress-config.js"></script>
+<script defer src="./fplab-assets/progress.js"></script>
+</body></html>
