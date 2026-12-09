@@ -1,0 +1,113 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Vector Cosine Law Lab | FPLaboratory</title><style>
+:root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}.workspace{display:grid;grid-template-columns:minmax(16rem,1fr) minmax(0,1.65fr);gap:1rem;margin:1rem 0;align-items:start}.stack{display:grid;gap:1rem;min-width:0}.mode{margin:1rem 0}.mode button{flex:1 1 auto}fieldset{margin:0 0 .7rem;padding:.6rem;border:1px solid var(--line);border-radius:.5rem;min-width:0}legend{font-weight:750;padding:0 .3em}fieldset:first-child legend{color:#8be9cf}fieldset:last-child legend{color:#99caff}.fields{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.fields label,#lengths label{display:grid;gap:.18rem;min-width:0}.fields input,#lengths input,select{width:100%;min-width:0}#lengths{display:grid;gap:.5rem}.chart{display:block;width:100%;height:auto;background:#0b1729;border:1px solid var(--line);border-radius:.5rem}.chart,.chart *{user-select:none;-webkit-user-select:none}.tip{cursor:grab;touch-action:none}.tip:active{cursor:grabbing}.legend{display:flex;gap:.45rem 1rem;flex-wrap:wrap;font-size:.9rem;margin:.5em 0 0}.legend span{font-weight:750}.quiet{font-size:.88rem}.answer{color:var(--mint);font-size:1.25rem;font-weight:750}.warning{padding:.4rem .6rem;border-left:3px solid var(--amber);color:var(--amber);background:#0d1b2e}.steps{padding-left:1.4em}.steps li{padding:.27em 0}.eq{display:block;overflow-wrap:anywhere;color:var(--ink)}.example{margin:.85rem 0}.example label{display:block;margin-bottom:.2em}@media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.mode button{flex-basis:46%}}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Cosine Law Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Put two vectors tail to tail. The cosine law connects the angle at their common tail to the distance between their tips.</p></header>
+<nav class="row mode" aria-label="Choose what you know"><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find a distance</button><button id="angle-mode" aria-pressed="false">Find an angle</button></nav>
+<div class="workspace">
+<section class="panel"><h2>Build the triangle</h2><p id="input-note" class="dim quiet"></p>
+<div id="components"><fieldset><legend>Vector a</legend><div class="fields"><label>x component<input id="ax" type="number" step="any" value="5"></label><label>y component<input id="ay" type="number" step="any" value="1"></label></div></fieldset><fieldset><legend>Vector b</legend><div class="fields"><label>x component<input id="bx" type="number" step="any" value="2"></label><label>y component<input id="by" type="number" step="any" value="4"></label></div></fieldset></div>
+<div id="lengths" hidden><label>Length |a|<input id="a" type="number" step="any" min="0" value="5"></label><label>Length |b|<input id="b" type="number" step="any" min="0" value="8"></label><label id="theta-label">Included angle (degrees)<input id="theta" type="number" step="any" min="0" max="180" value="60"></label><label id="d-label" hidden>Distance between the tips<input id="d" type="number" step="any" min="0" value="7"></label></div>
+<div class="example"><label for="example">Try a worked example</label><select id="example"><option value="">Choose an example</option><option value="acute">Components: acute angle</option><option value="right">Components: perpendicular</option><option value="zero">Components: zero vector</option><option value="d60">Distance: lengths 5 and 8 at 60&deg;</option><option value="d120">Distance: lengths 4 and 7 at 120&deg;</option><option value="d0">Distance: same direction</option><option value="a60">Angle: sides 5, 8 and 7</option><option value="a180">Angle: opposite directions</option><option value="invalid">Angle: impossible lengths</option></select></div>
+<details><summary>Quick prediction</summary><p>Both arrows have length 4. What is the tip distance when they point (a) in the same direction, (b) at right angles, (c) in opposite directions?</p><details><summary>Check your prediction</summary><p>(a) 0, (b) 4&radic;2 &asymp; 5.657, (c) 8. Try all three with Find a distance.</p></details></details></section>
+<div class="stack"><section class="panel"><h2>Tail-to-tail diagram</h2><p id="diagram-note" class="dim quiet"></p>
+<svg id="chart" class="chart" viewBox="0 0 560 380" role="group" aria-label="Two vector arrows from a common tail, joined at their tips">
+<defs><marker id="A" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#8be9cf"/></marker><marker id="B" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#99caff"/></marker><marker id="D" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#ffd487"/></marker></defs>
+<g id="graphics"></g><g id="tips"><circle id="tip-a" class="tip" r="18" fill="transparent" tabindex="0" role="button" aria-label="Vector a tip. Use arrow keys to move it."/><circle id="tip-b" class="tip" r="18" fill="transparent" tabindex="0" role="button" aria-label="Vector b tip. Use arrow keys to move it."/></g></svg>
+<p class="legend"><span style="color:#8be9cf">a</span><span style="color:#99caff">b</span><span style="color:#ffd487">d = |b &minus; a|</span><span style="color:#f0b5ff">&theta; = included angle</span></p></section>
+<section class="panel"><h2>Cosine law, step by step</h2><p id="result" class="answer" aria-live="polite"></p><p id="warning" class="warning" role="status" hidden></p><ol id="steps" class="steps"></ol></section></div></div>
+<section class="panel"><h2>Which angle and which distance?</h2><p>The included angle &theta; is at the common tail and ranges from 0&deg; to 180&deg;. The tip connector goes from the tip of <strong>a</strong> to the tip of <strong>b</strong>, so its components are <strong>b &minus; a</strong>. Its length is the distance. Reversing the connector changes its direction, not its length.</p><p class="dim">At &theta; = 90&deg;, cos &theta; = 0 and the cosine law becomes Pythagoras. A zero arrow has no direction, so its angle with another vector is undefined.</p></section>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),svg=$('chart'),g=$('graphics'),tips=[$('tip-a'),$('tip-b')],ns='http://www.w3.org/2000/svg',modes=['components','distance','angle'],componentIds=['ax','ay','bx','by'];
+const note={components:'Type x and y components to place each tip.',distance:'Use the two vector lengths and the angle at their common tail.',angle:'Use the two vector lengths and the distance between their tips.'};
+const examples={acute:['components',5,1,2,4],right:['components',3,0,0,4],zero:['components',0,0,3,4],d60:['distance',5,8,60],d120:['distance',4,7,120],d0:['distance',8,5,0],a60:['angle',5,8,7],a180:['angle',4,6,10],invalid:['angle',3,4,9]};
+const rad=Math.PI/180, cl=(v,a,b)=>Math.max(a,Math.min(b,v)), fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
+const f=v=>!v?'0':Math.abs(v)<.001||Math.abs(v)>1e8?v.toExponential(4):fmt.format(v), len=v=>Math.hypot(...v), vec=v=>'('+v.map(f).join(', ')+')', pt=(m,t)=>[m*Math.cos(t),m*Math.sin(t)];
+let mode='components', map, drag=null;
+function n(tag,at={}){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(at))e.setAttribute(k,v);g.append(e);return e;}
+function L(a,b,c,w=1,attrs={}){return n('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':w,...attrs});}
+function T(x,y,s,c='#c2d2e4',attrs={}){n('text',{x,y,fill:c,'font-size':18,'paint-order':'stroke',stroke:'#0b1729','stroke-width':3,...attrs}).textContent=s;}
+function step(title,eq){const li=document.createElement('li'),a=document.createElement('strong'),b=document.createElement('span');a.textContent=title;b.textContent=eq;b.className='eq';li.append(a,b);$('steps').append(li);}
+function warn(text){$('warning').hidden=!text;$('warning').textContent=text;}
+function bad(text){$('result').textContent='No triangle to draw yet';warn(text);$('tips').setAttribute('display','none');T(280,194,'Check the inputs.','#c2d2e4',{'text-anchor':'middle'});}
+function values(keys){const v=keys.map(k=>$(k).valueAsNumber);return v.every(Number.isFinite)&&v.every(x=>Math.abs(x)<=2e6&&(x===0||Math.abs(x)>=1e-12))?v:null;}
+function basis(a,b){const minX=Math.min(0,a[0],b[0]),maxX=Math.max(0,a[0],b[0]),minY=Math.min(0,a[1],b[1]),maxY=Math.max(0,a[1],b[1]),span=Math.max(maxX-minX,maxY-minY),k=span?Math.min(424/Math.max(maxX-minX,span/100),262/Math.max(maxY-minY,span/100)):60;return {k,ox:280-(maxX+minX)*k/2,oy:190+(maxY+minY)*k/2};}
+function diagram(a,b,t,angleDefined){
+ if(!drag)map=basis(a,b);
+ const {k,ox,oy}=map, screen=p=>[ox+p[0]*k,oy-p[1]*k],O=[ox,oy],A=screen(a),B=screen(b),col=['#8be9cf','#99caff','#ffd487'];
+ const target=62/k, p10=10**Math.floor(Math.log10(target)),grid=[1,2,5,10].map(x=>x*p10).find(x=>x>=target)*k;
+ for(let x=(ox%grid+grid)%grid;x<560;x+=grid)L([x,0],[x,380],'#263a53');
+ for(let y=(oy%grid+grid)%grid;y<380;y+=grid)L([0,y],[560,y],'#263a53');
+ L([0,oy],[560,oy],'#597593');L([ox,0],[ox,380],'#597593');T(535,cl(oy+22,22,365),'x');T(cl(ox+9,14,525),22,'y');T(ox-18,oy+22,'O');
+ n('polygon',{points:[O,A,B].map(x=>x.join(',')).join(' '),fill:'#6077ab',opacity:.22});
+ const label=(p,q,l,c,j)=>{const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1;T(cl((p[0]+q[0])/2-dy*j/d,18,525),cl((p[1]+q[1])/2+dx*j/d,24,364),l,c,{'font-size':22,'font-weight':750});};
+ if(len(a)){L(O,A,col[0],4,{'marker-end':'url(#A)'});label(O,A,'a',col[0],-17);}
+ if(len(b)){L(O,B,col[1],3,{'marker-end':'url(#B)'});label(O,B,'b',col[1],19);}
+ if(len(A.map((x,i)=>x-B[i]))>1e-7){L(A,B,col[2],3,{'stroke-dasharray':'8 5','marker-end':'url(#D)'});label(A,B,'d',col[2],-16);}
+ if(angleDefined&&t>1e-7){
+  const base=Math.atan2(a[1],a[0]),delta=t*(a[0]*b[1]-a[1]*b[0]<0?-1:1),r=cl(Math.min(len(a),len(b))*k*.34,13,53);
+  let d='';for(let i=0;i<=25;i++){const x=base+delta*i/25;d+=(i?'L':'M')+(ox+r*Math.cos(x))+' '+(oy-r*Math.sin(x));}
+  n('path',{d,fill:'none',stroke:'#f0b5ff','stroke-width':2});
+  const mid=base+delta/2;T(ox+(r+19)*Math.cos(mid)-5,oy-(r+19)*Math.sin(mid)+6,'θ','#f0b5ff');
+ }
+ $('tips').setAttribute('display',mode==='components'?'inline':'none');
+ [A,B].forEach((p,i)=>{n('circle',{cx:p[0],cy:p[1],r:mode==='components'?6:3,fill:col[i],stroke:'#0b1729','stroke-width':1.5});tips[i].setAttribute('cx',p[0]);tips[i].setAttribute('cy',p[1]);});
+}
+function angleSteps(a,b,d,t,c){
+ step('Isolate the cosine','cos θ = (|a|² + |b|² − d²) / (2|a||b|)');
+ step('Substitute the three lengths','cos θ ≈ ('+f(a)+'² + '+f(b)+'² − '+f(d)+'²) / [2('+f(a)+')('+f(b)+')] ≈ '+f(c));
+ step('Take the inverse cosine in degree mode','θ ≈ '+f(t/rad)+'°');
+}
+function draw(){
+ g.replaceChildren();$('steps').replaceChildren();warn('');
+ if(mode==='components'){
+  const v=values(componentIds);if(!v){bad('Enter four numbers within ±2 000 000. Use 0 or a magnitude of at least 10⁻¹².');return;}
+  const a=v.slice(0,2),b=v.slice(2),l=len(a),m=len(b),delta=b.map((x,i)=>x-a[i]),d=len(delta),valid=l>0&&m>0,u=valid?a.map(x=>x/l):[0,0],w=valid?b.map(x=>x/m):[0,0];
+  const c=cl(u[0]*w[0]+u[1]*w[1],-1,1),t=Math.atan2(Math.abs(u[0]*w[1]-u[1]*w[0]),c);
+  diagram(a,b,t,valid);$('result').textContent='Tip distance ≈ '+f(d)+' units · '+(valid?'θ ≈ '+f(t/rad)+'°':'Angle undefined');
+  step('Measure the vector lengths','|a| = √[('+f(a[0])+')² + ('+f(a[1])+')²] ≈ '+f(l)+'; |b| = √[('+f(b[0])+')² + ('+f(b[1])+')²] ≈ '+f(m));
+  step('Take the difference of the tips','b − a = '+vec(b)+' − '+vec(a)+' = '+vec(delta)+'; d = |b − a| ≈ '+f(d));
+  if(valid)angleSteps(l,m,d,t,c);else warn('A zero vector has no direction. The tip distance still exists.');
+ }else if(mode==='distance'){
+  const v=values(['a','b','theta']);if(!v||v.some(x=>x<0)||v[2]>180){bad('Use non-negative lengths up to 2 000 000 and an angle from 0° through 180°.');return;}
+  const [a,b,degrees]=v,t=degrees*rad,valid=a>0&&b>0,d=Math.hypot(a-b,2*Math.sqrt(a)*Math.sqrt(b)*Math.sin(t/2));
+  diagram([a,0],pt(b,t),t,valid);$('result').textContent='Tip distance ≈ '+f(d)+' units';
+  if(valid){
+   step('Start with the cosine law','d² = |a|² + |b|² − 2|a||b| cos θ');
+   step('Substitute your lengths and angle','d² = '+f(a)+'² + '+f(b)+'² − 2('+f(a)+')('+f(b)+') cos '+f(degrees)+'° ≈ '+f(d*d));
+   step('Take the non-negative square root','d ≈ √('+f(d*d)+') ≈ '+f(d)+' units');
+   if(degrees===0||degrees===180)warn('The two arrows form a flat triangle. The cosine law still gives the distance.');
+  }else{warn('Zero has no direction, so the angle input does not affect the distance.');step('One tip is the shared tail','d = |a| + |b| = '+f(d)+' units');}
+ }else{
+  const v=values(['a','b','d']);if(!v||v.some(x=>x<0)){bad('Use non-negative lengths up to 2 000 000.');return;}
+  const [a,b,d]=v,lo=Math.abs(a-b),hi=a+b,tol=8*Number.EPSILON*Math.max(a,b,d);
+  if(d<lo-tol||d>hi+tol){bad('These lengths cannot meet. The allowed tip distance is '+f(lo)+' through '+f(hi)+' units.');return;}
+  if(!a||!b){diagram([a,0],[b,0],0,false);$('result').textContent='Angle undefined';warn('A zero vector has no direction. Its tip is the shared tail.');step('Check the distance','d = |a| + |b| = '+f(hi)+' units');return;}
+  const x=cl(d,lo,hi),t=2*Math.atan2(Math.sqrt((x-lo)*(x+lo)),Math.sqrt((hi-x)*(hi+x)));
+  diagram([a,0],pt(b,t),t,true);$('result').textContent='Included angle θ ≈ '+f(t/rad)+'°';angleSteps(a,b,d,t,Math.cos(t));
+  if(x===lo||x===hi)warn('This is a flat triangle. The arrows point along the same line.');
+ }
+}
+function switchMode(m){
+ mode=m;for(const x of modes)$(x+'-mode').setAttribute('aria-pressed',String(m===x));
+ $('components').hidden=m!=='components';$('lengths').hidden=m==='components';$('theta-label').hidden=m!=='distance';$('d-label').hidden=m!=='angle';$('input-note').textContent=note[m];$('diagram-note').textContent=m==='components'?'Drag a tip or focus it and use the arrow keys. Hold Shift to move one whole unit per key press.':'The diagram puts a along the positive x-axis; only the angle between the arrows matters.';draw();
+}
+for(const m of modes)$(m+'-mode').addEventListener('click',()=>{$('example').value='';switchMode(m);});
+for(const id of [...componentIds,'a','b','theta','d'])$(id).addEventListener('input',()=>{$('example').value='';draw();});
+$('example').addEventListener('change',e=>{const set=examples[e.target.value];if(!set)return;const [m,...v]=set,keys=m==='components'?componentIds:['a','b',m==='distance'?'theta':'d'];keys.forEach((k,i)=>$(k).value=v[i]);switchMode(m);});
+tips.forEach((tip,i)=>{
+ const keys=componentIds.slice(2*i,2*i+2);
+ tip.addEventListener('pointerdown',e=>{if(e.button!==0||mode!=='components')return;e.preventDefault();drag={id:e.pointerId,i};tip.setPointerCapture(e.pointerId);});
+ tip.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.i!==i)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse()),{ox,oy,k}=map,unit=k>500?1/k:.1;[(q.x-ox)/k,(oy-q.y)/k].forEach((x,j)=>$(keys[j]).value=cl(Number((Math.round(x/unit)*unit).toPrecision(12)),-2e6,2e6));$('example').value='';draw();});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])tip.addEventListener(event,e=>{if(drag?.id===e.pointerId){drag=null;draw();}});
+ tip.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();keys.forEach((key,j)=>$(key).value=cl(Number((($(key).valueAsNumber||0)+(e.shiftKey?1:.1)*d[j]).toFixed(10)),-2e6,2e6));$('example').value='';draw();});
+});
+switchMode('components');
+})();
+</script></body></html>

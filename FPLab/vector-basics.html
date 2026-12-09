@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Vector Basics Lab | FPLaboratory</title>
+<style>
+:root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--sky:#9dc7ff;--gold:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5);background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.18rem}h3{font-size:1rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer,small{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(16.5rem,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:650}button,input:not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,summary{cursor:pointer}button[aria-pressed=true]{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input[type=checkbox]{accent-color:var(--mint);width:1rem;height:1rem}input[type=number]{width:100%;font-variant-numeric:tabular-nums}.row,.panel p{overflow-wrap:anywhere}fieldset{margin:.6rem 0;padding:.55rem .65rem .7rem;border:1px solid var(--line);border-radius:.5rem;min-width:0}legend{font-weight:750;padding:0 .25rem}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.pair label{display:grid;gap:.2rem}.u{color:var(--mint)}.v{color:var(--sky)}.result{color:var(--gold)}.opread{font-weight:780;font-size:1.23rem;word-break:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.readout{border-left:3px solid var(--gold);padding:.45rem .7rem;margin:.75rem 0;background:var(--page);border-radius:.25rem}.readout p:last-child{margin-bottom:0}.facts{display:grid;gap:.45rem;margin:.7rem 0 0}.fact{background:var(--page);border:1px solid var(--line);border-radius:.45rem;padding:.5rem .65rem}.fact strong{display:block}.fact span{overflow-wrap:anywhere}.choices{margin:.6rem 0}.toggles{font-size:.92rem;margin:.6rem 0}.toggles label{display:inline-flex;align-items:center;gap:.27rem}.hint{font-size:.87rem}.quiet{font-size:.9rem}.grid-shell{margin:.6rem 0}.graph{display:block;width:100%;height:auto;background:#0c192a;border:1px solid var(--line);border-radius:.55rem;user-select:none;-webkit-user-select:none}.handle{cursor:grab;touch-action:none}.handle:active{cursor:grabbing}.graflabel{font-weight:790;paint-order:stroke;stroke:#0c192a;stroke-width:4;stroke-linejoin:round;pointer-events:none}.tips{margin:1rem 0 0}.tips summary{font-weight:750}.tips li{margin:.45rem 0}[hidden]{display:none!important}
+@media(max-width:810px){.layout{grid-template-columns:1fr}.stack{margin-top:0}}@media(max-width:420px){button{padding:.32rem .45rem}.row{gap:.4rem}}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Basics Lab</h1><p class="fpl-motto u">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">A scalar tells you how much. A vector tells you how much and which way. Start with two arrows on a map and see what changes when you add, subtract, or rescale them.</p></header>
+<div class="layout">
+<section class="panel" aria-labelledby="plot-title">
+<h2 id="plot-title">Vector diagram</h2>
+<p class="quiet dim">Drag the coloured tips, or type the exact components in Vector controls. One horizontal and one vertical unit have the same length.</p>
+<div class="row choices" aria-label="Choose a vector operation"><button type="button" data-mode="add" aria-pressed="true">Add</button><button type="button" data-mode="subtract" aria-pressed="false">Subtract</button><button type="button" data-mode="scale" aria-pressed="false">Scale</button><button type="button" data-mode="unit" aria-pressed="false">Unit vector</button></div>
+<div class="grid-shell"><svg class="graph" id="graph" viewBox="0 0 560 440" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Coordinate grid with interactive vector arrows</title><desc id="graph-desc">Use Vector controls for exact or keyboard input.</desc><defs id="defs"></defs><g id="drawing"></g><g id="handles"></g></svg></div>
+<div class="row quiet"><strong class="u">u &middot; first arrow</strong><strong class="v" id="v-legend">v &middot; second arrow</strong><strong class="result" id="result-legend">u + v &middot; result</strong></div>
+<div id="construction" class="row toggles"><label><input id="show-step" type="checkbox" checked> Show head-to-tail step</label><label><input id="show-parallel" type="checkbox"> Show parallelogram</label></div>
+<div class="readout"><p class="opread result" id="formula"></p><p id="explain"></p></div>
+</section>
+<div class="stack">
+<section class="panel" aria-labelledby="inputs-title">
+<h2 id="inputs-title">Vector controls</h2>
+<p class="quiet dim">Components are signed moves: x is right/left, y is up/down.</p>
+<fieldset><legend class="u">First vector u</legend><div class="pair"><label for="ux">u horizontal<input id="ux" type="number" min="-20" max="20" step="any" value="3"></label><label for="uy">u vertical<input id="uy" type="number" min="-20" max="20" step="any" value="4"></label></div></fieldset>
+<fieldset id="second"><legend class="v">Second vector v</legend><div class="pair"><label for="vx">v horizontal<input id="vx" type="number" min="-20" max="20" step="any" value="-2"></label><label for="vy">v vertical<input id="vy" type="number" min="-20" max="20" step="any" value="1"></label></div></fieldset>
+<div id="scale-controls" hidden><label for="k">Scale factor k</label><input id="k" type="number" min="-5" max="5" step="any" value="-2" aria-describedby="scale-hint"><p class="hint dim" id="scale-hint">Between −5 and 5. A negative factor reverses the direction.</p></div>
+<p id="input-message" class="hint dim" role="status">Enter components between −20 and 20.</p>
+<div class="row"><button id="reset" type="button">Reset</button><button id="toggle-grid" type="button" aria-pressed="true">Grid</button></div>
+</section>
+<section class="panel" aria-labelledby="measures-title">
+<h2 id="measures-title">Length and direction</h2>
+<div class="facts">
+<div class="fact"><strong class="u" id="u-title"></strong><span id="u-length"></span></div>
+<div class="fact" id="v-fact"><strong class="v" id="v-title"></strong><span id="v-length"></span></div>
+<div class="fact"><strong>Unit vector along u</strong><span id="u-unit"></span></div>
+</div>
+<p class="hint dim">A magnitude is a scalar. A unit vector preserves a nonzero vector’s direction and gives it magnitude 1.</p>
+</section>
+</div>
+</div>
+<details class="panel tips"><summary>Try it with a route, a reversal, and a zero vector</summary><ol><li><button type="button" data-example="route">Two legs of a route</button> Walk 3 blocks east and 4 north, then 2 west and 1 north. Where do you end up?</li><li><button type="button" data-example="difference">From v’s tip to u’s tip</button> With both arrows starting at the origin, which arrow takes you from the tip of v to the tip of u?</li><li><button type="button" data-example="reverse">Reverse and double</button> Predict what multiplying (3, 4) by −2 does to its direction and length. Then try −1, 0, and ½.</li><li><button type="button" data-example="zero">Test the zero vector</button> Can you turn an arrow of length 0 into a unit vector without choosing a direction?</li></ol></details>
+<footer>Building Understanding. Developing Independence.</footer>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg", ids=["ux","uy","vx","vy","k"];
+const colors={u:"#8be9cf",v:"#9dc7ff",r:"#fbd279",step:"#ffb4cf",grid:"#263d58",axis:"#6987a7",text:"#a8bdd5"};
+const model={ux:3,uy:4,vx:-2,vy:1,k:-2,mode:"add",grid:true};
+const zero=[0,0], add=(p,q)=>[p[0]+q[0],p[1]+q[1]], scale=(p,k)=>[p[0]*k,p[1]*k], len=p=>Math.hypot(...p);
+const scalar=x=>{const y=Object.is(x,-0)?0:x;if(y&&Math.abs(y)<.0001)return y.toExponential(2).replace("-", "−");return new Intl.NumberFormat("en-CA",{maximumFractionDigits:4,useGrouping:false}).format(y).replace("-","−")};
+const coord=p=>"("+p.map(scalar).join(", ")+")";
+const fmtLength=p=>"√["+p.map(x=>coordTerm(x)+"²").join(" + ")+"]"+(Number(scalar(len(p)))===len(p)?" = ":" ≈ ")+scalar(len(p));
+function coordTerm(x){return x<0?"("+scalar(x)+")":scalar(x)}
+const el=(type,attrs={},text="")=>{const node=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text)node.textContent=text;return node};
+const defs=$("defs"), graph=$("graph"), drawing=$("drawing"), handles=$("handles");
+for(const k of ["u","v","r","step"]){const tag=el("marker",{id:"arrow-"+k,viewBox:"0 0 14 14",refX:12,refY:7,markerWidth:12,markerHeight:12,markerUnits:"userSpaceOnUse",orient:"auto"});tag.append(el("path",{d:"M0 0L14 7L0 14L4 7Z",fill:colors[k]}));defs.append(tag)}
+const handleNodes={};
+for(const label of ["u","v"]){
+ const g=el("g",{class:"handle","data-vector":label});
+ g.append(el("circle",{r:22,fill:"transparent"}),el("circle",{r:8,fill:"#0c192a",stroke:colors[label],"stroke-width":2.7,"pointer-events":"none"}));
+ handles.append(g);handleNodes[label]=g;
+}
+let drag=null,currentView;
+const X=280,Y=218;
+const niceStep=n=>{const ten=10**Math.floor(Math.log10(n));return ([1,2,2.5,5,10].find(k=>k>=n/ten)||10)*ten};
+function makeView(points){
+ const maxX=Math.max(4,...points.map(p=>Math.abs(p[0]))),maxY=Math.max(4,...points.map(p=>Math.abs(p[1]))), factor=Math.min(222/maxX,168/maxY);
+ return {factor,step:niceStep(31/factor)};
+}
+function px(p,view=currentView){return [X+view.factor*p[0], Y-view.factor*p[1]]}
+function line(a,b,attrs){const [x1,y1]=px(a),[x2,y2]=px(b);drawing.append(el("line",{x1,y1,x2,y2,...attrs}))}
+function text(x,y,value,opts={}){drawing.append(el("text",{x,y,fill:colors.text,"font-size":13,...opts},value))}
+function arrow(a,b,key,dashed=false,wide=4,showZero=true){
+ const length=len(add(b,scale(a,-1)));
+ if(length===0){if(showZero){const [x,y]=px(a);drawing.append(el("circle",{cx:x,cy:y,r:5,fill:colors[key],stroke:"#0c192a","stroke-width":1.5}))}return}
+ line(a,b,{stroke:colors[key],"stroke-width":wide,"stroke-linecap":"round",...(dashed?{"stroke-dasharray":"8 6"}:{}),"marker-end":"url(#arrow-"+key+")"});
+}
+function drawGrid(view){
+ const {factor,step}=view,limX=248/factor,limY=183/factor;
+ if(model.grid){
+  for(let i=-Math.floor(limX/step);i<=Math.floor(limX/step);i++){if(!i)continue;const u=i*step;line([u,-limY],[u,limY],{stroke:colors.grid});text(px([u,0])[0],Y+18,scalar(u),{"text-anchor":"middle","font-size":12});}
+  for(let i=-Math.floor(limY/step);i<=Math.floor(limY/step);i++){if(!i)continue;const v=i*step;line([-limX,v],[limX,v],{stroke:colors.grid});text(X+6,px([0,v])[1]-4,scalar(v),{"font-size":12});}
+ }
+ line([-limX,0],[limX,0],{stroke:colors.axis,"stroke-width":1.7});
+ line([0,-limY],[0,limY],{stroke:colors.axis,"stroke-width":1.7});
+ text(535,Y-8,"x",{fill:colors.text,"font-weight":700});text(X+8,28,"y",{fill:colors.text,"font-weight":700});text(X+6,Y+17,"0",{"font-size":12});
+}
+function render(){
+ const u=[model.ux,model.uy], v=[model.vx,model.vy], length=len(u);
+ const mode=model.mode,two=mode==="add"||mode==="subtract", sub=mode==="subtract";
+ const tail=sub?scale(v,-1):v;
+ const final=two?add(u,tail):mode==="scale"?scale(u,model.k):length?scale(u,1/length):null;
+ const points=[u,...(two?[v,tail]:[]),...(final?[final]:[])];
+ currentView=drag?.view??makeView(points);
+ drawing.replaceChildren();drawGrid(currentView);
+ if(two&&$("show-parallel").checked){line(tail,final,{stroke:colors.step,"stroke-width":2,"stroke-dasharray":"5 7",opacity:.65});line(u,final,{stroke:colors.step,"stroke-width":2,"stroke-dasharray":"5 7",opacity:.65});if(sub)arrow(zero,tail,"step",true,3,false)}
+ if(sub&&$("show-step").checked&&!$("show-parallel").checked)arrow(zero,tail,"step",true,3,false);
+ if(two&&$("show-step").checked)arrow(u,final,"step",true,3,false);
+ if(sub&&len(final))arrow(v,u,"step",true,2.4,false);
+ arrow(zero,u,"u",false,5);
+ if(two)arrow(zero,v,"v",false,4);
+ if(final)arrow(zero,final,"r",false,3);
+ const pairs=two?[["u",u],["v",v]]:[["u",u]];
+ for(const [label,p] of pairs){const [x,y]=px(p);handleNodes[label].setAttribute("transform","translate("+x+" "+y+")");const o=label==="u"?[11,-10]:[11,19];text(x+o[0],y+o[1],label,{fill:colors[label],class:"graflabel","font-size":18})}
+ handleNodes.v.style.display=two?"":"none";
+ if(final){const [x,y]=px(final);text(x+12,y+32,"result",{fill:colors.r,class:"graflabel","font-size":15})}
+ if(sub&&($("show-step").checked||$("show-parallel").checked)&&len(v)){const [x,y]=px(tail);text(x-12,y-10,"−v",{fill:colors.step,class:"graflabel","font-size":15,"text-anchor":"end"})}
+ $("construction").hidden=!two;$("second").hidden=!two;$("v-fact").hidden=!two;$("v-legend").hidden=!two;$("scale-controls").hidden=mode!=="scale";
+ const name={add:"u + v",subtract:"u − v",scale:"k · u",unit:"unit(u)"}[mode];$("result-legend").textContent=name+" · result";
+ $("graph-desc").textContent="u "+coord(u)+(two?" and v "+coord(v):"")+"; "+name+(final?" = "+coord(final):" is undefined")+". Exact components can be edited in Vector controls.";
+ if(mode==="add"||sub){
+  $("formula").textContent=name+" = "+coord(u)+(sub?" − ":" + ")+coord(v)+" = "+coord(final);
+  $("explain").textContent=sub?"Reverse v to make −v, then add it to u. The same result also runs from the tip of v to the tip of u.":"Slide v without turning or resizing it until its tail touches u’s tip. The gold arrow goes from the first tail to the last tip.";
+  $("show-step").parentNode.lastChild.textContent=sub?" Show u + (−v) head to tail":" Show head-to-tail step";
+ }else if(mode==="scale"){
+  $("formula").textContent=scalar(model.k)+" · "+coord(u)+" = "+coord(final);
+  $("explain").textContent=(model.k===0||length===0?"The result is the zero vector: length 0 and no direction.":model.k<0?"A negative factor reverses the arrow and multiplies its length by "+scalar(Math.abs(model.k))+".":"The arrow keeps its direction and its length is multiplied by "+scalar(model.k)+".")+" Result length: "+scalar(len(final))+".";
+ }else{
+  $("formula").textContent=length?"u ÷ |u| = "+coord(u)+" ÷ "+scalar(length)+(final.every(x=>Number(scalar(x).replace("−","-"))===x)?" = ":" ≈ ")+coord(final):"unit(u) is undefined";
+  $("explain").textContent=length?"Divide both components by the original magnitude. This keeps the direction and makes the exact new length 1.":"The zero vector has no direction. Dividing by its magnitude would mean dividing by zero.";
+ }
+ $("u-title").textContent="u = "+coord(u);$("u-length").textContent="|u| = "+fmtLength(u);
+ $("v-title").textContent="v = "+coord(v);$("v-length").textContent="|v| = "+fmtLength(v);
+ $("u-unit").textContent=length?coord(final&&mode==="unit"?final:scale(u,1/length))+" · length 1":"Undefined for the zero vector.";
+ for(const button of document.querySelectorAll("[data-mode]"))button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+}
+function checkInputs(){
+ for(const id of ids){
+  const input=$(id);const val=input.valueAsNumber;
+  if(!Number.isFinite(val)||!input.validity.valid){input.setAttribute("aria-invalid","true");$("input-message").textContent=id==="k"?"Enter a scale factor between −5 and 5.":"Enter a component between −20 and 20. The diagram keeps the last valid value.";return}
+ }
+ $("input-message").textContent="Enter components between −20 and 20.";
+}
+for(const id of ids){const input=$(id);input.addEventListener("input",()=>{if(input.validity.valid&&Number.isFinite(input.valueAsNumber)){model[id]=input.valueAsNumber;input.removeAttribute("aria-invalid");render()}checkInputs()});input.addEventListener("blur",()=>{if(!input.validity.valid||!Number.isFinite(input.valueAsNumber)){input.value=model[id];input.removeAttribute("aria-invalid");checkInputs()}})}
+function choose(mode){model.mode=mode;render()}
+for(const button of document.querySelectorAll("[data-mode]"))button.addEventListener("click",()=>choose(button.dataset.mode));
+for(const toggle of ["show-step","show-parallel"])$(toggle).addEventListener("change",render);
+$("toggle-grid").addEventListener("click",()=>{model.grid=!model.grid;$("toggle-grid").setAttribute("aria-pressed",String(model.grid));render()});
+function setState(mode, u, v, k=-2){Object.assign(model,{ux:u[0],uy:u[1],vx:v[0],vy:v[1],k,mode,grid:true});$("toggle-grid").setAttribute("aria-pressed","true");for(const id of ids){$(id).value=model[id];$(id).removeAttribute("aria-invalid")}$("show-step").checked=true;$("show-parallel").checked=false;checkInputs();render()}
+$("reset").addEventListener("click",()=>setState("add",[3,4],[-2,1]));
+const examples={route:["add",[3,4],[-2,1]],difference:["subtract",[3,2],[-2,3]],reverse:["scale",[3,4],[-2,1],-2],zero:["unit",[0,0],[-2,1]]};
+for(const button of document.querySelectorAll("[data-example]"))button.addEventListener("click",()=>{setState(...examples[button.dataset.example]);document.querySelector('[data-mode="'+model.mode+'"]').focus({preventScroll:true});$("plot-title").scrollIntoView({block:"nearest"})});
+for(const [name,node] of Object.entries(handleNodes)){
+ node.addEventListener("pointerdown",e=>{if(drag||e.button!==0)return;e.preventDefault();drag={name,id:e.pointerId,view:currentView,node};node.setPointerCapture(e.pointerId)});
+ node.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const m=graph.getScreenCTM();if(!m)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const snap=v=>Math.round(Math.max(-20,Math.min(20,v))*10)/10, f=drag.view.factor;
+  model[name+"x"]=snap((p.x-X)/f);model[name+"y"]=snap((Y-p.y)/f);$(name+"x").value=model[name+"x"];$(name+"y").value=model[name+"y"];$(name+"x").removeAttribute("aria-invalid");$(name+"y").removeAttribute("aria-invalid");checkInputs();render()
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])node.addEventListener(type,e=>{if(drag?.id===e.pointerId){drag=null;render()}});
+}
+render();
+</script></body></html>
