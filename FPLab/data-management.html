@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-CA"><head>
-<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FPLaboratory · Data Management</title>
+<meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FPLaboratory � Data Management</title>
 <style>
 :root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--line:#344a65;--text:#f3f7ff;--muted:#b9c9dd;--mint:#8be5cf;--pink:#ffac9c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 system-ui,sans-serif}main{max-width:80rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1.25rem}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.04em;line-height:1.08;margin:.3em 0}h2{line-height:1.2;margin:0 0 .65em}p{margin:.55em 0}.kicker{color:var(--mint);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}.muted,small{color:var(--muted)}a{color:var(--mint)}.panel{margin-top:1.1rem;border:1px solid var(--line);border-radius:.8rem;padding:clamp(.85rem,2vw,1.5rem);background:var(--panel)}.controls,.compare,.stats{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));margin-top:.65rem}.field{display:grid;gap:.3rem;align-content:start}label{font-weight:650}select,textarea,button{color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.45rem;padding:.5rem .65rem;font:inherit}textarea{width:100%;resize:vertical;min-height:4.5rem}button{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.dataLabel{display:block;margin-top:.8rem}output{font-variant-numeric:tabular-nums}code{font-size:1em;color:var(--mint);overflow-wrap:anywhere}.stat{background:var(--bg);border-radius:.5rem;padding:.55rem .7rem;overflow-wrap:anywhere}.stat strong{display:block}.card{background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.8rem;min-width:0}.card h3{margin:0 0 .35em}.card .field{margin-bottom:.65rem}.verdict{padding:.6rem;border-left:3px solid var(--mint);background:#172b3a;min-height:4rem}.verdict.bad{border-color:var(--pink);background:#33263a}.verdict.note{border-color:#ffd68c}.plot{min-height:10rem;overflow:auto}.plot svg{display:block;width:100%;height:auto}.plot pre{margin:.35em 0;white-space:pre-wrap;overflow-wrap:anywhere}.key{margin:.25em 0;padding-left:1.2em;max-height:10rem;overflow:auto}.axis{stroke:#8195af;stroke-width:1.2}.grid{stroke:#2a415b;stroke-width:1}.tick{fill:#d9e5f4;font:12px system-ui}.clabel{fill:#d9e5f4;font:11px system-ui}.err{color:var(--pink)}[hidden]{display:none!important}.sorted{overflow-wrap:anywhere}.card p{font-size:.94rem}table{border-collapse:collapse;width:100%;font-size:.92rem}caption{text-align:left;margin-bottom:.3rem}td,th{padding:.3em .4em;text-align:left;border-bottom:1px solid var(--line)}td{overflow-wrap:anywhere}details{margin-top:.65rem}summary{cursor:pointer}
 .pair-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;margin:.85rem 0 0}.pair-tools label{display:inline-flex;align-items:center;gap:.45rem}.pair-tools input{accent-color:var(--mint)}.pair-note{font-size:.94rem}.pair-table{max-height:18rem;overflow:auto}
@@ -27,18 +27,20 @@
 .fpl-chart-stage .plot pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:480px){.fpl-chart-toolbar .fpl-chart-keys{display:none}}
 </style>
+<style>.fit-result{margin:.6rem 0;padding:.45rem .6rem;border-left:1px solid var(--line);background:var(--panel)}.fit-result p{margin:.25rem 0}.fit-result i{display:inline-block;width:1.75rem;border-top:3px solid;margin-right:.45rem;vertical-align:middle}</style>
 </head><body><main>
-<header><a id="back" href="./index.html">Applet index</a><div class="kicker">First Principles Learning · Data Management</div><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><h1>How should we graph it?</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
+<header><a id="back" href="./index.html">Applet index</a><div class="kicker">First Principles Learning � Data Management</div><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><h1>How should we graph it?</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
 <section class="panel" aria-labelledby="dataHead"><h2 id="dataHead">1. Set the data</h2>
 <div class="controls">
-<div class="field"><label for="preset">Example</label><select id="preset"><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="study">Practice time and quiz score (paired)</option><option value="custom">Custom data</option></select></div>
+<div class="field"><label for="preset">Example</label><select id="preset"><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="study">Practice time and quiz score (paired)</option><option value="arc">Height over time (paired)</option><option value="custom">Custom data</option></select></div>
 <div class="field"><label for="kind">What do the values represent?</label><select id="kind"><option value="numbers">Measurements or scores</option><option value="ordered">Measurements in time/order</option><option value="labels">Categories (one entry per observation)</option><option value="pairs">Ordered pairs (x, y)</option></select></div>
 <div class="field"><label for="bins">Equal-width histogram bins</label><select id="bins"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
 </div>
 <label for="data" class="dataLabel">Observations</label><textarea id="data" spellcheck="false" aria-describedby="inputHelp"></textarea><small id="inputHelp"></small>
 <div class="pair-tools" id="pairTools" hidden>
 <label for="column">Summarise <select id="column"><option value="0">x values</option><option value="1" selected>y values</option></select></label>
-<label for="fit"><input type="checkbox" id="fit"> Show line of best fit</label>
+<label for="fit"><input type="checkbox" id="fit"> Linear regression</label>
+<label for="fitQuadratic"><input type="checkbox" id="fitQuadratic"> Quadratic regression</label>
 </div><p id="error" class="err" role="status" hidden></p></section>
 <section class="panel" aria-labelledby="centreHead"><h2 id="centreHead">2. Mean, median and mode</h2><div id="centre"></div></section>
 <section class="panel" aria-labelledby="iqrHead"><h2 id="iqrHead">3. Find the fences <small>(lower and upper bounds for identifying outliers)</small></h2><div id="fences"></div></section>
@@ -51,7 +53,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const charts={box:'Box and whisker plot',hist:'Histogram',pie:'Pie chart',dot:'Dot plot',bar:'Frequency bar chart',line:'Line graph',stem:'Stem and leaf plot',table:'Frequency table'};
-const samples={times:{kind:'numbers',text:'9, 10, 10, 11, 12, 12, 13, 14, 15, 34',left:'pie'},fences:{kind:'numbers',text:'0, 3, 3, 4, 4, 5, 5, 8',left:'box'},temps:{kind:'ordered',text:'−2, −1, 0, 3, 6, 8, 7, 4, 1, −1',left:'hist'},preferences:{kind:'labels',text:'Hiking, Reading, Gaming, Hiking, Reading, Hiking, Drawing, Gaming, Hiking, Reading',left:'hist'},study:{kind:'pairs',text:'(1, 48), (2, 56), (2, 61), (3, 65), (4, 72), (5, 79), (6, 86), (7, 84)',left:'scatter'}};
+const samples={times:{kind:'numbers',text:'9, 10, 10, 11, 12, 12, 13, 14, 15, 34',left:'pie'},fences:{kind:'numbers',text:'0, 3, 3, 4, 4, 5, 5, 8',left:'box'},temps:{kind:'ordered',text:'-2, -1, 0, 3, 6, 8, 7, 4, 1, -1',left:'hist'},preferences:{kind:'labels',text:'Hiking, Reading, Gaming, Hiking, Reading, Hiking, Drawing, Gaming, Hiking, Reading',left:'hist'},study:{kind:'pairs',text:'(1, 48), (2, 56), (2, 61), (3, 65), (4, 72), (5, 79), (6, 86), (7, 84)',left:'scatter'},arc:{kind:'pairs',text:'(0, 1), (1, 8), (2, 11), (3, 12), (4, 10), (5, 7), (6, 1)',left:'scatter'}};
 const colours=['#8be5cf','#86b3ff','#ffbd8b','#daa4ff','#ffe087','#f6a7c0','#a5dc89','#85d9f7'];
 const fmt=x=>Number.isInteger(x)?String(x):Number(x.toPrecision(15)).toString();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -73,7 +75,7 @@ function decimalText(n,e){
  return sign+s.slice(0,point)+'.'+s.slice(point);
 }
 function parse(text,kind){
- const tokens=kind==='labels'?text.split(/[,;\n\t]+/):text.trim().replace(/−/g,'-').split(/[,;\s]+/);
+ const tokens=kind==='labels'?text.split(/[,;\n\t]+/):text.trim().replace(/-/g,'-').split(/[,;\s]+/);
  const values=tokens.map(s=>s.trim()).filter(Boolean);
  if(!values.length)throw Error('Enter at least one observation.');
  if(values.length>400)throw Error('Use up to 400 observations at a time.');
@@ -83,7 +85,7 @@ function parse(text,kind){
   const x=Number(s);
   const valid=s.length<=80&&numeric.test(s)&&Number.isFinite(x)&&Math.abs(x)<=1e12;
   if(!valid||((x===0&&/[1-9]/.test(s.split(/[eE]/)[0]))||(x!==0&&Math.abs(x)<1e-200))){
-   throw Error('“'+s.slice(0,80)+'” is not a supported number. Enter up to 80 characters per number from −10¹² to 10¹² (nonzero magnitudes at least 10⁻²⁰⁰).');
+   throw Error('"'+s.slice(0,80)+'" is not a supported number. Enter up to 80 characters per number from -101� to 101� (nonzero magnitudes at least 10?���).');
   }
   exact.push(decimal(s));
   return x;
@@ -92,7 +94,7 @@ function parse(text,kind){
  return approximate;
 }
 function parsePairs(text){
- const clean=text.trim().replace(/−/g,'-');
+ const clean=text.trim().replace(/-/g,'-');
  const item=/\(\s*([^,();\s]+)\s*,\s*([^,();\s]+)\s*\)/y;
  const gap=/[\s,;]*/y;
  const tokens=[];
@@ -100,7 +102,7 @@ function parsePairs(text){
  while(i<clean.length){
   item.lastIndex=i;
   const m=item.exec(clean);
-  if(!m)throw Error('Expected an ordered pair (x, y) near “'+clean.slice(i,i+28)+'”. For example: (1, 4), (2, 7). Use a separate list for single values.');
+  if(!m)throw Error('Expected an ordered pair (x, y) near "'+clean.slice(i,i+28)+'". For example: (1, 4), (2, 7). Use a separate list for single values.');
   tokens.push([m[1],m[2]]);
   if(tokens.length>400)throw Error('Use up to 400 ordered pairs at a time.');
   gap.lastIndex=item.lastIndex;
@@ -110,20 +112,41 @@ function parsePairs(text){
  if(!tokens.length)throw Error('Enter at least one pair, such as (1, 4).');
  return {tokens,columns:[0,1].map(c=>parse(tokens.map(p=>p[c]).join(' '),'numbers'))};
 }
-function pairedFit(xs,ys){
- if(xs.length<2)return {note:'At least two pairs are needed for a line of best fit or correlation.'};
- const spanX=Math.max(...xs)-Math.min(...xs),spanY=Math.max(...ys)-Math.min(...ys);
- if(!spanX)return {note:'All x values are equal. A least-squares line predicting y from x and Pearson r are undefined.'};
- const nx=xs.map(x=>(x-xs[0])/spanX),ny=ys.map(y=>spanY?(y-ys[0])/spanY:0);
- const avg=a=>a.reduce((sum,v)=>sum+v,0)/a.length;
- const mx=avg(nx),my=avg(ny);
- let xx=0,xy=0,yy=0;
- nx.forEach((v,i)=>{const dx=v-mx,dy=ny[i]-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy});
- const scaled=xy/xx;
- const predict=x=>ys[0]+(my+scaled*((x-xs[0])/spanX-mx))*spanY;
- const slope=scaled*(spanY/spanX),intercept=predict(0);
- return {slope,intercept,predict,r:yy?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null};
+function pairedFit(xs,ys,degree=1){
+ const required=degree+1,name=degree===1?'Linear':'Quadratic';
+ if(new Set(xs).size<required)return {note:name+' regression needs at least '+required+' distinct x values.'};
+ const low=Math.min(...xs),high=Math.max(...xs),sx=high-low,ox=low+sx/2,oy=ys[0],sy=Math.max(...ys)-Math.min(...ys);
+ const u=xs.map(x=>(x-ox)/sx),v=ys.map(y=>sy?(y-oy)/sy:0);
+ const mean=a=>a.reduce((s,n)=>s+n,0)/a.length;
+ const mu=mean(u),mv=mean(v),du=u.map(x=>x-mu),dv=v.map(y=>y-mv);
+ const inner=(a,b)=>a.reduce((s,n,i)=>s+n*b[i],0);
+ const uu=inner(du,du),vv=inner(dv,dv),uv=inner(du,dv),b=uv/uu;
+ let c=0,projection=0,squareMean=0;
+ if(degree===2){
+  const squares=u.map(x=>x*x);squareMean=mean(squares);projection=inner(squares,du)/uu;
+  const quad=squares.map((x,i)=>x-squareMean-projection*du[i]),qq=inner(quad,quad);
+  if(qq<=Number.EPSILON**2*64*inner(squares,squares))return {note:'These x values are too close together for a reliable quadratic fit at browser precision.'};
+  c=inner(quad,dv)/qq;
+ }
+ const scaled=x=>mv+b*(x-mu)+c*(x*x-squareMean-projection*(x-mu));
+ const predict=x=>oy+sy*scaled((x-ox)/sx);
+ const residual=v.map((y,i)=>y-scaled(u[i]));
+ const R2=vv?Math.max(0,Math.min(1,1-inner(residual,residual)/vv)):null;
+ const r=vv?Math.max(-1,Math.min(1,uv/Math.sqrt(uu*vv))):null;
+ const z2=c*sy,z1=(b-c*projection)*sy,z0=oy+sy*(mv-b*mu+c*(projection*mu-squareMean));
+ const curvature=z2/sx/sx,slope=z1/sx-2*curvature*ox,intercept=z0-(z1/sx)*ox+(curvature*ox)*ox;
+ const standard=[curvature,slope,intercept];
+ return {predict,R2,r,standard,conditioned:[z2,z1,z0],ox,sx,distinct:new Set(xs).size};
 }
+function fitEquation(fit,degree){
+ const round=v=>Number(v.toPrecision(7)).toString(),useStandard=fit.standard.every(Number.isFinite)&&Math.abs(fit.ox)/fit.sx<1e4;
+ const [a,b,c]=useStandard?fit.standard:fit.conditioned,variable=useStandard?'x':'u';
+ const parts=(degree===1?[[b,variable],[c,'']]:[[a,variable+'�'],[b,variable],[c,'']]).filter(([k])=>k!==0);
+ const equation=parts.map(([k,s],i)=>(k<0?(i?' - ':'-'):(i?' + ':''))+round(Math.abs(k))+s).join('')||'0';
+ const shift=fit.ox<0?' + '+round(-fit.ox):' - '+round(fit.ox);
+ return 'y � '+equation+(useStandard?'':'; u = (x'+shift+') / '+round(fit.sx));
+}
+
 function pairTable(tokens){
  return '<div class="pair-table" tabindex="0" role="region" aria-label="Ordered-pair table"><table><caption>'+tokens.length+' ordered pair'+(tokens.length===1?'':'s')+' in entry order</caption><thead><tr><th scope="col">#</th><th scope="col">x</th><th scope="col">y</th></tr></thead><tbody>'+tokens.map(([x,y],i)=>'<tr><th scope="row">'+(i+1)+'</th><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>').join('')+'</tbody></table></div>';
 }
@@ -144,24 +167,32 @@ function drawPairedPlot({tokens,columns:[xs,ys]},showFit,connected=false){
   const points=indices.map(i=>xp(xs[i])+','+yp(ys[i])).join(' ');
   p+='<polyline points="'+points+'" fill="none" stroke="#8be5cf" stroke-width="2"><title>Observations connected by x value</title></polyline>';
  }
- let result='';
+ const results=[];
  if(showFit){
-  const fit=pairedFit(xs,ys);
-  if(fit.note)result='<p>'+fit.note+'</p>';
-  else{
-   const offset=fit.intercept<0?' − '+fmt(-fit.intercept):' + '+fmt(fit.intercept);
-   const equation=Number.isFinite(fit.slope)&&Number.isFinite(fit.intercept)?'ŷ ≈ '+fmt(fit.slope)+'x'+offset:'Equation coefficients exceed the numeric display range.';
-   result='<p><code>'+equation+'</code><br>'+ (fit.r===null?'Pearson r is undefined: y is constant.':'Pearson r ≈ '+fmt(fit.r)+'. It measures linear association, not causation.')+'</p>';
-   const from=yp(fit.predict(x0)),to=yp(fit.predict(x1));
-   if(Number.isFinite(from)&&Number.isFinite(to))p+='<defs><clipPath id="fit-'+(showFit===true?'a':showFit)+'"><rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'"/></clipPath></defs><line x1="'+xp(x0)+'" y1="'+from+'" x2="'+xp(x1)+'" y2="'+to+'" clip-path="url(#fit-'+(showFit===true?'a':showFit)+')" stroke="#ffca82" stroke-width="2" stroke-dasharray="5 4"><title>Least-squares line</title></line>';
+  const clipId='fit-'+showFit;
+  p+='<defs><clipPath id="'+clipId+'"><rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'"/></clipPath></defs>';
+  const fitOptions=[...($('fit').checked?[[1,'Linear','#ffca82','7 4']]:[]),...($('fitQuadratic').checked?[[2,'Quadratic','#d5b1ff','2 3']]:[])];
+  for(const [degree,label,colour,dash] of fitOptions){
+   const fit=pairedFit(xs,ys,degree);
+   if(fit.note){results.push('<div class="fit-result"><strong>'+label+' regression</strong><p>'+fit.note+'</p></div>');continue;}
+   const from=Math.min(...xs),to=Math.max(...xs),count=degree===1?1:96;
+   const points=Array.from({length:count+1},(_,i)=>{const x=from+(to-from)*i/count;return [xp(x),yp(fit.predict(x))]});
+   if(points.every(pt=>pt.every(Number.isFinite)))p+='<polyline data-regression="'+label.toLowerCase()+'" points="'+points.map(pt=>pt.join(',')).join(' ')+'" fill="none" clip-path="url(#'+clipId+')" stroke="'+colour+'" stroke-width="2.8" stroke-dasharray="'+dash+'"><title>'+label+' least-squares fit</title></polyline>';
+   const accuracy=fit.R2===null?'R� is undefined when all y values are equal.':'R� = '+Number(fit.R2.toFixed(6));
+   const correlation=degree===1&&fit.r!==null?' � Pearson r = '+Number(fit.r.toFixed(6)):'';
+   const warning=degree===2&&fit.distinct===3?'<small>With only three distinct x values, the curve fits the three group means exactly. A high R� alone does not show that a quadratic model is a good choice.</small>':'';
+   results.push('<div class="fit-result"><strong><i aria-hidden="true" style="border-color:'+colour+';border-top-style:'+(degree===1?'dashed':'dotted')+'"></i>'+label+' regression</strong><p><code>'+fitEquation(fit,degree)+'</code><br>'+accuracy+correlation+'</p>'+warning+'</div>');
   }
+  if(fitOptions.length===2)results.push('<p class="muted">Compare the shape and R� on the same data. Adding a quadratic term can improve R� without improving predictions.</p>');
  }
+ const result=results.join('');
+
  const groups=new Map();
  tokens.forEach(([x,y],i)=>{
   const key=xs[i]+','+ys[i],g=groups.get(key)||{i,count:0,labels:new Set()};
   g.count++;g.labels.add('('+x+', '+y+')');groups.set(key,g);
  });
- for(const g of groups.values())p+=dot(xp(xs[g.i]),yp(ys[g.i]),g.count>1?6:4.5,'#8be5cf',[...g.labels].slice(0,3).join('; ')+(g.count>1?' · '+g.count+' overlapping observations':''));
+ for(const g of groups.values())p+=dot(xp(xs[g.i]),yp(ys[g.i]),g.count>1?6:4.5,'#8be5cf',[...g.labels].slice(0,3).join('; ')+(g.count>1?' � '+g.count+' overlapping observations':''));
  return svg((connected?'Line graph of ':'Scatter plot of ')+tokens.length+' ordered pairs.',p)+'<p class="muted">Each dot uses the x and y from the same observation.'+(connected?' Points are connected from smallest to largest x. If x repeats, those points stay in their original order.':'')+(groups.size<tokens.length?' Larger dots mark overlapping observations.':'')+'</p>'+result;
 }
 function median(a){const i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2}
@@ -207,14 +238,14 @@ function centreMarkup(values,kind){
  for(const x of values){const t=raw+x;correction+=Math.abs(raw)>=Math.abs(x)?(raw-t)+x:(x-t)+raw;raw=t;}
  const total=raw+correction, mean=total/n;
  const sorted=[...values].sort((a,b)=>a-b), middle=Math.floor(n/2), med=median(sorted);
- const symbol=x=>Number(fmt(x))===x?' = ':' ≈ ';
+ const symbol=x=>Number(fmt(x))===x?' = ':' � ';
  const number=x=>x<0?'('+fmt(x)+')':fmt(x);
  const terms=values.map(number).join(' + ');
- const meanWork=fmt(total)+' ÷ '+n+symbol(mean)+fmt(mean);
+ const meanWork=fmt(total)+' � '+n+symbol(mean)+fmt(mean);
  const medianWork=n%2
   ?'Sorted position '+(middle+1)+' of '+n+' gives '+fmt(med)+'.'
-  :'Sorted positions '+middle+' and '+(middle+1)+': ('+number(sorted[middle-1])+' + '+number(sorted[middle])+') ÷ 2'+symbol(med)+fmt(med)+'.';
- return '<div class="stats">'+tile('Mean',fmt(mean),(n<=10?'('+terms+') ÷ '+n+symbol(mean)+fmt(mean)+'. ':'')+'Sum ÷ count: '+meanWork+'.')
+  :'Sorted positions '+middle+' and '+(middle+1)+': ('+number(sorted[middle-1])+' + '+number(sorted[middle])+') � 2'+symbol(med)+fmt(med)+'.';
+ return '<div class="stats">'+tile('Mean',fmt(mean),(n<=10?'('+terms+') � '+n+symbol(mean)+fmt(mean)+'. ':'')+'Sum � count: '+meanWork+'.')
   +tile('Median',fmt(med),medianWork)+mode+'</div>'
   +'<details><summary>See sum, sorted values and counts</summary>'
   +'<p class="sorted"><strong>Sum:</strong> '+esc(terms)+' = '+esc(fmt(total))+'</p>'
@@ -233,13 +264,13 @@ function statsMarkup(values,kind,s){
  if(!s)return '<p>Enter at least two numeric observations to split them into lower and upper halves.</p>';
  const {a,q1,q2,q3,iqr,step,low,high,w0,w1,out}=s.exact;
  const tile=(label,math)=>'<div class="stat"><strong>'+label+'</strong><code>'+math+'</code></div>';
- return '<div class="stats">'+tile('Quartiles','Q₁ = '+q1+' · Q₂ = '+q2+' · Q₃ = '+q3)
- +tile('Interquartile range',q3+' − '+q1+' = '+iqr)
- +tile('Fence distance','1.5 × '+iqr+' = '+step)
- +tile('Lower fence',q1+' − '+step+' = '+low)
+ return '<div class="stats">'+tile('Quartiles','Q1 = '+q1+' � Q2 = '+q2+' � Q3 = '+q3)
+ +tile('Interquartile range',q3+' - '+q1+' = '+iqr)
+ +tile('Fence distance','1.5 x '+iqr+' = '+step)
+ +tile('Lower fence',q1+' - '+step+' = '+low)
  +tile('Upper fence',q3+' + '+step+' = '+high)
  +tile('Whisker endpoints',w0+' and '+w1)+'</div><p class="sorted"><strong>Outliers ('+out.length+'):</strong> '+(out.length?out.join(', '):'none')+'. A value below the lower fence or above the upper fence is an outlier. Values exactly on a fence are not outliers.</p>'
- +'<details><summary>Quartile method and sorted data</summary><p>Median of halves: sort the data; for odd n, leave the overall median out of both halves. Q₁ and Q₃ are the medians of the lower and upper halves. Whiskers stop at the most extreme observed values inside or on the fences, not necessarily at the fences themselves.</p><p class="sorted"><strong>Sorted observations (n = '+a.length+'):</strong> '+a.join(', ')+'</p></details>';
+ +'<details><summary>Quartile method and sorted data</summary><p>Median of halves: sort the data; for odd n, leave the overall median out of both halves. Q1 and Q3 are the medians of the lower and upper halves. Whiskers stop at the most extreme observed values inside or on the fences, not necessarily at the fences themselves.</p><p class="sorted"><strong>Sorted observations (n = '+a.length+'):</strong> '+a.join(', ')+'</p></details>';
 }
 const W=540,H=255,L=53,R=32,T=23,B=45, PW=W-L-R, PH=H-T-B;
 const svg=(desc,content,h=H)=>'<svg viewBox="0 0 '+W+' '+h+'" role="img" aria-label="'+esc(desc)+'"><title>'+esc(desc)+'</title>'+content+'</svg>';
@@ -258,10 +289,10 @@ function drawBox(values,s){
  let p=ln(L,y,W-R,y)+labelsX(x,lo,hi,y)+txt(W/2,197,'Measurement value');
  for(const f of [low,high])p+='<line x1="'+x(f)+'" y1="33" x2="'+x(f)+'" y2="'+y+'" stroke="#ffca82" stroke-dasharray="4 4"><title>Fence: '+esc(fmt(f))+'</title></line>';
  p+=ln(x(w0),mid,x(w1),mid)+ln(x(w0),mid-12,x(w0),mid+12)+ln(x(w1),mid-12,x(w1),mid+12);
- p+=rect(x(q1),mid-22,Math.max(2,x(q3)-x(q1)),44,'#4ba992','Q₁ '+fmt(q1)+' to Q₃ '+fmt(q3));
+ p+=rect(x(q1),mid-22,Math.max(2,x(q3)-x(q1)),44,'#4ba992','Q1 '+fmt(q1)+' to Q3 '+fmt(q3));
  p+='<line x1="'+x(q2)+'" y1="'+(mid-22)+'" x2="'+x(q2)+'" y2="'+(mid+22)+'" stroke="#fff" stroke-width="2"><title>Median: '+esc(fmt(q2))+'</title></line>';
- for(const [v,n] of frequencies(out,true))p+=dot(x(v),mid,5,'#ffac9c','Outlier: '+fmt(v)+(n>1?' (×'+n+')':''));
- return svg('Modified box plot. Median '+fmt(q2)+', whiskers '+fmt(w0)+' and '+fmt(w1)+', '+out.length+' outliers.',p,206)+'<p class="muted">Dashed amber lines: fences. Pink points: outliers. The box spans Q₁ to Q₃.</p>';
+ for(const [v,n] of frequencies(out,true))p+=dot(x(v),mid,5,'#ffac9c','Outlier: '+fmt(v)+(n>1?' (x'+n+')':''));
+ return svg('Modified box plot. Median '+fmt(q2)+', whiskers '+fmt(w0)+' and '+fmt(w1)+', '+out.length+' outliers.',p,206)+'<p class="muted">Dashed amber lines: fences. Pink points: outliers. The box spans Q1 to Q3.</p>';
 }
 function drawHist(values,n,kind){
  const {min,max,width,counts}=histogram(values,n),{y,out}=yFreq(Math.max(...counts)),w=PW/counts.length,base=T+PH;
@@ -285,7 +316,7 @@ function drawBar(pairs){
  const cap=Math.max(...pairs.map(p=>p[1])),{y,out}=yFreq(cap),base=T+PH,w=PW/pairs.length;
  let p=out+ln(L,T,L,base)+ln(L,base,W-R,base)+txt(27,16,'Count');
  pairs.forEach(([v,c],i)=>{const x=L+w*i;p+=rect(x+w*.14,y(c),w*.72,base-y(c),colours[i%colours.length],v+': '+c);
-  if(pairs.length<=12||i%Math.ceil(pairs.length/12)===0)p+=txt(x+w/2,base+17,String(v).length>8?String(v).slice(0,7)+'…':v,'middle','clabel');});
+  if(pairs.length<=12||i%Math.ceil(pairs.length/12)===0)p+=txt(x+w/2,base+17,String(v).length>8?String(v).slice(0,7)+'.':v,'middle','clabel');});
  return svg('Frequency bars for '+pairs.length+' distinct values.',p)+'<p class="muted">Each separate bar counts one distinct value or category. Hover bars for exact labels and counts.</p>';
 }
 function drawLine(values,kind){
@@ -305,14 +336,14 @@ function drawPie(pairs,n,raw=false){
   else if(c>0){const sx=x+r*Math.cos(angle),sy=y+r*Math.sin(angle),ex=x+r*Math.cos(next),ey=y+r*Math.sin(next);p+='<path fill="'+colour+'" stroke="#0c1422" stroke-width="1.3" d="M'+x+','+y+' L'+sx+','+sy+' A'+r+','+r+' 0 '+(c/n>.5?1:0)+' 1 '+ex+','+ey+' Z"><title>'+esc(label)+'</title></path>'}
   angle=next;
  }
- const key=pairs.slice(0,9).map(([v,c],i)=>dot(245,39+i*22,4,colours[i%colours.length])+txt(257,43+i*22,(String(v).length>23?String(v).slice(0,22)+'…':v)+' · '+fmt(100*c/n)+'%','start')).join('');
+ const key=pairs.slice(0,9).map(([v,c],i)=>dot(245,39+i*22,4,colours[i%colours.length])+txt(257,43+i*22,(String(v).length>23?String(v).slice(0,22)+'.':v)+' � '+fmt(100*c/n)+'%','start')).join('');
  return svg('Pie chart of '+(raw?'shares of the raw-value sum.':'category frequency shares.'),p+key,245)+(pairs.length>9?'<p class="muted">Legend shows the first nine slices. Hover other slices for details.</p>':'');
 }
 function drawStem(values){
- if(values.some(v=>!Number.isInteger(v)||Math.abs(v)>1e6))return '<p>For this stem and leaf view, enter whole numbers between −1,000,000 and 1,000,000. Use a dot plot to preserve exact decimals.</p>';
+ if(values.some(v=>!Number.isInteger(v)||Math.abs(v)>1e6))return '<p>For this stem and leaf view, enter whole numbers between -1,000,000 and 1,000,000. Use a dot plot to preserve exact decimals.</p>';
  const groups=new Map();
- for(const x of [...values].sort((a,b)=>a-b)){const stem=(x<0?'−':'')+Math.floor(Math.abs(x)/10),leaf=Math.abs(x)%10;if(!groups.has(stem))groups.set(stem,[]);groups.get(stem).push(leaf)}
- return '<pre role="img" aria-label="Stem and leaf plot">'+[...groups].map(([s,a])=>esc(s)+' │ '+a.join(' ')).join('\n')+'</pre><p class="muted">Key: 1 │ 4 means 14; −1 │ 4 means −14. The stem holds the sign and all digits before the ones digit.</p>';
+ for(const x of [...values].sort((a,b)=>a-b)){const stem=(x<0?'-':'')+Math.floor(Math.abs(x)/10),leaf=Math.abs(x)%10;if(!groups.has(stem))groups.set(stem,[]);groups.get(stem).push(leaf)}
+ return '<pre role="img" aria-label="Stem and leaf plot">'+[...groups].map(([s,a])=>esc(s)+' � '+a.join(' ')).join('\n')+'</pre><p class="muted">Key: 1 � 4 means 14; -1 � 4 means -14. The stem holds the sign and all digits before the ones digit.</p>';
 }
 function situation(type,kind,values,s){
  const categorical=kind==='labels',ordered=kind==='ordered',unique=new Set(values).size;
@@ -320,7 +351,7 @@ function situation(type,kind,values,s){
  const caution=text=>({tag:'Depends on the question',tone:'note',text});
  const poor=text=>({tag:'Poor fit',tone:'bad',text});
  if(type==='pie'){
-  if(categorical)return ok('The slices show each category’s share of all '+values.length+' responses. Frequency bars make close counts easier to compare.');
+  if(categorical)return ok('The slices show each category's share of all '+values.length+' responses. Frequency bars make close counts easier to compare.');
   const m=Math.max(...values);
   if(values.some(v=>v<0))return poor('A negative measurement cannot be a slice of a whole. To render this attempt, slice sizes use absolute magnitudes: negative and positive values of equal size look alike. The comparison keeps their signs.');
   if(m===0)return poor('Every measurement is zero, so a pie of raw values has no positive total. This view falls back to a frequency pie, which shows one category but no numeric scale or spread.');
@@ -356,7 +387,7 @@ function renderChart(target,type,kind,values,s,bins,paired,column){
  if(type==='scatter'||type==='pairsTable'){
   if(!paired){target.innerHTML='<p class="verdict bad"><strong>Needs ordered pairs:</strong> Enter (x, y) observations to use this view.</p>';return;}
   const msg=type==='scatter'?'A scatter plot keeps each pair intact, so you can see how y varies with x.':'The table keeps the exact x and y together. Compare with a scatter plot to see the pattern.';
-  target.innerHTML='<p class="verdict"><strong>Good fit:</strong> '+msg+'</p><div class="plot">'+(type==='scatter'?drawPairedPlot(paired,$('fit').checked?target.id:false):pairTable(paired.tokens))+'</div>';
+  target.innerHTML='<p class="verdict"><strong>Good fit:</strong> '+msg+'</p><div class="plot">'+(type==='scatter'?drawPairedPlot(paired,($('fit').checked||$('fitQuadratic').checked)?target.id:false):pairTable(paired.tokens))+'</div>';
   return;
  }
  const categorical=kind==='labels',pairs=frequencies(values,!categorical);
@@ -376,7 +407,7 @@ function renderChart(target,type,kind,values,s,bins,paired,column){
   if(categorical)picture=drawPie(pairs,values.length);
   else {
    const magnitudes=values.map(Math.abs),total=magnitudes.reduce((a,b)=>a+b,0);
-   picture=total>0?drawPie(magnitudes.map((v,i)=>['#'+(i+1)+' · '+fmt(values[i]),v]),total,true):drawPie(pairs,values.length);
+   picture=total>0?drawPie(magnitudes.map((v,i)=>['#'+(i+1)+' � '+fmt(values[i]),v]),total,true):drawPie(pairs,values.length);
    if(total>0)picture+='<p class="muted">Each slice represents one observation weighted by '+(values.some(v=>v<0)?'its absolute value':'its value')+'. It does not represent a frequency share.</p>';
   }
  }
@@ -415,6 +446,7 @@ function update(){
 function preset(){
  const sample=samples[$('preset').value];
  if(!sample)return;
+ if($('preset').value==='arc'){$('fit').checked=true;$('fitQuadratic').checked=true;}
  $('kind').value=sample.kind;$('data').value=sample.text;$('left').value=sample.left;$('right').value='auto';update();
 }
 const opts=Object.entries({...charts,scatter:'Scatter plot (ordered pairs)',pairsTable:'Ordered-pair table'}).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
@@ -422,7 +454,7 @@ $('left').innerHTML=opts;$('right').innerHTML='<option value="auto">Suggested co
 $('preset').addEventListener('change',preset);
 $('data').addEventListener('input',()=>{$('preset').value='custom';update()});
 $('kind').addEventListener('change',()=>{$('preset').value='custom';update()});
-for(const id of ['bins','left','right','column','fit'])$(id).addEventListener('change',update);
+for(const id of ['bins','left','right','column','fit','fitQuadratic'])$(id).addEventListener('change',update);
 
 preset();
 </script><dialog id="fpl-chart-dialog" class="fpl-chart-dialog" aria-labelledby="fpl-chart-dialog-title">
@@ -480,7 +512,7 @@ function open(card,trigger,label){
 }
 for(const spec of [['fpl-chart-expand-a','Chart to try'],['fpl-chart-expand-b','Comparison']]){
  const trigger=by(spec[0]),card=trigger.closest('.card');
- trigger.addEventListener('click',()=>open(card,trigger,spec[1]+' · full screen'));
+ trigger.addEventListener('click',()=>open(card,trigger,spec[1]+' � full screen'));
 }
 close.addEventListener('click',exit);
 dialog.addEventListener('cancel',event=>{event.preventDefault();exit();});
@@ -501,5 +533,5 @@ dialog.addEventListener('keydown',event=>{
 });
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js" data-quiz="data-management"></script>
+
 </body></html>
