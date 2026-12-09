@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Cellular Model | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css">
+
+<style>
+[hidden]{display:none!important}.cellstage{position:relative;margin:.65rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.6rem;overflow:hidden}.cellstage svg{display:block;width:100%;height:auto}.marker{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--dot,#8be9cf);border-radius:50%;width:clamp(31px,5vw,43px);min-height:0;height:clamp(31px,5vw,43px);padding:0;line-height:1;text-align:center;font-weight:800;background:#081426;color:#fff;font-size:clamp(.73rem,2.5vw,1rem);box-shadow:0 1px 5px #0009}.marker:hover,.marker[aria-pressed=true]{border-color:#fff}@media(max-width:830px){.layout.quiz-active>.stack{grid-row:1}}.marker.puzzle{box-shadow:0 0 0 4px #fbd279aa}.org-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.45rem;margin:.85rem 0}.org-list button{text-align:left}.org-list button span{font-weight:750;display:inline-block;min-width:2ch}.concept{padding:.7rem .8rem;border-left:3px solid var(--mint);background:#0d1b2e;border-radius:.15rem .45rem .45rem .15rem}.concept h2{font-size:clamp(1.4rem,3.5vw,2rem);margin:.1em 0}.concept h3{margin-top:.8em}.badge{font-size:.82rem;display:inline-block;border:1px solid var(--line);border-radius:2rem;padding:.22rem .55rem;color:var(--muted)}.tools{justify-content:space-between}.answers{display:grid;gap:.45rem;margin:.8rem 0}.answers button{text-align:left;width:100%}.answers button.right{border-color:var(--mint);background:#143b33}.answers button.wrong{border-color:var(--rose);background:#492636}.answers button:disabled{opacity:1}.result{min-height:1.6em;color:var(--muted)}.meter{height:.5rem;width:100%;accent-color:var(--mint)}.quiet{font-size:.9rem;color:var(--muted)}.topics{margin:.65rem 0 0}.stage-caption{margin-bottom:0}.model-note{font-size:.84rem}.mono{font-variant-numeric:tabular-nums}.seg{margin-top:1rem}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Biology</div><h1>Cellular Model</h1><p class="dim">Explore the structures inside plant and animal cells. Then see if you can identify them by location or by job.</p></header>
+<section aria-label="Cell model controls" class="row tools seg"><div class="row"><button id="animal" aria-pressed="true">Animal cell</button><button id="plant" aria-pressed="false">Leaf cell</button></div><div class="row"><button id="explore" aria-pressed="true">Explore</button><button id="quiz" aria-pressed="false">Quiz</button></div></section>
+<div class="layout">
+<section class="panel"><h2 id="diagramHeading">Animal cell model</h2><p class="quiet" id="diagramHint">Select a numbered marker or a name below.</p><div class="cellstage"><svg id="diagram" viewBox="0 0 600 470" aria-hidden="true"></svg><div id="markers" aria-label="Diagram organelle markers"></div></div>
+<div id="orgList" class="org-list" aria-label="Cell structures"></div>
+<p id="caption" class="quiet stage-caption"></p>
+</section>
+<div class="stack">
+<section class="panel" id="learnPanel" aria-label="Selected cell structure"><div id="card" class="concept" aria-live="polite"></div><details class="topics"><summary>Compare plant and animal cells</summary><ul><li>Both shown cells have a cell membrane, nucleus, mitochondria, ribosomes, ER and Golgi apparatus.</li><li>Plant cells have a cell wall. A large central vacuole helps support many mature plant cells.</li><li>Chloroplasts are found in photosynthetic plant cells, such as many leaf cells. Cells in roots often have none.</li><li>Plants have mitochondria too: they use cellular respiration as well as photosynthesis.</li></ul></details></section>
+<section class="panel" id="quizPanel" aria-label="Organelle quiz" hidden>
+<h2>Organelle quiz</h2><label for="mode">Question type</label>
+<select id="mode"><option value="mixed">Mix of all three</option><option value="job">Match a function to a structure</option><option value="find">Find the structure on the diagram</option><option value="name">Match a structure to its function</option></select>
+<div class="row tools"><p id="count" class="mono"></p><button id="restart" type="button">New round</button></div>
+<progress id="meter" class="meter" aria-label="Questions answered"></progress><h3 id="question" tabindex="-1"></h3><div id="answers" class="answers"></div><p id="result" class="result" role="status"></p>
+<button id="next" type="button" class="primary" hidden>Next question</button>
+</section>
+</div></div>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+"use strict";
+const U={
+ mem:['Cell membrane','#6fe6d4','A selectively permeable boundary that controls which substances move into or out of the cell.','The wall and membrane are different. In plants the membrane is just inside the cell wall.','Both models','Controls movement into and out of the cell.'],
+ wall:['Cell wall','#98e28b','A rigid outer layer, made mainly of cellulose in plants, that helps support and protect the cell.','The wall is outside the membrane. The wall is not a replacement for the membrane.','Plant model','Provides rigid support outside the membrane.'],
+ cyto:['Cytoplasm','#94d8ef','The material inside the cell but outside the nucleus. It includes fluid and structures; many reactions take place in this region.','The fluid part is called cytosol. Cytoplasm includes the cytosol and the structures in it, excluding the nucleus.','Both models','Contains the cytosol and structures outside the nucleus.'],
+ nuc:['Nucleus','#bcaaff','Contains most of the cell’s DNA, and is where genes are copied into RNA that can direct protein production.','The dark spot inside this nucleus is the nucleolus.','Both models','Holds most of the cell’s DNA.'],
+ nucleo:['Nucleolus','#ffb7d3','A region inside the nucleus that makes ribosomal RNA and starts assembling ribosome subunits.','It is not the nucleus itself, and it is not surrounded by a membrane.','Both models','Starts putting together ribosome subunits inside the nucleus.'],
+ mito:['Mitochondrion','#ffba78','Uses energy from nutrients during cellular respiration to make much of the cell’s ATP, a molecule cells use to power their work.','The inner membrane folds are called cristae. Both plant and animal cells use mitochondria.','Both models','Makes much of the cell’s ATP during cellular respiration.'],
+ rib:['Ribosomes','#fbe694','Use an RNA message to join amino acids together into a protein.','Some ribosomes are free in the cytosol. Others attach to rough ER. The dots are magnified in this model.','Both models','Join amino acids together to make proteins.'],
+ rer:['Rough ER','#72b5ff','Helps make, fold and process many of the proteins destined for membranes or for secretion. Attached ribosomes make it look rough.','Rough and smooth ER are regions of the same membrane network.','Both models','Has attached ribosomes and processes many proteins for export or membranes.'],
+ ser:['Smooth ER','#98d3fb','Helps make lipids. In some cell types, it also helps break down certain substances or stores calcium.','It looks smooth because there are no ribosomes attached to these surfaces.','Both models','Makes lipids and has no attached ribosomes.'],
+ golgi:['Golgi apparatus','#ef9de3','Modifies and sorts proteins and lipids from the ER, then packages them into vesicles for delivery.','Rough ER helps make certain proteins; the Golgi helps sort and send them.','Both models','Sorts and packages proteins and lipids for delivery.'],
+ lyso:['Lysosome','#ffc2ce','An acidic compartment with enzymes that break down and recycle worn-out cell parts and other material.','In many plant cells, the vacuole handles similar breakdown and recycling tasks.','Shown in animal model','Breaks down and recycles material in an acidic compartment.'],
+ vesi:['Vesicle','#a9e9ed','A small membrane pouch that carries or stores materials. Some vesicles move cargo between ER, Golgi and the cell membrane.','Several small vesicles are drawn near the Golgi.','Shown in both models','Carries cargo in a small membrane pouch.'],
+ vac:['Central vacuole','#87ceb6','Stores water and dissolved substances. In many mature plant cells it helps maintain the pressure that supports the cell.','Water in the vacuole can push outward on the wall through the cytoplasm and membrane.','Shown in leaf model','Stores water and helps maintain pressure in a mature plant cell.'],
+ chl:['Chloroplast','#b9e393','Uses light energy to make sugars from carbon dioxide and water in photosynthesis.','A leaf cell can contain chloroplasts and mitochondria at the same time.','Photosynthetic plant cells','Captures light energy for photosynthesis.']
+};
+const site={
+ animal:[['mem',543,219],['cyto',104,164],['nuc',253,200],['nucleo',230,255],['rer',319,119],['ser',412,178],['golgi',414,303],['mito',144,333],['rib',106,235],['lyso',313,348],['vesi',463,352]],
+ plant:[['wall',550,78],['mem',525,137],['cyto',474,388],['nuc',151,180],['nucleo',151,233],['rer',113,299],['ser',229,145],['golgi',380,118],['mito',174,363],['rib',93,130],['vesi',434,117],['vac',356,235],['chl',452,307]]
+};
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+let cell='animal',selected='nuc',view='explore',round=[],index=0,attempted=0,score=0,locked=false,complete=false, previous='';
+const title=id=>U[id][0];
+function el(tag,attr={},parent){
+ const e=document.createElementNS(NS,tag);Object.entries(attr).forEach(([k,v])=>e.setAttribute(k,v));if(parent)parent.append(e);return e;
+}
+function dot(g,x,y,r,color){return el('circle',{cx:x,cy:y,r,fill:color},g)}
+function line(g,d,c,w=6){return el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round'},g)}
+function ellipse(g,x,y,rx,ry,fill,stroke,w=3){return el('ellipse',{cx:x,cy:y,rx,ry,fill,stroke,'stroke-width':w},g)}
+function organ(svg,id,x,y,draw){
+ const g=el('g',{transform:'translate('+x+' '+y+')','data-structure':id},svg);draw(g);return g;
+}
+function mitochondrion(g){ellipse(g,0,0,42,19,'#aa552e','#ffc28a',4);line(g,'M-32 7Q-26 -15 -20 0T-7 0T7 0T20 0T32 -5','#ffce9c',3)}
+function golgi(g){for(let n=0;n<5;n++)line(g,'M'+(-25+n*2)+' '+(-14+n*7)+'q22 18 '+(59-n*4)+' 1','#eea0dd',4.7)}
+function smooth(g){line(g,'M-37 3C-22 -40 -11 36 0 -5S18 -12 28 2S48 15 37 -15','#78bcef',7);line(g,'M-14 6Q-22 36 -39 15M18 -1Q26 30 42 19','#78bcef',6)}
+function rough(g){for(let i=0;i<4;i++){line(g,'M-39 '+(-15+i*10)+'q29 -18 77 -1','#629ef0',5);for(let j=0;j<5;j++)dot(g,-32+j*14,-18+i*10-(j===1||j===2?5:2),2.5,'#f5da8b')}}
+function chloroplast(g){ellipse(g,0,0,42,19,'#386541','#b0df86',4);for(let i=0;i<4;i++)for(let j=0;j<3;j++)line(g,'M'+(-30+i*15)+' '+(-5+j*5)+'h9','#c0e479',2.5)}
+function ribosomes(g){for(const [x,y] of [[-17,-13],[-5,10],[13,-12],[19,5],[27,15],[-25,6]])dot(g,x,y,3,'#fbe694')}
+function vesicles(g){for(const [x,y,r] of [[-10,-8,6],[7,9,8],[18,-12,5]])ellipse(g,x,y,r,r,'#245a6e','#a9e9ed',2)}
+function nucleus(g){ellipse(g,1,22,58,62,'#483d70','#bcaaff',4);ellipse(g,1,22,51,55,'none','#7667a6',2);line(g,'M-25 -1q13 -12 19 2m19 10q12 2 17 12m-52 19q10 13 23 9','#8f7ebd',3)}
+function nucleolus(g){ellipse(g,0,-3,16,13,'#b976a5','#f7bbda',2)}
+function renderSvg(){
+ const d=$('diagram');d.replaceChildren();const isP=cell==='plant', boundary='M86 134C147 67 266 53 395 74C499 89 550 143 550 225C554 327 492 391 403 415C297 440 164 417 97 361C42 314 34 200 86 134Z';
+ if(isP){
+   el('rect',{x:35,y:37,width:530,height:396,rx:31,fill:'#182e31',stroke:U.wall[1],'stroke-width':7},d);
+   el('rect',{x:52,y:54,width:496,height:363,rx:25,fill:'#1a3750',stroke:U.mem[1],'stroke-width':4},d);
+   for(const [x,y,a] of [[324,364,16],[102,88,-10],[457,309,-25]])organ(d,'chl',x,y,g=>{g.setAttribute('transform','translate('+x+' '+y+') rotate('+a+')');chloroplast(g)});
+   organ(d,'vac',353,242,g=>el('path',{d:'M-99 -61 Q-56 -111 40 -75 Q106 -56 81 22 Q72 103 3 105 Q-86 102 -106 44 Q-124 -25 -99 -61Z',fill:'#185954',stroke:'#87ceb6','stroke-width':4},g));
+ }else el('path',{d:boundary,fill:'#1a3750',stroke:U.mem[1],'stroke-width':5},d);
+ const p=Object.fromEntries(site[cell].map(([id,x,y])=>[id,[x,y]]));
+ for(const [id,fx] of Object.entries({nuc:nucleus,nucleo:nucleolus,mito:mitochondrion,golgi:golgi,ser:smooth,rer:rough,rib:ribosomes,vesi:vesicles})){
+  organ(d,id,...p[id],fx);
+ }
+ if(!isP){organ(d,'mito',458,242,g=>{g.setAttribute('transform','translate(458 242) rotate(24) scale(.84)');mitochondrion(g)});organ(d,'lyso',...p.lyso,g=>{ellipse(g,0,0,17,16,'#713e62','#ffc2ce',3);dot(g,4,4,4,'#e895b9');dot(g,-6,-4,3,'#e895b9')})}
+}
+function button(label,action,container){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);container.append(b);return b}
+function renderModel(){
+ const isP=cell==='plant';
+ $('diagramHeading').textContent=isP?'Photosynthetic leaf cell model':'Animal cell model';
+ $('caption').textContent='Schematic, not to scale. Some structures repeat; only one example of each is marked.';
+ $('diagramHint').textContent=view==='explore'?'Select a numbered marker or a name below.':round[index]?.kind==='find'&&!complete?'Use the numbered markers to answer.':'The diagram stays available as a reference.';
+ $('orgList').hidden=view!=='explore';
+ renderSvg();
+ const markers=$('markers'), list=$('orgList');markers.replaceChildren();list.replaceChildren();
+ site[cell].forEach(([id,x,y],i)=>{
+  const n=i+1,b=button(String(n),()=>{if(view==='explore')pick(id);else if(round[index]?.kind==='find')answer(id)},markers);
+  b.dataset.key=id;b.className='marker';b.style.left=100*x/600+'%';b.style.top=100*y/470+'%';b.style.setProperty('--dot',U[id][1]);b.setAttribute('aria-label',view==='explore'?n+'. '+title(id):'Diagram marker '+n);
+  if(view==='quiz'){b.disabled=locked||complete||round[index]?.kind!=='find';if(!complete&&locked&&round[index]?.kind==='find'&&round[index].id===id){b.classList.add('puzzle');b.setAttribute('aria-label','Correct: '+title(id))}}
+  else{const named=button(n+'. '+title(id),()=>pick(id),list);named.dataset.key=id}
+ });
+ if(view==='explore')pick(selected);
+}
+function pick(id){
+ selected=id;const [n,c,fact,tip,tag]=U[id];
+ for(const b of document.querySelectorAll('button[data-key]'))b.setAttribute('aria-pressed',String(b.dataset.key===id));
+ const card=$('card');card.style.borderColor=c;
+ const badge=document.createElement('span');badge.className='badge';badge.textContent=tag;
+ const h=document.createElement('h2');h.textContent=n;const f=document.createElement('p');f.textContent=fact;
+ const h3=document.createElement('h3');h3.textContent='Look closer';const p=document.createElement('p');p.textContent=tip;
+ card.replaceChildren(badge,h,f,h3,p);
+}
+function shuffled(values){const out=values.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function startRound(focus=false){
+ const ids=site[cell].map(([id])=>id), choice=$('mode').value;
+ round=shuffled(ids).slice(0,8).map((id,i)=>({id,kind:choice==='mixed'?['job','find','name'][i%3]:choice, opts:shuffled([id,...shuffled(ids.filter(x=>x!==id)).slice(0,3)])}));
+ index=attempted=score=0;locked=complete=false;previous='';showQuestion(focus);
+}
+function showQuestion(focus){
+ $('meter').max=round.length;$('meter').value=attempted;
+ $('count').textContent=complete?'Round complete':('Question '+(index+1)+' of '+round.length+' · '+score+' correct');
+ $('answers').replaceChildren();$('result').textContent='';$('next').hidden=true;
+ if(complete){
+  $('question').textContent=score+' of '+round.length+' correct';
+  $('result').textContent=score===round.length?'Well done. Try the other cell type or a different question style.':'Ready for another round? Explore the cell to review names and jobs anytime.';
+ }else{
+  const q=round[index];
+  $('question').textContent=q.kind==='find'?'Locate the '+title(q.id).toLowerCase()+'.':q.kind==='name'?'What is the main job of the '+title(q.id).toLowerCase()+'?':U[q.id][5]+' Which structure is it?';
+  if(q.kind!=='find')for(const x of q.opts){const b=button(q.kind==='job'?title(x):U[x][5],()=>answer(x),$('answers'));b.dataset.option=x}
+  else {button('Go to diagram markers',()=>document.querySelector('#markers button:not(:disabled)')?.focus(),$('answers'));}
+ }
+ renderModel();
+ if(focus)$('question').focus({preventScroll:true});
+}
+function answer(id){
+ if(locked||complete)return;
+ const q=round[index],yes=id===q.id;
+ locked=true;attempted++; if(yes)score++;
+ $('meter').value=attempted;$('count').textContent='Question '+(index+1)+' of '+round.length+' · '+score+' correct';
+ $('result').textContent=(yes?'Correct. ':'Not quite. The answer is '+title(q.id)+'. ')+U[q.id][2];
+ for(const b of $('answers').querySelectorAll('button')){
+  b.disabled=true;if(b.dataset.option===q.id)b.classList.add('right');else if(b.dataset.option===id)b.classList.add('wrong');
+ }
+ if(q.kind==='find')renderModel();
+ $('next').hidden=false;$('next').textContent=index+1===round.length?'See results':'Next question';$('next').focus({preventScroll:true});
+}
+function host(which){
+ view=which;document.querySelector('.layout').classList.toggle('quiz-active',which==='quiz');$('quizPanel').hidden=which!=='quiz';$('learnPanel').hidden=which==='quiz';
+ $('explore').setAttribute('aria-pressed',String(which==='explore'));$('quiz').setAttribute('aria-pressed',String(which==='quiz'));
+ if(which==='quiz'){if(!round.length)startRound();else renderModel()}else renderModel();
+}
+function choose(which){
+ if(cell===which)return;
+ cell=which;selected='nuc';round=[];
+ $('plant').setAttribute('aria-pressed',String(cell==='plant'));$('animal').setAttribute('aria-pressed',String(cell==='animal'));
+ host(view);
+}
+$('animal').onclick=()=>choose('animal');$('plant').onclick=()=>choose('plant');
+$('explore').onclick=()=>host('explore');$('quiz').onclick=()=>host('quiz');
+$('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true);
+$('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
+renderModel();
+</script></body></html>

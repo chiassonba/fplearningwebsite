@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Mitosis Lab | FPLaboratory</title>
+<link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><style>
+:root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5) fixed;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.25rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}button,select{font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:44px;cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.55;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range]{accent-color:var(--mint);width:100%;min-height:28px;margin:.35rem 0}.stage{display:block;width:100%;height:auto;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem;margin:.65rem 0 .8rem}.controls{margin:.45rem 0}.phases{margin-top:.5rem}.phases button{font-size:.85rem}.phases button.inter{border-style:dashed}.facts{margin:.65rem 0 0;display:grid;gap:.5rem}.facts div{padding:.45rem .6rem;background:#102036;border-radius:.4rem}.facts dt{font-weight:720}.facts dd{color:var(--muted);margin:0}.legend{font-size:.87rem;color:var(--muted);margin:.45rem 0}.legend b{color:var(--ink)}#clock{font-variant-numeric:tabular-nums;color:var(--muted)}#options{display:grid;gap:.43rem;margin:.55rem 0}#options button{text-align:left;overflow-wrap:anywhere}#options .correct{border:2px solid var(--mint)}#options .wrong{border:2px solid var(--rose)}#feedback{min-height:2.2em}.tip{padding:.5rem .62rem;border-left:3px solid var(--mint);background:#102036}.muted-note{font-size:.9rem}.quiz-tools{margin-top:.4rem}svg text{font-family:system-ui,sans-serif;fill:#dbe6f2;font-size:12px;font-weight:650;text-anchor:middle}svg [aria-hidden=true]{pointer-events:none}#phaseGroup{color:var(--mint);font-size:.84rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase} [hidden]{display:none!important}@media(max-width:850px){.layout{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Biology</div><h1>Mitosis Lab</h1><p class="dim">Watch four model chromosomes go from one cell to two. Pause the action, follow the chromosome count, and test what you notice.</p></header>
+<div class="layout"><div class="stack"><section class="panel" aria-labelledby="viewHeading">
+<div class="row"><h2 id="viewHeading">Watch the cell divide</h2><span id="clock"></span></div>
+<svg id="scene" class="stage" viewBox="0 0 560 354" role="img" aria-label="Diagram of an animal cell dividing" aria-describedby="phaseText">
+<defs><radialGradient id="cyto"><stop stop-color="#28415c"/><stop offset="1" stop-color="#1a2d45"/></radialGradient><radialGradient id="nuc"><stop stop-color="#624571" stop-opacity=".62"/><stop offset="1" stop-color="#51375c" stop-opacity=".35"/></radialGradient></defs>
+<g id="drawing" aria-hidden="true"></g></svg>
+<div class="row controls"><button id="play" class="primary" type="button">Play</button><button id="prev" type="button">Previous phase</button><button id="next" type="button">Next phase</button><button id="restart" type="button">Restart</button><label for="speed">Speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<label for="scrub">Timeline</label><input id="scrub" type="range" min="0" max="52" step=".05" value="0">
+<div class="phases row" id="phaseButtons" aria-label="Jump to a phase"></div>
+<p class="legend"><b>Key:</b> Bright coloured shapes = chromosomes. Dots where the sisters join = centromere regions. Thin blue lines = selected spindle fibres. Dashed midline = metaphase plate (a guide, not a structure).</p>
+<p class="dim muted-note">Accelerated classroom model, not actual cell timing or scale. Interphase is shown briefly. Real cells spend much longer preparing, and phase lengths vary.</p>
+</section></div>
+<div class="stack">
+<section class="panel" aria-labelledby="phaseName"><div id="phaseGroup"></div><h2 id="phaseName"></h2><p id="phaseText"></p><dl class="facts"><div><dt>Chromosome count</dt><dd id="count"></dd></div><div><dt>Look for</dt><dd id="watch"></dd></div></dl><p class="tip muted-note">The whole model animal cell starts with 2n = 4. Count joined sister chromatids as one chromosome until they separate.</p></section>
+<section class="panel" id="quiz" aria-labelledby="quizHeading"><h2 id="quizHeading">Quiz the steps</h2><p class="dim" id="qProgress"></p><h3 id="question"></h3><div id="options"></div><p id="feedback" role="status" aria-live="polite"></p><div class="row quiz-tools"><button id="seePhase" type="button" hidden>See it in the model</button><button id="nextQ" class="primary" type="button" hidden>Next question</button><button id="resetQ" type="button" hidden>Try again</button></div></section>
+</div></div>
+<footer>Building Understanding. Developing Independence.</footer>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const phases=[
+ {name:"G1 interphase",start:0,group:"Before mitosis",text:"The cell grows and makes the materials it needs. In the nucleus, DNA is loosely packed as chromatin. The coloured threads show the chromosomes schematically.",count:"4 single-chromatid chromosomes in one nucleus.",watch:"The nucleus is intact. No condensed X-shaped chromosomes yet."},
+ {name:"S phase",start:4,group:"Before mitosis",text:"Each DNA molecule is copied. Each chromosome now has two identical sister chromatids joined together. The drawing compresses many replication events into a single visible change.",count:"Still 4 chromosomes. After copying, there are 8 sister chromatids in total.",watch:"Each chromosome gains a copy. DNA amount doubles, not chromosome number."},
+ {name:"G2 interphase",start:10,group:"Before mitosis",text:"DNA copying is complete. The cell continues preparing for division. The copied chromosomes remain loosely packed in the intact nucleus.",count:"4 duplicated chromosomes; 8 chromatids in one nucleus.",watch:"Sister pairs are already present before mitosis begins."},
+ {name:"Prophase",start:14,group:"Mitosis · PMAT",text:"Chromosomes condense into compact shapes, and the spindle begins to form. Late prophase, also called prometaphase here, includes nuclear envelope breakdown and spindle attachment to chromosomes.",count:"4 duplicated chromosomes; 8 chromatids in the cell.",watch:"Compare loose chromatin with the compact X shapes. Each X is one duplicated chromosome."},
+ {name:"Metaphase",start:22,group:"Mitosis · PMAT",text:"The duplicated chromosomes line up individually near the middle. The two sisters of each chromosome are attached to spindle fibres from opposite poles.",count:"4 duplicated chromosomes; 8 chromatids. The sisters are still joined.",watch:"The centromere regions line up along the dashed midline."},
+ {name:"Anaphase",start:29,group:"Mitosis · PMAT",text:"The sister chromatids separate, move toward opposite poles, and are now called daughter chromosomes. Each pole receives a complete set.",count:"8 daughter chromosomes briefly share one cell; 4 are moving to each pole.",watch:"A complete copy goes to each side. The X does not travel as a unit."},
+ {name:"Telophase",start:36,group:"Mitosis · PMAT",text:"Nuclear envelopes reform around the two sets. Chromosomes begin to loosen again. In real animal cells, the start of cytokinesis overlaps late mitosis.",count:"4 chromosomes per new nucleus, 8 across the still-dividing cell.",watch:"Two nuclei form before the two cells have fully separated."},
+ {name:"Cytokinesis",start:43,group:"Division of cytoplasm",text:"The animal cell’s membrane pinches inward at a cleavage furrow. The cytoplasm divides, leaving two daughter cells. Plants build a cell plate instead.",count:"At completion, 4 chromosomes in each of the two daughter cells.",watch:"Follow the membrane pinching inward as the cells separate."}
+];
+const quiz=[
+ ["When is DNA copied?",["S phase","Prophase","Anaphase","Cytokinesis"],0,"DNA is copied during S phase, before mitosis starts.",1],
+ ["A chromosome has just finished copying its DNA. What does it consist of?",["Two daughter cells","Two sister chromatids","One sister chromatid and one spindle fibre","Two separate nuclei"],1,"The copied DNA molecules form sister chromatids that remain joined.",2],
+ ["After S phase, how many chromosomes are in the model cell?",["2","4","8","16"],1,"The cell still has four chromosomes because the sister chromatids are joined.",2],
+ ["When do chromosomes first condense visibly?",["Prophase","Metaphase","Telophase","Cytokinesis"],0,"Chromatin condenses during prophase so the duplicated chromosomes become visible.",3],
+ ["Which stage shows duplicated chromosomes aligned near the middle?",["G2 interphase","Anaphase","Metaphase","Telophase"],2,"Metaphase is the alignment stage. Sister chromatids are still paired.",4],
+ ["Which event signals anaphase?",["The DNA starts copying","Sister chromatids separate","Chromosomes first become compact","The two nuclear envelopes reform"],1,"Once sisters separate, each is counted as a daughter chromosome.",5],
+ ["Just after the sisters separate, how many chromosomes are in the entire model cell?",["2","4","8","16"],2,"For a short time one cell contains eight daughter chromosomes, four headed toward each pole.",5],
+ ["When do the two nuclear envelopes reform?",["S phase","Prophase","Metaphase","Telophase"],3,"During telophase, a new nuclear envelope forms around each set of chromosomes.",6],
+ ["What does cytokinesis divide?",["One chromosome into two sisters","The DNA into genes","The cytoplasm of the cell","A joined sister pair"],2,"Mitosis divides the nucleus. Cytokinesis divides the cytoplasm.",7],
+ ["Which is the correct order of the four main mitotic phases?",["Metaphase → prophase → anaphase → telophase","Prophase → anaphase → metaphase → telophase","Prophase → metaphase → anaphase → telophase","Anaphase → telophase → prophase → metaphase"],2,"PMAT: prophase, metaphase, anaphase, then telophase.",3],
+ ["How many chromosomes does each daughter cell have at the end?",["2","4","8","16"],1,"Each receives four. Mitosis preserves the chromosome number in this model.",7],
+ ["The model is an animal cell. How would a typical plant cell complete cytokinesis?",["By forming a cleavage furrow","By forming a cell plate","By copying its DNA again","By separating homologues instead of sisters"],1,"The plant cell forms a cell plate that develops into a partition between the daughter cells.",7]
+];
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t, smooth=t=>t*t*(3-2*t);
+const span=(t,a,b)=>smooth(clamp((t-a)/(b-a)));
+const d=$("drawing"), append=(p,t,atts)=>{const n=document.createElementNS(NS,t);for(const [k,v] of Object.entries(atts))n.setAttribute(k,v);p.append(n);return n};
+const cell=append(d,"path",{fill:"url(#cyto)",stroke:"#75b6df","stroke-width":3});
+const plate=append(d,"line",{x1:280,x2:280,y1:66,y2:288,stroke:"#8be9cf","stroke-width":1.5,"stroke-dasharray":"5 7"});
+const nuclei=[0,1,2].map(()=>append(d,"ellipse",{fill:"url(#nuc)",stroke:"#bc92d9","stroke-width":2.5,"stroke-dasharray":"5 4"}));
+const spindle=Array.from({length:8},()=>append(d,"line",{stroke:"#6eb7e8","stroke-width":1.25}));
+const poles=[0,1].map(()=>{const g=append(d,"g",{stroke:"#fbd279","stroke-width":1.5});for(let n=0;n<8;n++){const a=n*Math.PI/4;append(g,"line",{x1:5*Math.cos(a),x2:12*Math.cos(a),y1:5*Math.sin(a),y2:12*Math.sin(a)})}append(g,"circle",{cx:0,cy:0,r:4,fill:"#fbd279"});return g});
+const colours=["#81e3ba","#eed283","#f4a6c5","#abbbff"];
+const chrom=colours.map(col=>[0,1].map(()=>append(d,"path",{fill:"none",stroke:col,"stroke-width":5.2,"stroke-linecap":"round","stroke-linejoin":"round"})));
+const dots=colours.map(()=>append(d,"circle",{r:2.9,fill:"#fff3db",stroke:"#182a41","stroke-width":1}));
+const labels=["LEFT POLE","RIGHT POLE","METAPHASE PLATE","DAUGHTER CELL 1","DAUGHTER CELL 2"].map((s,i)=>{const e=append(d,"text",{x:[82,478,280,171,389][i],y:[334,334,56,333,333][i]});e.textContent=s;return e});
+const opacity=(e,v)=>e.setAttribute("opacity",v);
+const arr=(e,attrs)=>{for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v)};
+const ellipsePath=(x,y,rx,ry)=>"M "+(x-rx)+" "+y+" a "+rx+" "+ry+" 0 1 0 "+(2*rx)+" 0 a "+rx+" "+ry+" 0 1 0 "+(-2*rx)+" 0 Z";
+const initX=[242,320,240,321],initY=[136,136,212,213],targetY=[113,157,200,244],sz=[26,26,20,20];
+function render(t){
+ const cond=span(t,14,19),open=span(t,18,22),align=span(t,20,25),split=span(t,29,35.5), reform=span(t,36,41), pinch=span(t,39,50), done=span(t,50,52), rep=span(t,4,9.6);
+ const rx=lerp(195,221,split), outer=lerp(rx,213,pinch),left=280-outer,right=280+outer;
+ const neck=lerp(106,2,pinch), cy=175;
+ if(pinch>.985){
+  const rr=lerp(109,98,done),dist=lerp(108,119,done);
+  arr(cell,{d:ellipsePath(280-dist,cy,rr,105)+ellipsePath(280+dist,cy,rr,105)});
+ }else{
+  arr(cell,{d:"M "+left+" "+cy+" C "+left+" 91 128 62 190 68 Q 239 68 280 "+(cy-neck)+" Q 321 68 370 68 C 432 62 "+right+" 91 "+right+" "+cy+" C "+right+" 259 432 288 370 282 Q 321 282 280 "+(cy+neck)+" Q 239 282 190 282 C 128 288 "+left+" 259 "+left+" "+cy+" Z"});
+ }
+ const finalCentres=[lerp(176,161,done),lerp(384,399,done)];
+ arr(nuclei[0],{cx:280,cy,rx:108,ry:89});opacity(nuclei[0],1-open);
+ for(let k=0;k<2;k++){arr(nuclei[k+1],{cx:finalCentres[k],cy,rx:lerp(50,69,reform),ry:lerp(71,81,reform)});opacity(nuclei[k+1],reform)}
+ const active=span(t,15,21)*(1-span(t,36,40)),lineFade=open*(1-span(t,36,40));
+ opacity(plate,span(t,22,25)*(1-span(t,29,30)));
+ opacity(labels[2],span(t,22,25)*(1-span(t,29,30)));
+ for(let k=0;k<2;k++){
+  const x=k?459:101;arr(poles[k],{transform:"translate("+x+" "+cy+")"});opacity(poles[k],active);opacity(labels[k],active);
+  opacity(labels[k+3],done);
+ }
+ for(let j=0;j<4;j++){
+  const dx=lerp(initX[j],280,align),dy=lerp(initY[j],targetY[j],align);
+  const chromCond=cond*(1-reform);
+  for(let side=0;side<2;side++){
+   const dir=side?1:-1, targetX=finalCentres[side]+(j%2?14:-14), x=lerp(dx,targetX,split);
+   const yy=lerp(dy,lerp(targetY[j],123+Math.floor(j/2)*99+(j%2)*11,reform),split);
+   const L=sz[j]*lerp(.85,1,chromCond), wiggle=1-chromCond, gap=side?lerp(0,12,rep):0;
+   const ex=side?(1-split)*8*rep:-8*(1-split)*rep,mid=side?gap*wiggle:0;
+   const path="M "+(x+ex+mid)+" "+(yy-L/2)+" C "+(x+ex+(j%2?-12:12)*wiggle+mid)+" "+(yy-L/4)+" "+(x-dir*2*split+mid)+" "+(yy+L/12)+" "+(x+mid)+" "+yy+" Q "+(x+ex+(j%2?9:-9)*wiggle+mid)+" "+(yy+L/4)+" "+(x+ex+mid)+" "+(yy+L/2);
+   arr(chrom[j][side],{d:path,"stroke-width":lerp(3.1,5.3,chromCond)});
+   opacity(chrom[j][side],side?rep:1);
+   arr(spindle[j*2+side],{x1:side?459:101,y1:cy,x2:x,y2:yy});
+   opacity(spindle[j*2+side],lineFade*.85);
+  }
+  arr(dots[j],{cx:dx,cy:dy});opacity(dots[j],chromCond*(1-split));
+ }
+}
+const duration=52;let time=0,current=-1,playing=false,frame=0,last=0;
+const phaseIndex=t=>phases.reduce((n,p,j)=>t>=p.start?j:n,0);
+function show(t){
+ time=clamp(t,0,duration);
+ const j=phaseIndex(time), p=phases[j];
+ if(current!==j){
+  current=j;
+  $("phaseName").textContent=p.name;$("phaseGroup").textContent=p.group;
+  $("phaseText").textContent=p.text;$("count").textContent=p.count;$("watch").textContent=p.watch;
+  [...$("phaseButtons").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===j));
+  $("scene").setAttribute("aria-label","Animal cell diagram: "+p.name);
+ }
+ $("scrub").value=time;$("scrub").setAttribute("aria-valuetext",p.name+", "+time.toFixed(1)+" of 52 model seconds");
+ $("clock").textContent=time.toFixed(1)+" / 52 s";
+ $("prev").disabled=time===0;$("next").disabled=j===phases.length-1&&time===duration;
+ render(time);
+}
+function toggle(v){
+ playing=v;$("play").textContent=playing?"Pause":time===duration?"Replay":"Play";
+ if(playing){last=0;frame=requestAnimationFrame(tick)}else if(frame){cancelAnimationFrame(frame);frame=0}
+}
+function tick(now){if(!playing)return;if(last)show(time+Math.min(.1,(now-last)/1000)*Number($("speed").value));last=now;if(time>=duration){toggle(false);return}frame=requestAnimationFrame(tick)}
+function go(t){show(t);toggle(false)}
+phases.forEach((p,j)=>{
+ const b=document.createElement("button");b.type="button";b.textContent=p.name;
+ if(j<3)b.className="inter";b.onclick=()=>go(p.start);$("phaseButtons").append(b);
+});
+$("play").onclick=()=>{if(playing){toggle(false);return}if(time>=duration)show(0);toggle(true)};
+$("restart").onclick=()=>go(0);
+$("scrub").oninput=e=>go(+e.target.value);
+$("prev").onclick=()=>go(time>phases[current].start+.25?phases[current].start:phases[Math.max(0,current-1)].start);
+$("next").onclick=()=>go(current===phases.length-1?duration:phases[current+1].start);
+
+let order=[], qi=0, score=0, answered=false, finish=false;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newQuiz(){order=shuffle(quiz);qi=0;score=0;answered=false;finish=false;question()}
+function question(){
+ answered=false;finish=qi===order.length;const [prompt,choices,right]=order[qi]??[];
+ $("qProgress").textContent=finish?("Score: "+score+" / "+order.length):("Question "+(qi+1)+" of "+order.length+" · "+score+" correct");
+ $("question").textContent=finish?(score===order.length?"All correct!":"Round complete."):prompt;
+ $("feedback").textContent=finish?"Try again for a shuffled round, or revisit a phase above.":"";
+ $("options").replaceChildren();$("nextQ").hidden=$("seePhase").hidden=true;$("resetQ").hidden=!finish;
+ if(finish)return;
+ for(const [v,j] of shuffle(choices.map((v,j)=>[v,j]))){
+  const b=document.createElement("button");b.type="button";b.textContent=v;b.dataset.key=j;
+  b.onclick=()=>choose(j,b);$("options").append(b);
+ }
+}
+function choose(j,b){
+ if(answered||finish)return;answered=true;
+ const [p,c,right,why]=order[qi];
+ if(j===right)score++;else b.classList.add("wrong");
+ $("options").querySelector('[data-key="'+right+'"]').classList.add("correct");
+ for(const btn of $("options").children)btn.setAttribute("aria-disabled","true");
+ $("feedback").textContent=(j===right?"Correct. ":"Not quite. ")+why;
+ $("qProgress").textContent="Question "+(qi+1)+" of "+order.length+" · "+score+" correct";
+ $("seePhase").hidden=$("nextQ").hidden=false;$("nextQ").textContent=qi+1===order.length?"See score":"Next question";
+}
+$("nextQ").onclick=()=>{if(!answered)return;qi++;question();($("options").firstElementChild??$("resetQ")).focus()};
+$("resetQ").onclick=()=>{newQuiz();$("options").firstElementChild.focus()};
+$("seePhase").onclick=()=>{const j=order[qi][4],end=phases[j+1]?.start??duration;go(lerp(phases[j].start,end,.66));$("scene").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})};
+show(0);newQuiz();
+</script></body></html>
