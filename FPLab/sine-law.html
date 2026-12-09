@@ -1,0 +1,356 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Sine Law Lab | FPLaboratory</title><style>
+:root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style>
+
+<style>
+[hidden]{display:none!important}
+.mode-switch{margin:1rem 0}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;align-items:start}
+.lab-grid section{min-width:0}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.75rem 0}
+.inputs label,.problem-select{display:grid;gap:.24rem;min-width:0}
+.inputs input,.problem-select select{width:100%;min-width:0}
+select{white-space:normal}
+.formula-set{border-left:3px solid var(--mint);padding:.3rem .8rem;background:var(--page);border-radius:0 .35rem .35rem 0}
+.equation{font-size:clamp(1rem,3vw,1.23rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:.25em 0}
+#problem-note{color:var(--muted);font-size:.92rem}
+#triangle{width:100%;height:auto;display:block;margin:.55rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.55rem}
+#triangle text{font-weight:740;paint-order:stroke;stroke:#0d1b2e;stroke-width:4px;stroke-linejoin:round}
+.detail-card{border:1px solid var(--line);border-radius:.55rem;padding:.65rem .85rem;margin-top:1rem}
+.detail-card summary{font-weight:760;color:var(--mint)}
+.detail-card li{margin:.55rem 0}
+.detail-card li strong{display:block;color:var(--ink)}
+.feedback{margin:.65em 0 .1em;min-height:1.5em;color:var(--muted)}
+.feedback.good{color:var(--mint)}.feedback.bad,.input-error{color:var(--amber)}
+.problem-select+.problem-select{margin-top:.7rem}
+#diagram-label{font-size:.875rem}
+#variant button{min-height:42px}
+@media(max-width:760px){.lab-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){.inputs{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><div class="eyebrow">FPLaboratory &middot; Trigonometry</div><h1>Sine Law Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Match sides to their opposite angles. Find missing lengths, or see why two different triangles can fit the same givens.</p></header>
+<nav class="mode-switch row" aria-label="Learning mode">
+  <button type="button" id="explore" aria-pressed="true">Explore</button>
+  <button type="button" id="quiz" aria-pressed="false">Quiz mode</button>
+</nav>
+<div class="lab-grid">
+<div class="stack">
+  <section class="panel" aria-labelledby="givens-title">
+    <h2 id="givens-title">Set up the problem</h2>
+    <label class="problem-select" for="problem">Problem type
+      <select id="problem">
+        <option value="aas">Find a side &middot; AAS</option>
+        <option value="asa">Find a side &middot; ASA</option>
+        <option value="ssa">Find all possible angles &middot; SSA</option>
+      </select>
+    </label>
+    <p id="problem-note"></p>
+    <p id="generate-row" hidden><button class="primary" type="button" id="generate">New problem</button></p>
+    <label class="problem-select" for="example">Try an example
+      <select id="example"></select>
+    </label>
+    <div class="inputs" id="givens">
+      <label for="A">Angle A (&deg;)<input id="A" type="number" step="any" inputmode="decimal" value="30"></label>
+      <label for="B" id="given-B">Angle B (&deg;)<input id="B" type="number" step="any" inputmode="decimal" value="60"></label>
+      <label for="a" id="given-a">Side a<input id="a" type="number" step="any" inputmode="decimal" value="7"></label>
+      <label for="b" id="given-b" hidden>Side b<input id="b" type="number" step="any" inputmode="decimal" value="12"></label>
+      <label for="c" id="given-c" hidden>Side c<input id="c" type="number" step="any" inputmode="decimal" value="10"></label>
+    </div>
+    <p class="input-error" id="input-error" role="status" hidden></p>
+  </section>
+  <section class="panel" id="practice" aria-labelledby="practice-title" hidden>
+    <h2 id="practice-title">Check your answer</h2>
+    <p class="dim" id="prompt"></p>
+    <form id="answer-form" novalidate>
+      <label for="count" class="problem-select" id="count-row" hidden>How many triangles fit?
+        <select id="count">
+          <option value="">Choose a count</option>
+          <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+        </select>
+      </label>
+      <div class="inputs">
+        <label for="guess-1" id="guess-1-row"><span id="guess-label">Side b</span><input id="guess-1" type="number" step="any" inputmode="decimal"></label>
+        <label for="guess-2" id="guess-2-row" hidden>Second angle B (&deg;)<input id="guess-2" type="number" step="any" inputmode="decimal"></label>
+      </div>
+      <button class="primary" type="submit">Check answer</button>
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
+<div class="stack">
+  <section class="panel" aria-labelledby="triangle-title">
+    <h2 id="triangle-title">Read the triangle</h2>
+    <p class="dim">Each lowercase side is opposite its matching uppercase angle.</p>
+    <svg id="triangle" viewBox="0 0 520 302" role="img" aria-label="Triangle showing which sides are opposite which angles"></svg>
+    <p id="diagram-label" class="dim" aria-live="polite"></p>
+    <div id="variant" class="row" hidden>
+      <button type="button" id="one" aria-pressed="true">Triangle 1</button>
+      <button type="button" id="two" aria-pressed="false">Triangle 2</button>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="formulas-title">
+    <h2 id="formulas-title">Formulas to follow</h2>
+    <div class="formula-set">
+      <p class="equation">a / sin A = b / sin B = c / sin C</p>
+      <div id="formula-side">
+        <p class="equation">C = 180&deg; &minus; A &minus; B</p>
+        <p class="equation" id="side-rearranged"></p>
+      </div>
+      <div id="formula-angle" hidden>
+        <p class="equation">sin B = b sin A / a</p>
+        <p class="equation">B<sub>1</sub> = sin<sup>&minus;1</sup>(b sin A / a)</p>
+        <p class="equation">B<sub>2</sub> = 180&deg; &minus; B<sub>1</sub></p>
+        <p class="equation">C = 180&deg; &minus; A &minus; B</p>
+        <p class="dim">Use degree mode. Keep only candidates with C &gt; 0&deg; and count 90&deg; once. If sin B &gt; 1, no triangle fits.</p>
+      </div>
+    </div>
+    <details class="detail-card" id="worked">
+      <summary>Worked solution</summary>
+      <ol id="steps"></ol>
+      <p id="result"></p>
+    </details>
+  </section>
+</div></div>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const E = Math.PI / 180, EPS = 16 * Number.EPSILON;
+const sin = x => Math.sin(x * E);
+const num = id => $(id).valueAsNumber;
+const fmt = x => !x ? '0' : Math.abs(x) < .0001 || Math.abs(x) >= 1e8 ? x.toExponential(5) : String(Number(x.toFixed(5)));
+const dv = x => fmt(x) + '\u00b0';
+const trim = x => Math.round((x + EPS * Math.max(1, Math.abs(x))) * 100) / 100;
+const agrees = (x, result) => Number.isFinite(x) && x >= 0 && (Math.abs(x - trim(result)) <= 1e-10 || Math.abs(x - result) <= .005 + EPS * Math.max(1, Math.abs(result)));
+const advice = {
+  aas: 'Find side b. You know two angles and side a, which is not between the given angles.',
+  asa: 'Find side b. You know two angles and side c, which lies between A and B.',
+  ssa: 'Find every possible angle B. You know two sides and angle A, which is opposite side a.'
+};
+const presets = {
+  aas: [['30\u00b0, 60\u00b0 and side a = 7',30,60,7],['38\u00b0, 72\u00b0 and side a = 9',38,72,9],['68\u00b0, 35\u00b0 and side a = 12',68,35,12]],
+  asa: [['45\u00b0, 60\u00b0 and side c = 10',45,60,10],['27\u00b0, 101\u00b0 and side c = 8',27,101,8],['42\u00b0, 56\u00b0 and side c = 14',42,56,14]],
+  ssa: [['A = 30\u00b0, a = 8, b = 12',30,8,12],['A = 30\u00b0, a = 6, b = 12',30,6,12],['A = 30\u00b0, a = 5, b = 12',30,5,12],['A = 35\u00b0, a = 13, b = 8',35,13,8],['A = 120\u00b0, a = 8, b = 9',120,8,9]]
+};
+const svg = $('triangle'), ns = 'http://www.w3.org/2000/svg';
+let mode = 'aas', quiz = false, variant = 0, calculation = null;
+function add(tag, props, value) {
+  const el = document.createElementNS(ns,tag);
+  Object.entries(props).forEach(([k,v]) => el.setAttribute(k,v));
+  if (value != null) el.textContent = value;
+  svg.append(el);
+}
+function shape(t) {
+  const radA = t.A * E;
+  const norm = Math.max(t.a,t.b,t.c);
+  return [[0,0],[t.c/norm,0],[t.b/norm * Math.cos(radA),t.b/norm * Math.sin(radA)]];
+}
+function draw() {
+  const solutions = calculation?.solutions || [];
+  const scaled = !quiz && solutions.length > 0, input = calculation?.known || {};
+  const points = scaled ? shape(solutions[variant] || solutions[0]) : [[0,0],[.95,0],[.32,.62]];
+  const lx = Math.min(...points.map(x=>x[0])), rx = Math.max(...points.map(x=>x[0])), top = Math.max(...points.map(x=>x[1]));
+  const k = Math.min(325 / Math.max(rx-lx, .0001), 167 / Math.max(top, .0001));
+  const mapped = points.map(([x,y]) => [260 + (x-(lx+rx)/2)*k, 150 - (y-top/2)*k]);
+  svg.replaceChildren();
+  add('polygon',{points:mapped.map(x=>x.join(',')).join(' '),fill:'#203650',stroke:'#627c9c','stroke-width':1});
+  const colours = ['#8be9cf','#b2d4ff','#fbd279'];
+  const centre = mapped.reduce((z,x)=>[z[0]+x[0]/3,z[1]+x[1]/3],[0,0]);
+  const offset = (p,amount) => {
+    const d = Math.hypot(p[0]-centre[0],p[1]-centre[1]) || 1;
+    return [p[0]+amount*(p[0]-centre[0])/d,p[1]+amount*(p[1]-centre[1])/d];
+  };
+  mapped.forEach((p,i) => {
+    const u = mapped[(i+1)%3], v = mapped[(i+2)%3];
+    const mid = [(u[0]+v[0])/2,(u[1]+v[1])/2];
+    const [x,y] = offset(mid,15), [ax,ay] = offset(p,18);
+    const side = 'abc'[i], angle = 'ABC'[i], colour = colours[i];
+    add('line',{x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:colour,'stroke-width':3});
+    add('circle',{cx:p[0],cy:p[1],r:4,fill:colour});
+    add('text',{x,y:y+5,'text-anchor':'middle','font-size':17,fill:colour},side+(Number.isFinite(input[side])?' = '+fmt(input[side]):''));
+    add('text',{x:ax,y:ay+5,'text-anchor':'middle','font-size':17,fill:colour},angle+(Number.isFinite(input[angle])?' = '+dv(input[angle]):''));
+  });
+  if (!scaled) $('diagram-label').textContent = quiz ? 'Reference sketch only. Not to scale.' : calculation?.kind === 'no-fit' ? 'Reference sketch only. No triangle fits these givens.' : 'Reference sketch only. Not to scale.';
+  else if (solutions.length === 2) $('diagram-label').textContent = 'Triangle '+(variant+1)+' of 2. Try the other triangle to compare.';
+  else $('diagram-label').textContent = 'Drawn to scale using the given measurements.';
+  $('variant').hidden = !scaled || solutions.length < 2;
+  $('one').setAttribute('aria-pressed', String(variant===0));
+  $('two').setAttribute('aria-pressed', String(variant===1));
+}
+function sidesAndAngles(A,B,known) {
+  const C = 180-A-B;
+  const scale = known.c === undefined ? known.a/sin(A) : known.c/sin(C);
+  return {A,B,C,a:known.a ?? scale*sin(A),b:known.b ?? scale*sin(B),c:known.c ?? scale*sin(C)};
+}
+function calculate() {
+  const A = num('A'), B = num('B'), a = num('a'), b = num('b'), c = num('c');
+  const angle = x => Number.isFinite(x) && x >= 1e-8 && x < 180;
+  const length = x => Number.isFinite(x) && x >= 1e-8 && x <= 1e8;
+  if (!angle(A) || (mode!=='ssa' && !angle(B))) return {error:'Enter each given angle between 0\u00b0 and 180\u00b0 (at least 0.00000001\u00b0).'};
+  if ((mode==='aas'&&!length(a))||(mode==='asa'&&!length(c))||(mode==='ssa'&&(!length(a)||!length(b)))) return {error:'Enter given side lengths from 0.00000001 through 100,000,000 units.'};
+  if (mode!=='ssa'){
+    const known = mode==='aas'?{A,B,a}:{A,B,c};
+    if (180-A-B <= 1e-12) return {error:'A and B must add to less than 180\u00b0.',known};
+    return {kind:'side',known,solutions:[sidesAndAngles(A,B,known)]};
+  }
+  const s = b*sin(A)/a, known = {A,a,b};
+  if (s > 1+EPS) return {kind:'no-fit',known,s,candidates:[],solutions:[]};
+  const x = Math.abs(1-s)<=EPS?90:Math.asin(Math.min(1,s))/E;
+  const candidates = x===90 ? [90] : [x,180-x];
+  const solutions = candidates.filter(B=>180-A-B > 1e-12).map(B=>sidesAndAngles(A,B,known));
+  return {kind:solutions.length?'angles':'no-fit',known,s,candidates,solutions};
+}
+function option(text,value) {
+  const o = document.createElement('option'); o.textContent=text; o.value=value; return o;
+}
+function step(title,body) {
+  const li = document.createElement('li'), head = document.createElement('strong'), equation = document.createElement('span');
+  head.textContent=title; equation.textContent=body; equation.className='equation';
+  li.append(head,equation);$('steps').append(li);
+}
+function worked() {
+  const c = calculation, list=$('steps'), result=$('result');
+  list.replaceChildren(); result.textContent='';
+  if (c.error) return;
+  const k = c.known;
+  if (c.kind==='side'){
+    const t=c.solutions[0], inc=mode==='asa';
+    step('Find the third angle','C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(k.B)+' = '+dv(t.C));
+    step('Substitute into the rearranged sine law','b = '+fmt(inc?k.c:k.a)+' sin('+dv(k.B)+') / sin('+dv(inc?t.C:k.A)+')');
+    result.textContent='Side b \u2248 '+fmt(t.b)+' units.';
+    return;
+  }
+  step('Substitute the known opposite pair','sin B = '+fmt(k.b)+' sin('+dv(k.A)+') / '+fmt(k.a)+' \u2248 '+fmt(c.s));
+  if (!c.candidates.length){
+    step('Check the sine range','The unrounded ratio is greater than 1, so no angle B is possible.');
+    result.textContent='No triangle fits.';
+    return;
+  }
+  step('Find the first candidate','B\u2081 = sin\u207B\u00b9('+fmt(c.s)+') \u2248 '+dv(c.candidates[0]));
+  if (c.candidates.length===2) step('Find the supplementary candidate','B\u2082 = 180\u00b0 \u2212 '+dv(c.candidates[0])+' \u2248 '+dv(c.candidates[1]));
+  else step('Count the right angle once','The supplementary angle of 90\u00b0 is the same angle.');
+  c.candidates.forEach((B,i) => {
+    const C=180-k.A-B, accepted=C > 1e-12;
+    step('Check candidate '+(i+1),'C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(B)+' \u2248 '+dv(C)+'. '+(accepted?'This makes a triangle.':'Reject: the remaining angle must be positive.'));
+  });
+  result.textContent=c.solutions.length ? c.solutions.length+' possible '+(c.solutions.length===1?'triangle':'triangles')+': B \u2248 '+c.solutions.map(t=>dv(t.B)).join(' or ')+'.' : 'No triangle fits.';
+}
+function feedback(message,klass='') {
+  $('feedback').className='feedback'+(klass?' '+klass:'');
+  $('feedback').textContent=message;
+}
+function guesses() {
+  const count=$('count').value;
+  $('guess-1-row').hidden=mode==='ssa'&&(count===''||count==='0');
+  $('guess-2-row').hidden=mode!=='ssa'||count!=='2';
+  $('guess-label').textContent=mode==='ssa'?(count==='2'?'First angle B (\u00b0)':'Angle B (\u00b0)'):'Side b (units)';
+}
+function clearAnswer() {
+  $('count').value=$('guess-1').value=$('guess-2').value='';
+  $('worked').open=false; feedback(''); guesses(); variant=0;
+}
+function refresh(reset=true) {
+  if (reset) clearAnswer();
+  calculation=calculate();
+  $('input-error').hidden=!calculation.error;
+  $('input-error').textContent=calculation.error||'';
+  $('worked').hidden=!!calculation.error;
+  $('practice').hidden=!quiz||!!calculation.error;
+  $('prompt').textContent=mode==='ssa'
+    ? 'Decide how many triangles fit, then enter all possible values of B. Use degree mode and round to the nearest hundredth.'
+    : 'Find the length of side b. Round to the nearest hundredth, or enter a more precise value.';
+  $('count-row').hidden=mode!=='ssa';
+  draw(); worked();
+}
+function selectMode() {
+  mode=$('problem').value;
+  $('problem-note').textContent=advice[mode];
+  $('given-B').hidden=mode==='ssa';
+  $('given-a').hidden=mode==='asa';
+  $('given-b').hidden=mode!=='ssa';
+  $('given-c').hidden=mode!=='asa';
+  $('formula-side').hidden=mode==='ssa';
+  $('formula-angle').hidden=mode!=='ssa';
+  $('side-rearranged').textContent=mode==='asa'?'b = c sin B / sin C':'b = a sin B / sin A';
+  $('example').replaceChildren(option('Choose a set of givens',''),...presets[mode].map((p,i)=>option(p[0],String(i))));
+  if (quiz) freshProblem(); else loadExample(0); $('example').value='';
+}
+function loadExample(i) {
+  if (!presets[mode][i]) return;
+  const [_,A,v,w]=presets[mode][i]; $('A').value=A;
+  if (mode==='ssa'){ $('a').value=v;$('b').value=w; }
+  else { $('B').value=v;$(mode==='asa'?'c':'a').value=w; }
+  refresh();
+}
+function freshProblem() {
+  const integer=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+  const relevant=mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a'];
+  const prior=relevant.map(id=>num(id)).join(',');
+  let vals;
+  for (let tries=0;tries<12;tries++){
+    if (mode!=='ssa'){
+      const A=integer(20,114), B=integer(15,Math.min(130,160-A));
+      vals=[A,B,integer(4,30)];
+    }else{
+      const count=integer(0,2);
+      if (count===0){
+        const A=integer(23,60),a=integer(4,20);
+        vals=[A,a,Math.ceil(a/sin(A))+integer(2,7)];
+      }else if (count===1){
+        const b=integer(5,24);
+        if (integer(0,3)===0){
+          const a=integer(5,15); vals=[30,a,2*a];
+        }else vals=[integer(20,119),b+integer(2,12),b];
+      }else{
+        const A=integer(25,55),b=integer(14,32);
+        vals=[A,integer(Math.ceil(b*sin(A)+.15),b-1),b];
+      }
+    }
+    if (vals.join(',')!==prior) break;
+  }
+  if (vals.join(',')===prior){
+    if(mode==='ssa') vals=[30,7+(num('a')===7?1:0),12];
+    else vals=[32,61,11+(num(relevant[2])===11?1:0)];
+  }
+  relevant.forEach((id,i)=>$(id).value=vals[i]);
+  $('example').value=''; refresh();
+}
+function setQuiz(value) {
+  quiz=value;
+  $('explore').setAttribute('aria-pressed',String(!value));
+  $('quiz').setAttribute('aria-pressed',String(value));
+  $('generate-row').hidden=!value;
+  if (value) freshProblem(); else refresh();
+}
+$('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});
+$('quiz').addEventListener('click',()=>{if(!quiz)setQuiz(true);});
+$('generate').addEventListener('click',freshProblem);
+$('problem').addEventListener('change',selectMode);
+$('example').addEventListener('change',e=>{if(e.target.value!=='')loadExample(Number(e.target.value));});
+['A','B','a','b','c'].forEach(id=>$(id).addEventListener('input',()=>{$('example').value='';refresh();}));
+$('count').addEventListener('change',()=>{$('guess-1').value=$('guess-2').value='';feedback('');guesses();});
+['guess-1','guess-2'].forEach(id=>$(id).addEventListener('input',()=>feedback('')));
+['one','two'].forEach((id,i)=>$(id).addEventListener('click',()=>{variant=i;draw();}));
+$('answer-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if (!quiz||calculation.error) return;
+  const sols=calculation.solutions, x=num('guess-1'), y=num('guess-2');
+  if (mode!=='ssa'){
+    if (!Number.isFinite(x)) return feedback('Enter a length for side b.','bad');
+    return agrees(x,sols[0].b)
+      ? feedback('Correct. Your length matches.','good')
+      : feedback('Not quite. Check which side and angle form the given opposite pair.','bad');
+  }
+  if ($('count').value==='') return feedback('Choose how many triangles you found.','bad');
+  const count=Number($('count').value);
+  if (count!==sols.length) return feedback('Not quite. Check both candidates and whether A + B is less than 180\u00b0.','bad');
+  if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter every angle B that you found.','bad');
+  if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return feedback('Correct. Your answer matches.','good');
+  return feedback('The number of triangles is right. Check your angle values and degree mode.','bad');
+});
+selectMode();
+})();
+</script></body></html>
+

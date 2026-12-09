@@ -9,7 +9,7 @@
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 <link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head><body><main>
 <nav><a href="./index.html">← Back to FPLab</a></nav>
-<header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Simpson’s Paradox</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Two players, two games. Can someone shoot better in each game and still lose when you combine them?</p></header>
+<header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><h1>Simpson’s Paradox</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Two players, two games. Can someone shoot better in each game and still lose when you combine them?</p></header>
 <section class="panel" aria-labelledby="compare"><h2 id="compare">Compare the games</h2>
 <p>Change any record. A make is a shot that went in. Attempts include makes and misses.</p>
 <div class="controls" aria-label="Example records"><button type="button" data-preset="original">Classic setup</button><button type="button" data-preset="equal">Equal attempts</button><button type="button" data-preset="mirror">Swap the players</button></div>
@@ -139,4 +139,5 @@ function setLab(preset){
 $('labControls').addEventListener('input',renderLab);
 document.querySelectorAll('[data-lab]').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
 setLab('reversal');
-</script></body></html>
+</script><script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js" data-quiz="simpsons-paradox"></script>
+</body></html>

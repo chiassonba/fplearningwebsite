@@ -1,0 +1,200 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Cosine Law Lab | FPLaboratory</title><style>
+:root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style>
+<style>
+.cos-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:1rem;margin-block:1rem;align-items:start}
+.cos-workspace input{width:100%;min-width:0}.cos-workspace label{display:grid;gap:.25rem;margin-bottom:.6rem}.cos-workspace select{width:100%}
+.cos-group{margin:.8rem 0;display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.cos-group button{flex:1 1 auto}.cos-group .state-label{width:100%;color:var(--muted);font-size:.84rem;font-weight:700}
+.cos-diagram{display:block;width:100%;height:auto;aspect-ratio:480/300;background:#0d1b2e;border-radius:.45rem;border:1px solid var(--line)}
+.formula-line{font-size:1.07rem;font-weight:650;color:var(--mint);overflow-wrap:anywhere;margin:.4rem 0}.formula-line output{font-weight:inherit}
+.cos-warn{color:var(--amber);border-left:3px solid var(--amber);padding:.45rem .65rem}
+.cos-quiz{margin-top:1rem;padding:.75rem;border:1px solid var(--line);border-radius:.5rem}
+.cos-quiz .row{flex-wrap:nowrap}.cos-quiz input{width:min(13rem,100%)}.cos-quiz button{flex:none}
+#feedback{min-height:1.5em;margin:.4rem 0 0}#feedback[data-level="success"]{color:var(--mint)}#feedback[data-level="error"]{color:var(--rose)}
+#solution{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line)}#solution summary{color:var(--mint);font-weight:750;min-height:2.75rem;padding:.55rem 0}
+#solution:not([open])>:not(summary){display:none}#work{margin:.2rem 0}.work-line{overflow-wrap:anywhere}.work-line>*{display:block}
+[hidden]{display:none!important}@media(max-width:760px){.cos-workspace{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><div class="eyebrow">FPLaboratory &middot; Mathematics &middot; Trigonometry</div><h1>Cosine Law Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Use two sides and their included angle to find the third side, or use all three sides to find an angle.</p></header>
+<div class="cos-group" role="group" aria-label="Choose a task">
+<span class="state-label" aria-hidden="true">Choose a task</span>
+<button type="button" id="side-mode" aria-pressed="true">Find a side (SAS)</button>
+<button type="button" id="angle-mode" aria-pressed="false">Find an angle (SSS)</button>
+</div>
+<div class="cos-group" role="group" aria-label="Choose how to learn">
+<span class="state-label" aria-hidden="true">Choose how to learn</span>
+<button type="button" id="explore-mode" aria-pressed="true">Explore</button>
+<button type="button" id="quiz-mode" aria-pressed="false">Quiz mode</button>
+</div>
+<div class="cos-workspace">
+<section class="panel"><h2>Set the givens</h2><p id="input-note" class="dim"></p>
+<label><span>Side length <i>a</i></span><input id="a" type="number" min="0" step="any" value="5"></label>
+<label><span>Side length <i>b</i></span><input id="b" type="number" min="0" step="any" value="8"></label>
+<label id="given-angle"><span>Included angle <i>C</i> (degrees)</span><input id="C" type="number" min="0" max="180" step="any" value="60"></label>
+<label id="given-side" hidden><span>Opposite side length <i>c</i></span><input id="c" type="number" min="0" step="any" value="7"></label>
+<label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute C (60&deg;)</option><option value="right">Right C (90&deg;)</option><option value="obtuse">Obtuse C (&gt; 90&deg;)</option></select></label>
+<p id="warning" class="cos-warn" role="status" hidden></p></section>
+<div class="stack">
+<section class="panel"><h2>Triangle diagram</h2><p id="diagram-note" class="dim"></p>
+<svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c"></svg>
+<p class="dim">The uppercase letters name the angles. Lowercase <i>a</i>, <i>b</i>, and <i>c</i> name the opposite sides.</p>
+</section>
+<section class="panel" aria-labelledby="formula-title">
+<h2 id="formula-title">Cosine law</h2>
+<p class="formula-line" id="base-formula"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos <i>C</i></p>
+<p class="formula-line" id="side-formula"><i>c</i> = &radic;(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos <i>C</i>)</p>
+<div id="angle-formula" hidden>
+<p class="formula-line">cos <i>C</i> = (<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)</p>
+<p class="formula-line"><i>C</i> = cos<sup>&minus;1</sup>[(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)]</p>
+</div>
+<p class="dim" id="calculation-note"></p>
+<form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
+<label for="answer" id="answer-label"></label>
+<p class="dim quiet" id="precision">Enter a decimal or round to the nearest hundredth.</p>
+<div class="row"><input id="answer" type="number" step="any" inputmode="decimal" aria-describedby="precision feedback"><button class="primary" type="submit">Check answer</button></div><p><button id="new-problem" type="button">New problem</button></p>
+<p id="feedback" role="status" aria-live="polite"></p></form>
+<details id="solution"><summary>Worked solution</summary><ol id="work"></ol><p id="result" class="readout"></p></details>
+</section></div></div>
+<section class="panel"><h2>When to use it</h2><p><strong>SAS:</strong> the known angle must be between the two known sides. <strong>SSS:</strong> all three side lengths must form a triangle. To find angle <i>A</i> or <i>B</i>, relabel the triangle so the target angle plays the role of <i>C</i> and its opposite side is <i>c</i>.</p><p class="dim">At <i>C</i> = 90&deg;, cos <i>C</i> = 0, so the cosine law reduces to the Pythagorean theorem.</p></section>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), svg=$('diagram'), ns='http://www.w3.org/2000/svg';
+const rad=Math.PI/180, fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:8,useGrouping:false});
+const f=x=>x!==0&&(Math.abs(x)<1e-6||Math.abs(x)>=1e10)?x.toExponential(5):fmt.format(x);
+const presets={
+ side:{acute:[5,8,60],right:[3,4,90],obtuse:[4,7,120]},
+ angle:{acute:[5,8,7],right:[3,4,5],obtuse:[5,6,10]}
+};
+let mode='side', quiz=false, expected=null;
+function svgNode(tag,attrs={},text=''){
+ const n=document.createElementNS(ns,tag);
+ Object.entries(attrs).forEach(([key,val])=>n.setAttribute(key,val));if(text)n.textContent=text;svg.append(n);return n;
+}
+function draw(a,b,theta){
+ const x=a*Math.cos(theta), y=a*Math.sin(theta);
+ const xmin=Math.min(0,b,x), xmax=Math.max(0,b,x);
+ const scale=Math.min(320/(xmax-xmin),176/y), left=240-(xmin+xmax)*scale/2, base=155+y*scale/2;
+ const pts={A:[left+b*scale,base],B:[left+x*scale,base-y*scale],C:[left,base]};
+ const colour={a:'#8be9cf',b:'#99caff',c:'#ffd487',C:'#f0b5ff'};
+ const text=(xy,t,col)=>svgNode('text',{x:xy[0],y:xy[1],fill:col,'font-size':19,'font-weight':750,'text-anchor':'middle','dominant-baseline':'central','paint-order':'stroke',stroke:'#0d1b2e','stroke-width':5,'stroke-linejoin':'round'},t);
+ const avg=[(pts.A[0]+pts.B[0]+pts.C[0])/3,(pts.A[1]+pts.B[1]+pts.C[1])/3];
+ const label=t=>{
+  const dx=t[0]-avg[0],dy=t[1]-avg[1],m=Math.hypot(dx,dy)||1;
+  return [Math.min(454,Math.max(26,t[0]+21*dx/m)),Math.min(277,Math.max(23,t[1]+21*dy/m))];
+ };
+ svgNode('polygon',{points:Object.values(pts).map(e=>e.join(',')).join(' '),fill:'#2d4963','fill-opacity':'.55'});
+ for(const [first,second,side] of [['B','C','a'],['A','C','b'],['A','B','c']]){
+  const i=pts[first],j=pts[second];
+  svgNode('line',{x1:i[0],y1:i[1],x2:j[0],y2:j[1],stroke:colour[side],'stroke-width':3});
+  text(label([(i[0]+j[0])/2,(i[1]+j[1])/2]),side,colour[side]);
+ }
+ const r=Math.min(39,a*scale*.26,b*scale*.26), c=pts.C;
+ if(r>6){
+  if(Math.abs(theta-Math.PI/2)<1e-9&&!(quiz&&mode==='angle')){
+   svgNode('path',{d:'M '+(c[0]+r)+' '+c[1]+' v -'+r+' h -'+r,fill:'none',stroke:colour.C,'stroke-width':2});
+  }else{
+   svgNode('path',{d:'M '+(c[0]+r)+' '+c[1]+' A '+r+' '+r+' 0 0 0 '+(c[0]+r*Math.cos(theta))+' '+(c[1]-r*Math.sin(theta)),fill:'none',stroke:colour.C,'stroke-width':2});
+  }
+ }
+ for(const [v,xy] of Object.entries(pts)){
+  svgNode('circle',{cx:xy[0],cy:xy[1],r:3.5,fill:'#f4f8ff'});
+  text(label(xy),v,colour[v]||'#f4f8ff');
+ }
+}
+function issue(message){
+ $('warning').hidden=!message;
+ $('warning').textContent=message;
+}
+function step(title,eq){
+ const li=document.createElement('li'), label=document.createElement('strong'), line=document.createElement('span');
+ li.className='work-line';label.textContent=title;line.textContent=eq;li.append(label,line);$('work').append(li);
+}
+function resetFeedback(){
+ $('answer').value='';$('feedback').textContent='';delete $('feedback').dataset.level;
+}
+function showQuiz(){
+ $('quiz').hidden=!quiz||expected===null;
+ $('answer-label').textContent=mode==='side'?'Your side length c':'Your angle C in degrees';
+}
+function invalid(message){
+ issue(message);svgNode('text',{x:240,y:150,fill:'#c2d2e4','font-size':18,'text-anchor':'middle'},'Edit the givens to make a triangle.');
+ $('solution').hidden=true;showQuiz();
+}
+function update(){
+ expected=null;resetFeedback();svg.replaceChildren();$('solution').open=false;$('work').replaceChildren();$('result').textContent='';issue('');
+ const a=$('a').valueAsNumber,b=$('b').valueAsNumber,n=$(mode==='side'?'C':'c').valueAsNumber, length=x=>Number.isFinite(x)&&x>=0.0001&&x<=1000000;
+ if(!length(a)||!length(b)||(mode==='angle'&&!length(n))){invalid('Enter side lengths from 0.0001 through 1,000,000.');return;}
+ if(mode==='side'){
+  if(!Number.isFinite(n)||n<=0||n>=180){invalid('The included angle must be strictly between 0\u00b0 and 180\u00b0.');return;}
+  const theta=n*rad,d=Math.hypot(a-b,2*Math.sqrt(a*b)*Math.sin(theta/2));
+  draw(a,b,theta);expected=d;
+  step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos C');
+  step('Substitute the two lengths and included angle','c\u00b2 = ('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 2('+f(a)+')('+f(b)+') cos('+f(n)+'\u00b0)');
+  step('Take the positive square root','c \u2248 \u221a('+f(d*d)+') \u2248 '+f(d));
+  $('result').textContent='Side c \u2248 '+f(d)+' units';
+ }else{
+  const lo=Math.abs(a-b),hi=a+b;
+  if(n<=lo||n>=hi){
+   const flat=Math.abs(n-lo)<=4*Number.EPSILON*Math.max(a,b,n)||Math.abs(n-hi)<=4*Number.EPSILON*Math.max(a,b,n);
+   invalid(flat?'These lengths make a straight line, not a triangle.':'These lengths cannot form a triangle. One side is longer than the other two combined.');return;
+  }
+  const theta=2*Math.atan2(Math.sqrt((n-lo)*(n+lo)),Math.sqrt((hi-n)*(hi+n)));
+  draw(a,b,theta);expected=theta/rad;
+  step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos C');
+  step('Isolate cos C','cos C = (a\u00b2 + b\u00b2 \u2212 c\u00b2) / (2ab)');
+  step('Substitute the three lengths','cos C = [('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 ('+f(n)+')\u00b2] / [2('+f(a)+')('+f(b)+')] \u2248 '+f(Math.cos(theta)));
+  step('Take the inverse cosine in degree mode','C \u2248 '+f(expected)+'\u00b0');
+  $('result').textContent='Angle C \u2248 '+f(expected)+'\u00b0';
+ }
+ $('solution').hidden=false;showQuiz();
+}
+function newProblem(){
+ const r=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+ const ids=['a','b',mode==='side'?'C':'c'],old=ids.map(x=>$(x).valueAsNumber);
+ let vals;
+ do {
+  const a=r(3,18),b=r(3,18);
+  vals=[a,b,mode==='side'?r(20,160):r(Math.abs(a-b)+1,a+b-1)];
+ } while(vals.every((x,i)=>x===old[i]));
+ ids.forEach((key,i)=>$(key).value=vals[i]);
+ $('example').value='';update();
+}
+function switchMode(next){
+ mode=next;$('side-mode').setAttribute('aria-pressed',String(mode==='side'));$('angle-mode').setAttribute('aria-pressed',String(mode==='angle'));
+ $('given-angle').hidden=$('side-formula').hidden=mode==='angle';$('given-side').hidden=$('angle-formula').hidden=mode==='side';
+ $('input-note').textContent=mode==='side'?'The angle C is between sides a and b. Find the opposite side c.':'Enter all three side lengths. Find angle C, which is opposite side c.';
+ $('diagram-note').textContent=mode==='side'?'Look for side c opposite the included angle C.':'Look for angle C opposite the given side c.';
+ $('calculation-note').textContent=mode==='side'?'Use degree mode for cosine and take the positive square root.':'Use degree mode for inverse cosine.';
+ if(quiz)newProblem();else update();
+}
+function switchQuiz(next){
+ const wasQuiz=quiz;quiz=next;
+ if(quiz&&!wasQuiz)newProblem();else update();
+ $('quiz-mode').setAttribute('aria-pressed',String(quiz));$('explore-mode').setAttribute('aria-pressed',String(!quiz));
+}
+for(const m of ['side','angle'])$(m+'-mode').addEventListener('click',()=>{$('example').value='';switchMode(m)});
+$('explore-mode').addEventListener('click',()=>switchQuiz(false));$('quiz-mode').addEventListener('click',()=>switchQuiz(true));
+$('new-problem').addEventListener('click',()=>{newProblem();$('answer').focus()});
+for(const x of ['a','b','C','c'])$(x).addEventListener('input',()=>{$('example').value='';update()});
+$('example').addEventListener('change',e=>{
+ const vals=presets[mode][e.target.value];if(!vals)return;
+ ['a','b',mode==='side'?'C':'c'].forEach((key,i)=>$(key).value=vals[i]);update();
+});
+$('answer').addEventListener('input',()=>{$('feedback').textContent='';delete $('feedback').dataset.level;});
+$('quiz').addEventListener('submit',e=>{
+ e.preventDefault();if(expected===null||!quiz)return;
+ const val=$('answer').valueAsNumber,out=$('feedback');
+ if(!Number.isFinite(val)||val<0||(mode==='angle'&&val>180)){
+  out.dataset.level='error';out.textContent=mode==='side'?'Enter a non-negative side length.':'Enter an angle from 0 to 180 degrees.';return;
+ }
+ const correct=Math.abs(val-expected)<=.005+Number.EPSILON*Math.max(1,expected);
+ out.dataset.level=correct?'success':'error';
+ out.textContent=correct?'Correct. Nice work.':'Not quite. Check the substitution and make sure your calculator is in degree mode.';
+});
+switchMode('side');
+})();
+</script></body></html>

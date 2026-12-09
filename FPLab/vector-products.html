@@ -2,11 +2,12 @@
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Vector Products Lab | FPLaboratory</title>
 <style>
 :root{color-scheme:dark;--page:#0b1423;--panel:#152437;--grid:#334961;--line:#49647f;--ink:#f4f8ff;--dim:#bcd0e6;--a:#8be9cf;--b:#85baff;--p:#ffd279;--n:#ffa5df}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp") center/cover fixed,#0b1423;font:1rem/1.48 system-ui,sans-serif}main{max-width:83rem;margin:auto;padding:clamp(.9rem,3.7vw,2.4rem)}header{border-top:3px solid var(--a);padding-top:.85rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--a)}h1,h2,h3,p{margin:.25em 0 .55em}h1{font-size:clamp(2.15rem,6vw,4rem);line-height:1.02;letter-spacing:-.05em}h2{font-size:1.18rem}h3{font-size:1.04rem}.eyebrow{color:var(--a);font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.13em}.dim,footer{color:var(--dim)}.motto{color:var(--a);font-weight:720}.tabs,.row,.key{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}.tabs{margin:1rem 0}.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(17rem,1fr);gap:.9rem;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(.65rem,1.9vw,1.15rem);border-radius:.73rem;min-width:0}.stack{display:grid;gap:.85rem;min-width:0}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{min-height:42px;padding:.33rem .6rem;border:1px solid var(--line);border-radius:.45rem;background:var(--page)}button,select{cursor:pointer}button:hover,button:focus-visible,input:focus-visible,select:focus-visible,#scene:focus-visible{outline:2px solid var(--p);outline-offset:2px}button[aria-pressed=true]{background:var(--a);color:#092822;font-weight:750}.key{gap:.5rem .8rem;color:var(--dim);font-size:.89rem;margin:.55rem 0}.key span::before{content:'';display:inline-block;width:.75em;height:.75em;margin-right:.3em;border-radius:50%;background:var(--sw)}.a{color:var(--a)}.b{color:var(--b)}.projection{color:var(--p)}.normal{color:var(--n)}.visual{display:block;width:100%;aspect-ratio:1.45;max-height:34rem;background:#0b1729;border:1px solid var(--line);border-radius:.55rem;touch-action:none;cursor:grab;user-select:none}.visual:active{cursor:grabbing}.visual text{font-size:19px;fill:var(--ink);stroke:#0b1729;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;font-weight:750}.visual .world-arrow{vector-effect:non-scaling-stroke;stroke-width:2.9;stroke-linecap:round}.visual .axis{stroke:#65809b;stroke-width:1}.visual .guide{stroke:var(--grid);stroke-width:1}.camera{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.7rem}.camera label{display:grid;grid-template-columns:1fr auto;gap:.1rem .35rem;align-items:center;font-size:.87rem;color:var(--dim)}.camera input{grid-column:1/-1;width:100%;accent-color:var(--a)}.camera .row{grid-column:1/-1}.controls .row{margin:.7rem 0}.control-sheet{border:1px solid var(--line);border-radius:.53rem;margin:.65rem 0;padding:.5rem}.control-sheet legend{padding:0 .35rem;font-weight:750}.components{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem}.components label{font-size:.83rem;color:var(--dim);text-align:center}.components input{display:block;width:100%;text-align:center;padding:.22rem}.holds{display:grid;gap:.5rem;margin:.5rem 0}.holds label{display:flex;gap:.4rem;align-items:center;font-size:.9rem}.readout{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.formula{padding:.48rem .62rem;background:#0d1b2e;border-left:3px solid var(--p);border-radius:0 .35rem .35rem 0;margin-top:.5rem;overflow-wrap:anywhere}.result{font-size:clamp(1rem,2vw,1.27rem);font-weight:740}.flow{font-size:.91rem;color:var(--dim)}.legend-help{font-size:.9rem;color:var(--dim);margin:.5rem 0}.small{font-size:.9rem}.examples,footer{margin-top:1rem}details summary{font-weight:700;cursor:pointer}details p{margin-top:.55rem}[hidden]{display:none!important}@media(max-width:790px){.layout{grid-template-columns:1fr}.controls{grid-row:2}.visual{max-height:none}.visual text{font-size:21px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp") center/cover fixed,#0b1423;font:1rem/1.48 system-ui,sans-serif}main{max-width:83rem;margin:auto;padding:clamp(.9rem,3.7vw,2.4rem)}header{border-top:3px solid var(--a);padding-top:.85rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--a)}h1,h2,h3,p{margin:.25em 0 .55em}h1{font-size:clamp(2.15rem,6vw,4rem);line-height:1.02;letter-spacing:-.05em}h2{font-size:1.18rem}h3{font-size:1.04rem}.eyebrow{color:var(--a);font-size:.8rem;font-weight:750;text-transform:uppercase;letter-spacing:.13em}.dim,footer{color:var(--dim)}.motto{color:var(--a);font-weight:720}.tabs,.row,.key{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}.tabs{margin:1rem 0}.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(17rem,1fr);gap:.9rem;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(.65rem,1.9vw,1.15rem);border-radius:.73rem;min-width:0}.stack{display:grid;gap:.85rem;min-width:0}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{min-height:42px;padding:.33rem .6rem;border:1px solid var(--line);border-radius:.45rem;background:var(--page)}button,select{cursor:pointer}button:hover,button:focus-visible,input:focus-visible,select:focus-visible,#scene:focus-visible{outline:2px solid var(--p);outline-offset:2px}button[aria-pressed=true]{background:var(--a);color:#092822;font-weight:750}.key{gap:.5rem .8rem;color:var(--dim);font-size:.89rem;margin:.55rem 0}.key span::before{content:'';display:inline-block;width:.75em;height:.75em;margin-right:.3em;border-radius:50%;background:var(--sw)}.a{color:var(--a)}.b{color:var(--b)}.projection{color:var(--p)}.normal{color:var(--n)}.visual{display:block;width:100%;aspect-ratio:1.45;max-height:34rem;background:#0b1729;border:1px solid var(--line);border-radius:.55rem;touch-action:none;cursor:grab;user-select:none}.visual:active{cursor:grabbing}.visual text{font-size:19px;fill:var(--ink);stroke:#0b1729;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;font-weight:750}.visual .world-arrow{vector-effect:non-scaling-stroke;stroke-width:2.9;stroke-linecap:round}.visual .axis{stroke:#65809b;stroke-width:1}.visual .guide{stroke:var(--grid);stroke-width:1}.camera{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.7rem}.camera label{display:grid;grid-template-columns:1fr auto;gap:.1rem .35rem;align-items:center;font-size:.87rem;color:var(--dim)}.camera input{grid-column:1/-1;width:100%;accent-color:var(--a)}.camera .row{grid-column:1/-1}.controls .row{margin:.7rem 0}.control-sheet{border:1px solid var(--line);border-radius:.53rem;margin:.65rem 0;padding:.5rem}.control-sheet legend{padding:0 .35rem;font-weight:750}.components{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem}.components label{font-size:.83rem;color:var(--dim);text-align:center}.components input{display:block;width:100%;text-align:center;padding:.22rem}.holds{display:grid;gap:.5rem;margin:.5rem 0}.holds label{display:flex;gap:.4rem;align-items:center;font-size:.9rem}.readout{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.formula{padding:.48rem .62rem;background:#0d1b2e;border-left:3px solid var(--p);border-radius:0 .35rem .35rem 0;margin-top:.5rem;overflow-wrap:anywhere}.result{font-size:clamp(1rem,2vw,1.27rem);font-weight:740}.flow{font-size:.91rem;color:var(--dim)}.legend-help{font-size:.9rem;color:var(--dim);margin:.5rem 0}.small{font-size:.9rem}.examples,footer{margin-top:1rem}details summary{font-weight:700;cursor:pointer}details p{margin-top:.55rem}.learning-mode{margin:.75rem 0;gap:.4rem}.learning-mode button{min-width:6rem}.reference p,.work p{margin:.5em 0}.worked{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.65rem}.worked summary{width:fit-content}.worked summary:focus-visible{outline:2px solid var(--p);outline-offset:3px}.practice{margin-top:.8rem}.practice form{border:1px solid var(--line);border-radius:.45rem;padding:.55rem;margin:.55rem 0}.practice label:not(.components label){display:block;margin-bottom:.35rem}.practice .check-row{align-items:center;margin-top:.4rem}.practice .scalar-answer{width:10ch;max-width:100%}.practice .feedback{font-size:.9rem;margin:.32rem 0 0}.practice .feedback:empty{display:none}.practice .feedback[data-state="right"]{color:var(--a)}.practice .feedback[data-state="wrong"]{color:var(--p)}[hidden]{display:none!important}@media(max-width:790px){.layout{grid-template-columns:1fr}.controls{grid-row:2}.visual{max-height:none}.visual text{font-size:21px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head>
 <body><main>
-<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Products Lab</h1><p class="motto">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Two vectors, two different results. The dot product gives a number; the cross product gives a new vector perpendicular to both inputs.</p></header>
-<div class="tabs" aria-label="Choose a vector product"><button type="button" id="dotTab" aria-pressed="true">Dot product &amp; projection</button><button type="button" id="crossTab" aria-pressed="false">Cross product &amp; normal</button></div>
+<header><a href="./index.html">FPLaboratory index</a><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Products Lab</h1><p class="motto">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Two vectors, two different results. The dot product gives a number; the cross product gives a new vector perpendicular to both inputs.</p></header>
+<div class="row learning-mode" role="group" aria-label="Learning mode"><button type="button" id="exploreMode" aria-pressed="true">Explore</button><button type="button" id="quizMode" aria-pressed="false">Quiz mode</button></div>
+<div class="tabs" role="group" aria-label="Choose a vector product"><button type="button" id="dotTab" aria-pressed="true">Dot product &amp; projection</button><button type="button" id="crossTab" aria-pressed="false">Cross product &amp; normal</button></div>
 <div class="layout">
 <section class="panel" aria-labelledby="viewTitle"><h2 id="viewTitle">Project a onto b</h2><p class="flow" id="viewIntro"></p>
 <svg id="scene" class="visual" viewBox="0 0 580 400" role="img" tabindex="0" aria-label="Rotatable three dimensional vector diagram" aria-describedby="viewHelp">
@@ -16,13 +17,13 @@
 <p class="legend-help" id="viewHelp">Drag the diagram to orbit. With the diagram focused, use the arrow keys. You can also use the camera sliders.</p>
 <div class="camera"><label for="az">Turn <output id="azVal"></output><input id="az" type="range" min="-180" max="180" value="-38"></label><label for="el">Tilt <output id="elVal"></output><input id="el" type="range" min="-89" max="89" value="31"></label><div class="row"><button id="angleView" type="button">Face the vector plane</button><button id="edgeView" type="button">View plane edge-on</button><button id="resetView" type="button">Reset view</button></div></div></section>
 <div class="stack">
-<section class="panel controls"><h2>Set the vectors</h2><label for="preset" class="small">Try a worked example</label><select id="preset" aria-label="Worked vector example"><option value="starter">A positive projection</option><option value="negative">A negative projection</option><option value="orthogonal">Perpendicular vectors</option><option value="parallel">Parallel vectors</option><option value="zero">Zero vector b</option><option value="space">Both vectors in 3D</option><option value="custom">Custom inputs</option></select>
+<section class="panel controls"><h2>Set the vectors</h2><label for="preset" class="small">Try a example</label><select id="preset" aria-label="Vector example"><option value="starter">A positive projection</option><option value="negative">A negative projection</option><option value="orthogonal">Perpendicular vectors</option><option value="parallel">Parallel vectors</option><option value="zero">Zero vector b</option><option value="space">Both vectors in 3D</option><option value="custom">Custom inputs</option></select>
 <fieldset class="control-sheet"><legend class="a">Vector a</legend><div class="components"><label>x<input id="ax" type="number" aria-label="Vector a x" value="3" step="any"></label><label>y<input id="ay" type="number" aria-label="Vector a y" value="2" step="any"></label><label>z<input id="azc" type="number" aria-label="Vector a z" value="0" step="any"></label></div></fieldset>
 <fieldset class="control-sheet"><legend class="b">Vector b</legend><div class="components"><label>x<input id="bx" type="number" aria-label="Vector b x" value="2" step="any"></label><label>y<input id="by" type="number" aria-label="Vector b y" value="0" step="any"></label><label>z<input id="bz" type="number" aria-label="Vector b z" value="0" step="any"></label></div></fieldset>
 <div class="row"><button id="swap" type="button">Swap a and b</button><button id="reset" type="button">Reset vectors</button></div><p id="invalid" class="dim small" role="status" hidden>Enter six finite components between &minus;1,000,000 and 1,000,000. The diagram keeps the last valid vectors while you edit.</p></section>
-<section class="panel readout" aria-live="polite"><h2 id="resultTitle"></h2><div id="math"></div></section>
+<section class="panel readout"><h2 id="resultTitle"></h2><div id="reference" class="reference"></div><section class="practice" id="practice" aria-labelledby="practiceTitle" hidden><h3 id="practiceTitle">Check your answers</h3><div class="row quiz-actions"><label for="quizDimensions">Dimensions</label><select id="quizDimensions"><option value="mixed">Mixed 2D and 3D</option><option value="2">2D inputs (on the xy-plane)</option><option value="3">3D inputs</option></select><button type="button" id="newProblem">New problem</button></div><p id="problemStatus" class="flow" role="status"></p><p id="roundHelp" class="flow">Enter exact values or round to the nearest hundredth. The checker won&rsquo;t show the answer.</p><div id="questions"></div></section><details class="worked" id="worked"><summary>Worked solution</summary><div id="math" class="work"></div></details></section>
 </div></div>
-<section class="panel examples" aria-labelledby="ideas"><h2 id="ideas">What to look for</h2><details><summary>Why does the dot product tell us about a projection?</summary><p>If b is not zero, divide it by its length to get the unit direction b&#770;. The dot product a &middot; b&#770; counts how far along that direction a reaches, with a minus sign if it reaches backward. That is the <strong>signed scalar component</strong>. Multiply it by b&#770; to turn the number into the <strong>projection vector</strong>. In contrast, a &middot; b multiplies that signed component by the length of b.</p><p>For example, a = (3, 2, 0) and b = (2, 0, 0) give a &middot; b = 6, a signed component of 3, and a projection of (3, 0, 0). The dashed drop from the tip of a meets the line of b at a right angle.</p></details>
+<section class="panel examples" id="ideasPanel" aria-labelledby="ideas"><h2 id="ideas">What to look for</h2><details><summary>Why does the dot product tell us about a projection?</summary><p>If b is not zero, divide it by its length to get the unit direction b&#770;. The dot product a &middot; b&#770; counts how far along that direction a reaches, with a minus sign if it reaches backward. That is the <strong>signed scalar component</strong>. Multiply it by b&#770; to turn the number into the <strong>projection vector</strong>. In contrast, a &middot; b multiplies that signed component by the length of b.</p><p>For example, a = (3, 2, 0) and b = (2, 0, 0) give a &middot; b = 6, a signed component of 3, and a projection of (3, 0, 0). The dashed drop from the tip of a meets the line of b at a right angle.</p></details>
 <details><summary>Which way does the cross product point?</summary><p>With your right hand, curl your fingers from a toward b through the smaller angle. Your thumb points along a &times; b. Swap the inputs: the same parallelogram has the same area, but the normal points the other way.</p><p>Try a = (3, 2, 0) and b = (2, 0, 0). The normal is (0, 0, &minus;4), so it exits below the xy-plane. The parallelogram has area 4 square units. Turn the view or swap the vectors to see what changes.</p></details>
 <details><summary>Can the dot product or cross product be zero?</summary><p>For two nonzero perpendicular vectors the dot product is zero; the cross product has its largest possible magnitude for those input lengths. For parallel or antiparallel vectors, the cross product is zero and there is no unique plane spanned by the pair. If b is zero, the dot product is still zero, but a projection onto the direction of b is undefined.</p></details></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
@@ -32,7 +33,7 @@ const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const o=[0,0,0],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,k)=>a.map(v=>v*k),sub=(a,b)=>add(a,scale(b,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=a=>scale(a,1/len(a));
 const axes=[[1,0,0],[0,1,0],[0,0,1]],fields=['ax','ay','azc','bx','by','bz'].map($);
 const presets={starter:[3,2,0,2,0,0],negative:[-3,2,0,2,0,0],orthogonal:[0,3,0,2,0,0],parallel:[3,3,0,-2,-2,0],zero:[3,2,0,0,0,0],space:[2,1,2,1,2,-1]};
-let vals=presets.starter.slice(),mode='dot',az=-38,el=31,gesture=null;
+let vals=presets.starter.slice(),mode='dot',quiz=false,az=-38,el=31,gesture=null;
 const pretty=x=>{
  if(Object.is(x,-0)||x===0)return '0';
  if(Math.abs(x)<.0001||Math.abs(x)>=1e7)return x.toExponential(4).replace('e+','e');
@@ -41,39 +42,100 @@ const pretty=x=>{
 const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function node(tag,attrs,text){const el=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text)el.textContent=text;return el}
 function setCamera(x,y){az=((x+180)%360+360)%360-180;el=clamp(y,-89,89);$('az').value=Math.round(az);$('el').value=Math.round(el);$('azVal').value=Math.round(az)+'°';$('elVal').value=Math.round(el)+'°';draw()}
-function setVectors(v,key='custom'){vals=v.slice();fields.forEach((f,i)=>f.value=v[i]);$('preset').value=key;$('invalid').hidden=true;render()}
+function setVectors(v,key='custom'){$('problemStatus').textContent='';vals=v.slice();fields.forEach((f,i)=>f.value=v[i]);$('preset').value=key;$('invalid').hidden=true;render()}
 function frame(){
  const a=vals.slice(0,3),b=vals.slice(3),la=len(a),lb=len(b),d=dot(a,b),n=cross(a,b),ln=len(n);
  const hasDir=lb>0,hasPlane=ln>0, angle=la&&lb?deg(Math.atan2(ln,d)):null;
  const coeff=hasDir?d/(lb*lb):null, comp=hasDir?d/lb:null, p=hasDir?scale(b,coeff):null;
  return {a,b,la,lb,d,n,ln,hasDir,hasPlane,angle,coeff,comp,p};
 }
-function render(){
- const {a,b,lb,d,n,ln,hasDir,hasPlane,angle,comp,p}=frame();
- const dotMode=mode==='dot';
- $('dotTab').setAttribute('aria-pressed',String(dotMode));$('crossTab').setAttribute('aria-pressed',String(!dotMode));
- $('keyDot').hidden=!dotMode;$('keyCross').hidden=dotMode;$('angleView').disabled=!hasPlane;$('edgeView').disabled=!hasPlane;
- $('viewTitle').textContent=dotMode?'Project a onto b':'a × b: the normal to the plane';
- $('viewIntro').textContent=dotMode?'The dashed line drops from the tip of a to the infinite line through b. The gold arrow is the part of a along that line.':'The pink arrow leaves the plane at a right angle. Try the edge-on view, then swap the vectors and see the normal reverse.';
- $('resultTitle').textContent=dotMode?'Dot product and projection':'Cross product and area';
- const angleLine=angle===null?'Angle: undefined for a zero vector.':'Angle between inputs: '+pretty(angle)+'°.';
- if(dotMode){
- const products=a.map((x,i)=>factor(x)+' × '+factor(b[i])).join(' + ');
- $('math').innerHTML='<p class="formula result">a · b = '+products+' = '+pretty(d)+'</p><p class="flow">'+angleLine+'</p>'+
- (hasDir?'<p><strong>Signed scalar component</strong><br>a · b&#770; = (a · b) / |b| = '+pretty(d)+' / '+pretty(lb)+' = <span class="projection">'+pretty(comp)+'</span></p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = (a · b / |b|²)b = <span class="projection">'+vec(p)+'</span></p><p class="flow">'+(comp<0?'Negative: the projection points opposite b.':comp>0?'Positive: the projection points in the direction of b.':'Zero: a has no component in the direction of b.')+'</p>':'<p>Projection is undefined because b has zero length and cannot supply a direction. The dot product is still zero.</p>');
- }else{
- const diff=(i,j)=>factor(a[i])+' × '+factor(b[j])+' − '+factor(a[j])+' × '+factor(b[i]);
- $('math').innerHTML='<p class="formula result">a × b = <span class="normal">'+vec(n)+'</span></p><p class="small">x: '+diff(1,2)+' = '+pretty(n[0])+'<br>y: '+diff(2,0)+' = '+pretty(n[1])+'<br>z: '+diff(0,1)+' = '+pretty(n[2])+'</p><p><strong>Parallelogram area</strong> = |a × b| = '+pretty(ln)+' square units.</p><p class="flow">'+angleLine+' '+(hasPlane?'Perpendicularity check: a · n = 0, b · n = 0. Depending on scale, the diagram may shorten the drawn normal; the calculations above use the unshortened vector.':'The parallelogram collapses. The zero cross product has no direction, so no normal arrow or unique spanned plane is shown.')+'</p>';
+const reference={
+ dot:'<p class="formula">a &middot; b = a<sub>x</sub>b<sub>x</sub> + a<sub>y</sub>b<sub>y</sub> + a<sub>z</sub>b<sub>z</sub></p><p><strong>Magnitude of b</strong><br>|b| = &radic;(b<sub>x</sub><sup>2</sup> + b<sub>y</sub><sup>2</sup> + b<sub>z</sub><sup>2</sup>)</p><p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = (a &middot; b) / |b|</p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = [(a &middot; b) / |b|<sup>2</sup>]b</p><p class="flow">The component and projection formulas require b &ne; 0.</p>',
+ cross:'<p class="formula">a &times; b = (a<sub>y</sub>b<sub>z</sub> &minus; a<sub>z</sub>b<sub>y</sub>, a<sub>z</sub>b<sub>x</sub> &minus; a<sub>x</sub>b<sub>z</sub>, a<sub>x</sub>b<sub>y</sub> &minus; a<sub>y</sub>b<sub>x</sub>)</p><p><strong>Parallelogram area</strong><br>If n = a &times; b, area = |n| = &radic;(n<sub>x</sub><sup>2</sup> + n<sub>y</sub><sup>2</sup> + n<sub>z</sub><sup>2</sup>).</p>'
+};
+const roll=n=>Math.floor(Math.random()*n), choose=items=>items[roll(items.length)];
+function signedPermutation(values){
+ const copy=values.slice();
+ for(let i=copy.length-1;i>0;i--){const j=roll(i+1);[copy[i],copy[j]]=[copy[j],copy[i]]}
+ return copy.map(x=>roll(2)?-x:x);
+}
+function newProblem(){
+ const choice=$('quizDimensions').value, dims=choice==='mixed'?choose([2,3]):Number(choice), current=vals.join(',');
+ const components=()=>Array.from({length:dims},()=>roll(11)-5).concat(dims===2?[0]:[]);
+ const fallback=mode==='dot'?(dims===2?[[3,-4,0,4,3,0],[-2,3,0,3,4,0]]:[[3,-4,2,1,2,2],[-2,3,4,2,2,1]]):(dims===2?[[3,-4,0,2,3,0],[-2,3,0,3,4,0]]:[[3,-4,2,1,2,-1],[-2,3,4,2,1,-2]]);
+ let pair=fallback.find(v=>v.join(',')!==current);
+ for(let attempt=0;attempt<64;attempt++){
+  const a=components(), b=mode==='dot'?signedPermutation(dims===2?choose([[0,2],[0,3],[3,4]]):[1,2,2]).concat(dims===2?[0]:[]):components();
+  if(!len(a)||!len(b)||(dims===3&&(!a[2]||!b[2])))continue;
+  if(mode==='cross'&&!len(cross(a,b)))continue;
+  const candidate=[...a,...b];if(candidate.join(',')!==current){pair=candidate;break}
  }
- draw();
+ setVectors(pair,'custom');
+ $('problemStatus').textContent='New '+dims+'D problem: a = '+vec(pair.slice(0,3))+' and b = '+vec(pair.slice(3))+'.';
+}
+function setLearning(on){
+ if(quiz===on)return;
+ quiz=on;
+ if(on)newProblem();
+ else{$('problemStatus').textContent='';render()}
+}
+function fillPractice(data){
+ const {d,hasDir,comp,p,n,ln}=data,qs=mode==='dot'?[['dot','Dot product a &middot; b',[d]],...(hasDir?[['component','Signed scalar component',[comp]],['projection','Projection vector',p]]:[])]:[['cross','Cross product a &times; b',n],['area','Parallelogram area',[ln]]];
+ const box=$('questions');box.replaceChildren();
+ if(!quiz)return;
+ for(const [key,title,values] of qs){
+  const form=document.createElement('form'),labels=['x','y','z'],many=values.length>1,ids=values.map((_,i)=>'guess-'+key+'-'+i);
+  const row=ids.map((id,i)=>'<label for="'+id+'">'+(many?labels[i]:title)+'<input '+(many?'':'class="scalar-answer" ')+'id="'+id+'" type="number" inputmode="decimal" step="any" required aria-describedby="roundHelp"></label>').join('');
+  const help='feedback-'+key;
+  form.innerHTML=(many?'<strong id="label-'+key+'">'+title+'</strong><div class="components">'+row+'</div>':row)+'<div class="row check-row"><button type="submit">Check '+(key==='component'?'component':key==='projection'?'projection':key==='area'?'area':key+' product')+'</button></div><p id="'+help+'" class="feedback" role="status"></p>';
+  if(many)form.setAttribute('aria-labelledby','label-'+key);
+  box.append(form);
+  const feedback=$(help);
+  form.addEventListener('input',()=>{feedback.textContent='';delete feedback.dataset.state});
+  form.addEventListener('submit',e=>{
+   e.preventDefault();
+   if(!$('invalid').hidden)return;
+   const correct=values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&Math.abs(x-v)<=Math.max(.005+1e-12,Math.abs(v)*Number.EPSILON*4)});
+   feedback.dataset.state=correct?'right':'wrong';
+   feedback.textContent=correct?'Correct.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Check your substitution and try again.';
+  });
+ }
+ if(mode==='dot'&&!hasDir){
+  const note=document.createElement('p');note.className='flow';note.textContent='Projection practice is unavailable when b is the zero vector.';box.append(note);
+ }
+}
+function render(){
+ const data=frame(),{a,b,lb,d,n,ln,hasDir,hasPlane,angle,comp,p,coeff}=data;
+ const dotMode=mode==='dot';
+ $('worked').open=false;$('worked').hidden=false;$('practice').hidden=!quiz;$('ideasPanel').hidden=quiz;
+ $('exploreMode').setAttribute('aria-pressed',String(!quiz));$('quizMode').setAttribute('aria-pressed',String(quiz));
+ $('dotTab').setAttribute('aria-pressed',String(dotMode));$('crossTab').setAttribute('aria-pressed',String(!dotMode));
+ $('viewTitle').textContent=dotMode?'Project a onto b':'a \u00d7 b: the normal to the plane';
+ $('resultTitle').textContent=dotMode?'Dot product and projection':'Cross product and area';
+ $('reference').innerHTML=reference[mode];
+ const angleLine=angle===null?'Angle: undefined for a zero vector.':'Angle between inputs: '+pretty(angle)+'\u00b0.';
+ const root=v=>'&radic;('+v.map(x=>factor(x)+'<sup>2</sup>').join(' + ')+')';
+ if(dotMode){
+ const products=a.map((x,i)=>factor(x)+' &times; '+factor(b[i])).join(' + ');
+ $('math').innerHTML='<p class="formula result">a &middot; b = '+products+' = '+pretty(d)+'</p><p class="flow">'+angleLine+'</p><p><strong>Magnitude of b</strong><br>|b| = '+root(b)+' &asymp; '+pretty(lb)+'</p>'+
+ (hasDir?'<p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = '+factor(d)+' / '+factor(lb)+' &asymp; <span class="projection">'+pretty(comp)+'</span></p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = ['+factor(d)+' / '+factor(lb)+'<sup>2</sup>]'+vec(b)+' &asymp; '+factor(coeff)+vec(b)+' &asymp; <span class="projection">'+vec(p)+'</span></p><p class="flow">'+(comp<0?'Negative: the projection points opposite b.':comp>0?'Positive: the projection points in the direction of b.':'Zero: a has no component in the direction of b.')+'</p>':'<p>Projection is undefined because b has zero length and cannot supply a direction. The dot product is still zero.</p>');
+ }else{
+ const diff=(i,j)=>factor(a[i])+' &times; '+factor(b[j])+' &minus; '+factor(a[j])+' &times; '+factor(b[i]);
+ $('math').innerHTML='<p class="small">x: '+diff(1,2)+' = '+pretty(n[0])+'<br>y: '+diff(2,0)+' = '+pretty(n[1])+'<br>z: '+diff(0,1)+' = '+pretty(n[2])+'</p><p class="formula result">a &times; b = <span class="normal">'+vec(n)+'</span></p><p><strong>Parallelogram area</strong><br>|a &times; b| = '+root(n)+' &asymp; '+pretty(ln)+' square units.</p><p class="flow">'+angleLine+' '+(hasPlane?'Perpendicularity check: a &middot; n = 0, b &middot; n = 0. Depending on scale, the diagram may shorten the drawn normal; the calculations above use the unshortened vector.':'The parallelogram collapses. The zero cross product has no direction, so no normal arrow or unique spanned plane is shown.')+'</p>';
+ }
+ const valid=$('invalid').hidden;
+ $('worked').hidden=!valid;$('practice').hidden=!quiz||!valid;
+ fillPractice(data);draw();
 }
 function draw(){
- const {a,b,n,ln,hasPlane,hasDir,p,lb}=frame(),dotMode=mode==='dot';
+ const {a,b,n,ln,hasPlane,hasDir,p,lb}=frame(),dotMode=mode==='dot',outputs=!quiz||$('worked').open;
+ $('keyDot').hidden=!outputs||!dotMode;$('keyCross').hidden=!outputs||dotMode;$('angleView').disabled=!hasPlane;$('edgeView').disabled=!hasPlane;
+ $('viewIntro').textContent=!outputs?'The diagram shows the input vectors. Reveal the worked solution to see the projected vector or normal.':dotMode?'The dashed line drops from the tip of a to the infinite line through b. The gold arrow is the part of a along that line.':'The pink arrow leaves the plane at a right angle. Try the edge-on view, then swap the vectors and see the normal reverse.';
  const ca=Math.cos(rad(az)),sa=Math.sin(rad(az)),ce=Math.cos(rad(el)),se=Math.sin(rad(el));
  const right=[ca,sa,0],up=[-sa*se,ca*se,ce];
- const s=add(a,b), largest=Math.max(len(a),len(b),dotMode&&p?len(p):0,1e-12);
+ const s=add(a,b), largest=Math.max(len(a),len(b),outputs&&dotMode&&p?len(p):0,1e-12);
  const drawnN=ln?scale(n,Math.min(1,largest*1.25/ln)):o;
- const refs=dotMode?[a,b,p??o]:[a,b,s,drawnN];
+ const refs=dotMode?(outputs?[a,b,p??o]:[a,b]):(outputs?[a,b,s,drawnN]:[a,b,s]);
  const radius=Math.max(...refs.map(len),largest,1e-12)*1.25;
  const u=153/radius;
  const xy=v=>[290+u*dot(v,right),200-u*dot(v,up)],points=vs=>vs.map(v=>xy(v).join(',')).join(' ');
@@ -86,9 +148,9 @@ function draw(){
  axes.forEach((v,i)=>{segment(scale(v,-radius),scale(v,radius),{class:'axis'});label(scale(v,radius),['x','y','z'][i],[5,-4])});
  if(!dotMode&&hasPlane){
  world.append(node('polygon',{points:points([o,a,s,b]),fill:'#9f78ea','fill-opacity':'.34',stroke:'#c29bff','stroke-width':'2','stroke-linejoin':'round'}));
- const nu=unit(n);for(const v of [a,b]){const vu=unit(v),q=radius*.087;world.append(node('polyline',{points:points([scale(vu,q),scale(add(vu,nu),q),scale(nu,q)]),fill:'none',stroke:'#ffa5df','stroke-width':'1.5'}))}
+ if(outputs){const nu=unit(n);for(const v of [a,b]){const vu=unit(v),q=radius*.087;world.append(node('polyline',{points:points([scale(vu,q),scale(add(vu,nu),q),scale(nu,q)]),fill:'none',stroke:'#ffa5df','stroke-width':'1.5'}))}}
  }
- if(dotMode&&hasDir){
+ if(outputs&&dotMode&&hasDir){
  const bu=scale(b,1/lb);segment(scale(bu,-radius),scale(bu,radius),{stroke:'#85baff','stroke-width':'1.8','stroke-dasharray':'6 5'});
  const delta=sub(a,p),h=len(delta);
  if(h>largest*1e-12){
@@ -97,8 +159,8 @@ function draw(){
  }
  }
  arrow(b,'tipB','#85baff','b',[11,19]);arrow(a,'tipA','#8be9cf','a',[10,-13]);
- if(dotMode&&p){arrow(p,'tipP','#ffd279','projᵦ(a)',[10,-25]);const [x,y]=xy(p);world.append(node('circle',{cx:x,cy:y,r:4,fill:'#ffd279'}))}
- if(!dotMode)arrow(drawnN,'tipN','#ffa5df','a × b',[10,-15]);
+ if(outputs&&dotMode&&p){arrow(p,'tipP','#ffd279','projᵦ(a)',[10,-25]);const [x,y]=xy(p);world.append(node('circle',{cx:x,cy:y,r:4,fill:'#ffd279'}))}
+ if(outputs&&!dotMode)arrow(drawnN,'tipN','#ffa5df','a × b',[10,-15]);
  const [x,y]=xy(o);world.append(node('circle',{cx:x,cy:y,r:3.1,fill:'#f4f8ff'}));
 }
 function cameraFor(v){const dir=unit(v);setCamera(deg(Math.atan2(-dir[0],dir[1])),deg(Math.asin(clamp(-dir[2],-1,1))))}
@@ -106,11 +168,15 @@ $('angleView').addEventListener('click',()=>{const {n,hasPlane}=frame();if(hasPl
 $('edgeView').addEventListener('click',()=>{const {a,b,hasPlane}=frame();if(hasPlane)cameraFor(add(unit(a),unit(b)))});
 $('resetView').addEventListener('click',()=>setCamera(-38,31));
 for(const id of ['az','el'])$(id).addEventListener('input',()=>setCamera(Number($('az').value),Number($('el').value)));
+$('exploreMode').addEventListener('click',()=>setLearning(false));$('quizMode').addEventListener('click',()=>setLearning(true));
+$('worked').addEventListener('toggle',draw);
+$('newProblem').addEventListener('click',newProblem);
+$('quizDimensions').addEventListener('change',newProblem);
 $('dotTab').addEventListener('click',()=>{mode='dot';render()});$('crossTab').addEventListener('click',()=>{mode='cross';render()});
 $('preset').addEventListener('change',()=>{const key=$('preset').value;if(presets[key])setVectors(presets[key],key)});
 $('reset').addEventListener('click',()=>setVectors(presets.starter,'starter'));
 $('swap').addEventListener('click',()=>setVectors([...vals.slice(3),...vals.slice(0,3)]));
-for(const f of fields)f.addEventListener('input',()=>{const v=fields.map(q=>q.valueAsNumber);if(v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6)){vals=v;$('preset').value='custom';$('invalid').hidden=true;render()}else $('invalid').hidden=false});
+for(const f of fields)f.addEventListener('input',()=>{const v=fields.map(q=>q.valueAsNumber);if(v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6)){$('problemStatus').textContent='';vals=v;$('preset').value='custom';$('invalid').hidden=true;render()}else{$('invalid').hidden=false;render()}});
 const scene=$('scene');
 scene.addEventListener('pointerdown',e=>{if(gesture||(e.pointerType==='mouse'&&e.button!==0))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,az,el};scene.setPointerCapture(e.pointerId)});
 scene.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId)setCamera(gesture.az+(e.clientX-gesture.x)*.6,gesture.el+(e.clientY-gesture.y)*.6)});

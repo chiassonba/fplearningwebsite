@@ -1,0 +1,146 @@
+(()=>{
+"use strict";
+
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const S=(v)=>v<0?'\u2212 '+(-v):'+ '+v;
+const shown=(v)=>v<0?'\u2212'+(-v):String(v);
+const N=(prompt,answer,explanation,formula,tolerance)=>({prompt,answer,explanation,...(formula?{formula}:{}),...(tolerance===undefined?{}:{tolerance})});
+const C=(prompt,cases,correct,explanation,formula)=>{
+ const pool=cases.slice();
+ for(let i=pool.length-1;i>0;i--){const j=R(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];}
+ return {...N(prompt,pool.indexOf(correct),explanation,formula),choices:pool};
+};
+const exact=(x)=>x.toFixed(2);
+const frac=(p,q)=>{let a=Math.abs(p),b=q;while(b)[a,b]=[b,a%b];return q/a===1?String(p/a):p/a+'/'+q/a;};
+const count=(n,k)=>{let t=1;for(let j=1;j<=k;j++)t=t*(n+1-j)/j;return Math.round(t);};
+const asy='For equal degrees, y = leading numerator coefficient / leading denominator coefficient.';
+const dist='|v| = \u221a(v\u2093\u00b2 + v\u1d67\u00b2).';
+const iroc='IROC at a = lim\u2095\u2192\u2080 [f(a + h) \u2212 f(a)]/h.';
+const combinations='C(n, r) = n!/[r!(n \u2212 r)!].';
+const circle='A unit-circle point at \u03b8 is (cos \u03b8, sin \u03b8).';
+const quarter='A point at \u03b8 is cos \u03b8 + i sin \u03b8.';
+const square='Face diagonal = \u221a(a\u00b2 + b\u00b2); space diagonal = \u221a(a\u00b2 + b\u00b2 + c\u00b2).';
+const mathBank={
+'linear-systems':[
+ ()=>{const x=R(-7,7),a=R(1,5),b=R(-5,-1),j=R(-6,6),k=(a-b)*x+j;return N('The lines y = '+a+'x '+S(j)+' and y = '+shown(b)+'x '+S(k)+' meet. Find the x-coordinate.',x,'Equating the right sides gives '+(a-b)+'x = '+shown(k-j)+', so x = '+shown(x)+'.','At an intersection, m\u2081x + b\u2081 = m\u2082x + b\u2082.',0);},
+ ()=>{const a=R(1,8),b=R(-9,9),c=b+R(1,8),same=R(0,1);return C('How many solutions do y = '+a+'x '+S(b)+' and y = '+a+'x '+S(same?b:c)+' have?',['None','One','Infinitely many'],same?'Infinitely many':'None',same?'The slopes and intercepts match, so both equations describe the same line.':'The slopes match but the intercepts differ, so the lines are parallel.');}
+],
+'quadratics':[
+ ()=>{const a=R(1,4),x=R(-6,6),b=-2*a*x,c=R(-12,12);return N('Find the x-coordinate of the vertex of y = '+a+'x\u00b2 '+S(b)+'x '+S(c)+'.',x,'Substitution gives \u2212('+shown(b)+') / [2('+a+')] = '+shown(x)+'.','Vertex x-coordinate = \u2212b/(2a).',0);},
+ ()=>{const a=R(1,4),b=R(-6,6),c=R(-8,8),d=b*b-4*a*c;return N('Find the discriminant of '+a+'x\u00b2 '+S(b)+'x '+S(c)+' = 0.',d,'('+shown(b)+')\u00b2 \u2212 4('+a+')('+shown(c)+') = '+shown(d)+'.','\u0394 = b\u00b2 \u2212 4ac.',0);}
+],
+'exponential-functions':[
+ ()=>{const a=R(1,5),b=R(2,5),x=R(1,4),k=R(-8,8);return N('Find y when x = '+x+' in y = '+a+'\u00b7'+b+'\u02e3 '+S(k)+'.',a*b**x+k,'The power is '+b**x+'. Multiply by '+a+' and apply the vertical shift '+shown(k)+'.',undefined,0);},
+ ()=>{const a=R(2,8),b=R(2,9),k=R(-9,9);return N('Give the y-value of the horizontal asymptote of y = '+a+'\u00b7(1/'+b+')\u02e3 '+S(k)+'.',k,'The exponential term approaches zero as x increases. Only the vertical shift '+shown(k)+' remains.','The horizontal asymptote of y = a\u00b7b\u02e3 + k is y = k for nonzero a and positive b \u2260 1.',0);}
+],
+'absolute-value':[
+ ()=>{const k=R(-8,8),h=R(-9,9),m=R(1,5)*pick([-1,1]);return N('Find the x-coordinate of the vertex of y = '+shown(m)+'|x '+S(-h)+'| '+S(k)+'.',h,'The expression inside the bars is zero at x = '+shown(h)+'.','The vertex of y = a|x \u2212 h| + k is (h, k).',0);},
+ ()=>{const h=R(-7,7),k=R(1,6),pair=x=>'x = '+shown(x-k)+' and '+shown(x+k);return C('Which are the zeros of y = |x '+S(-h)+'| \u2212 '+k+'?',[pair(h),pair(h+1),pair(h-1)],pair(h),'Set |x \u2212 h| = k. The zeros lie '+k+' units to either side of x = '+shown(h)+'.');}
+],
+'function-explorer':[
+ ()=>{const n=R(3,8),a=R(2,8),b=R(1,6),c=R(-9,9);return N('What is the degree of \u2212'+a+'x^'+n+' + '+b+'x\u00b2 '+S(c)+'?',n,'The largest exponent with a nonzero coefficient is '+n+'.',undefined,0);},
+ ()=>{const a=R(1,8),b=R(1,8),pair=(x,y)=>shown(x)+' and '+shown(y);return C('Which are all distinct zeros of f(x) = (x \u2212 '+a+')\u00b2(x + '+b+')?',[pair(-b,a),pair(-b-1,a+1),shown(a)+' only'],pair(-b,a),'Set each factor equal to zero. The repeated factor gives a single distinct zero.');}
+],
+'data-management':[
+ ()=>{const low=R(-5,10),mid=low+R(2,5),hi=mid+R(2,6),d=[hi,low,mid,hi+R(1,5),mid-1];return N('Find the median of '+d.join(', ')+'.',mid,'Sort the entries: '+[...d].sort((a,b)=>a-b).join(', ')+'. The third is the median.',undefined,0);},
+ ()=>{const a=R(-5,8),b=a+R(2,10),x=b+1.5*(b-a);return N('A dataset has Q\u2081 = '+shown(a)+' and Q\u2083 = '+shown(b)+'. Find the upper outlier fence.',x,'The IQR is '+(b-a)+'. Add 1.5 times that to Q\u2083: the upper fence is '+shown(x)+'.','Upper fence = Q\u2083 + 1.5(Q\u2083 \u2212 Q\u2081).',0);}
+],
+'fraction-lab':[
+ ()=>{const b=R(3,8),d=b+R(1,5),a=R(1,b-1),c=R(1,d-1),ans=frac(a*d+c*b,b*d);return C('Add '+a+'/'+b+' and '+c+'/'+d+'. Which simplified fraction or whole number is correct?',Array.from(new Set([ans,frac(a+c,b+d),frac(a*d-c*b,b*d),frac(a*d+c*b+1,b*d)])).slice(0,3),ans,'Rewrite using denominator '+b*d+'. Add the resulting numerators '+a*d+' and '+c*b+', then simplify.','a/b + c/d = (ad + bc)/(bd).');},
+ ()=>{const a=R(2,7),b=a+R(1,5),c=R(1,5),d=c+R(1,6),cmp=a*d-c*b;return C('Compare '+a+'/'+b+' with '+c+'/'+d+'.',['The first is larger','The second is larger','They are equal'],cmp===0?'They are equal':cmp>0?'The first is larger':'The second is larger','With denominator '+b*d+', compare numerators '+a*d+' and '+c*b+'.');}
+],
+'geometry-composite-area':[
+ ()=>{const w=R(6,12),h=R(6,12),a=R(1,4),b=R(1,4),x=w*h-a*b;return N('A '+w+' cm by '+h+' cm rectangle has a '+a+' cm by '+b+' cm rectangular corner cut out. Find the remaining area in cm\u00b2.',x,'The original area is '+w*h+' cm\u00b2. Remove '+a*b+' cm\u00b2 to get '+x+' cm\u00b2.','Rectangle area = length \u00d7 width.',0);},
+ ()=>{const r=R(2,6),h=R(3,9),w=2*r,x=w*h+Math.PI*r*r/2;return N('A '+w+' cm by '+h+' cm rectangle has a semicircle attached along its '+w+' cm edge, with no overlap. Find the total area in cm\u00b2, to the nearest hundredth.',x,'The radius is '+r+' cm. Add the rectangle and semicircle areas: '+w*h+' + '+r*r+'/2\u00b7\u03c0 \u2248 '+exact(x)+' cm\u00b2.','Total area = length \u00d7 width + \u03c0r\u00b2/2.');}
+],
+'geometry-composite-volume':[
+ ()=>{const a=R(5,9),b=R(5,8),h=R(3,10),c=R(2,4),x=(a*b-c*c)*h;return N('A '+a+' cm by '+b+' cm by '+h+' cm block has a '+c+' cm by '+c+' cm square hole drilled through its '+h+' cm height. Find the remaining volume in cm\u00b3.',x,'The block has volume '+a*b*h+' cm\u00b3. Subtract the hole volume '+c*c*h+' cm\u00b3.','Prism volume = base area \u00d7 perpendicular height.',0);},
+ ()=>{const r=R(2,5),h=R(2,8),x=Math.PI*(r*r*h+2*r**3/3);return N('A cylinder of radius '+r+' cm and height '+h+' cm has a hemisphere of the same radius attached to its top. Find the combined volume in cm\u00b3, to the nearest hundredth.',x,'The parts contribute '+r*r*h+'\u03c0 and '+(2*r**3)+'/3\u00b7\u03c0 cm\u00b3, for about '+exact(x)+' cm\u00b3.','Cylinder volume = \u03c0r\u00b2h. Hemisphere volume = (2/3)\u03c0r\u00b3.');}
+],
+'geometry-nets':[
+ ()=>{const w=R(2,12);return N('A cube has edges of length '+w+' cm. Find the total area of the six squares in its net, in cm\u00b2.',6*w*w,'One square has area '+w*w+' cm\u00b2. Multiply by six.','Square area = side\u00b2.',0);},
+ ()=>{const r=R(2,8),h=R(2,12),x=2*Math.PI*r*(r+h);return N('A closed cylinder has radius '+r+' cm and height '+h+' cm. Use the rectangle and two circles in its net to find its surface area in cm\u00b2, to the nearest hundredth.',x,'The two circles contribute '+(2*r*r)+'\u03c0 and the rectangle contributes '+(2*r*h)+'\u03c0, giving about '+exact(x)+' cm\u00b2.','Lateral rectangle width = 2\u03c0r; disk area = \u03c0r\u00b2.');}
+],
+'iroc-first-principles':[
+ ()=>{const a=R(-8,8),b=R(-9,9),c=R(-5,5),x=2*a+b;return N('Use first principles to find the instantaneous rate of change of f(x) = x\u00b2 '+S(b)+'x '+S(c)+' at x = '+shown(a)+'.',x,'After cancelling h, the difference quotient reduces to '+shown(x)+' + h. Let h tend to zero.',iroc,0);},
+ ()=>{const a=R(-6,6),b=a+pick([.5,1,1.5,2]);return N('Find the secant slope of f(x) = x\u00b2 between x = '+shown(a)+' and x = '+shown(b)+'.',a+b,'('+shown(b*b)+' \u2212 '+shown(a*a)+')/('+shown(b)+' \u2212 ('+shown(a)+')) = '+shown(a+b)+'.','Secant slope = [f(b) \u2212 f(a)]/(b \u2212 a).',0);}
+],
+'pascal-binomial':[
+ ()=>{const n=R(4,9),k=R(1,n-1),x=count(n,k);return N('What is the coefficient of x^'+k+' in (x + 1)^'+n+'?',x,'Choose '+k+' of the '+n+' factors to contribute x. C('+n+', '+k+') = '+x+'.',combinations,0);},
+ ()=>{const a=R(2,6),b=R(2,5),x=count(a+b,b);return N('How many shortest routes use exactly '+a+' right moves and '+b+' up moves?',x,'Choose '+b+' of the '+(a+b)+' positions for the up moves. The other positions must be right moves.',combinations,0);}
+],
+'trigonometry-unit-circle':[
+ ()=>{const [n,d]=pick([[1,6],[1,4],[1,3],[3,4],[5,6],[5,4],[7,6],[7,4],[11,6]]),x=n*180/d;return N('Convert '+(n===1?'':n)+'\u03c0/'+d+' radians to degrees.',x,'Multiply by 180/\u03c0. Cancelling \u03c0 gives '+x+'\u00b0.','Degrees = radians \u00d7 180/\u03c0.',0);},
+ ()=>{const a=R(1,23)*15,turns=R(1,4),b=a-360*turns;return N('Find the angle from 0\u00b0 (inclusive) to 360\u00b0 (exclusive) coterminal with '+shown(b)+'\u00b0.',a,'Add '+turns+' whole turns ('+360*turns+'\u00b0) to reach '+a+'\u00b0.');},
+ ()=>{const a=pick([30,45,60,120,135,150,210,225,240,300,315,330]);const x=Math.sign(Math.cos(a*Math.PI/180));return C('Is cos '+a+'\u00b0 positive or negative?',['Positive','Negative'],x>0?'Positive':'Negative','Cosine is the horizontal coordinate, which is '+(x>0?'positive on the right':'negative on the left')+' side of the circle.',circle);}
+],
+'complex-unit-circle':[
+ ()=>{const t=R(1,11),pts=['1','i','\u22121','\u2212i'],x=pts[t%4];return C('Start at 1. Where do you land after '+t+' counterclockwise quarter turns?',pts,x,'Each turn multiplies by i; i^'+t+' = '+x+'.',quarter);},
+ ()=>{const a=pick([0,30,90,150,180,210,270,330]),x=Math.round(2*Math.sin(a*Math.PI/180))/2;return N('Give the imaginary component (coefficient of i) of the point at '+a+'\u00b0.',x,'The imaginary component is sin '+a+'\u00b0 = '+shown(x)+'.',quarter);}
+],
+'conic-sections':[
+ ()=>{const a=R(-6,6),b=R(-6,6),r=R(2,12);return N('Find the radius of (x '+S(-a)+')\u00b2 + (y '+S(-b)+')\u00b2 = '+r*r+'.',r,'Take the positive square root of the right-hand side.','Circle equation: (x \u2212 h)\u00b2 + (y \u2212 k)\u00b2 = r\u00b2.',0);},
+ ()=>{const a=R(2,8),b=a+R(1,7),s=pick(['+','\u2212']);return C('Classify x\u00b2/'+a*a+' '+s+' y\u00b2/'+b*b+' = 1.',['Parabola','Hyperbola','Ellipse that is not a circle'],s==='+'?'Ellipse that is not a circle':'Hyperbola',s==='+'?'Both squared terms are added and their denominators are unequal.':'The squared terms have opposite signs, giving a hyperbola.');}
+],
+'vector-basics':[
+ ()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=R(1,5),x=a*k*pick([-1,1]),y=b*k*pick([-1,1]);return N('Find the magnitude of vector ('+shown(x)+', '+shown(y)+').',c*k,'Square the components, add, and take the square root: \u221a'+(x*x+y*y)+' = '+c*k+'.',dist,0);},
+ ()=>{const a=R(-8,8),b=R(-8,8),x=R(-8,8),y=R(-8,8),q=(x,y)=>'('+shown(x)+', '+shown(y)+')',z=q(a-x,b-y);return C('Compute '+q(a,b)+' \u2212 '+q(x,y)+'.',[z,q(a-x+1,b-y),q(a-x,b-y-1)],z,'Subtract corresponding components to get '+z+'.','(a\u2093, a\u1d67) \u2212 (b\u2093, b\u1d67) = (a\u2093 \u2212 b\u2093, a\u1d67 \u2212 b\u1d67).');}
+],
+'rational-functions':[
+ ()=>{const a=R(-9,9),b=R(2,9);return N('Give the x-value of the vertical asymptote of y = (x '+S(b-a)+')/(x '+S(-a)+').',a,'The denominator is zero at x = '+shown(a)+' while the numerator is '+b+', so the factor cannot cancel.',undefined,0);},
+ ()=>{const a=R(2,12),b=pick([2,4,5,8]),c=R(-6,6),d=R(1,10);return N('Give the y-value of the horizontal asymptote of y = ('+a+'x\u00b2 '+S(c)+')/('+b+'x\u00b2 + '+d+').',a/b,'Divide the leading coefficients: '+a+'/'+b+' = '+a/b+'.',asy,0);}
+],
+
+'missing-square':[
+ ()=>{const k=R(1,4),a=2*k,b=5*k,c=3*k,d=8*k;return C('The two parts of an apparent straight edge rise '+a+' over '+b+' and '+c+' over '+d+'. Do they form a straight line?',['Yes, the slopes match','No, their slopes differ','There is not enough information'],'No, their slopes differ','The slopes simplify to 2/5 and 3/8. Cross products 16 and 15 differ, so the boundary bends.','Slope = rise / run.');},
+ ()=>{const a=R(3,8),b=a+R(1,6),w=R(2,4);return N('Two layouts use identical pieces. The rearrangement adds a narrow gap equivalent to a '+(b-a)+' by '+w+' rectangle. What area appears inside the outline that was not covered by pieces?',(b-a)*w,'The pieces\u02bc area does not change. The uncovered part is '+(b-a)+' \u00d7 '+w+' = '+((b-a)*w)+' square units.','Rectangle area = length \u00d7 width.',0);}
+],
+'simpsons-paradox':[
+ ()=>{const k=R(1,6),w=R(1,5),l=R(6,12),made=8*k*w+2*k*l,tries=10*k*(w+l);return N('A player makes '+8*k*w+' of '+10*k*w+' easy shots and '+2*k*l+' of '+10*k*l+' hard shots. Find the overall percentage, to the nearest hundredth.',100*made/tries,'Combine the counts: '+made+' made out of '+tries+' attempts gives '+exact(100*made/tries)+'%. Do not average the two percentages.','Overall percentage = 100 \u00d7 total makes / total attempts.');},
+ ()=>{const k=R(1,7),a1=9*k,a2=30*k,b1=80*k,b2=2*k;return C('Easy shots: A '+a1+'/'+10*k+', B '+b1+'/'+100*k+'. Hard shots: A '+a2+'/'+100*k+', B '+b2+'/'+10*k+'. Who has the higher overall percentage?',['Player A','Player B','Their overall percentages are equal'],'Player B','A leads in each group, 90% vs 80% and 30% vs 20%. But overall A makes 39/110 and B makes 82/110, because B takes many more easy shots.','Overall percentage = 100 \u00d7 total makes / total attempts.');}
+],
+'fastest-slide':[
+ ()=>{const h=R(2,12);return C('Two frictionless tracks start at rest and end '+h+' m below the starting point. One takes less time. Which rider is faster at the finish?',['Rider on the longer track','Rider on the quicker track','Both have the same final speed'],'Both have the same final speed','The identical drop gives identical gains in kinetic energy. Travel times may still differ.','From rest, mgh = \u00bdmv\u00b2.');},
+ ()=>{const a=R(4,15),b=R(2,9);return C('A frictionless slide starts at rest and ends '+a+' m horizontally away and '+b+' m lower. Under uniform gravity, which classic curve minimizes travel time?',['A straight ramp','The appropriate cycloid arc','A circular arc'],'The appropriate cycloid arc','The brachistochrone is a cycloid. It can trade a longer path for gaining speed earlier.');}
+],
+'monty-hall':[
+ ()=>{const n=R(3,9);return N('There are '+n+' doors. You pick one. The host knows the prize location, always opens '+(n-2)+' other doors with goats, and always offers a switch to the only other closed door. What percentage of games would you win by switching, to the nearest hundredth?',100*(n-1)/n,'Your first door is correct with probability 1/'+n+'. Switching wins exactly when it was initially wrong, so the percentage is '+exact(100*(n-1)/n)+'%.','P(switch wins) = 1 \u2212 P(first pick is correct).');},
+ ()=>{const n=R(3,12);return N('You pick one of '+n+' doors and always stick with that original door. The car was equally likely behind each door. What percentage of all games do you win, to the nearest hundredth?',100/n,'The selected door is correct once in '+n+' equally likely cases: about '+exact(100/n)+'%.');}
+],
+'seven-bridges':[
+ ()=>{const odd=pick([0,2,4,6]),even=R(0,3),degrees=[...Array.from({length:odd},()=>2*R(1,5)+1),...Array.from({length:even},()=>2*R(1,5))];if(!degrees.length)degrees.push(2,2);return N('The listed vertex degrees are '+degrees.join(', ')+'. How many of these are odd?',odd,'Count only degrees not divisible by two. The count is '+odd+'.',undefined,0);},
+ ()=>{const odd=pick([0,2,4,6]),result=odd===0?'A closed route exists':odd===2?'An open route exists; it cannot be closed':'No such route exists';return C('A connected bridge graph has '+odd+' vertices of odd degree. Can you cross each bridge exactly once?', ['A closed route exists','An open route exists; it cannot be closed','No such route exists'],result,odd===0?'Every entry can be paired with an exit, so an Euler circuit exists.':odd===2?'An Euler trail starts at one odd vertex and ends at the other.':'A route has at most two unpaired endpoints, so more than two odd vertices makes it impossible.','For a connected graph, an Euler trail requires 0 or 2 odd-degree vertices.');}
+],
+'perfect-cuboid':[
+ ()=>{const [a,b,c]=pick([[3,4,12],[6,8,24],[1,2,2],[2,3,6],[4,4,7]]),x=Math.hypot(a,b,c);return N('A rectangular prism has edges '+a+', '+b+', and '+c+'. Find its space diagonal to the nearest hundredth.',x,'Square all three edge lengths, add, and take the square root: \u221a'+(a*a+b*b+c*c)+' \u2248 '+exact(x)+'.',square);},
+ ()=>{const k=R(1,6),a=44*k,b=117*k,c=240*k;return C('The box with edges '+a+', '+b+', and '+c+' has integer face diagonals. Is it a perfect cuboid?', ['Yes, face diagonals are enough','No, its space diagonal is not an integer','No, all perfect cuboids must have square faces'],'No, its space diagonal is not an integer','This is a scaled Euler brick. The space diagonal is '+k+'\u221a73225, an irrational number. A perfect cuboid would need all four diagonals to be integers.',square);}
+],
+'egyptian-fractions':[
+ ()=>{const k=R(2,16);return N('Complete this identity with the missing denominator: 4/'+3*k+' = 1/'+k+' + 1/'+4*k+' + 1/d. Enter d.',12*k,'Use common denominator '+12*k+': the left numerator is 16, and the first two right numerators are 12 and 3. The remaining fraction is 1/'+12*k+'.',undefined,0);},
+ ()=>{const k=R(2,15),t=12*k;return C('Which three distinct unit fractions sum to 4/'+3*k+'?',['1/'+k+' + 1/'+4*k+' + 1/'+t,'1/'+k+' + 1/'+5*k+' + 1/'+t,'1/'+k+' + 1/'+4*k+' + 1/'+(t+k)],'1/'+k+' + 1/'+4*k+' + 1/'+t,'With common denominator '+t+', the correct sum is (12 + 3 + 1)/'+t+' = 4/'+3*k+'.');}
+],
+'twin-prime-gaps':[
+ ()=>{const [a,b]=pick([[3,5],[5,7],[7,11],[13,17],[23,29],[29,31],[31,37],[41,43],[47,53],[101,103],[107,109]]);return N('Find the size of the prime gap from '+a+' to the next prime, '+b+'.',b-a,b+' \u2212 '+a+' = '+(b-a)+'.','Gap = later prime \u2212 earlier prime.',0);},
+ ()=>{const n=pick([5,11,17,29,41,59,71,101,107,137,149,179,191]);return C('Which pair is a twin-prime pair?',[n+' and '+(n+2),(n+2)+' and '+(n+4),(n+4)+' and '+(n+6)],n+' and '+(n+2),n+' and '+(n+2)+' are both prime and differ by exactly 2.');}
+],
+'collatz':[
+ ()=>{const n=R(2,80),v=n%2?3*n+1:n/2;return N('Starting at '+n+', what is the next Collatz term?',v,n+' is '+(n%2?'odd, so multiply by 3 and add 1.':'even, so divide by 2.'),'For even n use n/2; for odd n use 3n + 1.',0);},
+ ()=>{const n=R(3,40);let x=n,steps=0,trace=[n];while(x!==1){x=x%2?3*x+1:x/2;trace.push(x);steps++;}return N('Starting at '+n+', how many transitions does the Collatz sequence take to reach 1 for the first time? Do not count the starting number as a transition.',steps,trace.length<=13?trace.join(' \u2192 ')+'. Count one transition per arrow.':'Alternating the two rules as applicable reaches 1 after '+steps+' transitions.','For even n use n/2; for odd n use 3n + 1.',0);}
+],
+'goldbach-conjecture':[
+ ()=>{const p=pick([3,5,7,11,13,17,19,23,29,31]),q=pick([5,7,11,13,17,19,23,29,31,37]);return N('A Goldbach pair is '+p+' and '+q+'. Which even number do these two primes represent?',p+q,p+' + '+q+' = '+(p+q)+'.',undefined,0);},
+ ()=>{const n=pick([16,18,20,22,24,26,28,30,32,34,36,38,40,42]);const P=x=>x>1&&Array.from({length:Math.max(0,Math.floor(Math.sqrt(x))-1)},(_,i)=>2+i).every(k=>x%k!==0);const p=Array.from({length:n/2},(_,i)=>i+1).find(i=>P(i)&&P(n-i)),q=n-p,a=p+' + '+q;return C('Which sum is a Goldbach pair for '+n+'?',[a,'1 + '+(n-1),'4 + '+(n-4)],a,'Only '+a+' uses two primes. One is not prime, and 4 is composite.');}
+],
+'divisor-sums':[
+ ()=>{const n=R(6,45),d=Array.from({length:n-1},(_,i)=>i+1).filter(x=>n%x===0),sum=d.reduce((a,b)=>a+b,0);return N('Find the sum of the proper positive divisors of '+n+'.',sum,'The proper divisors are '+d.join(', ')+'. Their sum is '+sum+'.','A proper divisor divides the number exactly but is not the number itself.',0);},
+ ()=>{const n=pick([8,10,12,16,18,20,24,28,30,35,36,40,42,45,48,56,60]),sum=Array.from({length:n-1},(_,i)=>i+1).filter(x=>n%x===0).reduce((a,b)=>a+b,0),ans=sum===n?'Perfect':sum<n?'Deficient':'Abundant';return C('Classify '+n+' by the sum of its proper divisors.',['Perfect','Deficient','Abundant'],ans,'The proper-divisor sum is '+sum+', '+(sum===n?'equal to':sum<n?'less than':'greater than')+' '+n+'.','A number is perfect, deficient, or abundant according as its proper-divisor sum is equal to, less than, or greater than itself.');}
+],
+'ulam-spiral':[
+ ()=>{const n=R(2,12);return N('The Ulam spiral begins with 1 in the centre. What is the largest number in the central '+(2*n+1)+' by '+(2*n+1)+' square?',(2*n+1)**2,'The square contains '+(2*n+1)**2+' cells filled by consecutive integers from 1.','A square of side length s contains s\u00b2 cells.',0);},
+ ()=>{const n=R(3,15);return N('How many new cells are filled when an Ulam spiral grows from a '+(2*n-1)+' by '+(2*n-1)+' square to a '+(2*n+1)+' by '+(2*n+1)+' square?',8*n,'Subtract the squares of the side lengths to get '+8*n+'.','New layer = outer square area \u2212 inner square area.',0);}
+]
+};
+Object.assign(globalThis.FPLQuizBank ||= {}, mathBank);
+
+})();

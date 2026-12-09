@@ -41,7 +41,7 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <body>
 <main>
 <header><a class="back" href="./index.html">Back to the applet index</a>
-<div class="brand">First Principles Learning · FPLaboratory</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Ray Optics Bench</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p>
+<div class="brand">First Principles Learning · FPLaboratory</div><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><h1>Ray Optics Bench</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p>
 <p class="muted">Move an object, change the focal length, and trace where the rays meet or appear to come from.</p></header>
 <div class="layout">
 <div class="stack">
@@ -300,5 +300,6 @@ $('reset-view').addEventListener('click',()=>{camera='object';draw(solve(...valu
 accept(values);
 })();
 </script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js" data-quiz="ray-optics-bench"></script>
 </body>
 </html>

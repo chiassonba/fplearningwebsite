@@ -1,0 +1,196 @@
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>SOHCAHTOA Lab | FPLaboratory</title><style>
+:root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style>
+<style>
+[hidden]{display:none!important}.switch{margin:.9rem 0}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.controls{display:grid;gap:.6rem}.controls label,.entry label{display:grid;gap:.18rem;min-width:0}.controls input,.controls select{width:100%;min-width:0}svg{display:block;width:100%;height:auto;background:#0b1729;border:1px solid var(--line);border-radius:.55rem;user-select:none}svg text{font-weight:700;fill:#f4f8ff;paint-order:stroke;stroke:#0b1729;stroke-width:4px;stroke-linejoin:round}.roles{display:flex;flex-wrap:wrap;gap:.45em 1.1em;padding:0;list-style:none;color:var(--muted)}.roles strong{color:var(--ink)}.formulae{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.55em 0}.formulae p{padding:.38rem .47rem;margin:0;border:1px solid var(--line);border-radius:.4rem;overflow-wrap:anywhere}.formulae p.active{color:var(--mint);border-color:var(--mint);font-weight:750}.formula-target{color:var(--mint);font-weight:730;overflow-wrap:anywhere}.work{border:1px solid var(--line);border-radius:.5rem;margin-top:.8rem;padding:.62rem .8rem}.work summary{font-weight:750;color:var(--mint)}.work ol{overflow-wrap:anywhere}.answer{color:var(--mint);font-weight:770}.status{margin:.45rem 0;color:var(--amber)}.entry{padding-top:.75rem;border-top:1px solid var(--line);margin-top:.75rem}.entry input{max-width:11rem;width:100%}.entry .row{align-items:end}.feedback{min-height:1.5em;margin:.35rem 0;color:var(--amber)}.feedback.good{color:var(--mint)}@media(max-width:740px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:360px){.formulae{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main><header><a href="./index.html">FPLaboratory index</a><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><div class="eyebrow">FPLaboratory &middot; Trigonometry</div><h1>SOHCAHTOA Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Choose an acute angle in a right triangle, identify the sides relative to it, and find a missing length or angle.</p></header>
+<nav class="row switch" aria-label="Lab activity"><button type="button" id="explore" aria-pressed="true">Explore</button><button type="button" id="quiz" aria-pressed="false">Quiz mode</button></nav>
+<div class="layout">
+<section class="panel"><h2>Build the problem</h2>
+<div class="controls">
+<label>What are you finding?<select id="task"></select></label>
+<label id="plan-label">What is given?<select id="plan"></select></label>
+<label>Reference angle<select id="reference"><option value="left">Lower-left corner</option><option value="top">Upper-right corner</option></select></label>
+<label><span id="first-label"></span><input type="number" id="first" step="any" min=".01"></label>
+<label><span id="second-label"></span><input type="number" id="second" step="any" min=".01"></label>
+</div>
+<p class="dim">Opposite faces the reference angle. Adjacent touches it and is not the hypotenuse. The hypotenuse always faces the right angle.</p>
+<button type="button" id="next">Try another example</button>
+<p id="problem" aria-live="polite"></p><p id="status" class="status" role="status" hidden></p>
+</section>
+<div class="stack">
+<section class="panel"><h2>Right triangle</h2>
+<svg id="diagram" viewBox="0 0 520 300" role="img" aria-labelledby="svg-title">
+<title id="svg-title">Right triangle with opposite, adjacent, and hypotenuse</title>
+<path id="triangle" fill="#23435a" stroke="#d0e0f2" stroke-width="3"/>
+<path id="right-mark" fill="none" stroke="#d0e0f2" stroke-width="2"/>
+<path id="angle-mark" fill="none" stroke="#ffb4cf" stroke-width="3"/>
+<text id="leg-floor" text-anchor="middle" font-size="22"></text>
+<text id="leg-wall" text-anchor="middle" font-size="22"></text>
+<text id="leg-hyp" text-anchor="middle" font-size="22"></text>
+<text id="angle" text-anchor="middle" font-size="22" style="fill:#ffb4cf"></text>
+</svg>
+<ul class="roles"><li><strong>O:</strong> Opposite</li><li><strong>A:</strong> Adjacent</li><li><strong>H:</strong> Hypotenuse</li><li><strong>&theta;:</strong> Reference angle</li></ul>
+<p id="scale-note" class="dim"></p>
+</section>
+<section class="panel"><h2>Formulas</h2>
+<div class="formulae"><p id="ratio-sin">sin &theta; = O/H</p><p id="ratio-cos">cos &theta; = A/H</p><p id="ratio-tan">tan &theta; = O/A</p></div>
+<p id="formula" class="formula-target"></p>
+<form id="entry" class="entry" hidden>
+<div class="row"><label><span id="guess-label">Your answer</span><input id="guess" type="number" step="any" inputmode="decimal" autocomplete="off" aria-describedby="round-note"></label><button id="check" type="submit">Check answer</button></div>
+<p class="dim" id="round-note">Use degrees for angles. Round to two decimal places if needed.</p><p id="feedback" class="feedback" role="status"></p>
+</form>
+<details id="work" class="work" hidden><summary>Show worked solution</summary><ol id="steps"></ol><p id="answer" class="answer"></p></details>
+</section></div></div>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const TH='\u03b8', DEG='\u00b0', NEAR='\u2248', MUL='\u00d7', R=Math.PI/180;
+const roles={O:'Opposite',A:'Adjacent',H:'Hypotenuse',T:'Reference angle'};
+const ratios={sin:['O','H'],cos:['A','H'],tan:['O','A']};
+const inv={sin:Math.asin,cos:Math.acos,tan:Math.atan};
+const configs={
+ O:{H:'sin',A:'tan'},
+ A:{H:'cos',O:'tan'},
+ H:{O:'sin',A:'cos'},
+ T:{OH:'sin',AH:'cos',OA:'tan'}
+};
+const TFORM={O:{H:'H '+MUL+' sin '+TH,A:'A '+MUL+' tan '+TH},A:{H:'H '+MUL+' cos '+TH,O:'O / tan '+TH},H:{O:'O / sin '+TH,A:'A / cos '+TH}};
+const presets=[
+ ['O','H',40,12],['A','O',33,7],['H','A',54,8],['T','OH',3,5],['T','AH',12,13],['T','OA',7,24],
+ ['O','A',27,16],['A','H',39,10],['H','O',64,15],['T','OA',15,8],['T','AH',9,41],['T','OH',20,29]
+];
+const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
+const f=x=>x!==0&&Math.abs(x)<.0001?x.toExponential(3):fmt.format(x);
+const display=(k,v)=>f(v)+(k==='T'?DEG:'');
+const ordered=['O','A','H','T'];
+let quiz=false,ex=0,expected=null;
+let defaults={O:'H',A:'H',H:'O',T:'OH'};
+const field=$('task');ordered.forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k==='T'?'Find the reference angle':'Find the '+roles[k].toLowerCase();field.append(o)});
+function plans(preferred){
+ const t=field.value,el=$('plan');el.replaceChildren();
+ for(const k of Object.keys(configs[t])){const o=document.createElement('option');o.value=k;o.textContent=t==='T'?[...k].map(c=>roles[c]).join(' and '):roles[k]+' and reference angle';el.append(o)}
+ el.value=preferred||defaults[t];$('plan-label').hidden=false;
+}
+function clearFeedback(){ $('feedback').textContent='';$('feedback').classList.remove('good') }
+function resetQuiz(){ $('guess').value='';clearFeedback();$('work').open=false }
+function details(lines,result){
+ const ol=$('steps');ol.replaceChildren();
+ for(const line of lines){const li=document.createElement('li');li.textContent=line;ol.append(li);}
+ $('answer').textContent=result;
+}
+function locate(id,x,y,txt){const e=$(id);e.setAttribute('x',x);e.setAttribute('y',y);e.textContent=txt}
+function draw(t,given,sides){
+ const left=$('reference').value==='left',scaled=!!sides&&!quiz;
+ const ratio=scaled?Math.min(1.6,Math.max(.35,(left?sides.O/sides.A:sides.A/sides.O))):.59;
+ let w=318,h=w*ratio;if(h>175){w*=175/h;h=175;}
+ const x=92+(318-w)/2,y=227,X=x+w,Y=y-h;
+ $('triangle').setAttribute('d','M'+x+','+y+' L'+X+','+y+' L'+X+','+Y+' Z');
+ $('right-mark').setAttribute('d','M'+(X-15)+','+y+' v-15 h15');
+ const phi=Math.atan2(h,w),r=Math.min(38,w*.31,h*.45),cx=left?x:X,cy=left?y:Y;
+ const a1=left?-phi:Math.PI-phi,a2=left?0:Math.PI/2;
+ const q1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)],q2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
+ $('angle-mark').setAttribute('d','M'+q1.join(',')+' A'+r+','+r+' 0 0 '+(left?1:0)+' '+q2.join(','));
+ const part=k=>k+(k===t?' = ?':Object.hasOwn(given,k)?' = '+f(given[k]):'');
+ locate('leg-floor',(x+X)/2,y+34,part(left?'A':'O'));
+ locate('leg-wall',X+48,(Y+y)/2+6,part(left?'O':'A'));
+ const hyp=part('H'),nn=Math.hypot(w,h);
+ locate('leg-hyp',(x+X)/2-h/nn*30,(Y+y)/2-w/nn*24,hyp);
+ const theta=TH+(t==='T'?' = ?':Object.hasOwn(given,'T')?' = '+display('T',given.T):'');
+ if(left){ const tx=x-4;locate('angle',tx,y-55,theta); }
+ else{ locate('angle',X-65,Y-20,theta); }
+ $('svg-title').textContent='Right triangle. Reference angle at the '+(left?'lower-left':'upper-right')+' corner. '+[left?'Floor is adjacent; wall is opposite.':'Wall is adjacent; floor is opposite.', 'Hypotenuse is across from the right angle.'].join(' ');
+ const clipped=scaled&&Math.abs(ratio-(left?sides.O/sides.A:sides.A/sides.O))>1e-10;
+ $('scale-note').textContent=quiz?'Quiz diagram is not to scale.':!sides||clipped?'Schematic, not to scale.':'Proportional diagram. Measure from the highlighted corner.';
+}
+function render(){
+ const t=field.value,k=$('plan').value,r=configs[t][k],pair=ratios[r],angleTask=t==='T';
+ const fkey=angleTask?k[0]:'T',skey=angleTask?k[1]:k;
+ $('first-label').textContent=roles[fkey]+(fkey==='T'?' (degrees)':' (length)');
+ $('second-label').textContent=roles[skey]+' (length)';
+ $('first').max=fkey==='T'?89.99:10000;$('second').max=10000;
+ for(const n of Object.keys(ratios))$('ratio-'+n).classList.toggle('active',n===r);
+ const expression=angleTask?r+'\u207b\u00b9('+pair.join('/')+')':TFORM[t][k];
+ const target=(angleTask?TH:t)+' = '+expression;
+ $('formula').textContent=target+(angleTask?' (degree mode)':'');
+ const a=$('first').valueAsNumber,b=$('second').valueAsNumber;
+ const giv={};if(Number.isFinite(a))giv[fkey]=a;if(Number.isFinite(b))giv[skey]=b;
+ $('problem').textContent='Find '+(angleTask?TH:t)+'. '+Object.entries(giv).map(([k,v])=>(k==='T'?TH:k)+' = '+display(k,v)).join('; ')+(Object.keys(giv).length?'.':'');
+ let error='';
+ if(!Number.isFinite(a)||!Number.isFinite(b))error='Enter both given values.';
+ else if(!angleTask&&(a<.01||a>89.99))error='Use an acute angle from 0.01'+DEG+' to 89.99'+DEG+'.';
+ else if(b<.01||b>10000||(angleTask&&(a<.01||a>10000)))error='Given lengths must be between 0.01 and 10,000.';
+ else if(angleTask&&k.includes('H')&&!(a<b))error='The hypotenuse must be longer than the other given side.';
+ $('status').textContent=error;$('status').hidden=!error;
+ $('work').hidden=!!error;$('entry').hidden=!!error||!quiz;
+ $('guess-label').textContent=angleTask?'Your angle (degrees)':'Your length (units)';
+ if(error){expected=null;details([],'');draw(t,giv,null);return}
+ let sides={...giv},substitute,written;
+ if(angleTask){
+   const q=a/b;
+   sides.T=inv[r](q)/R;
+   if(r==='sin')sides.A=Math.sqrt((b-a)*(b+a));
+   else if(r==='cos')sides.O=Math.sqrt((b-a)*(b+a));
+   else sides.H=Math.hypot(a,b);
+   substitute=TH+' = '+r+'\u207b\u00b9('+f(a)+' / '+f(b)+')';
+   written=TH+' '+NEAR+' '+display('T',sides.T);
+ }else{
+   let q=Math[r](a*R),prod=(t==='O')||(t==='A'&&k==='H');
+   sides[t]=prod?b*q:b/q;
+   const trig=r+'('+display('T',a)+')';
+   substitute=t+' = '+f(b)+(prod?' '+MUL+' ':' / ')+trig;
+   if(t==='O'){
+     if(k==='H')sides.A=b*Math.cos(a*R);else sides.H=b/Math.cos(a*R);
+   }else if(t==='A'){
+     if(k==='H')sides.O=b*Math.sin(a*R);else sides.H=b/Math.sin(a*R);
+   }else{
+     if(k==='O')sides.A=b/Math.tan(a*R);else sides.O=b*Math.tan(a*R);
+   }
+   written=t+' '+NEAR+' '+f(sides[t])+' units';
+ }
+ expected=sides[t];
+
+ details([r+' '+TH+' = '+pair.join('/'),target,substitute],written);
+ draw(t,giv,sides);
+}
+function setMode(yes){
+ quiz=yes;$('quiz').setAttribute('aria-pressed',String(quiz));$('explore').setAttribute('aria-pressed',String(!quiz));
+ $('next').textContent=quiz?'New problem':'Try another example';if(quiz)randomProblem();else{resetQuiz();render()}
+}
+function preset(n){
+ const [t,k,a,b]=presets[n];field.value=t;plans(k);defaults[t]=k;$('first').value=a;$('second').value=b;resetQuiz();render();
+}
+
+function randomProblem(){
+ const t=field.value,k=$('plan').value,before=[$('first').valueAsNumber,$('second').valueAsNumber];
+ const pick=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+ let a,b;
+ do{
+  if(t==='T'){
+   if(k==='OA'){a=pick(2,25);b=pick(2,25)}
+   else{b=pick(6,35);a=pick(2,b-1)}
+  }else{a=pick(15,75);b=pick(4,40)}
+ }while(a===before[0]&&b===before[1]);
+ $('first').value=a;$('second').value=b;resetQuiz();render();
+}
+$('next').addEventListener('click',()=>{if(quiz)randomProblem();else{ex=(ex+1)%presets.length;preset(ex)}});
+
+$('quiz').addEventListener('click',()=>setMode(true));$('explore').addEventListener('click',()=>setMode(false));
+field.addEventListener('change',()=>{const t=field.value;plans();if(quiz){randomProblem();return}$('first').value=t==='T'?3:40;$('second').value=t==='T'?5:12;resetQuiz();render()});
+$('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz)randomProblem();else{resetQuiz();render()}});
+for(const id of ['first','second'])$(id).addEventListener('input',()=>{resetQuiz();render()});
+$('reference').addEventListener('change',()=>{resetQuiz();render()});
+$('guess').addEventListener('input',clearFeedback);
+$('entry').addEventListener('submit',e=>{
+ e.preventDefault();if(expected===null||!quiz)return;
+ const val=$('guess').valueAsNumber,msg=$('feedback');msg.classList.remove('good');
+ if(!Number.isFinite(val)){msg.textContent='Enter a number to check.';return;}
+ if(val<0){msg.textContent='Enter a non-negative answer.';return;}
+ if(Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8){msg.textContent='Correct.';msg.classList.add('good');return;}
+ msg.textContent=field.value==='T'?'Not quite. Check your ratio and make sure your calculator is in degree mode.':'Not quite. Check which side is opposite and whether your rearranged formula calls for multiplying or dividing.';
+});
+preset(0);
+})();
+</script></body></html>

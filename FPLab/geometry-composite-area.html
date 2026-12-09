@@ -2,19 +2,19 @@
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Composite Area | FPLaboratory</title>
 <style>
 :root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp") center/cover fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp") center/cover fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}[hidden]{display:none!important}.practice-controls{margin:1rem 0}.area-quiz .solution-panel{order:3}.quiz-units{margin-left:.2em}.measurements{margin:.3rem 0;padding-left:1.45em}.measurements li{margin:.25em 0}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head><body><main>
-<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory · Geometry</div><h1>Composite Area</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Split a figure into pieces, or draw a bigger shape and subtract what doesn’t belong.</p></header>
-<div class="layout"><div class="stack"><section class="panel"><h2>Build the figure</h2><div class="row"><label for="shape">Figure</label><select id="shape"></select><label for="unit">Units</label><select id="unit"><option>cm</option><option>m</option><option>mm</option><option>in</option></select></div>
+<header><a href="./index.html">FPLaboratory index</a><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><div class="eyebrow">FPLaboratory · Geometry</div><h1>Composite Area</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Split a figure into pieces, or draw a bigger shape and subtract what doesn’t belong.</p></header>
+<div class="row practice-controls" role="group" aria-label="Learning mode"><button id="exploreMode" type="button" aria-pressed="true">Explore</button><button id="quizMode" type="button" aria-pressed="false">Quiz mode</button><div id="quizToolbar" class="row" hidden><label for="quizScope">Practice</label><select id="quizScope"><option value="">Any figure</option></select><button id="newProblem" type="button">New problem</button></div></div><p id="quizStatus" class="dim" role="status" hidden></p><div class="layout"><div class="stack"><section class="panel"><h2 id="figureTitle">Build the figure</h2><div class="row"><label id="exploreShapeLabel" for="shape">Figure</label><select id="shape"></select><label id="unitLabel" for="unit">Units</label><select id="unit"><option>cm</option><option>m</option><option>mm</option><option>in</option></select></div>
 <svg class="stage" id="board" viewBox="0 0 530 377" role="img" aria-label="Composite geometry figure"></svg>
 <div class="row key" id="key" aria-label="Highlight a piece"></div>
 <p class="dim" id="caption"></p>
 <div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button></div></section>
-<section class="panel"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Compare the circle and circular ring. If both radii double, how much larger is the ring’s area?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
-<div class="stack"><section class="panel"><h2>Dimensions</h2><div id="sizes" class="sliders"></div></section>
-<section class="panel"><h2>Find the area</h2><div class="row"><label for="method">Method</label><select id="method"></select></div>
-<label class="inline"><input type="checkbox" id="work" checked> Show worked solution</label><div id="steps"></div></section>
-<section class="panel answer"><h2>Check your answer</h2><p class="dim">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section></div></div>
+<section class="panel" id="investigation"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Compare the circle and circular ring. If both radii double, how much larger is the ring’s area?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
+<div class="stack"><section class="panel"><h2>Dimensions</h2><div id="sizes" class="sliders"></div><ul id="quizMeasure" class="measurements" hidden></ul></section>
+<section class="panel solution-panel"><h2 id="areaWorkTitle">Find the area</h2><div class="row" id="areaMethod"><label for="method">Method</label><select id="method"></select></div><p id="areaReference" class="dim" hidden></p>
+<label class="inline" id="exploreWork"><input type="checkbox" id="work" checked> Show worked solution</label><div id="steps"></div></section>
+<section class="panel answer"><h2>Check your answer</h2><p class="dim" id="answerHelp">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section></div></div>
 <footer>Building Understanding. Developing Independence.</footer></main>
 <script>
 "use strict";
@@ -63,20 +63,57 @@ const definitions={
 const colors=['#8be9cf','#fbd279','#c3adff','#9ed3ff'], minus='#ffb4cf';
 const colour=(p,i)=>p.a<0||p.b<0?minus:colors[i];
 let active=-1,total=0;
+let quiz=false,revealed=false,bag=[],seen=new Set();
+const randint=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+function nextKind(keys,current){if(!bag.length)bag=keys.slice();const pool=bag.filter(k=>k!==current),list=pool.length?pool:bag,k=list[randint(0,list.length-1)];bag=bag.filter(x=>x!==k);return k}
+function fresh(id,make){if(seen.size>=350)seen.clear();let v,k;for(let i=0;i<80;i++){v=make();k=id+':'+JSON.stringify(v);if(!seen.has(k)){seen.add(k);return v}}const old=[...seen].filter(x=>x.startsWith(id+':'));for(const x of old.slice(0,-1))seen.delete(x);return fresh(id,make)}
+
 function options(el,arr){el.replaceChildren(...arr.map(([v,t])=>new Option(t,v)))}
 options($('shape'),Object.entries(definitions).map(([id,x])=>[id,x.name]));
+for(const [id,item] of Object.entries(definitions))$('quizScope').add(new Option(item.name,id));
 const selected=()=>definitions[$('shape').value];
 function caps(id,v){const [w,h]=v; switch(id){case'L':return {2:w-1,3:h-1};case'T':return {2:w-2};case'Frame':return {2:w-2,3:h-2};case'Ring':return {1:w-1};case'Bay':return {2:w};case'Cut':return {2:Math.min(w,2*(h-1))};default:return {}}}
-function mount(){
+const areaRef={L:'A rectangle has area length × width.',T:'A rectangle has area length × width.',Frame:'A rectangle has area length × width.',House:'Rectangle: A = length × width. Triangle: A = (base × perpendicular height) / 2.',Circle:'Circle: A = πr². The radius is half the diameter.',Ring:'Circle: A = πr².',Bay:'Rectangle: A = length × width. Semicircle: A = πr² / 2.',Cut:'Rectangle: A = length × width. Semicircle: A = πr² / 2.'};
+function newArea(){
+ const keys=Object.keys(definitions),id=$('quizScope').value||nextKind(keys,$('shape').value);
+ const v=fresh(id,()=>{
+  const w=randint(8,19),h=randint(6,15);
+  if(id==='L')return [w,h,randint(2,w-2),randint(2,h-2)];
+  if(id==='T'){const a=randint(2,Math.floor((w-2)/2));return [w,randint(2,5),w-2*a,randint(4,13)]}
+  if(id==='Frame'){const x=randint(1,Math.floor((w-2)/2)),y=randint(1,Math.floor((h-2)/2));return [w,h,w-2*x,h-2*y]}
+  if(id==='House')return [w,h,randint(3,11)];
+  if(id==='Circle')return [randint(1,12)];
+  if(id==='Ring'){const a=randint(4,12);return [a,randint(1,a-1)]}
+  if(id==='Bay')return [w,h,randint(3,w-1)];
+  return [w,h,randint(3,Math.min(w-1,2*(h-1)))];
+ });
+ revealed=false;$('shape').value=id;mount(v);$('quizStatus').textContent='New problem: '+definitions[id].name+'.';
+}
+let exploreArea=null;
+function areaMode(on){
+ if(quiz===on)return;
+ if(on)exploreArea={shape:$('shape').value,dimensions:[...$('sizes').querySelectorAll('input')].map(x=>x.valueAsNumber),method:$('method').value};
+ quiz=on;revealed=false;document.querySelector('main').classList.toggle('area-quiz',on);
+ $('exploreMode').setAttribute('aria-pressed',String(!on));$('quizMode').setAttribute('aria-pressed',String(on));
+ for(const x of ['quizToolbar','quizStatus','quizMeasure','areaReference'])$(x).hidden=!on;
+ for(const x of ['exploreShapeLabel','shape','unitLabel','unit','sizes','reset','exploreWork','investigation'])$(x).hidden=on;
+ $('answerHelp').textContent=on?'Use the given dimensions. Enter the exact decimal or round to two decimal places; Check shows the worked solution.':'Hide the worked solution first. Round to two decimal places when needed.';
+ if(on)newArea();
+ else{$('shape').value=exploreArea.shape;$('figureTitle').textContent='Build the figure';mount(exploreArea.dimensions);$('method').value=exploreArea.method;render()}
+}
+function mount(values){
  const def=selected();active=-1;options($('method'),def.methods.map((n,i)=>[i,n]));
- $('sizes').innerHTML=def.fields.map(([label,val,lo,hi],i)=>`<label for="d${i}"><span>${label}</span><output for="d${i}"></output><input type="range" id="d${i}" min="${lo}" max="${hi}" value="${val}" step="1"></label>`).join('');
- $('caption').textContent=def.caption;$('answer').value='';render();
+ $('sizes').innerHTML=def.fields.map(([label,val,lo,hi],i)=>`<label for="d${i}"><span>${label}</span><output for="d${i}"></output><input type="range" id="d${i}" min="${lo}" max="${hi}" value="${Array.isArray(values)?values[i]:val}" step="1"></label>`).join('');
+ $('caption').textContent=def.caption;$('answer').value='';$('feedback').textContent='';if(quiz){$('figureTitle').textContent=def.name;$('areaReference').textContent=areaRef[$('shape').value]}render();
 }
 function render(){
  const id=$('shape').value, def=selected(), u=$('unit').value, inputs=[...$('sizes').querySelectorAll('input')], limits=caps(id,inputs.map(x=>x.valueAsNumber));
  inputs.forEach((s,i)=>{const old=s.valueAsNumber;s.max=limits[i]??def.fields[i][3];s.value=Math.min(old,+s.max); s.previousElementSibling.textContent=s.value+' '+u});
- const W=$('work').checked, m=+ $('method').value, g=def.model(inputs.map(x=>x.valueAsNumber),m);
+ const W=quiz?revealed:$('work').checked, m=+ $('method').value, g=def.model(inputs.map(x=>x.valueAsNumber),m);
  if(active>=g.ps.length)active=-1;
+ $('areaMethod').hidden=quiz&&!revealed;$('key').hidden=quiz&&!revealed;
+ $('areaWorkTitle').textContent=quiz?(revealed?'Worked solution':'Formula reference'):'Find the area';
+ if(quiz)$('quizMeasure').innerHTML=def.fields.map(([label],i)=>'<li><strong>'+label+':</strong> '+inputs[i].value+' '+u+'</li>').join('');
  const unit=u+'²', scale=Math.min(420/g.w,280/g.h), x=(530-g.w*scale)/2, y=(377-g.h*scale)/2, R=Math.max(.13,6/scale);
  const whole=`<path d="${g.d}" fill="#294962" fill-rule="evenodd"/>`;
  const colored=g.ps.map((p,i)=>{const c=colour(p,i),negative=p.a<0||p.b<0, focus=i===active;return `<path d="${p.d}" fill="${negative?'url(#hatch)':c}" fill-opacity="${negative?1:focus?.72:active<0?.30:.10}" stroke="${c}" stroke-width="${focus?4:1.7}" vector-effect="non-scaling-stroke" ${negative?'stroke-dasharray="5 4"':''}/>`}).join('');
@@ -91,12 +128,13 @@ function render(){
  const exact=b?(a?fmt(a)+(b<0?' − ':' + '):b<0?'−':'')+pi(Math.abs(b)):fmt(a);
  $('steps').hidden=!W;
  $('steps').innerHTML=g.ps.map((p,i)=>`<div class="step" style="--mark:${colour(p,i)}"><strong>${p.a<0||p.b<0?'Subtract':'Add'} ${p.name.toLowerCase()}:</strong> ${p.calc} = ${p.b?pi(Math.abs(p.b)):fmt(Math.abs(p.a))} ${unit}</div>`).join('')+`<p class="readout" id="total">Area = ${exact} ${unit}${b?' ≈ '+fmt(total)+' '+unit:''}</p>`;
- $('unitAnswer').textContent=unit;$('feedback').textContent='';
+ $('unitAnswer').textContent=unit;if(!quiz)$('feedback').textContent='';
 }
+$('quizMode').addEventListener('click',()=>areaMode(true));$('exploreMode').addEventListener('click',()=>areaMode(false));$('newProblem').addEventListener('click',newArea);$('quizScope').addEventListener('change',newArea);
 $('shape').addEventListener('change',mount);$('reset').addEventListener('click',mount);
 for(const id of ['unit','method','grid','work']) $(id).addEventListener('change',()=>{active=-1;render()});
 $('sizes').addEventListener('input',render);
 $('key').addEventListener('click',e=>{const b=e.target.closest('button[data-piece]');if(!b)return;const n=+b.dataset.piece;active=active===n?-1:n;render();$('key').querySelectorAll('button')[n].focus()});
-$('check').addEventListener('submit',e=>{e.preventDefault();const gap=Math.abs($('answer').valueAsNumber-total), ok=gap<=.00500000001; $('feedback').className=ok?'right':'wrong'; $('feedback').textContent=ok?'Correct. Now try finding the same area a different way.':$('answer').valueAsNumber>total?'A little too high. Did you count any missing area?':'Too low. Check whether you left out a piece.'});
+$('check').addEventListener('submit',e=>{e.preventDefault();const gap=Math.abs($('answer').valueAsNumber-total), ok=gap<=.00500000001; if(quiz){revealed=true;render()} $('feedback').className=ok?'right':'wrong'; $('feedback').textContent=ok?(quiz?'Correct. Compare your work with the steps below.':'Correct. Now try finding the same area a different way.'):$('answer').valueAsNumber>total?(quiz?'Too high. See which pieces belong in the steps below.':'A little too high. Did you count any missing area?'):(quiz?'Too low. Compare your work with the steps below.':'Too low. Check whether you left out a piece.')});
 mount();
 </script></body></html>

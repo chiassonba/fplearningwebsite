@@ -5,20 +5,46 @@
 <meta name="description" content="Fold flat nets into solids and count the area of each face.">
 <style>
 :root{color-scheme:dark;font:16px system-ui,sans-serif;--ink:#edf8ff;--muted:#acc4da;--blue:#6de6fc;--mint:#a5f0be;--gold:#ffce8d;--edge:#29435d;--panel:#102238}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0c1422 linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83));background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp");background-size:cover;background-position:center;background-attachment:fixed}main{max-width:1420px;margin:auto;padding:clamp(15px,3vw,42px)}h1{margin:.2rem 0 .4rem;font-size:clamp(2.25rem,5vw,4rem);letter-spacing:-.055em;line-height:1.05}h2{font-size:1.15rem;margin:0 0 .65rem}p{margin:.45rem 0;line-height:1.45}.eyebrow{color:var(--blue);font-weight:800;font-size:.81rem;letter-spacing:.14em}.muted,small{color:var(--muted)}header{margin-bottom:1.35rem}.fpl-lab-return{display:inline-block;margin:0 0 .75rem;color:#8be5cf;font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}.work{display:grid;grid-template-columns:minmax(255px,1fr) minmax(0,2.4fr);gap:1rem;align-items:start}.panel{min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:clamp(13px,2vw,22px)}.panel+.panel.bottom{margin-top:1rem}.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}button,input,select{font:inherit}button,select{background:#17334c;color:var(--ink);border:1px solid #41617a;border-radius:9px;padding:.49rem .69rem;cursor:pointer;min-height:42px}button:hover{background:#214b65}button[aria-pressed=true]{background:var(--blue);color:#092436;border-color:var(--blue);font-weight:750}select{width:100%;margin:.35rem 0 .7rem}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input[type=range]{accent-color:var(--blue);width:100%;min-width:0;min-height:34px}.setting{display:grid;grid-template-columns:1fr auto;gap:.12rem .5rem;align-items:center;margin:.5rem 0}.setting input{grid-column:1/-1}.setting output{font-weight:700;color:var(--gold)}.sub{padding-top:.8rem;margin-top:.8rem;border-top:1px solid var(--edge)}.caption{font-size:.88rem}.viewport{background:#09192b;border:1px solid var(--edge);border-radius:12px;overflow:hidden}.viewport svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}.viewport svg:active{cursor:grabbing}.card-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:.5rem;margin-top:.65rem}.face-button{text-align:left;border-left:5px solid var(--face)}.face-button strong,.face-button span{display:block}.face-button span{font-size:.86rem}.total{font:clamp(1.18rem,2.1vw,1.65rem)/1.3 Cambria,Georgia,serif;overflow-wrap:anywhere;color:var(--mint)}.warn{color:var(--gold)}.compare-row{justify-content:space-between;margin-bottom:.45rem}.svg-face{cursor:pointer}.svg-face:hover polygon{stroke:#fff;stroke-width:3}.answer{background:#09192b;border-radius:9px;padding:.55rem .7rem}.dim-name{font-size:.9rem;font-weight:650}@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}}
+
+[hidden]{display:none!important}
+#net-mode{margin:0 0 1rem}
+#net-quiz{margin-bottom:1rem}
+#net-quiz label{font-weight:750}
+#net-quiz input:not([type=range]),#net-quiz select{display:block;width:min(15rem,100%);background:#09192b;color:var(--ink);border:1px solid #41617a;border-radius:9px;min-height:44px;padding:.45rem .6rem;margin:.35rem 0}
+#net-quiz .quiz-action{margin-top:.55rem}
+#net-feedback{min-height:1.5em}
+#net-feedback[data-result="correct"]{color:var(--mint)}
+#net-feedback[data-result="retry"]{color:var(--gold)}
+#net-quiz-work{border-top:1px solid var(--edge);padding-top:.6rem}
+#net-quiz-work summary{cursor:pointer;color:var(--blue);font-weight:750;padding:.4rem 0}
+#net-quiz-work li{margin:.3rem 0}
+#net-quiz-givens{color:var(--mint);font-weight:750}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"></head><body><main>
 <a class="fpl-lab-return" href="./index.html">FPLaboratory index</a>
-<header><div class="eyebrow">FPLaboratory · Geometry</div><img class="fpl-site-stamp" src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><h1>Folding Nets</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Start with a flat pattern. Predict which edges meet, then fold it to check.</p></header>
+<header><div class="eyebrow">FPLaboratory · Geometry</div><img class="fpl-lab-wordmark" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182" style="display:block;width:clamp(9rem,24vw,14rem);max-width:100%;height:auto;margin:.35rem 0 .6rem"><h1>Folding Nets</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Start with a flat pattern. Predict which edges meet, then fold it to check.</p></header>
+<div class="row" id="net-mode" role="group" aria-label="Choose how to learn"><button id="net-explore-btn" type="button" aria-pressed="true">Explore</button><button id="net-quiz-btn" type="button" aria-pressed="false">Quiz mode</button></div>
 <div class="work">
-<section class="panel"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option></select>
-<div id="dims"></div>
-<div class="sub"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
+<section class="panel">
+<div id="net-quiz" hidden><h2>Folding Nets Quiz</h2>
+<p id="net-quiz-prompt"></p><p id="net-quiz-givens"></p>
+<form id="net-quiz-form" novalidate>
+<div id="net-number-field"><label for="net-number">Your surface area (cm&sup2;)</label><input id="net-number" type="number" step="any" min="0" inputmode="decimal" aria-describedby="net-answer-help"><small id="net-answer-help">Round to the nearest hundredth if needed. Use the &pi; key for circles.</small></div>
+<div id="net-choice-field" hidden><label for="net-choice">Your prediction</label><select id="net-choice"><option value="">Choose yes or no</option><option value="yes">Yes, it folds into a closed cube</option><option value="no">No, it does not fold into a closed cube</option></select></div>
+<div class="row quiz-action"><button id="net-check" type="submit">Check answer</button><button id="net-next" type="button">New problem</button></div>
+</form>
+<p id="net-feedback" role="status" aria-live="polite"></p>
+<details id="net-quiz-work" hidden><summary>Worked solution</summary><ol id="net-work-steps"></ol></details>
+</div>
+<div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option></select>
+<div id="dims"></div></div>
+<div class="sub" id="net-fold-controls"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
 <div class="sub"><h2>Change the view</h2><div class="row"><button id="overhead" type="button" aria-pressed="true">Top view</button><button id="angled" type="button" aria-pressed="false">Angled view</button></div><div class="setting"><label for="azimuth">Turn</label><output id="azv">0°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="0"></div><div class="setting"><label for="tilt">Tilt</label><output id="tiv">0°</output><input type="range" id="tilt" min="0" max="78" value="0"></div></div>
 </section>
 <section class="panel"><div class="row compare-row"><h2>Net and folded solid</h2><label><input id="labels" type="checkbox" checked> Show face labels</label></div>
 <div class="viewport"><svg id="view" viewBox="0 0 740 460" role="img" aria-labelledby="shape-label"><title id="shape-label">Interactive net. Use the face buttons to identify faces.</title><g id="scene"></g></svg></div><p class="muted caption">Choose a face below to track it from the flat pattern to the folded solid. Use Turn and Tilt to look around the solid.</p>
 <div class="card-row" id="cards" aria-label="Select a face"></div><p class="answer" id="face-info" role="status"></p></section>
 </div>
-<section class="panel bottom"><h2>Surface area</h2><p class="muted" id="method"></p><p class="total" id="area"></p><p id="prompt"></p></section>
+<section class="panel bottom" id="net-explore-area"><h2>Surface area</h2><p class="muted" id="method"></p><p class="total" id="area"></p><p id="prompt"></p></section>
 </main>
 <script>
 'use strict';
@@ -35,7 +61,7 @@ const facesInfo=[
  ['Base','Length × width'],['Right side','Width × height'],['Lid','Length × width'],
  ['Left side','Width × height'],['Front side','Length × height'],['Back side','Length × height']
 ];
-let selected=0, raf=0, abortDrag=false;
+let selected=0, raf=0, abortDrag=false, problem=null, explored=null, previousMode=null, drawnModes=[];
 function model(mode,q) {
  const v=values[mode];
  const L=v.L??v.S,W=v.W??v.S,H=v.H??v.S;
@@ -85,7 +111,7 @@ function model(mode,q) {
    const polys=[
       rect(L,W,(x,y)=>[x,y,0]),
       rect(H,W,(x,y)=>[L+x*c,y,x*s]),
-      rect(L,W,(x,y)=>[L+H*c+x*Math.cos(2*theta),y,H*s+x*Math.sin(2*theta)]),
+      rect(L,W,(x,y)=>{const d=x*Math.cos(2*theta),e=y*Math.cos(2*theta),z=H*s,ss=Math.sin(2*theta);return problem?.lid==="west"?[-H*c-d,y,z+x*ss]:problem?.lid==="front"?[x,-H*c-e,z+y*ss]:problem?.lid==="back"?[x,W+H*c+e,z+y*ss]:[L+H*c+d,y,z+x*ss];}),
       rect(H,W,(x,y)=>[-x*c,y,x*s]),
       rect(L,H,(x,y)=>[x,-y*c,y*s]),
       rect(L,H,(x,y)=>[x,W+y*c,y*s])];
@@ -116,7 +142,7 @@ function rebuildDims(){
  cards.replaceChildren();
  model(m,0).f.forEach(({name},i)=>{
    const b=document.createElement('button');b.type='button';b.className='face-button';b.style.setProperty('--face',colours[i]);b.setAttribute('aria-pressed','false');
-   const strong=document.createElement('strong');strong.textContent=name;
+   const strong=document.createElement('strong');strong.textContent=problem?.prediction?'Square '+(i+1):name;
    b.append(strong,document.createElement('span'));b.onclick=()=>{selected=i;render();};cards.append(b);
  });
 }
@@ -160,7 +186,7 @@ function render(){
    }
    if(q===0&&get('labels').checked){
      const label=(p,s,size)=>{const [x,y]=toScreen(p);node('text',{x,y,fill:'#f6fbff',stroke:'#09192b','stroke-width':4,'paint-order':'stroke','font-size':size,'font-weight':750,'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none'},scene).textContent=s;};
-     label([0,H/2,0],2*R+'π cm × '+H+' cm',18);
+     label([0,H/2,0],problem?'Rectangle wrap':2*R+'π cm × '+H+' cm',18);
      for(const i of [1,2]){
        const [a,b]=f[i].radius.map(toScreen);node('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#071826','stroke-width':2,'pointer-events':'none'},scene);
        const y=f[i].radius[0][1];label([0,y+(i===1?-1:1)*R*.40,0],f[i].name,16);
@@ -171,22 +197,24 @@ function render(){
    const pp=ps[i].map(project), xx=pp.reduce((a,p)=>a+p[0],0)/pp.length, yy=pp.reduce((a,p)=>a+p[1],0)/pp.length;
    const group=node('g',{class:'svg-face','data-face':i},scene);
    node('polygon',{points:pp.map(p=>p.join(',')).join(' '),fill:colours[i],'fill-opacity':i===selected?.94:.74,stroke:i===selected?'#fff':'#09192b','stroke-width':i===selected?3:1.75,'stroke-linejoin':'round'},group);
-   node('title',{},group).textContent=f[i].name;
+   node('title',{},group).textContent=problem?.prediction?'Square '+(i+1):f[i].name;
    const area=Math.abs(pp.reduce((sum,p,j)=>{const n=pp[(j+1)%pp.length];return sum+p[0]*n[1]-n[0]*p[1]},0))/2;
-   if(get('labels').checked&&area>2000)node('text',{x:xx,y:yy,fill:'#071826','font-family':'system-ui','font-weight':'750','font-size':area<4000?17:22,'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none'},group).textContent=m==='strip'?String(i+1):f[i].name.split(' ')[0];
+   if(get('labels').checked&&area>2000)node('text',{x:xx,y:yy,fill:'#071826','font-family':'system-ui','font-weight':'750','font-size':area<4000?17:22,'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none'},group).textContent=m==='strip'||problem?.prediction?String(i+1):f[i].name.split(' ')[0];
  }
  if(m==='strip'&&q>=.999){
     for(const i of [4,5])node('polygon',{points:ps[i].map(project).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#fff1a6','stroke-width':3,'stroke-dasharray':'7 5','pointer-events':'none'},scene);
  }
  f.forEach(({units},i)=>{
   const b=cards.children[i];b.setAttribute('aria-pressed',i===selected);
-  b.lastElementChild.textContent=m==='cylinder'?f[i].exact+'π cm²':fmt(units)+' cm²';
+  b.lastElementChild.textContent=problem?'':m==='cylinder'?f[i].exact+'π cm²':fmt(units)+' cm²';
  });
  const choice=f[selected];
  const exactSlant=m==='pyramid'&&selected>0&&!round(Math.hypot(v.S/2,v.H));
  const faceFormula=exactSlant?'½ × '+v.S+' × √(('+v.S+' ÷ 2)² + '+v.H+'²)':choice.formula;
  get('face-info').textContent=choice.name+': '+faceFormula+(exactSlant?' ≈ ':' = ')+fmt(choice.units)+' cm²';
- if(m==='cylinder')get('face-info').textContent=choice.name+': '+choice.formula+' = '+choice.exact+'π cm² ≈ '+fmt(choice.units)+' cm²';
+ if(problem)get('face-info').textContent='Selected face: '+(problem.prediction?'Square '+(selected+1):choice.name);
+ else if(m==='cylinder')get('face-info').textContent=choice.name+': '+choice.formula+' = '+choice.exact+'π cm² ≈ '+fmt(choice.units)+' cm²';
+ if(problem)return;
  get('method').textContent=method;
  if(m==='cylinder')get('area').textContent=terms.join(' + ')+' = '+(2*v.R*(v.R+v.H))+'π cm² ≈ '+fmt(total)+' cm²';
  else if(m==='pyramid'&&!round(Math.hypot(v.S/2,v.H))){
@@ -240,5 +268,95 @@ view.addEventListener('click',e=>{
  const face=e.target.closest('[data-face]');
  if(face){selected=Number(face.dataset.face);render();}
 });
+
+const choose=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+const quadNames={box:'Rectangular prism',cube:'Cube',pyramid:'Square pyramid',cylinder:'Cylinder',strip:'Six-square strip'};
+function selectQuestion(){
+ if(!drawnModes.length)drawnModes=Object.keys(quadNames);
+ const pool=drawnModes.filter(x=>x!==previousMode), pick=pool.length?pool:drawnModes;
+ const mode=pick[choose(0,pick.length-1)];drawnModes.splice(drawnModes.indexOf(mode),1);
+ const v=Object.fromEntries(dimsData[mode].map(([k])=>[k,choose(2,12)]));
+ if(mode==='box'&&v.L===v.W&&v.W===v.H)v.H=v.H===12?11:v.H+1;
+ const lid=['east','west','front','back'][choose(0,3)];
+ return {mode,v,lid,checked:false,prediction:mode==='strip'||(mode==='cube'&&choose(0,1)===0)};
+}
+function loadQuestion(){
+ problem=selectQuestion();previousMode=problem.mode;
+ Object.assign(values[problem.mode],problem.v);
+ solid.value=problem.mode;stop();fold.value=0;setAngle(0,0);
+ get('labels').checked=true;get('net-quiz-work').open=false;get('net-quiz-work').hidden=true;
+ get('net-work-steps').replaceChildren();get('net-feedback').textContent='';delete get('net-feedback').dataset.result;
+ const prediction=problem.prediction;
+ get('net-fold-controls').hidden=prediction;
+ get('net-number-field').hidden=prediction;get('net-choice-field').hidden=!prediction;
+ get('net-number').value='';get('net-choice').value='';
+ get('net-quiz-prompt').textContent=prediction?'Can these six squares fold into a closed cube without overlapping?':'Find the total surface area of the '+quadNames[problem.mode].toLowerCase()+' represented by this net.';
+ get('net-quiz-givens').textContent=dimsData[problem.mode].map(([k,n])=>n+' '+problem.v[k]+' cm').join(' \u00b7 ');
+ rebuildDims();render();
+}
+function workSteps({mode,v,prediction}){
+ const {L,W,H,S,R}=v,total=fmt(model(mode,0).total);
+ if(mode==='strip')return [
+  'Count all six squares, then check where they go when they fold.',
+  'Squares 5 and 6 overlap squares 1 and 2. That leaves two ends open.',
+  'No: the strip is not a valid cube net, even though it contains six squares.'
+ ];
+ if(prediction)return [
+  'Choose a square as the base. Four other squares fold up around its edges.',
+  'The remaining square folds onto the opening, opposite the base. No two faces land on the same side.',
+  'Yes: every face of the cube is covered exactly once.'
+ ];
+ if(mode==='box')return [
+  'Group matching rectangular faces into three pairs: A = 2lw + 2lh + 2wh.',
+  'Substitute the dimensions: 2('+L+' \u00d7 '+W+') + 2('+L+' \u00d7 '+H+') + 2('+W+' \u00d7 '+H+').',
+  'Add the pair areas: '+2*L*W+' + '+2*L*H+' + '+2*W*H+' = '+total+' cm\u00b2.'
+ ];
+ if(mode==='cube')return [
+  'There are six matching squares. A = 6s\u00b2.',
+  'Each square is '+S+' \u00d7 '+S+' = '+S*S+' cm\u00b2.',
+  'Add all six faces: 6 \u00d7 '+S*S+' = '+total+' cm\u00b2.'
+ ];
+ if(mode==='cylinder')return [
+  'Add two circles and the rectangle wrap. A = 2\u03c0r\u00b2 + 2\u03c0rh.',
+  'Each circle has area \u03c0('+R+')\u00b2 = '+R*R+'\u03c0 cm\u00b2. The wrap is '+2*R+'\u03c0 cm wide and '+H+' cm tall, giving '+2*R*H+'\u03c0 cm\u00b2.',
+  'Add both circles and the wrap: ('+2*R*R+' + '+2*R*H+')\u03c0 = '+2*R*(R+H)+'\u03c0 \u2248 '+total+' cm\u00b2.'
+ ];
+ const slant=Math.hypot(S/2,H);
+ return [
+  'Add the square and four triangles. A = s\u00b2 + 4(\u00bd s\u2113), where \u2113 is the slant height.',
+  'Use Pythagoras on half the base and the vertical height: \u2113 = \u221a(('+S+' \u00f7 2)\u00b2 + '+H+'\u00b2) \u2248 '+fmt(slant)+' cm.',
+  'Keep the full slant height in the calculation: '+S+'\u00b2 + 4(\u00bd \u00d7 '+S+' \u00d7 \u221a(('+S+' \u00f7 2)\u00b2 + '+H+'\u00b2)) \u2248 '+total+' cm\u00b2.'
+ ];
+}
+function toggleQuiz(next){
+ if(next===Boolean(problem))return;
+ get('net-quiz-btn').setAttribute('aria-pressed',String(next));get('net-explore-btn').setAttribute('aria-pressed',String(!next));
+ get('net-quiz').hidden=!next;get('net-explore-fields').hidden=next;get('net-explore-area').hidden=next;
+ if(next){
+  explored={mode:solid.value,values:JSON.parse(JSON.stringify(values)),fold:fold.value,a:az.value,t:tilt.value,selected,labels:get('labels').checked};
+  loadQuestion();
+ }else{
+  problem=null;Object.assign(values,explored.values);solid.value=explored.mode;stop();
+  fold.value=explored.fold;setAngle(explored.a,explored.t);get('labels').checked=explored.labels;
+  get('net-fold-controls').hidden=false;rebuildDims();selected=explored.selected;render();explored=null;
+ }
+}
+get('net-quiz-btn').onclick=()=>toggleQuiz(true);get('net-explore-btn').onclick=()=>toggleQuiz(false);
+get('net-next').onclick=()=>{loadQuestion();get(problem.prediction?'net-choice':'net-number').focus();};
+get('net-quiz-form').onsubmit=e=>{
+ e.preventDefault();if(!problem)return;
+ const prediction=problem.prediction, out=get('net-feedback'), val=prediction?get('net-choice').value:get('net-number').valueAsNumber;
+ if(prediction?!val:!Number.isFinite(val)||val<0){
+  out.dataset.result='retry';out.textContent=prediction?'Choose yes or no first.':'Enter a non-negative area first.';return;
+ }
+ const total=model(problem.mode,0).total;
+ const correct=prediction?val===(problem.mode==='strip'?'no':'yes'):Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);
+ out.dataset.result=correct?'correct':'retry';out.textContent=correct?'Correct. Compare your work with the solution below.':'Not quite. Use the worked solution below to see where your calculation differs.';
+ const ol=get('net-work-steps');ol.replaceChildren();
+ for(const line of workSteps(problem)){const li=document.createElement('li');li.textContent=line;ol.append(li);}
+ get('net-quiz-work').hidden=false;get('net-quiz-work').open=true;
+ if(prediction&&!problem.checked){get('net-fold-controls').hidden=false;foldTo(100);}
+ problem.checked=true;
+};
 rebuildDims();render();
 </script></body></html>
