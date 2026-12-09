@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css">
 <style>
-[hidden]{display:none!important}.stage{aspect-ratio:1;touch-action:pan-y}.stage.cone{aspect-ratio:1.35}.controls{margin-top:.5rem}.controls label{display:grid;grid-template-columns:1fr minmax(4.5rem,5.5rem);gap:.25rem .5rem;align-items:center;margin:.45rem 0}.controls input[type=range]{grid-column:1/-1;width:100%;margin:0}.controls input[type=number]{width:100%;min-width:0}.plot-note{font-size:.9rem}.eq{font-size:clamp(1rem,3vw,1.36rem);font-weight:740;color:var(--mint);overflow-wrap:anywhere}.data{margin:.55rem 0 0;display:grid;gap:.5rem}.data div{padding:.4rem .5rem;background:#102036;border-radius:.35rem}.data dt{font-weight:720}.data dd{margin:0;color:var(--muted);overflow-wrap:anywhere}.tabs{margin-top:.9rem}.check-list{display:flex;flex-wrap:wrap;gap:.3rem .85rem}.check-list label{display:inline-flex;gap:.35rem;align-items:center;min-height:30px}.preset{margin:.8rem 0}.small{font-size:.9rem}.stage text{paint-order:stroke;stroke:#0d1b2e;stroke-width:2.5;stroke-linejoin:round}.stage path,.stage line,.stage circle{vector-effect:non-scaling-stroke}.exercise li{margin:.4rem 0}
+[hidden]{display:none!important}.stage{aspect-ratio:1;touch-action:pan-y}.stage.cone{aspect-ratio:1.35;touch-action:none;cursor:grab}.stage.cone.is-grabbing{cursor:grabbing}#cone>*{pointer-events:none}.controls{margin-top:.5rem}.controls label{display:grid;grid-template-columns:1fr minmax(4.5rem,5.5rem);gap:.25rem .5rem;align-items:center;margin:.45rem 0}.controls input[type=range]{grid-column:1/-1;width:100%;margin:0}.controls input[type=number]{width:100%;min-width:0}.plot-note{font-size:.9rem}.eq{font-size:clamp(1rem,3vw,1.36rem);font-weight:740;color:var(--mint);overflow-wrap:anywhere}.data{margin:.55rem 0 0;display:grid;gap:.5rem}.data div{padding:.4rem .5rem;background:#102036;border-radius:.35rem}.data dt{font-weight:720}.data dd{margin:0;color:var(--muted);overflow-wrap:anywhere}.tabs{margin-top:.9rem}.check-list{display:flex;flex-wrap:wrap;gap:.3rem .85rem}.check-list label{display:inline-flex;gap:.35rem;align-items:center;min-height:30px}.preset{margin:.8rem 0}.small{font-size:.9rem}.stage text{paint-order:stroke;stroke:#0d1b2e;stroke-width:2.5;stroke-linejoin:round}.stage path,.stage line,.stage circle{vector-effect:non-scaling-stroke}.exercise li{margin:.4rem 0}
 </style></head><body><main>
 <header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Geometry</div><h1>Conic Sections</h1><p class="dim">Slice a double cone, then explore how each conic is built from points, distances and an equation.</p></header>
 
@@ -21,7 +21,8 @@
 <section class="panel"><h2>Read the geometry</h2><div id="equation" class="eq"></div><div id="coordinates" class="dim small"></div><dl id="facts" class="data"></dl></section></div>
 </div>
 <div id="coneMode" class="layout" hidden>
-<section class="panel"><h2>Make a cross-section</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone"></svg>
+<section class="panel"><h2>Make a cross-section</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone" aria-describedby="orbit-tip"></svg>
+<div class="row"><p id="orbit-tip" class="dim small">Drag the diagram to turn or tilt the view. The cut stays fixed.</p><button id="resetView" type="button">Reset view</button></div>
 <p class="dim">The amber plane cuts the blue double cone. The mint curve is their intersection, clipped to the visible portion of the cone.</p>
 <div class="row preset" aria-label="Slice presets"><button data-slope="0">Circle</button><button data-slope=".55">Ellipse</button><button data-slope="1">Parabola</button><button data-slope="1.6">Hyperbola</button></div></section>
 <section class="panel"><h2>Adjust the slice</h2><div id="slice" class="controls"></div><dl id="sliceFacts" class="data"></dl><p class="dim small">The cone has a 45° half-angle. A plane parallel to a straight side of the cone makes a parabola. The plane stays off the tip so the section does not degenerate.</p></section>
@@ -32,7 +33,7 @@
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg", TAU=Math.PI*2;
 const defaults={h:0,k:0,angle:0,a:5,b:3,r:4,p:1.5,span:10,t:40,branch:1};
-const S={...defaults, m:.55,d:1.45,view:28};
+const S={...defaults, m:.55,d:1.45,view:28,elev:34};
 const minmax=(n,a,b)=>Math.min(b,Math.max(a,n));
 const f=n=>Math.abs(n)<.0005?"0":String(+n.toFixed(3)).replace("-","−");
 const exact=n=>String(+n.toFixed(8)).replace("-","−");
@@ -156,19 +157,21 @@ function graph(){
  $("coordinates").textContent=type==="circle"?"Equation uses the graph’s x-y coordinates.":ang===0?"u = x − h and v = y − k, with h = "+f(h)+" and k = "+f(k)+".":"u and v are coordinates measured along axes rotated "+f(S.angle)+"° about "+point(h,k)+".";
  addFacts("facts",rows);
 }
-function slice(){
- const {m,d,view}=S, svg=$("cone");svg.replaceChildren();
- const theta=view*Math.PI/180,ct=Math.cos(theta),st=Math.sin(theta),scale=46,Z=3.2;
- const project=([x,y,z])=>{const X=ct*x-st*y,Y=st*x+ct*y;return [280+scale*X,212-scale*(z*.825+Y*.55)]};
+function slice(updateFacts=true){
+ const {m,d,view,elev}=S, svg=$("cone");svg.replaceChildren();
+ const theta=view*Math.PI/180,ct=Math.cos(theta),st=Math.sin(theta),Z=3.2;
+ const pitch=elev*Math.PI/180,cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const left=m===0?-3.15:-Math.min(3.15,(Z+d)/m),right=m===0?3.15:Math.min(3.15,(Z-d)/m);
+ const corners=[[left,-3.05],[right,-3.05],[right,3.05],[left,3.05]].map(([x,y])=>[x,y,d+m*x]);
+ const v=([x,y,z])=>z*cp+(st*x+ct*y)*sp;
+ const scale=Math.min(46,187/Math.max(Z*(Math.abs(cp)+Math.abs(sp)),...corners.map(p=>Math.abs(v(p)))));
+ const project=p=>[280+scale*(ct*p[0]-st*p[1]),207-scale*v(p)];
  const mk=(ts,attrs,closed=false)=>el(svg,"path",{d:poly(ts.map(project),closed),fill:"none",...attrs});
  const wheel=(z,j)=>{const a=TAU*j/140;return [Math.abs(z)*Math.cos(a),Math.abs(z)*Math.sin(a),z]};
  for(const z of [-Z,-Z*.67,-Z*.33,Z*.33,Z*.67,Z]){
   mk(Array.from({length:141},(_,j)=>wheel(z,j)),{stroke:"#57769a","stroke-width":z===Z||z===-Z?1.3:.75});
  }
  for(let j=0;j<140;j+=14){mk([wheel(-Z,j),[0,0,0],wheel(Z,j)],{stroke:"#4e7096","stroke-width":1});}
- const extent=Math.min(3.15,(Z+d)/(m||Number.MIN_VALUE)), xMax=Math.min(3.15,(Z-d)/(m||Number.MIN_VALUE));
- const left=m===0?-3.15:-extent,right=m===0?3.15:xMax;
- const corners=[[left,-3.05],[right,-3.05],[right,3.05],[left,3.05]].map(([x,y])=>[x,y,d+m*x]);
  mk(corners,{fill:"#fbd27938",stroke:"#fbd279","stroke-width":1.2},true);
  for(const sign of [1,-1]){
   let run=[];
@@ -180,13 +183,45 @@ function slice(){
   }
   if(run.length)mk(run,{stroke:"#8be9cf","stroke-width":3});
  }
+ if(!updateFacts)return;
  const type=m===0?"Circle":m<1?"Ellipse":m===1?"Parabola":"Hyperbola";
  const reason={Circle:"The slice is perpendicular to the cone axis.",Ellipse:"The plane cuts just one half and is less steep than the cone side.",Parabola:"The plane is parallel to a cone side.",Hyperbola:"The plane is steeper than a cone side and cuts both halves."};
  addFacts("sliceFacts",[["Cross-section",type],["Tilt to horizontal",f(Math.atan(m)*180/Math.PI)+"°"],["Why?",reason[type]],["Slicing plane","z = "+f(d)+(m?" + "+f(m)+"x":"")]]);
 }
 function initSlice(){
- controls("slice",[["m","Plane slope",0,2,.05],["d","Height at cone axis",.35,2,.05],["view","View rotation (degrees)",-180,180,1]],slice);slice();
+ controls("slice",[["m","Plane slope",0,2,.05],["d","Height at cone axis",.35,2,.05],["view","View rotation (degrees)",-180,180,1],["elev","View tilt (degrees)",-80,80,1]],slice);slice();
 }
+const cone=$("cone");
+let grip=null, redraw=0;
+function syncView(){
+ for(const key of ["view","elev"])$(key+"-number").value=$(key+"-slider").value=S[key];
+ if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;slice(false)});
+}
+cone.addEventListener("pointerdown",e=>{
+ if(grip||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();
+ cone.setPointerCapture(e.pointerId);
+ grip={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:S.view,pitch:S.elev,
+  gain:Math.min(.85,260/cone.getBoundingClientRect().width)};
+ cone.classList.add("is-grabbing");
+});
+window.addEventListener("pointermove",e=>{
+ if(grip?.id!==e.pointerId)return;
+ grip.yaw+=(e.clientX-grip.x)*grip.gain;
+ grip.pitch=minmax(grip.pitch-(e.clientY-grip.y)*grip.gain,-80,80);
+ grip.x=e.clientX;grip.y=e.clientY;
+ S.view=((Math.round(grip.yaw)+180)%360+360)%360-180;
+ S.elev=Math.round(grip.pitch);
+ syncView();
+});
+for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+ window.addEventListener(type,e=>{
+  if(grip?.id!==e.pointerId)return;
+  grip=null;cone.classList.remove("is-grabbing");
+ });
+}
+window.addEventListener("blur",()=>{grip=null;cone.classList.remove("is-grabbing")});
+$("resetView").onclick=()=>{S.view=28;S.elev=34;syncView()};
 function show(cone){
  $("graphMode").hidden=cone;$("coneMode").hidden=!cone;
  $("graphTab").setAttribute("aria-pressed",String(!cone));$("coneTab").setAttribute("aria-pressed",String(cone));
