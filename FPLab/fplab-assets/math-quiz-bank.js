@@ -23,24 +23,24 @@ const quarter='A point at \u03b8 is cos \u03b8 + i sin \u03b8.';
 const square='Face diagonal = \u221a(a\u00b2 + b\u00b2); space diagonal = \u221a(a\u00b2 + b\u00b2 + c\u00b2).';
 const mathBank={
 'linear-systems':[
- ()=>{const x=R(-7,7),a=R(1,5),b=R(-5,-1),j=R(-6,6),k=(a-b)*x+j;return N('The lines y = '+a+'x '+S(j)+' and y = '+shown(b)+'x '+S(k)+' meet. Find the x-coordinate.',x,'Equating the right sides gives '+(a-b)+'x = '+shown(k-j)+', so x = '+shown(x)+'.','At an intersection, m\u2081x + b\u2081 = m\u2082x + b\u2082.',0);},
- ()=>{const a=R(1,8),b=R(-9,9),c=b+R(1,8),same=R(0,1);return C('How many solutions do y = '+a+'x '+S(b)+' and y = '+a+'x '+S(same?b:c)+' have?',['None','One','Infinitely many'],same?'Infinitely many':'None',same?'The slopes and intercepts match, so both equations describe the same line.':'The slopes match but the intercepts differ, so the lines are parallel.');}
+ ()=>{const x=R(-7,7),a=R(1,5),b=R(-5,-1),j=R(-6,6),k=(a-b)*x+j;return {...N('The lines y = '+a+'x '+S(j)+' and y = '+shown(b)+'x '+S(k)+' meet. Find the x-coordinate.',x,'Equating the right sides gives '+(a-b)+'x = '+shown(k-j)+', so x = '+shown(x)+'.','At an intersection, m\u2081x + b\u2081 = m\u2082x + b\u2082.',0),graph:['y = '+a+'x '+S(j),'y = '+shown(b)+'x '+S(k)]};},
+ ()=>{const a=R(1,8),b=R(-9,9),c=b+R(1,8),same=R(0,1);return {...C('How many solutions do y = '+a+'x '+S(b)+' and y = '+a+'x '+S(same?b:c)+' have?',['None','One','Infinitely many'],same?'Infinitely many':'None',same?'The slopes and intercepts match, so both equations describe the same line.':'The slopes match but the intercepts differ, so the lines are parallel.'),graph:['y = '+a+'x '+S(b),'y = '+a+'x '+S(same?b:c)]};}
 ],
 'quadratics':[
- ()=>{const a=R(1,4),x=R(-6,6),b=-2*a*x,c=R(-12,12);return N('Find the x-coordinate of the vertex of y = '+a+'x\u00b2 '+S(b)+'x '+S(c)+'.',x,'Substitution gives \u2212('+shown(b)+') / [2('+a+')] = '+shown(x)+'.','Vertex x-coordinate = \u2212b/(2a).',0);},
- ()=>{const a=R(1,4),b=R(-6,6),c=R(-8,8),d=b*b-4*a*c;return N('Find the discriminant of '+a+'x\u00b2 '+S(b)+'x '+S(c)+' = 0.',d,'('+shown(b)+')\u00b2 \u2212 4('+a+')('+shown(c)+') = '+shown(d)+'.','\u0394 = b\u00b2 \u2212 4ac.',0);}
+ ()=>{const a=R(1,4),x=R(-6,6),b=-2*a*x,c=R(-12,12);return {...N('Find the x-coordinate of the vertex of y = '+a+'x\u00b2 '+S(b)+'x '+S(c)+'.',x,'Substitution gives \u2212('+shown(b)+') / [2('+a+')] = '+shown(x)+'.','Vertex x-coordinate = \u2212b/(2a).',0),graph:['y = '+a+'x^2 '+S(b)+'x '+S(c)]};},
+ ()=>{const a=R(1,4),b=R(-6,6),c=R(-8,8),d=b*b-4*a*c;return {...N('Find the discriminant of '+a+'x\u00b2 '+S(b)+'x '+S(c)+' = 0.',d,'('+shown(b)+')\u00b2 \u2212 4('+a+')('+shown(c)+') = '+shown(d)+'.','\u0394 = b\u00b2 \u2212 4ac.',0),graph:['y = '+a+'x^2 '+S(b)+'x '+S(c)]};}
 ],
 'exponential-functions':[
- ()=>{const a=R(1,5),b=R(2,5),x=R(1,4),k=R(-8,8);return N('Find y when x = '+x+' in y = '+a+'\u00b7'+b+'\u02e3 '+S(k)+'.',a*b**x+k,'The power is '+b**x+'. Multiply by '+a+' and apply the vertical shift '+shown(k)+'.',undefined,0);},
- ()=>{const a=R(2,8),b=R(2,9),k=R(-9,9);return N('Give the y-value of the horizontal asymptote of y = '+a+'\u00b7(1/'+b+')\u02e3 '+S(k)+'.',k,'The exponential term approaches zero as x increases. Only the vertical shift '+shown(k)+' remains.','The horizontal asymptote of y = a\u00b7b\u02e3 + k is y = k for nonzero a and positive b \u2260 1.',0);}
+ ()=>{const a=R(1,5),b=R(2,5),x=R(1,4),k=R(-8,8);return {...N('Find y when x = '+x+' in y = '+a+'\u00b7'+b+'\u02e3 '+S(k)+'.',a*b**x+k,'The power is '+b**x+'. Multiply by '+a+' and apply the vertical shift '+shown(k)+'.',undefined,0),graph:['y = '+a+'*'+b+'^x '+S(k)]};},
+ ()=>{const a=R(2,8),b=R(2,9),k=R(-9,9);return {...N('Give the y-value of the horizontal asymptote of y = '+a+'\u00b7(1/'+b+')\u02e3 '+S(k)+'.',k,'The exponential term approaches zero as x increases. Only the vertical shift '+shown(k)+' remains.','The horizontal asymptote of y = a\u00b7b\u02e3 + k is y = k for nonzero a and positive b \u2260 1.',0),graph:['y = '+a+'*(1/'+b+')^x '+S(k)]};}
 ],
 'absolute-value':[
- ()=>{const k=R(-8,8),h=R(-9,9),m=R(1,5)*pick([-1,1]);return N('Find the x-coordinate of the vertex of y = '+shown(m)+'|x '+S(-h)+'| '+S(k)+'.',h,'The expression inside the bars is zero at x = '+shown(h)+'.','The vertex of y = a|x \u2212 h| + k is (h, k).',0);},
- ()=>{const h=R(-7,7),k=R(1,6),pair=x=>'x = '+shown(x-k)+' and '+shown(x+k);return C('Which are the zeros of y = |x '+S(-h)+'| \u2212 '+k+'?',[pair(h),pair(h+1),pair(h-1)],pair(h),'Set |x \u2212 h| = k. The zeros lie '+k+' units to either side of x = '+shown(h)+'.');}
+ ()=>{const k=R(-8,8),h=R(-9,9),m=R(1,5)*pick([-1,1]);return {...N('Find the x-coordinate of the vertex of y = '+shown(m)+'|x '+S(-h)+'| '+S(k)+'.',h,'The expression inside the bars is zero at x = '+shown(h)+'.','The vertex of y = a|x \u2212 h| + k is (h, k).',0),graph:['y = '+shown(m)+'|x '+S(-h)+'| '+S(k)]};},
+ ()=>{const h=R(-7,7),k=R(1,6),pair=x=>'x = '+shown(x-k)+' and '+shown(x+k);return {...C('Which are the zeros of y = |x '+S(-h)+'| \u2212 '+k+'?',[pair(h),pair(h+1),pair(h-1)],pair(h),'Set |x \u2212 h| = k. The zeros lie '+k+' units to either side of x = '+shown(h)+'.'),graph:['y = |x '+S(-h)+'| - '+k]};}
 ],
 'function-explorer':[
- ()=>{const n=R(3,8),a=R(2,8),b=R(1,6),c=R(-9,9);return N('What is the degree of \u2212'+a+'x^'+n+' + '+b+'x\u00b2 '+S(c)+'?',n,'The largest exponent with a nonzero coefficient is '+n+'.',undefined,0);},
- ()=>{const a=R(1,8),b=R(1,8),pair=(x,y)=>shown(x)+' and '+shown(y);return C('Which are all distinct zeros of f(x) = (x \u2212 '+a+')\u00b2(x + '+b+')?',[pair(-b,a),pair(-b-1,a+1),shown(a)+' only'],pair(-b,a),'Set each factor equal to zero. The repeated factor gives a single distinct zero.');}
+ ()=>{const n=R(3,8),a=R(2,8),b=R(1,6),c=R(-9,9);return {...N('What is the degree of \u2212'+a+'x^'+n+' + '+b+'x\u00b2 '+S(c)+'?',n,'The largest exponent with a nonzero coefficient is '+n+'.',undefined,0),graph:['f(x) = -'+a+'x^'+n+' + '+b+'x^2 '+S(c)]};},
+ ()=>{const a=R(1,8),b=R(1,8),pair=(x,y)=>shown(x)+' and '+shown(y);return {...C('Which are all distinct zeros of f(x) = (x \u2212 '+a+')\u00b2(x + '+b+')?',[pair(-b,a),pair(-b-1,a+1),shown(a)+' only'],pair(-b,a),'Set each factor equal to zero. The repeated factor gives a single distinct zero.'),graph:['f(x) = (x - '+a+')^2(x + '+b+')']};}
 ],
 'data-management':[
  ()=>{const low=R(-5,10),mid=low+R(2,5),hi=mid+R(2,6),d=[hi,low,mid,hi+R(1,5),mid-1];return N('Find the median of '+d.join(', ')+'.',mid,'Sort the entries: '+[...d].sort((a,b)=>a-b).join(', ')+'. The third is the median.',undefined,0);},

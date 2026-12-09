@@ -15,31 +15,34 @@
   const host = el('div', null, { id: 'fplq-host' });
   const shadow = host.attachShadow({ mode: 'open' });
   const style = el('style', [
-    ':host{all:initial;color-scheme:dark;font:1rem/1.52 system-ui,sans-serif;color:#f4f8ff}',
+    ':host{all:initial;display:block;min-width:0;max-width:100%;margin:.7rem 0 1rem;color-scheme:dark;font:1rem/1.52 system-ui,sans-serif;color:#f4f8ff}',
     '*{box-sizing:border-box}button,input,summary{font:inherit}button,summary{cursor:pointer}',
     ':focus-visible{outline:3px solid #fbd279;outline-offset:3px}',
     'button{color:#f4f8ff;background:#0b1729;border:1px solid #6683a5;border-radius:.55rem;padding:.5rem .8rem;min-height:44px}button:hover{border-color:#8be9cf}button:disabled{opacity:.55;cursor:default}',
     '#launch,.primary{color:#062821;background:#8be9cf;border-color:#8be9cf;font-weight:750}',
-    '#launch{position:fixed;z-index:800;bottom:max(.75rem,env(safe-area-inset-bottom));right:max(.75rem,env(safe-area-inset-right));box-shadow:0 4px 14px #0007}',
-    'dialog{color:#f4f8ff;background:#152437;border:1px solid #6683a5;border-radius:1rem;width:min(44rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);padding:clamp(.85rem,4vw,1.65rem);overflow:auto}',
-    'dialog::backdrop{background:#060e1bd5}h2,h3,p{margin:.25rem 0 .65rem}h2{font-size:1.5rem}h3{font-size:1.15rem;overflow-wrap:anywhere}',
+    '#launch,.jump{display:inline-block;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;font-weight:750;text-decoration:none}',
+    '#quiz{color:#f4f8ff;background:#152437;border:1px solid #6683a5;border-radius:.8rem;max-width:100%;padding:clamp(.75rem,2vw,1.2rem);scroll-margin-top:1rem}',
+    'h2,h3,p{margin:.25rem 0 .65rem}h2{font-size:1.5rem}h3{font-size:1.15rem;overflow-wrap:anywhere}',
     '.row{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}.top{justify-content:space-between}.quiet{color:#c2d2e4;font-size:.91rem}',
     '.formula,details{background:#0d1b2e;border:1px solid #465e7c;border-radius:.55rem;padding:.65rem .75rem;overflow-wrap:anywhere}',
     '.formula{border-left:3px solid #8be9cf;white-space:pre-line}.formula strong{color:#8be9cf}details{margin:.6rem 0 1rem}summary{min-height:32px;font-weight:700}details p{white-space:pre-line}',
     'fieldset{min-width:0;border:0;margin:.3rem 0;padding:0}legend{margin-bottom:.35rem;font-weight:700}.choice{display:flex;align-items:center;min-height:44px;padding:.3rem .45rem;gap:.55rem;cursor:pointer}',
     'input{accent-color:#8be9cf}input[type=text]{display:block;width:min(100%,24rem);margin:.35rem 0 .65rem;padding:.55rem;color:inherit;background:#0b1729;border:1px solid #6683a5;border-radius:.4rem;min-height:44px}',
     '#feedback{min-height:1.5em;margin:.45rem 0;color:#c2d2e4}#feedback[data-kind=right]{color:#8be9cf}#feedback[data-kind=retry]{color:#fbd279}',
+    '.work{display:grid;gap:.75rem;min-width:0}.work>*{min-width:0}@media(min-width:1000px){.work{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:1.6rem;align-items:start}}.tools-note{margin:.25rem 0 .55rem}',
     '[hidden]{display:none!important}'
   ].join('\n'));
   const launch = btn('Quiz mode');
+  launch.setAttribute('aria-expanded','false');
   launch.id = 'launch';
-  launch.setAttribute('aria-haspopup', 'dialog');
-  launch.setAttribute('aria-controls', 'quiz');
-  const modal = el('dialog', null, { id: 'quiz', 'aria-labelledby': 'quiz-title' });
-  const heading = el('h2', 'Quiz mode', { id: 'quiz-title' });
-  const close = btn('Back to lab');
+
+  const panel = el('section', null, { id: 'quiz', 'aria-labelledby': 'quiz-title', hidden: '' });
+  const heading = el('h2', 'QUIZ', { id: 'quiz-title' });
+  const close = el('a', 'Back to lab tools', {href:'#fplq-lab-tools', class:'jump'});
   const top = el('div', null, { class: 'row top' });
-  top.append(heading, close);
+  const hideQuiz = btn('Hide quiz');
+  const actions = el('div', null, {class:'row'});
+  actions.append(close, hideQuiz); top.append(heading, actions);
   const progress = el('p', null, { class: 'quiet' });
   const prompt = el('h3', null, { id: 'question', tabindex: '-1' });
   const formula = el('p', null, { class: 'formula' });
@@ -58,9 +61,22 @@
   const restart = btn('Restart');
   const bottom = el('nav', null, { class: 'row', 'aria-label': 'Quiz questions' });
   bottom.append(generate, prev, next, restart);
-  modal.append(top, progress, prompt, formula, form, reveal, bottom);
-  shadow.append(style, launch, modal);
-  document.body.append(host);
+  const work = el('div', null, { class: 'work' });
+  const given = el('div'), response = el('div');
+  given.append(progress, prompt, formula); response.append(form, reveal); work.append(given, response);
+  const note = el('p', 'Use the lab tools on this page, then check your answer here.', { class: 'quiet tools-note' });
+  panel.append(top, note, work, bottom); shadow.append(style, panel);
+  const header = document.querySelector('main header, body > header, main > .hero');
+  const primary = document.querySelector('main');
+  const navHost = el('div');
+  const nav = navHost.attachShadow({mode:'open'});
+  nav.append(el('style', ':host{display:block;margin:.5rem 0 1rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}'), launch);
+  if (header) header.after(navHost);
+  else if (primary) primary.prepend(navHost);
+  else document.body.prepend(navHost);
+  const tools = el('span', null, {id:'fplq-lab-tools', tabindex:'-1'});
+  navHost.after(tools);
+  tools.before(host);
 
   let position = 0;
   let tasks = [], state = [];
@@ -174,16 +190,28 @@
     updateFeedback();
   });
   reveal.addEventListener('toggle', showWork);
-  prev.addEventListener('click', () => { if (position > 0) { position--; render(); } });
-  next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); } });
-  generate.addEventListener('click', () => { if (addTask()) render(); });
-  restart.addEventListener('click', () => { if (addTask(true)) render(); });
-  launch.addEventListener('click', () => {
-    if (modal.open || (!tasks.length && !addTask())) return;
-    render(false);
-    modal.showModal();
-    prompt.focus();
+  prev.addEventListener('click', () => { if (position > 0) { position--; render(); useQuizGraph(); } });
+  next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); useQuizGraph(); } });
+  generate.addEventListener('click', () => { if (addTask()) { render(); useQuizGraph(); } });
+  restart.addEventListener('click', () => { if (addTask(true)) { render(); useQuizGraph(); } });
+  function useQuizGraph() {
+    const graph = tasks[position]?.graph;
+    if (!Array.isArray(graph)) return;
+    const set=(id,value)=>{const input=document.getElementById(id);if(!input)return;input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));};
+    const submit=id=>document.getElementById(id)?.requestSubmit();
+    if(key==='linear-systems'){set('eq1',graph[0]);set('eq2',graph[1]);document.getElementById('fit')?.click();}
+    else if(key==='quadratics'){set('expr',graph[0]);submit('equation');document.getElementById('fit')?.click();}
+    else if(key==='exponential-functions'){set('equation',graph[0]);submit('typed');document.getElementById('fit')?.click();}
+    else if(key==='absolute-value'){set('entry',graph[0]);document.getElementById('apply')?.click();document.getElementById('fit')?.click();}
+    else if(key==='function-explorer'){set('source',graph[0]);submit('function-form');document.getElementById('fit')?.click();}
+  }
+  launch.addEventListener('click',()=>{
+    if (!panel.hidden) { prompt.focus(); return; }
+    if (!tasks.length && !addTask()) return;
+    render(false); panel.hidden=false; launch.setAttribute('aria-expanded','true');
+    useQuizGraph(); prompt.focus();
   });
-  close.addEventListener('click', () => modal.close());
-  modal.addEventListener('close', () => { reveal.open = false; explanation.textContent = ''; launch.focus(); });
+  hideQuiz.addEventListener('click',()=>{panel.hidden=true; launch.setAttribute('aria-expanded','false'); launch.focus();});
+  close.addEventListener('click',()=>tools.focus({preventScroll:true}));
+  // Quiz content becomes visible only when selected; Explore is never blocked.
 })();
