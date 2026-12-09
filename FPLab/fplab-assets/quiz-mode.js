@@ -15,7 +15,7 @@
   const host = el('div', null, { id: 'fplq-host', hidden: '' });
   const shadow = host.attachShadow({ mode: 'open' });
   const style = el('style', [
-    ':host{all:initial;display:block;min-width:0;max-width:100%;margin:.7rem 0 1rem;color-scheme:dark;font:1rem/1.52 system-ui,sans-serif;color:#f4f8ff}',
+    ':host{all:initial;display:block;min-width:0;max-width:100%;container-type:inline-size;margin:.7rem 0 1rem;color-scheme:dark;font:1rem/1.52 system-ui,sans-serif;color:#f4f8ff}',
     ':host([hidden]){display:none!important}',
     '*{box-sizing:border-box}button,input,summary{font:inherit}button,summary{cursor:pointer}',
     ':focus-visible{outline:3px solid #fbd279;outline-offset:3px}',
@@ -30,7 +30,7 @@
     'fieldset{min-width:0;border:0;margin:.3rem 0;padding:0}legend{margin-bottom:.35rem;font-weight:700}.choice{display:flex;align-items:center;min-height:44px;padding:.3rem .45rem;gap:.55rem;cursor:pointer}',
     'input{accent-color:#8be9cf}input[type=text]{display:block;width:min(100%,24rem);margin:.35rem 0 .65rem;padding:.55rem;color:inherit;background:#0b1729;border:1px solid #6683a5;border-radius:.4rem;min-height:44px}',
     '#feedback{min-height:1.5em;margin:.45rem 0;color:#c2d2e4}#feedback[data-kind=right]{color:#8be9cf}#feedback[data-kind=retry]{color:#fbd279}',
-    '.work{display:grid;gap:.75rem;min-width:0}.work>*{min-width:0}@media(min-width:1000px){.work{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:1.6rem;align-items:start}}.tools-note{margin:.25rem 0 .55rem}',
+    '.work{display:grid;gap:.75rem;min-width:0}.work>*{min-width:0}@container (min-width:720px){.work{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:1.6rem;align-items:start}}.tools-note{margin:.25rem 0 .55rem}',
     '[hidden]{display:none!important}'
   ].join('\n'));
   const launch = btn('Quiz mode');
@@ -65,7 +65,7 @@
   const work = el('div', null, { class: 'work' });
   const given = el('div'), response = el('div');
   given.append(progress, prompt, formula); response.append(form, reveal); work.append(given, response);
-  const note = el('p', 'Use the lab tools on this page, then check your answer here.', { class: 'quiet tools-note' });
+  const note = el('p', 'Use the lab tools, then check your answer here. Reference material is below or beside the quiz.', { class: 'quiet tools-note' });
   panel.append(top, note, work, bottom); shadow.append(style, panel);
   const header = document.querySelector('main header, body > header, main > .hero');
   const primary = document.querySelector('main');
@@ -78,8 +78,197 @@
   const tools = el('span', null, {id:'fplq-lab-tools', tabindex:'-1'});
   navHost.after(tools);
   const workspace = primary || document.body;
+  // Store the intended visual per applet, not the first SVG (which may be decorative).
+  const visuals = {
+    "absolute-value": [
+      "figure"
+    ],
+    "cellular-model": [
+      "#orgList"
+    ],
+    "circuit-lab": [
+      "#diagram-note"
+    ],
+    "collatz": [
+      ".track"
+    ],
+    "complex-unit-circle": [
+      ".layout"
+    ],
+    "conic-sections": [
+      "#graphMode #probe",
+      "#coneMode #orbit-tip",
+      "#coneMode #cone"
+    ],
+    "divisor-sums": [
+      ".pair"
+    ],
+    "egyptian-fractions": [
+      "#selector"
+    ],
+    "electron-cloud": [
+      "#sliceHead ~ .paired"
+    ],
+    "equation-balancer": [
+      "#counts"
+    ],
+    "exponential-functions": [
+      ".view"
+    ],
+    "fastest-slide": [
+      "#plot"
+    ],
+    "fraction-lab": [
+      "@#operation-title"
+    ],
+    "function-explorer": [
+      ".tangent-box"
+    ],
+    "goldbach-conjecture": [
+      "#exploreField"
+    ],
+    "iroc-first-principles": [
+      ".lab-probe",
+      "#iroc-graph-size-region"
+    ],
+    "letter-blends": [
+      ".stage"
+    ],
+    "letter-sounds": [
+      "#choices"
+    ],
+    "linear-systems": [
+      ".chart"
+    ],
+    "missing-square": [
+      "#board + .controls",
+      "#board"
+    ],
+    "mitosis-lab": [
+      "#phaseButtons"
+    ],
+    "molecule-builder": [
+      "section[aria-label=\"Diagram\"]"
+    ],
+    "monty-hall": [
+      "#doors + .controls",
+      "#doors"
+    ],
+    "organic-namer": [
+      "#choices"
+    ],
+    "pascal-binomial": [
+      "#triangle"
+    ],
+    "perfect-cuboid": [
+      "figure"
+    ],
+    "power-words": [
+      "#activityPane"
+    ],
+    "quadratics": [
+      "#viewport"
+    ],
+    "rational-functions": [
+      ".row.zoom"
+    ],
+    "ray-optics-bench": [
+      "figure.chart"
+    ],
+    "seven-bridges": [
+      ".puzzle-layout + .controls",
+      ".puzzle-layout"
+    ],
+    "simpsons-paradox": [
+      "#games"
+    ],
+    "stoichiometry-lab": [
+      "#amount-form"
+    ],
+    "trigonometry-unit-circle": [
+      ".plot"
+    ],
+    "twin-prime-gaps": [
+      "figure.figure"
+    ],
+    "ulam-spiral": [
+      "canvas#map"
+    ],
+    "vector-basics": [
+      "#construction"
+    ],
+    "vsepr-shapes": [
+      "figure"
+    ],
+    "word-builder": [
+      ".audio"
+    ]
+  };
+  const references = {
+    "linear-systems": [
+      "#solution-title"
+    ],
+    "absolute-value": [
+      "#readout-title"
+    ],
+    "function-explorer": [
+      "#feature-heading"
+    ],
+    "rational-functions": [
+      ".facts"
+    ],
+    "perfect-cuboid": [
+      "#readout-heading"
+    ],
+    "trigonometry-unit-circle": [
+      "#compare-heading"
+    ],
+    "vector-basics": [
+      "#measures-title"
+    ],
+    "cellular-model": [
+      "#learnPanel"
+    ],
+    "mitosis-lab": [
+      "#phaseName",
+      "#checkpointLab",
+      "#quiz"
+    ],
+    "pascal-binomial": [
+      "#expand"
+    ],
+    "ulam-spiral": [
+      "#counts-title"
+    ]
+  };
+  const parked = new Map();
   const footer = Array.from(workspace.children).find(child=>child.localName==='footer');
-  if (footer) footer.before(host); else workspace.append(host);
+  function placeQuiz() {
+    const visual = (visuals[key] || []).map(selector => selector.startsWith('@')
+      ? document.querySelector(selector.slice(1))?.closest('section') : document.querySelector(selector))
+      .find(node => node && node.getClientRects().length);
+    if (visual) { if (visual.nextElementSibling !== host) visual.after(host); }
+    else if (!host.isConnected) { if (footer) footer.before(host); else workspace.append(host); }
+    if (!visual || host.hidden) return;
+    let last = host;
+    for (const selector of references[key] || []) {
+      const node = document.querySelector(selector)?.closest('section');
+      if (!node || node.contains(host) || node.parentElement === host.parentElement && !parked.has(node)) continue;
+      if (!parked.has(node)) { const slot = document.createComment('FPLab reference'); node.before(slot); parked.set(node, slot); }
+      if (last.nextElementSibling !== node) last.after(node);
+      last = node;
+    }
+  }
+  function restoreReferences() { for (const [node, slot] of parked) slot.replaceWith(node); parked.clear(); }
+  placeQuiz();
+  if (key === 'conic-sections') {
+    const watch = new MutationObserver(placeQuiz);
+    for (const id of ['graphMode','coneMode']) watch.observe(document.getElementById(id), { attributes:true, attributeFilter:['hidden'] });
+  }
+  if (key === 'iroc-first-principles') {
+    const root = document.getElementById('root');
+    if (root) new MutationObserver(placeQuiz).observe(root, {childList:true,subtree:true});
+  }
 
   let position = 0;
   let tasks = [], state = [];
@@ -212,9 +401,9 @@
     if (!panel.hidden) { prompt.focus(); return; }
     if (!tasks.length && !addTask()) return;
     render(false); host.hidden=false; panel.hidden=false; launch.setAttribute('aria-expanded','true');
-    useQuizGraph(); prompt.focus();
+    useQuizGraph(); placeQuiz(); prompt.focus();
   });
-  hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; launch.setAttribute('aria-expanded','false'); launch.focus();});
+  hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; restoreReferences(); launch.setAttribute('aria-expanded','false'); launch.focus();});
   close.addEventListener('click',()=>tools.focus({preventScroll:true}));
   // Quiz content becomes visible only when selected; Explore is never blocked.
 })();

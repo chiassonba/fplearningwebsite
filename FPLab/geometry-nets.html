@@ -25,7 +25,16 @@
 <div class="row" id="net-mode" role="group" aria-label="Choose how to learn"><button id="net-explore-btn" type="button" aria-pressed="true">Explore</button><button id="net-quiz-btn" type="button" aria-pressed="false">Quiz mode</button></div>
 <div class="work">
 <section class="panel">
-<div id="net-quiz" hidden><h2>Folding Nets Quiz</h2>
+
+<div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option></select>
+<div id="dims"></div></div>
+<div class="sub" id="net-fold-controls"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
+<div class="sub"><h2>Change the view</h2><div class="row"><button id="overhead" type="button" aria-pressed="true">Top view</button><button id="angled" type="button" aria-pressed="false">Angled view</button></div><div class="setting"><label for="azimuth">Turn</label><output id="azv">0°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="0"></div><div class="setting"><label for="tilt">Tilt</label><output id="tiv">0°</output><input type="range" id="tilt" min="0" max="78" value="0"></div></div>
+</section>
+<section class="panel"><div class="row compare-row"><h2>Net and folded solid</h2><label><input id="labels" type="checkbox" checked> Show face labels</label></div>
+<div class="viewport"><svg id="view" viewBox="0 0 740 460" role="img" aria-labelledby="shape-label"><title id="shape-label">Interactive net. Use the face buttons to identify faces.</title><g id="scene"></g></svg></div><p class="muted caption">Choose a face below to track it from the flat pattern to the folded solid. Use Turn and Tilt to look around the solid.</p>
+<div class="card-row" id="cards" aria-label="Select a face"></div><p class="answer" id="face-info" role="status"></p></section>
+<div class="panel" id="net-quiz" hidden><h2>Folding Nets Quiz</h2>
 <p id="net-quiz-prompt"></p><p id="net-quiz-givens"></p>
 <form id="net-quiz-form" novalidate>
 <div id="net-number-field"><label for="net-number">Your surface area (cm&sup2;)</label><input id="net-number" type="number" step="any" min="0" inputmode="decimal" aria-describedby="net-answer-help"><small id="net-answer-help">Round to the nearest hundredth if needed. Use the &pi; key for circles.</small></div>
@@ -35,14 +44,7 @@
 <p id="net-feedback" role="status" aria-live="polite"></p>
 <details id="net-quiz-work" hidden><summary>Worked solution</summary><ol id="net-work-steps"></ol></details>
 </div>
-<div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option></select>
-<div id="dims"></div></div>
-<div class="sub" id="net-fold-controls"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
-<div class="sub"><h2>Change the view</h2><div class="row"><button id="overhead" type="button" aria-pressed="true">Top view</button><button id="angled" type="button" aria-pressed="false">Angled view</button></div><div class="setting"><label for="azimuth">Turn</label><output id="azv">0°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="0"></div><div class="setting"><label for="tilt">Tilt</label><output id="tiv">0°</output><input type="range" id="tilt" min="0" max="78" value="0"></div></div>
-</section>
-<section class="panel"><div class="row compare-row"><h2>Net and folded solid</h2><label><input id="labels" type="checkbox" checked> Show face labels</label></div>
-<div class="viewport"><svg id="view" viewBox="0 0 740 460" role="img" aria-labelledby="shape-label"><title id="shape-label">Interactive net. Use the face buttons to identify faces.</title><g id="scene"></g></svg></div><p class="muted caption">Choose a face below to track it from the flat pattern to the folded solid. Use Turn and Tilt to look around the solid.</p>
-<div class="card-row" id="cards" aria-label="Select a face"></div><p class="answer" id="face-info" role="status"></p></section>
+
 </div>
 <section class="panel bottom" id="net-explore-area"><h2>Surface area</h2><p class="muted" id="method"></p><p class="total" id="area"></p><p id="prompt"></p></section>
 </main>

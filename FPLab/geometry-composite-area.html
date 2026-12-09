@@ -10,11 +10,13 @@
 <div class="row key" id="key" aria-label="Highlight a piece"></div>
 <p class="dim" id="caption"></p>
 <div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button></div></section>
+<section id="area-answer-panel" class="panel answer"><h2>Check your answer</h2><p class="dim" id="answerHelp">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section>
+
 <section class="panel" id="investigation"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Compare the circle and circular ring. If both radii double, how much larger is the ring’s area?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
 <div class="stack"><section class="panel"><h2>Dimensions</h2><div id="sizes" class="sliders"></div><ul id="quizMeasure" class="measurements" hidden></ul></section>
 <section class="panel solution-panel"><h2 id="areaWorkTitle">Find the area</h2><div class="row" id="areaMethod"><label for="method">Method</label><select id="method"></select></div><p id="areaReference" class="dim" hidden></p>
 <label class="inline" id="exploreWork"><input type="checkbox" id="work" checked> Show worked solution</label><div id="steps"></div></section>
-<section class="panel answer"><h2>Check your answer</h2><p class="dim" id="answerHelp">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section></div></div>
+</div></div>
 <footer>Building Understanding. Developing Independence.</footer></main>
 <script>
 "use strict";

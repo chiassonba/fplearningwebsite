@@ -1,6 +1,7 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Cosine Law Lab | FPLaboratory</title><style>
 :root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+.panel[aria-label="Quiz"]:has(#quiz[hidden]){display:none}
 </style>
 <style>
 .cos-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:1rem;margin-block:1rem;align-items:start}
@@ -41,6 +42,12 @@
 <svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c"></svg>
 <p class="dim">The uppercase letters name the angles. Lowercase <i>a</i>, <i>b</i>, and <i>c</i> name the opposite sides.</p>
 </section>
+<section class="panel" aria-label="Quiz"><form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
+<label for="answer" id="answer-label"></label>
+<p class="dim quiet" id="precision">Enter a decimal or round to the nearest hundredth.</p>
+<div class="row"><input id="answer" type="number" step="any" inputmode="decimal" aria-describedby="precision feedback"><button class="primary" type="submit">Check answer</button></div><p><button id="new-problem" type="button">New problem</button></p>
+<p id="feedback" role="status" aria-live="polite"></p></form></section>
+
 <section class="panel" aria-labelledby="formula-title">
 <h2 id="formula-title">Cosine law</h2>
 <p class="formula-line" id="base-formula"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos <i>C</i></p>
@@ -50,11 +57,7 @@
 <p class="formula-line"><i>C</i> = cos<sup>&minus;1</sup>[(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)]</p>
 </div>
 <p class="dim" id="calculation-note"></p>
-<form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
-<label for="answer" id="answer-label"></label>
-<p class="dim quiet" id="precision">Enter a decimal or round to the nearest hundredth.</p>
-<div class="row"><input id="answer" type="number" step="any" inputmode="decimal" aria-describedby="precision feedback"><button class="primary" type="submit">Check answer</button></div><p><button id="new-problem" type="button">New problem</button></p>
-<p id="feedback" role="status" aria-live="polite"></p></form>
+
 <details id="solution"><summary>Worked solution</summary><ol id="work"></ol><p id="result" class="readout"></p></details>
 </section></div></div>
 <section class="panel"><h2>When to use it</h2><p><strong>SAS:</strong> the known angle must be between the two known sides. <strong>SSS:</strong> all three side lengths must form a triangle. To find angle <i>A</i> or <i>B</i>, relabel the triangle so the target angle plays the role of <i>C</i> and its opposite side is <i>c</i>.</p><p class="dim">At <i>C</i> = 90&deg;, cos <i>C</i> = 0, so the cosine law reduces to the Pythagorean theorem.</p></section>

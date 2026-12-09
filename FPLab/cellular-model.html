@@ -14,9 +14,7 @@
 <section class="panel"><h2 id="diagramHeading">Animal cell model</h2><p class="quiet" id="diagramHint">Select a numbered marker or a name below.</p><div class="cellstage"><svg id="diagram" viewBox="0 0 600 470" aria-hidden="true"></svg><div id="markers" aria-label="Diagram organelle markers"></div></div>
 <div id="orgList" class="org-list" aria-label="Cell structures"></div>
 <p id="caption" class="quiet stage-caption"></p>
-</section>
-<div class="stack">
-<section class="panel" id="learnPanel" aria-label="Selected cell structure"><div id="card" class="concept" aria-live="polite"></div><details class="topics"><summary>Compare plant and animal cells</summary><ul><li>Both shown cells have a cell membrane, nucleus, mitochondria, ribosomes, ER and Golgi apparatus.</li><li>Plant cells have a cell wall. A large central vacuole helps support many mature plant cells.</li><li>Chloroplasts are found in photosynthetic plant cells, such as many leaf cells. Cells in roots often have none.</li><li>Plants have mitochondria too: they use cellular respiration as well as photosynthesis.</li></ul></details></section>
+
 <section class="panel" id="quizPanel" aria-label="Organelle quiz" hidden>
 <h2>Organelle quiz</h2><label for="mode">Question type</label>
 <select id="mode"><option value="mixed">Mix all question types</option><option value="job">Match a function to a structure</option><option value="find">Find the structure on the diagram</option><option value="name">Match a structure to its function</option><option value="apply">Apply cell biology</option></select>
@@ -24,6 +22,10 @@
 <progress id="meter" class="meter" aria-label="Questions answered"></progress><h3 id="question" tabindex="-1"></h3><div id="answers" class="answers"></div><p id="result" class="result" role="status"></p>
 <button id="next" type="button" class="primary" hidden>Next question</button>
 </section>
+</section>
+<div class="stack">
+<section class="panel" id="learnPanel" aria-label="Selected cell structure"><div id="card" class="concept" aria-live="polite"></div><details class="topics"><summary>Compare plant and animal cells</summary><ul><li>Both shown cells have a cell membrane, nucleus, mitochondria, ribosomes, ER and Golgi apparatus.</li><li>Plant cells have a cell wall. A large central vacuole helps support many mature plant cells.</li><li>Chloroplasts are found in photosynthetic plant cells, such as many leaf cells. Cells in roots often have none.</li><li>Plants have mitochondria too: they use cellular respiration as well as photosynthesis.</li></ul></details></section>
+
 </div></div>
 <section class="panel cell-compare" aria-labelledby="compare-title"><h2 id="compare-title">Compare plant and animal cells</h2>
 <p class="quiet">Choose a structure to compare the two model cells. These are representative models, not a rule that every plant or animal cell looks the same.</p>
@@ -198,6 +200,6 @@ $('explore').onclick=()=>host('explore');$('quiz').onclick=()=>host('quiz');
 $('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true);
 $('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
 initExtension();renderModel();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js" data-quiz="cellular-model"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1" data-quiz="cellular-model"></script>
 <script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
 </body></html>

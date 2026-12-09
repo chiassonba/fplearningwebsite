@@ -59,7 +59,20 @@ select{white-space:normal}
     </div>
     <p class="input-error" id="input-error" role="status" hidden></p>
   </section>
-  <section class="panel" id="practice" aria-labelledby="practice-title" hidden>
+  
+</div>
+<div class="stack">
+  <section class="panel" aria-labelledby="triangle-title">
+    <h2 id="triangle-title">Read the triangle</h2>
+    <p class="dim">Each lowercase side is opposite its matching uppercase angle.</p>
+    <svg id="triangle" viewBox="0 0 520 302" role="img" aria-label="Triangle showing which sides are opposite which angles"></svg>
+    <p id="diagram-label" class="dim" aria-live="polite"></p>
+    <div id="variant" class="row" hidden>
+      <button type="button" id="one" aria-pressed="true">Triangle 1</button>
+      <button type="button" id="two" aria-pressed="false">Triangle 2</button>
+    </div>
+  </section>
+<section class="panel" id="practice" aria-labelledby="practice-title" hidden>
     <h2 id="practice-title">Check your answer</h2>
     <p class="dim" id="prompt"></p>
     <form id="answer-form" novalidate>
@@ -77,18 +90,7 @@ select{white-space:normal}
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     </form>
   </section>
-</div>
-<div class="stack">
-  <section class="panel" aria-labelledby="triangle-title">
-    <h2 id="triangle-title">Read the triangle</h2>
-    <p class="dim">Each lowercase side is opposite its matching uppercase angle.</p>
-    <svg id="triangle" viewBox="0 0 520 302" role="img" aria-label="Triangle showing which sides are opposite which angles"></svg>
-    <p id="diagram-label" class="dim" aria-live="polite"></p>
-    <div id="variant" class="row" hidden>
-      <button type="button" id="one" aria-pressed="true">Triangle 1</button>
-      <button type="button" id="two" aria-pressed="false">Triangle 2</button>
-    </div>
-  </section>
+
   <section class="panel" aria-labelledby="formulas-title">
     <h2 id="formulas-title">Formulas to follow</h2>
     <div class="formula-set">
