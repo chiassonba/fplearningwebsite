@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conic Sections | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css">
+<style>
+[hidden]{display:none!important}.stage{aspect-ratio:1;touch-action:pan-y}.stage.cone{aspect-ratio:1.35}.controls{margin-top:.5rem}.controls label{display:grid;grid-template-columns:1fr minmax(4.5rem,5.5rem);gap:.25rem .5rem;align-items:center;margin:.45rem 0}.controls input[type=range]{grid-column:1/-1;width:100%;margin:0}.controls input[type=number]{width:100%;min-width:0}.plot-note{font-size:.9rem}.eq{font-size:clamp(1rem,3vw,1.36rem);font-weight:740;color:var(--mint);overflow-wrap:anywhere}.data{margin:.55rem 0 0;display:grid;gap:.5rem}.data div{padding:.4rem .5rem;background:#102036;border-radius:.35rem}.data dt{font-weight:720}.data dd{margin:0;color:var(--muted);overflow-wrap:anywhere}.tabs{margin-top:.9rem}.check-list{display:flex;flex-wrap:wrap;gap:.3rem .85rem}.check-list label{display:inline-flex;gap:.35rem;align-items:center;min-height:30px}.preset{margin:.8rem 0}.small{font-size:.9rem}.stage text{paint-order:stroke;stroke:#0d1b2e;stroke-width:2.5;stroke-linejoin:round}.stage path,.stage line,.stage circle{vector-effect:non-scaling-stroke}.exercise li{margin:.4rem 0}
+</style></head><body><main>
+<header><a href="./index.html">FPLaboratory index</a><img src="./fplab-assets/stamp.webp" alt="First Principles Learning" width="192" height="176"><div class="eyebrow">FPLaboratory &middot; Geometry</div><h1>Conic Sections</h1><p class="dim">Slice a double cone, then explore how each conic is built from points, distances and an equation.</p></header>
+
+<section class="row tabs" aria-label="Explore conics"><button id="graphTab" type="button" aria-pressed="true">Equation explorer</button><button id="coneTab" type="button" aria-pressed="false">Slice a cone</button></section>
+<div id="graphMode" class="layout">
+<div class="stack"><section class="panel"><h2>Graph a conic</h2><div class="row"><label for="family">Family</label><select id="family"><option value="circle">Circle</option><option value="ellipse" selected>Ellipse</option><option value="parabola">Parabola</option><option value="hyperbola">Hyperbola</option></select><button id="reset" type="button">Reset</button></div>
+<svg id="graph" class="stage" viewBox="0 0 540 540" role="img" aria-label="Conic on a Cartesian grid"></svg>
+<div class="check-list"><label><input type="checkbox" id="features" checked> Vertices &amp; foci</label><label><input type="checkbox" id="guides" checked> Directrices &amp; asymptotes</label><label><input type="checkbox" id="distances" checked> Measure the point</label></div>
+<p class="dim plot-note">Mint: curve. Amber: focus. Pink dashed: directrix. Blue dashed: asymptote. White: point being measured.</p>
+<div id="probe" class="controls"></div></section>
+<section class="panel"><details class="exercise"><summary>Try an investigation</summary><ol><li>Set the two ellipse axes equal. What happens to its foci and eccentricity?</li><li>Rotate a parabola 90°. Does its focus stay the same distance from its vertex?</li><li>Move the point along a hyperbola. Which distance changes? Which difference stays fixed?</li><li>Compare the two asymptotes of a hyperbola before and after increasing its transverse semi-axis.</li></ol></details></section></div>
+<div class="stack"><section class="panel"><h2>Transform the curve</h2><div id="adjust" class="controls"></div><p class="dim small">Positive rotation is counterclockwise. For a parabola the local <i>u</i>-axis points in its opening direction.</p></section>
+<section class="panel"><h2>Read the geometry</h2><div id="equation" class="eq"></div><div id="coordinates" class="dim small"></div><dl id="facts" class="data"></dl></section></div>
+</div>
+<div id="coneMode" class="layout" hidden>
+<section class="panel"><h2>Make a cross-section</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone"></svg>
+<p class="dim">The amber plane cuts the blue double cone. The mint curve is their intersection, clipped to the visible portion of the cone.</p>
+<div class="row preset" aria-label="Slice presets"><button data-slope="0">Circle</button><button data-slope=".55">Ellipse</button><button data-slope="1">Parabola</button><button data-slope="1.6">Hyperbola</button></div></section>
+<section class="panel"><h2>Adjust the slice</h2><div id="slice" class="controls"></div><dl id="sliceFacts" class="data"></dl><p class="dim small">The cone has a 45° half-angle. A plane parallel to a straight side of the cone makes a parabola. The plane stays off the tip so the section does not degenerate.</p></section>
+</div>
+<footer>Building Understanding. Developing Independence.</footer></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg", TAU=Math.PI*2;
+const defaults={h:0,k:0,angle:0,a:5,b:3,r:4,p:1.5,span:10,t:40,branch:1};
+const S={...defaults, m:.55,d:1.45,view:28};
+const minmax=(n,a,b)=>Math.min(b,Math.max(a,n));
+const f=n=>Math.abs(n)<.0005?"0":String(+n.toFixed(3)).replace("-","−");
+const exact=n=>String(+n.toFixed(8)).replace("-","−");
+const point=(x,y)=>"("+f(x)+", "+f(y)+")";
+const poly=(pts,closed=false)=>pts.length?"M"+pts.map(p=>p.map(n=>+n.toFixed(2)).join(",")).join("L")+(closed?"Z":""):"";
+function el(parent,tag,attrs,txt){
+ const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+ if(txt!=null)n.textContent=txt;parent.append(n);return n;
+}
+function controls(where,fields,draw) {
+ const host=$(where); host.replaceChildren();
+ for(const [key,title,min,max,step] of fields){
+  const label=document.createElement("label"), name=document.createElement("span"), num=document.createElement("input"), range=document.createElement("input");
+  name.textContent=title; num.type="number"; range.type="range";
+  for(const [n,suffix] of [[num,"number"],[range,"slider"]]){
+   n.min=min;n.max=max;n.step=step;n.value=S[key];n.id=key+"-"+suffix;n.setAttribute("aria-label",title+" ("+suffix+")");
+  }
+  range.addEventListener("input",()=>{S[key]=+range.value;num.value=S[key];draw()});
+  const accept=()=>{if(num.value!==""){const n=+num.value;if(Number.isFinite(n))S[key]=+minmax(min+Math.round((n-min)/step)*step,min,max).toFixed(4)}num.value=range.value=S[key];draw()};
+  num.addEventListener("change",accept);
+  num.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();accept()}});
+  label.append(name,num,range);host.append(label);
+ }
+}
+function initGraph(reset=false){
+ if(reset)Object.assign(S,defaults);
+ const type=$("family").value;
+ const shape=type==="circle"?[["r","Radius r",.5,9,.25]]:type==="parabola"?[["p","Focal distance p",.25,6,.25]]:
+ [["a",type==="ellipse"?"Semi-axis a (local u)":"Transverse semi-axis a",.5,9,.25],["b",type==="ellipse"?"Semi-axis b (local v)":"Conjugate semi-axis b",.5,9,.25]];
+ controls("adjust",[...shape,["h",type==="parabola"?"Vertex x (h)":"Centre x (h)",-12,12,.25],["k",type==="parabola"?"Vertex y (k)":"Centre y (k)",-12,12,.25],...(type==="circle"?[]:[["angle","Rotation (degrees)",-180,180,1]]),["span","View radius",3,24,1]],graph);
+ controls("probe",[["t",type==="circle"||type==="ellipse"?"Point angle (degrees)":"Point along curve",-180,180,1]],graph);
+ if(type==="hyperbola"){
+  const button=document.createElement("button");button.id="switchBranch";button.textContent="Switch branch";
+  button.addEventListener("click",()=>{S.branch*=-1;graph()});$("probe").append(button);
+ }
+ graph();
+}
+function addFacts(id,rows){
+ const host=$(id);host.replaceChildren();
+ for(const [k,v] of rows){
+  const box=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");
+  dt.textContent=k;dd.textContent=v;box.append(dt,dd);host.append(box);
+ }
+}
+function graph(){
+ const type=$("family").value, {h,k,a,b,r,p,span}=S, ang=type==="circle"?0:S.angle*Math.PI/180;
+ const co=Math.cos(ang),si=Math.sin(ang), W=540,q=250/span,t=S.t*Math.PI/180;
+ const world=([u,v])=>[h+co*u-si*v,k+si*u+co*v], xy=([x,y])=>[270+q*x,270-q*y], to=P=>xy(world(P));
+ const svg=$("graph");svg.replaceChildren();
+ const def=el(svg,"defs",{}), clip=el(def,"clipPath",{id:"gridClip"});el(clip,"rect",{x:20,y:20,width:500,height:500});
+ const layer=el(svg,"g",{"clip-path":"url(#gridClip)"});
+ const line=(group,A,B,color,dash="",opacity=1)=>el(group,"line",{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:color,"stroke-dasharray":dash,opacity});
+ const text=(x,y,value,colour="#dbe7f5",size=13)=>el(svg,"text",{x,y,fill:colour,"font-size":size},value);
+ const dot=(P,c,r=4.5)=>{const [cx,cy]=to(P);el(layer,"circle",{cx,cy,r,fill:c,stroke:"#0d1b2e","stroke-width":"1.5"})};
+ const seg=(A,B,c,dash="",opacity=1)=>line(layer,to(A),to(B),c,dash,opacity);
+ const step=span<8?1:span<16?2:4;
+ for(let i=-Math.floor(span/step)*step;i<=span;i+=step){
+  const [x,y]=xy([i,i]);line(layer,[x,20],[x,520],i?"#253b53":"#b2c7df");line(layer,[20,y],[520,y],i?"#253b53":"#b2c7df");
+  if(i&&Math.abs(i)<span){text(x-5,286,String(i));text(275,y-3,String(i))}
+ }
+ text(509,262,"x");text(278,32,"y");
+ let fs=[],vs=[],ds=[],probe,paths=[],rows=[],ecc,eq;
+ const curve=(fn,from,to,n=260)=>Array.from({length:n+1},(_,i)=>fn(from+i*(to-from)/n));
+ const where=pts=>pts.map(P=>point(...world(P))).join(" and ");
+ const axis=(u,v)=>u? [v,0]:[0,v];
+ const radios=type==="circle"?[r,r]:[a,b];
+ const variable=(name,n)=>name+(n?(n>0?" − ":" + ")+f(Math.abs(n)):"");
+ if(type==="circle"){
+  eq=variable("x",h)+"² + "+variable("y",k)+"² = "+exact(r*r);
+  if(h||k)eq=(h?"("+variable("x",h)+")²":"x²")+" + "+(k?"("+variable("y",k)+")²":"y²")+" = "+exact(r*r);
+  fs=[[0,0]];vs=[[r,0],[-r,0],[0,r],[0,-r]];ecc=0;probe=[r*Math.cos(t),r*Math.sin(t)]; rows.push(["Radius",f(r)],["Centre / coincident foci",where(fs)]);
+ }
+ if(type==="circle"||type==="ellipse"){
+  paths.push(curve(w=>[radios[0]*Math.cos(w),radios[1]*Math.sin(w)],0,TAU));
+ }
+ if(type==="ellipse"){
+  eq="u² / "+exact(a*a)+" + v² / "+exact(b*b)+" = 1";
+  const along=a>=b,major=Math.max(a,b),minor=Math.min(a,b),c=Math.sqrt((major-minor)*(major+minor));
+  ecc=c/major;fs=c?[axis(along,-c),axis(along,c)]:[[0,0]];
+  vs=[axis(along,-major),axis(along,major),axis(!along,-minor),axis(!along,minor)];
+  if(c)ds=[[along,-major/ecc],[along,major/ecc]];
+  probe=[a*Math.cos(t),b*Math.sin(t)];
+  rows.push(["Centre",point(h,k)],["Major vertices",where(vs.slice(0,2))],["Co-vertices",where(vs.slice(2))],["Foci",where(fs)],["Distance sum","PF₁ + PF₂ = "+f(2*major)]);
+ }
+ if(type==="parabola"){
+  eq="v² = "+f(4*p)+"u";ecc=1;fs=[[p,0]];vs=[[0,0]];ds=[[true,-p]];
+  const extent=Math.sqrt(4*p*(Math.SQRT2*(span+Math.max(Math.abs(h),Math.abs(k)))+1));
+  paths.push(curve(v=>[v*v/(4*p),v],-extent,extent));
+  const v=S.t/180*8;probe=[v*v/(4*p),v];
+  rows.push(["Vertex",point(h,k)],["Focus",where(fs)],["Opening direction",point(co,si)],["Distance rule","PF = distance to the directrix"]);
+ }
+ if(type==="hyperbola"){
+  eq="u² / "+exact(a*a)+" − v² / "+exact(b*b)+" = 1";const c=Math.hypot(a,b);ecc=c/a;
+  fs=[[-c,0],[c,0]];vs=[[-a,0],[a,0]];ds=[[true,-a/ecc],[true,a/ecc]];
+  const extent=Math.acosh(Math.max(1.01,(Math.SQRT2*(span+Math.max(Math.abs(h),Math.abs(k)))+1)/a));
+  for(const sign of [-1,1])paths.push(curve(v=>[sign*a*Math.cosh(v),b*Math.sinh(v)],-extent,extent));
+  probe=[S.branch*a*Math.cosh(t/3),b*Math.sinh(t/3)];
+  rows.push(["Centre",point(h,k)],["Vertices",where(vs)],["Foci",where(fs)],["Asymptotes","v = ±("+f(b/a)+")u"],["Distance difference","|PF₁ − PF₂| = "+f(2*a)]);
+ }
+ if(type==="circle")rows.push(["Directrices","None at e = 0"]);
+ else if(ds.length)rows.push(["Directrices (local)",(ds[0][0]?"u":"v")+" = "+ds.map(d=>f(d[1])).join(" and ")]);
+ else rows.push(["Directrices","None when the ellipse is a circle"]);
+ rows.push(["Eccentricity e",f(ecc)]);
+ if($("guides").checked){
+  for(const [along,d] of ds){
+   const L=200;seg(along?[d,-L]:[-L,d],along?[d,L]:[L,d],"#ffb4cf","7 5");
+  }
+  if(type==="hyperbola")for(const sign of [-1,1])seg([-200,-200*sign*b/a],[200,200*sign*b/a],"#8ebfff","5 5");
+ }
+ for(const ps of paths)el(layer,"path",{d:poly(ps),fill:"none",stroke:"#8be9cf","stroke-width":"2.7"});
+ if($("features").checked){for(const P of vs)dot(P,"#8ebfff");for(const P of fs)dot(P,"#fbd279",5);}
+ if($("distances").checked){
+  for(const F of fs)seg(F,probe,"#fbd279","",.9);
+  let caption=fs.map((F,i)=>"PF"+(fs.length>1?(i===0?"₁":"₂"):"")+" = "+f(Math.hypot(probe[0]-F[0],probe[1]-F[1]))).join("; ");
+  if(type==="parabola"){seg([-p,probe[1]],probe,"#ffb4cf","",.9);caption+="; distance to directrix = "+f(probe[0]+p)}
+  dot(probe,"#fff");
+  const [x,y]=to(probe);if(x>28&&x<500&&y>35&&y<515)text(x+7,y-8,"P","#fff",16);
+  rows.push(["Measured point "+where([probe]),caption]);
+ }
+ $("equation").textContent=eq;
+ $("coordinates").textContent=type==="circle"?"Equation uses the graph’s x-y coordinates.":ang===0?"u = x − h and v = y − k, with h = "+f(h)+" and k = "+f(k)+".":"u and v are coordinates measured along axes rotated "+f(S.angle)+"° about "+point(h,k)+".";
+ addFacts("facts",rows);
+}
+function slice(){
+ const {m,d,view}=S, svg=$("cone");svg.replaceChildren();
+ const theta=view*Math.PI/180,ct=Math.cos(theta),st=Math.sin(theta),scale=46,Z=3.2;
+ const project=([x,y,z])=>{const X=ct*x-st*y,Y=st*x+ct*y;return [280+scale*X,212-scale*(z*.825+Y*.55)]};
+ const mk=(ts,attrs,closed=false)=>el(svg,"path",{d:poly(ts.map(project),closed),fill:"none",...attrs});
+ const wheel=(z,j)=>{const a=TAU*j/140;return [Math.abs(z)*Math.cos(a),Math.abs(z)*Math.sin(a),z]};
+ for(const z of [-Z,-Z*.67,-Z*.33,Z*.33,Z*.67,Z]){
+  mk(Array.from({length:141},(_,j)=>wheel(z,j)),{stroke:"#57769a","stroke-width":z===Z||z===-Z?1.3:.75});
+ }
+ for(let j=0;j<140;j+=14){mk([wheel(-Z,j),[0,0,0],wheel(Z,j)],{stroke:"#4e7096","stroke-width":1});}
+ const extent=Math.min(3.15,(Z+d)/(m||Number.MIN_VALUE)), xMax=Math.min(3.15,(Z-d)/(m||Number.MIN_VALUE));
+ const left=m===0?-3.15:-extent,right=m===0?3.15:xMax;
+ const corners=[[left,-3.05],[right,-3.05],[right,3.05],[left,3.05]].map(([x,y])=>[x,y,d+m*x]);
+ mk(corners,{fill:"#fbd27938",stroke:"#fbd279","stroke-width":1.2},true);
+ for(const sign of [1,-1]){
+  let run=[];
+  for(let j=0;j<=1000;j++){
+   const theta=TAU*j/1000,radius=d/(sign-m*Math.cos(theta));
+   if(radius>0&&radius<=Z){
+    run.push([radius*Math.cos(theta),radius*Math.sin(theta),sign*radius]);
+   }else if(run.length){mk(run,{stroke:"#8be9cf","stroke-width":3});run=[];}
+  }
+  if(run.length)mk(run,{stroke:"#8be9cf","stroke-width":3});
+ }
+ const type=m===0?"Circle":m<1?"Ellipse":m===1?"Parabola":"Hyperbola";
+ const reason={Circle:"The slice is perpendicular to the cone axis.",Ellipse:"The plane cuts just one half and is less steep than the cone side.",Parabola:"The plane is parallel to a cone side.",Hyperbola:"The plane is steeper than a cone side and cuts both halves."};
+ addFacts("sliceFacts",[["Cross-section",type],["Tilt to horizontal",f(Math.atan(m)*180/Math.PI)+"°"],["Why?",reason[type]],["Slicing plane","z = "+f(d)+(m?" + "+f(m)+"x":"")]]);
+}
+function initSlice(){
+ controls("slice",[["m","Plane slope",0,2,.05],["d","Height at cone axis",.35,2,.05],["view","View rotation (degrees)",-180,180,1]],slice);slice();
+}
+function show(cone){
+ $("graphMode").hidden=cone;$("coneMode").hidden=!cone;
+ $("graphTab").setAttribute("aria-pressed",String(!cone));$("coneTab").setAttribute("aria-pressed",String(cone));
+}
+$("graphTab").onclick=()=>show(false);$("coneTab").onclick=()=>show(true);
+$("family").onchange=()=>initGraph();$("reset").onclick=()=>initGraph(true);
+for(const id of ["features","guides","distances"])$(id).onchange=graph;
+for(const button of document.querySelectorAll("[data-slope]"))button.onclick=()=>{S.m=+button.dataset.slope;initSlice()};
+initGraph();initSlice();
+</script></body></html>
