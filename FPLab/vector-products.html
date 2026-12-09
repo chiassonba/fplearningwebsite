@@ -130,12 +130,12 @@ function render(){
 function draw(){
  const {a,b,n,ln,hasPlane,hasDir,p,lb}=frame(),dotMode=mode==='dot',outputs=!quiz||$('worked').open;
  $('keyDot').hidden=!outputs||!dotMode;$('keyCross').hidden=!outputs||dotMode;$('angleView').disabled=!hasPlane;$('edgeView').disabled=!hasPlane;
- $('viewIntro').textContent=!outputs?'The diagram shows the input vectors. Reveal the worked solution to see the projected vector or normal.':dotMode?'The dashed line drops from the tip of a to the infinite line through b. The gold arrow is the part of a along that line.':'The pink arrow leaves the plane at a right angle. Try the edge-on view, then swap the vectors and see the normal reverse.';
+ $('viewIntro').textContent=!outputs?'The diagram shows the input vectors. Reveal the worked solution to see the projected vector or normal.':dotMode?(hasDir?'The gold arrow shows the part of a along b. The dashed drop meets the line through b at a right angle. The dot product is a number, not an arrow.':'The zero vector b has no direction to project onto. The dot product is zero.'):(hasPlane?'The pink normal leaves the plane at a right angle. Try the edge-on view, then swap the vectors to reverse it.':'These vectors do not span a plane. Their cross product is zero, so there is no normal arrow.');
  const ca=Math.cos(rad(az)),sa=Math.sin(rad(az)),ce=Math.cos(rad(el)),se=Math.sin(rad(el));
  const right=[ca,sa,0],up=[-sa*se,ca*se,ce];
- const s=add(a,b), largest=Math.max(len(a),len(b),outputs&&dotMode&&p?len(p):0,1e-12);
+ const largest=Math.max(len(a),len(b),outputs&&dotMode&&p?len(p):0,1e-12);
  const drawnN=ln?scale(n,Math.min(1,largest*1.25/ln)):o;
- const refs=dotMode?(outputs?[a,b,p??o]:[a,b]):(outputs?[a,b,s,drawnN]:[a,b,s]);
+ const refs=dotMode?(outputs?[a,b,p??o]:[a,b]):(outputs?[a,b,drawnN]:[a,b]);
  const radius=Math.max(...refs.map(len),largest,1e-12)*1.25;
  const u=153/radius;
  const xy=v=>[290+u*dot(v,right),200-u*dot(v,up)],points=vs=>vs.map(v=>xy(v).join(',')).join(' ');
@@ -143,13 +143,18 @@ function draw(){
  function segment(x,y,attrs={}){const [x1,y1]=xy(x),[x2,y2]=xy(y);world.append(node('line',{x1,x2,y1,y2,...attrs}))}
  function label(v,t,off=[8,-9]){const [x,y]=xy(v),side=x>483?'end':'start';world.append(node('text',{x:clamp(x+(side==='end'?-off[0]:off[0]),17,564),y:clamp(y+off[1],20,385),'text-anchor':side},t))}
  function arrow(v,id,col,t,off){if(!len(v))return;segment(o,v,{class:'world-arrow',stroke:col,'marker-end':'url(#'+id+')'});label(v,t,off)}
- const planeLines=5,step=radius/planeLines;
- for(let i=-planeLines;i<=planeLines;i++){const x=i*step;segment([x,-radius,0],[x,radius,0],{class:'guide'});segment([-radius,x,0],[radius,x,0],{class:'guide'})}
- axes.forEach((v,i)=>{segment(scale(v,-radius),scale(v,radius),{class:'axis'});label(scale(v,radius),['x','y','z'][i],[5,-4])});
- if(!dotMode&&hasPlane){
- world.append(node('polygon',{points:points([o,a,s,b]),fill:'#9f78ea','fill-opacity':'.34',stroke:'#c29bff','stroke-width':'2','stroke-linejoin':'round'}));
- if(outputs){const nu=unit(n);for(const v of [a,b]){const vu=unit(v),q=radius*.087;world.append(node('polyline',{points:points([scale(vu,q),scale(add(vu,nu),q),scale(nu,q)]),fill:'none',stroke:'#ffa5df','stroke-width':'1.5'}))}}
+ if(hasPlane){
+  const e=unit(b),nh=unit(n),f=unit([e[1]*nh[2]-e[2]*nh[1],e[2]*nh[0]-e[0]*nh[2],e[0]*nh[1]-e[1]*nh[0]]);
+  const refs=[o,a,b,...(outputs&&dotMode&&p?[p]:[])],xs=refs.map(v=>dot(v,e)),ys=refs.map(v=>dot(v,f)),pad=largest*.14;
+  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const corner=(x,y)=>add(scale(e,x),scale(f,y));
+  world.append(node('polygon',{class:'vector-plane',points:points([corner(x0,y0),corner(x1,y0),corner(x1,y1),corner(x0,y1)]),fill:'#516d96','fill-opacity':'.28',stroke:'#7895bf','stroke-width':'1.7','stroke-linejoin':'round'}));
+  if(outputs&&!dotMode){
+   const q=Math.min(largest*.11,len(drawnN)*.29),eu=unit(a);
+   if(q>0)world.append(node('polyline',{class:'normal-corner',points:points([scale(eu,q),scale(add(eu,nh),q),scale(nh,q)]),fill:'none',stroke:'#ffa5df','stroke-width':'1.8'}));
+  }
  }
+
  if(outputs&&dotMode&&hasDir){
  const bu=scale(b,1/lb);segment(scale(bu,-radius),scale(bu,radius),{stroke:'#85baff','stroke-width':'1.8','stroke-dasharray':'6 5'});
  const delta=sub(a,p),h=len(delta);
