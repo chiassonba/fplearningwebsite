@@ -12,10 +12,11 @@
     return n;
   };
   const btn = (label, c = '') => el('button', label, { type: 'button', class: c });
-  const host = el('div', null, { id: 'fplq-host' });
+  const host = el('div', null, { id: 'fplq-host', hidden: '' });
   const shadow = host.attachShadow({ mode: 'open' });
   const style = el('style', [
     ':host{all:initial;display:block;min-width:0;max-width:100%;margin:.7rem 0 1rem;color-scheme:dark;font:1rem/1.52 system-ui,sans-serif;color:#f4f8ff}',
+    ':host([hidden]){display:none!important}',
     '*{box-sizing:border-box}button,input,summary{font:inherit}button,summary{cursor:pointer}',
     ':focus-visible{outline:3px solid #fbd279;outline-offset:3px}',
     'button{color:#f4f8ff;background:#0b1729;border:1px solid #6683a5;border-radius:.55rem;padding:.5rem .8rem;min-height:44px}button:hover{border-color:#8be9cf}button:disabled{opacity:.55;cursor:default}',
@@ -76,7 +77,9 @@
   else document.body.prepend(navHost);
   const tools = el('span', null, {id:'fplq-lab-tools', tabindex:'-1'});
   navHost.after(tools);
-  tools.before(host);
+  const workspace = primary || document.body;
+  const footer = Array.from(workspace.children).find(child=>child.localName==='footer');
+  if (footer) footer.before(host); else workspace.append(host);
 
   let position = 0;
   let tasks = [], state = [];
@@ -208,10 +211,10 @@
   launch.addEventListener('click',()=>{
     if (!panel.hidden) { prompt.focus(); return; }
     if (!tasks.length && !addTask()) return;
-    render(false); panel.hidden=false; launch.setAttribute('aria-expanded','true');
+    render(false); host.hidden=false; panel.hidden=false; launch.setAttribute('aria-expanded','true');
     useQuizGraph(); prompt.focus();
   });
-  hideQuiz.addEventListener('click',()=>{panel.hidden=true; launch.setAttribute('aria-expanded','false'); launch.focus();});
+  hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; launch.setAttribute('aria-expanded','false'); launch.focus();});
   close.addEventListener('click',()=>tools.focus({preventScroll:true}));
   // Quiz content becomes visible only when selected; Explore is never blocked.
 })();
