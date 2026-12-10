@@ -28,11 +28,23 @@ h2{font-size:1.2rem;margin:1.75rem 0 .6rem}ul{list-style:none;padding:0;display:
 #fpl-index-number small,#fpl-index-number [role="status"]{color:var(--muted);font-size:.85rem}
 </style>
 <script defer src="./fplab-assets/progress-number.js?v=index-number-1" data-index-number="fpl-index-number"></script>
+<style>
+#abc-club>summary{background:var(--accent);border-color:var(--accent);color:#10251f;font-size:clamp(2rem,5vw,2.6rem);min-height:72px;padding:.78rem .95rem;line-height:1.2}
+#abc-club>summary::marker{color:#10251f}
+#abc-club-heading .abc-a{color:#852238}
+#abc-club-heading .abc-b{color:#14458a}
+#abc-club-heading .abc-c{color:#704000}
+</style>
 </head>
 <body>
 <main>
 <header><div class="label" style="text-transform:none;letter-spacing:.055em">First Principles Learning</div><h1 aria-label="FPLaboratory" style="margin:0"><img class="fpl-index-wordmark" src="./fplab-assets/wordmark-graph-paper.svg" alt="FPLab, A plus plus on graph paper" width="800" height="370" style="display:block;width:100%;max-width:100%;height:auto;margin:.35rem 0 .7rem"></h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><div id="fpl-index-number"></div><p>Change a value, make a prediction, and see what happens.</p></header>
-<nav class="subject-nav" aria-label="Lab subjects"><a href="#mathematics">Mathematics</a><a href="#pre-calculus">Pre-Calculus</a><a href="#calculus">Calculus and Vectors</a><a href="#physics">Physics</a><a href="#chemistry">Chemistry</a><a href="#biology">Biology</a><a href="#literacy">Literacy</a><a href="#conjectures">Conjectures &amp; Puzzles</a></nav>
+<details class="applet-category" id="abc-club" aria-labelledby="abc-club-heading"><summary><h2 id="abc-club-heading"><span class="abc-a">A</span><span class="abc-b">B</span><span class="abc-c">C</span> Club</h2></summary>
+<ul class="applets">
+<li><a href="./letter-sounds.html"><span class="title">Letter Sounds</span><span class="detail">Match letters to their names or starting sounds in a few short rounds.</span></a></li>
+<li><a href="./word-builder.html"><span class="title">Word Builder</span><span class="detail">Tap letters to build a short word and reveal its picture.</span></a></li>
+</ul></details>
+<nav class="subject-nav" aria-label="Lab subjects"><a href="#abc-club">ABC Club</a><a href="#mathematics">Mathematics</a><a href="#pre-calculus">Pre-Calculus</a><a href="#calculus">Calculus and Vectors</a><a href="#physics">Physics</a><a href="#chemistry">Chemistry</a><a href="#biology">Biology</a><a href="#literacy">Literacy</a><a href="#conjectures">Conjectures &amp; Puzzles</a></nav>
 <details class="applet-category" id="mathematics" aria-labelledby="math-heading"><summary><h2 id="math-heading">Mathematics</h2></summary>
 <ul class="applets">
 <li><a href="./linear-systems.html"><span class="title">Linear Systems</span><span class="detail">Enter two equations. Then change the slopes and intercepts to see where the lines meet.</span></a></li>
@@ -91,11 +103,6 @@ h2{font-size:1.2rem;margin:1.75rem 0 .6rem}ul{list-style:none;padding:0;display:
 <li><a href="./letter-blends.html"><span class="title">Sound Blending Lab</span><span class="detail">Slide through the sounds, blend the word, and uncover the picture.</span></a></li>
 <li><a href="./power-words.html"><span class="title">Power Words Lab</span><span class="detail">Choose one or more themes, try stronger verbs, and read or write your own sentences.</span></a></li>
 </ul>
-<details class="applet-category" id="abc-club" aria-labelledby="abc-club-heading"><summary><h3 id="abc-club-heading">ABC Club</h3></summary>
-<ul class="applets">
-<li><a href="./letter-sounds.html"><span class="title">Letter Sounds</span><span class="detail">Match letters to their names or starting sounds in a few short rounds.</span></a></li>
-<li><a href="./word-builder.html"><span class="title">Word Builder</span><span class="detail">Tap letters to build a short word and reveal its picture.</span></a></li>
-</ul></details>
 </details>
 <details class="applet-category" id="conjectures" aria-labelledby="conjectures-heading"><summary><h2 id="conjectures-heading">Conjectures &amp; Puzzles</h2></summary>
 <h3>Mathematical puzzles</h3>
