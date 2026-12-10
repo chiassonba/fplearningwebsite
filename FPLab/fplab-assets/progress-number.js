@@ -3,11 +3,12 @@
  'use strict';
  const storageKey='fpl-progress-number';
  const nativeButton=document.currentScript?.dataset.numberButton, numberHost=document.currentScript?.dataset.numberHost;
+ const indexHost=document.getElementById(document.currentScript?.dataset.indexNumber||'');
  const local=['127.0.0.1','localhost'].includes(location.hostname);
  const configured=document.currentScript?.dataset.endpoint||globalThis.FPLabProgressEndpoint||(local?location.origin:'');
- if(!configured)return;
- const endpoint=new URL(configured);
- if(endpoint.protocol!=='https:'&&!(endpoint.protocol==='http:'&&local&&['127.0.0.1','localhost'].includes(endpoint.hostname)))return;
+ if(!configured&&!indexHost)return;
+ const endpoint=indexHost?null:new URL(configured);
+ if(endpoint&&endpoint.protocol!=='https:'&&!(endpoint.protocol==='http:'&&local&&['127.0.0.1','localhost'].includes(endpoint.hostname)))return;
  const page=location.pathname.split('/').at(-1),lab=page.replace(/\.html$/,'');
  const problems=new Map(), quizProblems=new WeakMap();
  let pendingWrite=Promise.resolve();
@@ -32,8 +33,10 @@
  let active='';
  try{const saved=localStorage.getItem(storageKey);const migrated=saved===null?sessionStorage.getItem(storageKey):saved;if(valid(migrated)){active=migrated;if(saved===null)localStorage.setItem(storageKey,active);}}catch{try{const saved=sessionStorage.getItem(storageKey);if(valid(saved))active=saved;}catch{}}
  const studentNumber=()=> input.value.trim()===active ? active : '';
+ let mobile;
+ if(!indexHost){
  const viewKey='fpl-applet-layout';
- const mobile=el('button','Mobile');
+ mobile=el('button','Mobile');
  mobile.type='button';mobile.className='fpl-mobile-button';mobile.style.backgroundColor='#8be5cf';mobile.style.color='#10251f';
  const theme=el('link');theme.rel='stylesheet';theme.href=new URL('./applet-mobile.css?v=1',document.currentScript.src).href;document.head.append(theme);
  const root=document.documentElement;
@@ -51,7 +54,8 @@
   applyView(value);try{localStorage.setItem(viewKey,value);}catch{}
  });
  window.addEventListener('storage',event=>{if(event.key===viewKey||event.key===null)applyView(event.newValue);});
- const confirmation=el('button','Set number'), clear=el('button','Clear');
+ }
+ const confirmation=el('button',indexHost?'Set code':'Set number'), clear=el('button','Clear');
  for(const button of [confirmation,clear]){button.style.backgroundColor='#8be5cf';button.style.color='#10251f';}
  clear.type='button';clear.setAttribute('aria-label','Clear student number');
  confirmation.type='button';
@@ -62,7 +66,7 @@
  function note(){
   const proposed=input.value.trim();
   status.textContent=proposed!==active
-    ? 'Press Enter or Set number to confirm.'
+    ? 'Press Enter or '+confirmation.textContent+' to confirm.'
     : active ? 'Using student number '+active+' in this browser.' : '';
   confirmation.hidden=proposed===active;clear.hidden=!active;
  }
@@ -80,7 +84,31 @@
  });
  confirmation.addEventListener('click',confirmNumber);
  clear.addEventListener('click',()=>{input.value='';confirmNumber();input.focus();});
- window.addEventListener('storage',event=>{if(event.key!==storageKey&&event.key!==null)return;const cleanInput=input.value.trim()===active;active=valid(event.newValue)?event.newValue:'';if(cleanInput||!active)input.value=active;note();});
+ function syncNumber(saved){
+  const cleanInput=input.value.trim()===active;
+  active=valid(saved)?saved:'';
+  if(cleanInput||!active)input.value=active;
+  note();
+ }
+ window.addEventListener('storage',event=>{if(event.key===storageKey||event.key===null)syncNumber(event.newValue);});
+ window.addEventListener('pageshow',event=>{
+  if(event.persisted){try{syncNumber(localStorage.getItem(storageKey));}catch{}}
+ });
+ if(indexHost){
+  const label=el('label','Enter your student code');
+  input.id='fpl-index-code';
+  label.htmlFor=input.id;
+  const row=el('div');
+  row.className='fpl-index-number-row';
+  const help=el('small','Optional. Enter it once to use it in any applet.');
+  help.id='fpl-index-code-help';
+  input.setAttribute('aria-describedby',help.id+' '+status.id);
+  clear.setAttribute('aria-label','Clear student code');
+  row.append(label,input,confirmation,clear);
+  indexHost.append(row,help,status);
+  note();
+  return;
+ }
  if(!analysisField){
   box.setAttribute('style','margin:0;max-width:100%;color:inherit;padding:.2rem 0;font:.92rem/1.4 system-ui');
   const label=el('label','Student number (optional) ');
