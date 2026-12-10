@@ -382,7 +382,7 @@
         correct = Math.abs(guess - t.answer) <= tol + 8 * Number.EPSILON * Math.max(Math.abs(t.answer), Math.abs(guess), 1);
       }
     } else correct = [t.answer, ...(t.aliases ?? [])].some(candidate => normal(candidate) === normal(value));
-    if(!message)globalThis.FPLTrackCheck?.('quiz',t,correct,{prompt:t.prompt+(t.choices?'\nOptions: '+t.choices.join(' / '):''),formula:t.formula||'',answer:t.choices?t.choices[Number(value)]:typeof t.answer==='number'?value:correct?String(t.answer):'[Free text not retained]',correctAnswer:answerText(t),solution:t.explanation,figure:key==='linear-systems'?['graph','chart']:undefined});
+    if(!message)globalThis.FPLTrackCheck?.('quiz',t,correct,{prompt:t.prompt+(t.choices?'\nOptions: '+t.choices.join(' / '):''),formula:t.formula||'',answer:t.choices?t.choices[Number(value)]:typeof t.answer==='number'?value:correct?String(t.answer):'[Free text not retained]',correctAnswer:answerText(t),solution:t.explanation,diagram:key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):undefined});
     s.status = correct ? 'right' : 'retry';
     s.message = message || (correct ? 'Correct.' : (t.formula ? 'Not quite. Try again using the formula above.' : 'Not quite. Try again.'));
     updateFeedback();

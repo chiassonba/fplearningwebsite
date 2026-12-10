@@ -309,6 +309,32 @@ function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false){
   }
   return {markup:out.concat('</g>').join(''),extent,visible:finite&&inside(s.x,s.y)};
 }
+
+globalThis.FPLLinearReportGraph=(equations)=>{
+  if(!Array.isArray(equations)||equations.length!==2)return;
+  const [a,b]=equations.map(parseEquation), result=solveExact(a,b);
+  const {markup}=graphMarkup(a.m,a.b,b.m,b.b,result,true,false,a.vertical,b.vertical);
+  const svg=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+markup+'</svg>','image/svg+xml');
+  const n=(el,key)=>Math.round(Number(el.getAttribute(key))*100)/100;
+  const paths=Array.from(svg.querySelectorAll('line.axis,line.series-line'),el=>({
+    role:el.classList.contains('axis')?'outline':el.classList.contains('s1')?'outline':'linear-fit',
+    closed:false,points:[[n(el,'x1'),n(el,'y1')],[n(el,'x2'),n(el,'y2')]]
+  }));
+  if(result.kind==='same'&&paths.length===4)paths.pop();
+  const dots=new Map();
+  for(const el of svg.querySelectorAll('circle.marker')){
+    const x=n(el,'cx'),y=n(el,'cy'),name=x+','+y;
+    const radius=n(el,'r'),fill=el.getAttribute('fill');
+    const role=fill==='var(--mint)'?'accent':fill==='var(--blue)'?'secondary':'accent';
+    const points=Array.from({length:12},(_,i)=>[x+radius*Math.cos(i*Math.PI/6),y+radius*Math.sin(i*Math.PI/6)]);
+    dots.set(name,{role,closed:true,points});
+  }
+  const labels=Array.from(svg.querySelectorAll('text.axis-label,text.annotation'),el=>({
+    text:el.textContent,x:n(el,'x')+(el.classList.contains('major')?(el.getAttribute('text-anchor')==='end'?-55:55):0),y:n(el,'y')+(el.classList.contains('major')?(n(el,'y')<70?18:-18):0)
+  }));
+  return {kind:'chart',paths:paths.concat(Array.from(dots.values())),labels};
+};
+
 function render(){
   const fields=keys.map(id=>$(id));
   const vals=fields.map(input=>input.valueAsNumber);
@@ -395,7 +421,7 @@ $('reset').addEventListener('click',()=>{mode='default';render();});
 loadPreset('unique');
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="linear-systems"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=clean-report-1" data-quiz="linear-systems"></script>
+<script defer src="./fplab-assets/progress-number.js?v=clean-report-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

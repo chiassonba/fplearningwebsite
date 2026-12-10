@@ -160,7 +160,7 @@
   const ids=byTask?quizProblems:problems;
   const problemKey=byTask?seed:skill+':'+JSON.stringify(seed);
   if(!ids.has(problemKey))ids.set(problemKey,crypto.randomUUID());
-  const diagram=details.figure?graphic(...details.figure):undefined;
+  const diagram=details.diagram??(details.figure?graphic(...details.figure):undefined);
   const solution=lines(details.solution);
   const problem={prompt:clean(details.prompt,2450),formula:clean(details.formula,1050),correct_answer:clean(details.correctAnswer,780),solution:solution.length?solution:[clean(details.correctAnswer,750)],...(diagram?{diagram}:{})};
   const payload={code,lab,skill,problem_id:ids.get(problemKey),problem,event:crypto.randomUUID(),correct,answer:clean(details.answer,780)};
