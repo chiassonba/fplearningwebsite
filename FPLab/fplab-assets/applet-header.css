@@ -1,0 +1,26 @@
+/* Consistent return link and wordmark for the FPLab applets. */
+a.fpl-applet-index {
+  display: inline-block !important;
+  font: normal 600 1rem/1.4 system-ui, sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #8be5cf !important;
+  text-decoration: underline !important;
+  text-underline-offset: .18em;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+a.fpl-applet-index:hover { color: #c8fff0 !important; }
+a.fpl-applet-index:focus-visible { outline: 2px solid #8be5cf; outline-offset: 3px; }
+img.fpl-applet-logo {
+  display: block !important;
+  width: clamp(18rem, 48vw, 28rem) !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 700 / 182;
+  object-fit: contain;
+  margin: .35rem 0 .6rem !important;
+}
+
+@media (max-width: 650px) { header.fpl-header-stack { grid-template-columns: minmax(0,1fr); } }
