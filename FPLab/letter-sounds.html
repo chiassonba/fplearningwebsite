@@ -22,6 +22,8 @@ main button.correct{background:#235b43;border-color:#8cd7ac;color:#f2fff5}
 .audioStatus,footer{color:var(--ls-muted)}.teacher{border-top-color:var(--ls-edge)}
 main button:focus-visible,main select:focus-visible,main a:focus-visible,main summary:focus-visible,main h2:focus-visible{outline-color:#ffd782}
 </style>
+<style>.word-picture,.fpl-literacy-art{display:block;width:clamp(4.5rem,17vw,7rem);height:auto;margin-inline:auto}.sample .fpl-literacy-art{width:2.4rem}.choice .fpl-literacy-art{width:clamp(4.5rem,17vw,7rem)}</style>
+<style>.fpl-literacy-art{background:#eaf6ff;border-radius:.7rem}</style>
 </head>
 <body>
 <main>
@@ -40,7 +42,7 @@ main button:focus-visible,main select:focus-visible,main a:focus-visible,main su
 <h2 id="question" tabindex="-1"></h2>
 <div class="prompt" id="picture"></div>
 <p id="instruction"></p>
-<div class="actions"><button type="button" id="listen">Hear the word</button><label>Voice speed <select id="speed"><option value=".624">Slow</option><option value=".50">Slower</option><option value=".40">Slowest</option></select></label></div>
+<div class="actions"><button type="button" id="listen">Hear the word</button><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
 <p class="audioStatus" id="audioStatus" role="status"></p>
 <div class="choices" id="choices"></div>
 <p class="status" id="feedback" role="status"></p>
@@ -49,7 +51,7 @@ main button:focus-visible,main select:focus-visible,main a:focus-visible,main su
 </section>
 <footer>First Principles Learning • Early Literacy</footer>
 </main>
-<script>
+<script src="./fplab-assets/literacy-voice.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=1"></script><script>
 'use strict';
 // Apply a black paint finish to the toolbar labels, after browser auto-darkening.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -77,25 +79,18 @@ const groups={"F":[["fan",""],["fish","🐟"],["frog","🐸"],["fox","🦊"],["f
 const cards=Object.fromEntries(Object.values(groups).flat());
 const keys={all:['F','P','M','A','T','S','N','J'],starter:['F','M','A','T'],review:['S','P','N','J']};
 const wordArt=word=>drawings[word==='jelly beans'?'jelly':word];
-const svg=(word,decorative=false)=>cards[word]?'<span class="emoji-picture" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+cards[word]+'</span>':'<svg class="word-picture" viewBox="0 0 96 96" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+wordArt(word)+'</svg>';
+const svg=(word,decorative=false)=>globalThis.FPLLiteracyArt?.svg(word,{decorative}) || (cards[word]?'<span class="emoji-picture" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+cards[word]+'</span>':'<svg class="word-picture" viewBox="0 0 96 96" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+wordArt(word)+'</svg>');
 const spellName={F:'eff',M:'em',A:'ay',T:'tee',S:'ess',P:'pee',N:'en',J:'jay'};
 const promptVoice={F:'The letter eff.',M:'The letter em.',A:'The letter ay.',T:'The letter tee.',S:'The letter ess.',P:'The letter pee.',N:'The letter en.',J:'The letter jay.'};
 const offset={};
 let round,answered=false;
 function chooseItem(list, key){if(!(key in offset))offset[key]=0;return list[offset[key]++ % list.length]}
-function speech(){return ('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance==='function')?window.speechSynthesis:null}
-function cancel(){const api=speech();if(api)api.cancel()}
-function play(){
- const api=speech();
- if(!api){el('audioStatus').textContent='Browser audio isn’t available. A grown-up can read the cue below.';return}
- const voice=api.getVoices().find(v=>v.localService && /^en-CA$/i.test(v.lang))||api.getVoices().find(v=>v.localService && /^en(?:[-_]|$)/i.test(v.lang));
- if(!voice){el('audioStatus').textContent='No local English voice is available. Use the grown-up cue below.';return}
- const current=round;
- api.cancel();
- const u=new window.SpeechSynthesisUtterance(round.text);u.voice=voice;u.lang=voice.lang;u.rate=Number(el('speed').value);
- u.onerror=e=>{if(round===current&&!['canceled','interrupted'].includes(e.error))el('audioStatus').textContent='Audio didn’t play. A grown-up can read the cue below.'};
+function cancel(){globalThis.FPLLiteracyVoice?.stop()}
+async function play(){
+ const current=round, voice=globalThis.FPLLiteracyVoice;
  el('audioStatus').textContent='';
- api.speak(u);
+ try{if(!voice)throw Error('Clip unavailable');await voice.play(round.text,Number(el('speed').value));}
+ catch{if(round===current)el('audioStatus').textContent='Audio didn’t play. A grown-up can read the cue below.';}
 }
 function render(focus){
  cancel();
@@ -129,7 +124,7 @@ function render(focus){
   }
  }
  el('listen').textContent=mode==='names'?'Hear the letter name':'Hear the word';
- if(!speech())el('audioStatus').textContent='No browser audio. Use the grown-up cue below.';
+ if(!globalThis.FPLLiteracyVoice?.available)el('audioStatus').textContent='Audio isn’t available. Use the grown-up cue below.';
  for(const item of round.options){
   const b=document.createElement('button');b.type='button';b.className='choice';
   const lower=el('letterCase').value==='lower';

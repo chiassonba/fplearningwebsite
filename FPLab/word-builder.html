@@ -25,6 +25,8 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 .pool{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}.pool label{padding:6px 0}.pool input{width:17px;height:17px}.grownup select{font:inherit;min-height:40px;max-width:100%}summary{cursor:pointer;color:#d0e9ff;min-height:30px}.audio label{display:inline-flex;align-items:center;gap:8px;min-height:44px}.audio input{width:20px;height:20px}
 [hidden]{display:none!important}.audio select{font:inherit;min-height:44px;margin-inline:4px}</style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=1">
+<style>#picture .fpl-literacy-art{display:block;width:clamp(7.5rem,24vw,10rem);height:auto;margin:.45rem auto}</style>
+<style>.fpl-literacy-art{background:#eaf6ff;border-radius:.7rem}</style>
 </head>
 <body>
 <main>
@@ -51,9 +53,9 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <button type="button" id="undo">Undo</button><button type="button" id="reset">Start over</button><button type="button" id="hint">Sound hint</button><button type="button" id="clue">Picture clue</button><button type="button" id="next" class="primary">Skip to next</button>
 </div>
 <div class="audio">
-<label><input type="checkbox" id="allow"> Use on-device voice</label>
+<label><input type="checkbox" id="allow" checked> Use the FPLab voice</label>
 <button type="button" id="hear" disabled>Hear word</button>
-<label>Voice speed <select id="speed"><option value=".64">Slow</option><option value=".50">Slower</option><option value=".40">Slowest</option></select></label>
+<label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label>
 <p class="note" id="audio-note">Voice is optional. Have a grown-up read the cue if voice is off.</p>
 </div>
 <details class="grownup" id="grownup"><summary>Grown-up controls and cue</summary>
@@ -64,7 +66,7 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <p class="note">Pick a short vowel above. Letter checkboxes limit which words can appear. Each word shows up to four tiles. Keep this panel closed while the learner builds the word. Free build uses the current letter pool.</p>
 </details>
 </main>
-<script>
+<script src="./fplab-assets/literacy-voice.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=1"></script><script>
 'use strict';
 // Keep the mint quiz controls legible when the browser auto-darkens text.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -122,7 +124,7 @@ function choices(word){
   return [...letters].sort();
 }
 let pools=defaults.map(group=>new Set(group));
-let set=5,target='MAP', built=[], solved=false, hint=0, voice=null, free=false, clue=false;
+let set=5,target='MAP', built=[], solved=false, hint=0, free=false, clue=false;
 const eligible=()=>sets[set].filter(word=>[...word].every(letter=>pools[set].has(letter)));
 const answer=()=>target;
 const say=text=>{$('feedback').textContent=text;};
@@ -149,7 +151,9 @@ function paintBoard(){
   if(free)$('teacher').textContent=solved&&Object.hasOwn(wordbank,word)?'Try “'+word.toLowerCase()+'.” '+wordbank[word][2]:'Let the learner choose any three letters and blend them. There is no target word in Free Build.';
   if((solved||clue)&&wordbank[word]){
     const [desc]=wordbank[word];
-    if(!svg[word]){
+    const shared=globalThis.FPLLiteracyArt?.svg(word,{label:desc});
+    if(shared)$('picture').innerHTML=shared;
+    else if(!svg[word]){
       const clip=document.createElement('span');
       clip.className='emoji'; clip.setAttribute('role','img'); clip.setAttribute('aria-label',desc);
       clip.textContent=extra[word][1]; $('picture').replaceChildren(clip);
@@ -173,7 +177,7 @@ function teacherControls(){
   }));
 }
 function load(closeCue=true){
-  if('speechSynthesis'in window)window.speechSynthesis.cancel();
+  globalThis.FPLLiteracyVoice?.stop();
   const words=eligible();
   if(!words.includes(target))target=words[0]||'';
   built=[]; solved=false; hint=0;clue=false;
@@ -250,25 +254,21 @@ document.addEventListener('keydown',e=>{
     if(tile){e.preventDefault();tile.click();}
   }
 });
+const audioWord=()=>free?(solved?built.join(''):''):answer();
 function updateVoice(){
-  try {voice='speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='function'&&window.speechSynthesis.getVoices().find(v=>v.localService&&/^en(?:[-_]|$)/i.test(v.lang));}catch{voice=null;}
-  const enabled=$('allow').checked;
-  $('hear').disabled=!(enabled&&voice&&(free?solved:answer()));
-  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?'Tap Hear word to hear the whole word.':'No on-device English voice was found. Open the grown-up cue to read the word aloud.';
-  if(!enabled&&'speechSynthesis'in window)window.speechSynthesis.cancel();
+  const enabled=$('allow').checked, voice=globalThis.FPLLiteracyVoice;
+  $('hear').disabled=!(enabled&&voice?.available&&voice.has(audioWord()));
+  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?.available?'Tap Hear word to hear the whole word.':'Audio is unavailable. A grown-up can read the cue.';
+  if(!enabled)voice?.stop();
 }
 $('allow').addEventListener('change',updateVoice);
-try{window.speechSynthesis?.addEventListener('voiceschanged',updateVoice);}catch{}
-$('hear').addEventListener('click',()=>{
-  if(!$('allow').checked||!voice)return;
-  const fallback=()=>{$('audio-note').textContent='The on-device voice could not play. Open the grown-up cue to read the word aloud.';};
-  try{
-    window.speechSynthesis.cancel();
-    const line=new SpeechSynthesisUtterance((free?built.join(''):answer()).toLowerCase());
-    line.lang=voice.lang;line.voice=voice;line.rate=Number($('speed').value);
-    line.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')fallback();};window.speechSynthesis.speak(line);
-  }catch{fallback();}
+$('hear').addEventListener('click',async()=>{
+  if($('hear').disabled)return;
+  const current=audioWord();
+  try{await globalThis.FPLLiteracyVoice.play(current,Number($('speed').value));}
+  catch{if(current===audioWord())$('audio-note').textContent='Audio didn’t play. A grown-up can read the cue.';}
 });
+window.addEventListener('pagehide',()=>globalThis.FPLLiteracyVoice?.stop());
 teacherControls();load();
 </script>
 <script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1" data-quiz="word-builder"></script>
