@@ -49,7 +49,7 @@
 <div class="compare">
 <article class="card"><div class="fpl-chart-head"><h3>Chart to try</h3><button id="fpl-chart-expand-a" type="button" aria-label="Full screen: chart to try" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="left">Choose a representation</label><select id="left"></select></div><div id="a"></div></article>
 <article class="card"><div class="fpl-chart-head"><h3>Comparison</h3><button id="fpl-chart-expand-b" type="button" aria-label="Full screen: comparison" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="right">Compare against</label><select id="right"></select></div><div id="b"></div></article>
-</div><p class="muted">Ask: Which graph preserves the information needed for your question? Which choices throw information away or suggest a pattern that is not really there?</p></section>
+</div><p class="muted">Ask: Which graph preserves the information needed for your question? Which choices throw information away or suggest a pattern that is not really there?</p><div style="display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.75rem 0"><button type="submit" form="fpl-analysis-submit" aria-describedby="analysis-compare-status">Submit analysis</button><p id="analysis-compare-status" role="status" style="flex-basis:100%;margin:0"></p></div></section>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -475,11 +475,15 @@ for(const id of ['bins','left','right','column','fit','fitQuadratic'])$(id).addE
 
 preset();
 $('fpl-analysis-submit').addEventListener('submit',async event=>{
- event.preventDefault();const status=$('analysis-status'),button=event.currentTarget.querySelector('button'),code=$('analysis-student-code').value.trim();
+ event.preventDefault();
+ const form=event.currentTarget, buttons=[...form.elements].filter(el=>el.type==='submit');
+ const status=$(event.submitter?.getAttribute('form')?'analysis-compare-status':'analysis-status');
+ const code=$('analysis-student-code').value.trim();
+ if(buttons.some(button=>button.disabled))return;
  if(!reportAnalysis){status.textContent='Enter a valid dataset before submitting.';return;}
  if(reportAnalysis.count>300){status.textContent='Use at most 300 observations for a submitted analysis.';return;}
  if(typeof globalThis.FPLTrackActivity!=='function'){status.textContent='Student reporting is not connected yet. You can still explore your data.';return;}
- button.disabled=true;try{const active=reportAnalysis.type==='ordered-pairs', model=$('analysis-model-choice').value,reason=$('analysis-model-reason').value.trim().slice(0,750);const judgment=active&&(model||reason)?{model,reason}:null;status.textContent=await globalThis.FPLTrackActivity(code,{...reportAnalysis,...(judgment?{modelJudgment:judgment}:{})});}finally{button.disabled=false;}
+ buttons.forEach(button=>button.disabled=true);try{const active=reportAnalysis.type==='ordered-pairs', model=$('analysis-model-choice').value,reason=$('analysis-model-reason').value.trim().slice(0,750);const judgment=active&&(model||reason)?{model,reason}:null;status.textContent=await globalThis.FPLTrackActivity(code,{...reportAnalysis,...(judgment?{modelJudgment:judgment}:{})});}finally{buttons.forEach(button=>button.disabled=false);}
 });
 </script><dialog id="fpl-chart-dialog" class="fpl-chart-dialog" aria-labelledby="fpl-chart-dialog-title">
 <section id="fpl-chart-shell" class="fpl-chart-shell">
