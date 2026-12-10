@@ -1,0 +1,14 @@
+/* Full-size picture cards for early reading. */
+.fpl-literacy-art.fpl-painted{display:block;object-fit:contain;background:#fff;color-scheme:only light;border-radius:inherit;max-width:100%}
+body:has(#sound-tabs) main{max-width:56rem}
+#choices:has(.fpl-literacy-art){gap:clamp(.5rem,2vw,1rem)}
+#choices .choice:has(.fpl-literacy-art){padding:.25rem;border-radius:1.1rem;border-color:#b6d9f5;background:#fff;overflow:hidden}
+#choices .choice:hover:not(:disabled):has(.fpl-literacy-art){border-color:#267cc0;box-shadow:0 0 0 2px #bfebff}
+#choices .choice.correct:has(.fpl-literacy-art){border-color:#238045;box-shadow:0 0 0 2px #72d292}
+#choices .choice .fpl-literacy-art{width:100%;height:auto;aspect-ratio:1.19;object-fit:contain}
+.prompt:has(.fpl-literacy-art){width:min(100%,22rem);padding:0;margin:0 auto .5rem;background:#fff;border-radius:1.15rem}
+.prompt .fpl-literacy-art{width:100%;height:auto;aspect-ratio:1.19}
+.sample:has(.fpl-literacy-art){padding:.35rem;min-width:0}
+.sample .fpl-literacy-art{width:clamp(4.1rem,15vw,7rem);height:auto;aspect-ratio:1.19}
+#reward.picture{width:min(100%,26rem);max-width:none;background:#fff;border:2px solid #b6d9f5}
+#reward #art .fpl-literacy-art,#picture .fpl-literacy-art{display:block;width:min(100%,24rem);height:auto;aspect-ratio:1.19;margin-inline:auto}
