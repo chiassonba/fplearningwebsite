@@ -11,6 +11,11 @@ const C=(prompt,cases,correct,explanation,formula)=>{
  for(let i=pool.length-1;i>0;i--){const j=R(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];}
  return {...N(prompt,pool.indexOf(correct),explanation,formula),choices:pool};
 };
+const prefix=(a)=>a===1?'':a===-1?'\u2212':shown(a);
+const term=(a,base)=>prefix(a)+base;
+const tailTerm=(a,base)=>a===0?'':(a<0?' \u2212 ':' + ')+(Math.abs(a)===1?'':Math.abs(a))+base;
+const tail=(a)=>a===0?'':' '+S(a);
+const exponential=(a,power)=>a===1?power:a===-1?'\u2212'+power:shown(a)+'('+power+')';
 const exact=(x)=>x.toFixed(2);
 const frac=(p,q)=>{let a=Math.abs(p),b=q;while(b)[a,b]=[b,a%b];return q/a===1?String(p/a):p/a+'/'+q/a;};
 const count=(n,k)=>{let t=1;for(let j=1;j<=k;j++)t=t*(n+1-j)/j;return Math.round(t);};
@@ -23,23 +28,23 @@ const quarter='A point at \u03b8 is cos \u03b8 + i sin \u03b8.';
 const square='Face diagonal = \u221a(a\u00b2 + b\u00b2); space diagonal = \u221a(a\u00b2 + b\u00b2 + c\u00b2).';
 const mathBank={
 'linear-systems':[
- ()=>{const x=R(-7,7),a=R(1,5),b=R(-5,-1),j=R(-6,6),k=(a-b)*x+j;return {...N('The lines y = '+a+'x '+S(j)+' and y = '+shown(b)+'x '+S(k)+' meet. Find the x-coordinate.',x,'Equating the right sides gives '+(a-b)+'x = '+shown(k-j)+', so x = '+shown(x)+'.','At an intersection, m\u2081x + b\u2081 = m\u2082x + b\u2082.',0),graph:['y = '+a+'x '+S(j),'y = '+shown(b)+'x '+S(k)]};},
- ()=>{const a=R(1,8),b=R(-9,9),c=b+R(1,8),same=R(0,1);return {...C('How many solutions do y = '+a+'x '+S(b)+' and y = '+a+'x '+S(same?b:c)+' have?',['None','One','Infinitely many'],same?'Infinitely many':'None',same?'The slopes and intercepts match, so both equations describe the same line.':'The slopes match but the intercepts differ, so the lines are parallel.'),graph:['y = '+a+'x '+S(b),'y = '+a+'x '+S(same?b:c)]};}
+ ()=>{const x=R(-7,7),a=R(1,5),b=R(-5,-1),j=R(-6,6),k=(a-b)*x+j,p='y = '+term(a,'x')+tail(j),q='y = '+term(b,'x')+tail(k);return {...N('The lines '+p+' and '+q+' meet. Find the x-coordinate.',x,'Equating the right sides gives '+term(a-b,'x')+' = '+shown(k-j)+', so x = '+shown(x)+'.','At an intersection, m\u2081x + b\u2081 = m\u2082x + b\u2082.',0),graph:[p,q]};},
+ ()=>{const a=R(1,8),b=R(-9,9),c=b+R(1,8),same=R(0,1),p='y = '+term(a,'x')+tail(b),q='y = '+term(a,'x')+tail(same?b:c);return {...C('How many solutions do '+p+' and '+q+' have?',['None','One','Infinitely many'],same?'Infinitely many':'None',same?'The slopes and intercepts match, so both equations describe the same line.':'The slopes match but the intercepts differ, so the lines are parallel.'),graph:[p,q]};}
 ],
 'quadratics':[
- ()=>{const a=R(1,4),x=R(-6,6),b=-2*a*x,c=R(-12,12);return {...N('Find the x-coordinate of the vertex of y = '+a+'x\u00b2 '+S(b)+'x '+S(c)+'.',x,'Substitution gives \u2212('+shown(b)+') / [2('+a+')] = '+shown(x)+'.','Vertex x-coordinate = \u2212b/(2a).',0),graph:['y = '+a+'x^2 '+S(b)+'x '+S(c)]};},
- ()=>{const a=R(1,4),b=R(-6,6),c=R(-8,8),d=b*b-4*a*c;return {...N('Find the discriminant of '+a+'x\u00b2 '+S(b)+'x '+S(c)+' = 0.',d,'('+shown(b)+')\u00b2 \u2212 4('+a+')('+shown(c)+') = '+shown(d)+'.','\u0394 = b\u00b2 \u2212 4ac.',0),graph:['y = '+a+'x^2 '+S(b)+'x '+S(c)]};}
+ ()=>{const a=R(1,4),x=R(-6,6),b=-2*a*x,c=R(-12,12),poly=term(a,'x\u00b2')+tailTerm(b,'x')+tail(c);return {...N('Find the x-coordinate of the vertex of y = '+poly+'.',x,'Substitution gives \u2212('+shown(b)+') / [2('+a+')] = '+shown(x)+'.','Vertex x-coordinate = \u2212b/(2a).',0),graph:['y = '+poly.replace('\u00b2','^2')]};},
+ ()=>{const a=R(1,4),b=R(-6,6),c=R(-8,8),d=b*b-4*a*c,poly=term(a,'x\u00b2')+tailTerm(b,'x')+tail(c);return {...N('Find the discriminant of '+poly+' = 0.',d,'('+shown(b)+')\u00b2 \u2212 4('+a+')('+shown(c)+') = '+shown(d)+'.','\u0394 = b\u00b2 \u2212 4ac.',0),graph:['y = '+poly.replace('\u00b2','^2')]};}
 ],
 'exponential-functions':[
- ()=>{const a=R(1,5),b=R(2,5),x=R(1,4),k=R(-8,8);return {...N('Find y when x = '+x+' in y = '+a+'\u00b7'+b+'\u02e3 '+S(k)+'.',a*b**x+k,'The power is '+b**x+'. Multiply by '+a+' and apply the vertical shift '+shown(k)+'.',undefined,0),graph:['y = '+a+'*'+b+'^x '+S(k)]};},
- ()=>{const a=R(2,8),b=R(2,9),k=R(-9,9);return {...N('Give the y-value of the horizontal asymptote of y = '+a+'\u00b7(1/'+b+')\u02e3 '+S(k)+'.',k,'The exponential term approaches zero as x increases. Only the vertical shift '+shown(k)+' remains.','The horizontal asymptote of y = a\u00b7b\u02e3 + k is y = k for nonzero a and positive b \u2260 1.',0),graph:['y = '+a+'*(1/'+b+')^x '+S(k)]};}
+ ()=>{const a=R(1,5),b=R(2,5),x=R(1,4),k=R(-8,8);return {...N('Find y when x = '+x+' in y = '+exponential(a,b+'\u02e3')+tail(k)+'.',a*b**x+k,'The power is '+b**x+'. '+(a===1?'':'Multiply by '+a+', then ')+(a===1?'Apply':'apply')+' the vertical shift '+shown(k)+'.',undefined,0),graph:['y = '+exponential(a,b+'^x')+tail(k)]};},
+ ()=>{const a=R(2,8),b=R(2,9),k=R(-9,9),base='(1/'+b+')';return {...N('Give the y-value of the horizontal asymptote of y = '+exponential(a,base+'\u02e3')+tail(k)+'.',k,'The exponential term approaches zero as x increases. Only the vertical shift '+shown(k)+' remains.','The horizontal asymptote of y = a(b\u02e3) + k is y = k for nonzero a and positive b \u2260 1.',0),graph:['y = '+exponential(a,base+'^x')+tail(k)]};}
 ],
 'absolute-value':[
- ()=>{const k=R(-8,8),h=R(-9,9),m=R(1,5)*pick([-1,1]);return {...N('Find the x-coordinate of the vertex of y = '+shown(m)+'|x '+S(-h)+'| '+S(k)+'.',h,'The expression inside the bars is zero at x = '+shown(h)+'.','The vertex of y = a|x \u2212 h| + k is (h, k).',0),graph:['y = '+shown(m)+'|x '+S(-h)+'| '+S(k)]};},
- ()=>{const h=R(-7,7),k=R(1,6),pair=x=>'x = '+shown(x-k)+' and '+shown(x+k);return {...C('Which are the zeros of y = |x '+S(-h)+'| \u2212 '+k+'?',[pair(h),pair(h+1),pair(h-1)],pair(h),'Set |x \u2212 h| = k. The zeros lie '+k+' units to either side of x = '+shown(h)+'.'),graph:['y = |x '+S(-h)+'| - '+k]};}
+ ()=>{const k=R(-8,8),h=R(-9,9),m=R(1,5)*pick([-1,1]),eq='y = '+term(m,'|x'+tail(-h)+'|')+tail(k);return {...N('Find the x-coordinate of the vertex of '+eq+'.',h,'The expression inside the bars is zero at x = '+shown(h)+'.','The vertex of y = a|x \u2212 h| + k is (h, k).',0),graph:[eq]};},
+ ()=>{const h=R(-7,7),k=R(1,6),pair=x=>'x = '+shown(x-k)+' and '+shown(x+k),eq='y = |x'+tail(-h)+'| \u2212 '+k;return {...C('Which are the zeros of '+eq+'?',[pair(h),pair(h+1),pair(h-1)],pair(h),'Set |x \u2212 h| = k. The zeros lie '+k+' units to either side of x = '+shown(h)+'.'),graph:[eq]};}
 ],
 'function-explorer':[
- ()=>{const n=R(3,8),a=R(2,8),b=R(1,6),c=R(-9,9);return {...N('What is the degree of \u2212'+a+'x^'+n+' + '+b+'x\u00b2 '+S(c)+'?',n,'The largest exponent with a nonzero coefficient is '+n+'.',undefined,0),graph:['f(x) = -'+a+'x^'+n+' + '+b+'x^2 '+S(c)]};},
+ ()=>{const n=R(3,8),a=R(2,8),b=R(1,6),c=R(-9,9),eq=term(-a,'x^'+n)+tailTerm(b,'x\u00b2')+tail(c);return {...N('What is the degree of '+eq+'?',n,'The largest exponent with a nonzero coefficient is '+n+'.',undefined,0),graph:['f(x) = '+eq.replace('\u00b2','^2')]};},
  ()=>{const a=R(1,8),b=R(1,8),pair=(x,y)=>shown(x)+' and '+shown(y);return {...C('Which are all distinct zeros of f(x) = (x \u2212 '+a+')\u00b2(x + '+b+')?',[pair(-b,a),pair(-b-1,a+1),shown(a)+' only'],pair(-b,a),'Set each factor equal to zero. The repeated factor gives a single distinct zero.'),graph:['f(x) = (x - '+a+')^2(x + '+b+')']};}
 ],
 'data-management':[
@@ -52,18 +57,18 @@ const mathBank={
 ],
 'geometry-composite-area':[
  ()=>{const w=R(6,12),h=R(6,12),a=R(1,4),b=R(1,4),x=w*h-a*b;return N('A '+w+' cm by '+h+' cm rectangle has a '+a+' cm by '+b+' cm rectangular corner cut out. Find the remaining area in cm\u00b2.',x,'The original area is '+w*h+' cm\u00b2. Remove '+a*b+' cm\u00b2 to get '+x+' cm\u00b2.','Rectangle area = length \u00d7 width.',0);},
- ()=>{const r=R(2,6),h=R(3,9),w=2*r,x=w*h+Math.PI*r*r/2;return N('A '+w+' cm by '+h+' cm rectangle has a semicircle attached along its '+w+' cm edge, with no overlap. Find the total area in cm\u00b2, to the nearest hundredth.',x,'The radius is '+r+' cm. Add the rectangle and semicircle areas: '+w*h+' + '+r*r+'/2\u00b7\u03c0 \u2248 '+exact(x)+' cm\u00b2.','Total area = length \u00d7 width + \u03c0r\u00b2/2.');}
+ ()=>{const r=R(2,6),h=R(3,9),w=2*r,x=w*h+Math.PI*r*r/2;return N('A '+w+' cm by '+h+' cm rectangle has a semicircle attached along its '+w+' cm edge, with no overlap. Find the total area in cm\u00b2, to the nearest hundredth.',x,'The radius is '+r+' cm. Add the rectangle and semicircle areas: '+w*h+' + ('+r*r+'/2)\u03c0 \u2248 '+exact(x)+' cm\u00b2.','Total area = length \u00d7 width + \u03c0r\u00b2/2.');}
 ],
 'geometry-composite-volume':[
  ()=>{const a=R(5,9),b=R(5,8),h=R(3,10),c=R(2,4),x=(a*b-c*c)*h;return N('A '+a+' cm by '+b+' cm by '+h+' cm block has a '+c+' cm by '+c+' cm square hole drilled through its '+h+' cm height. Find the remaining volume in cm\u00b3.',x,'The block has volume '+a*b*h+' cm\u00b3. Subtract the hole volume '+c*c*h+' cm\u00b3.','Prism volume = base area \u00d7 perpendicular height.',0);},
- ()=>{const r=R(2,5),h=R(2,8),x=Math.PI*(r*r*h+2*r**3/3);return N('A cylinder of radius '+r+' cm and height '+h+' cm has a hemisphere of the same radius attached to its top. Find the combined volume in cm\u00b3, to the nearest hundredth.',x,'The parts contribute '+r*r*h+'\u03c0 and '+(2*r**3)+'/3\u00b7\u03c0 cm\u00b3, for about '+exact(x)+' cm\u00b3.','Cylinder volume = \u03c0r\u00b2h. Hemisphere volume = (2/3)\u03c0r\u00b3.');}
+ ()=>{const r=R(2,5),h=R(2,8),x=Math.PI*(r*r*h+2*r**3/3);return N('A cylinder of radius '+r+' cm and height '+h+' cm has a hemisphere of the same radius attached to its top. Find the combined volume in cm\u00b3, to the nearest hundredth.',x,'The parts contribute '+r*r*h+'\u03c0 and ('+(2*r**3)+'/3)\u03c0 cm\u00b3, for about '+exact(x)+' cm\u00b3.','Cylinder volume = \u03c0r\u00b2h. Hemisphere volume = (2/3)\u03c0r\u00b3.');}
 ],
 'geometry-nets':[
  ()=>{const w=R(2,12);return N('A cube has edges of length '+w+' cm. Find the total area of the six squares in its net, in cm\u00b2.',6*w*w,'One square has area '+w*w+' cm\u00b2. Multiply by six.','Square area = side\u00b2.',0);},
  ()=>{const r=R(2,8),h=R(2,12),x=2*Math.PI*r*(r+h);return N('A closed cylinder has radius '+r+' cm and height '+h+' cm. Use the rectangle and two circles in its net to find its surface area in cm\u00b2, to the nearest hundredth.',x,'The two circles contribute '+(2*r*r)+'\u03c0 and the rectangle contributes '+(2*r*h)+'\u03c0, giving about '+exact(x)+' cm\u00b2.','Lateral rectangle width = 2\u03c0r; disk area = \u03c0r\u00b2.');}
 ],
 'iroc-first-principles':[
- ()=>{const a=R(-8,8),b=R(-9,9),c=R(-5,5),x=2*a+b;return N('Use first principles to find the instantaneous rate of change of f(x) = x\u00b2 '+S(b)+'x '+S(c)+' at x = '+shown(a)+'.',x,'After cancelling h, the difference quotient reduces to '+shown(x)+' + h. Let h tend to zero.',iroc,0);},
+ ()=>{const a=R(-8,8),b=R(-9,9),c=R(-5,5),x=2*a+b;return N('Use first principles to find the instantaneous rate of change of f(x) = x\u00b2'+tailTerm(b,'x')+tail(c)+' at x = '+shown(a)+'.',x,'After cancelling h, the difference quotient reduces to '+shown(x)+' + h. Let h tend to zero.',iroc,0);},
  ()=>{const a=R(-6,6),b=a+pick([.5,1,1.5,2]);return N('Find the secant slope of f(x) = x\u00b2 between x = '+shown(a)+' and x = '+shown(b)+'.',a+b,'('+shown(b*b)+' \u2212 '+shown(a*a)+')/('+shown(b)+' \u2212 ('+shown(a)+')) = '+shown(a+b)+'.','Secant slope = [f(b) \u2212 f(a)]/(b \u2212 a).',0);}
 ],
 'pascal-binomial':[
