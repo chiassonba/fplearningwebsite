@@ -29,9 +29,10 @@
  const input=analysisField||el('input');
  const valid=value=>/^[0-9]{1,12}$/.test(value);
  let active='';
- try{const saved=sessionStorage.getItem(storageKey)||'';if(valid(saved))active=saved;}catch{}
+ try{const saved=localStorage.getItem(storageKey);const migrated=saved===null?sessionStorage.getItem(storageKey):saved;if(valid(migrated)){active=migrated;if(saved===null)localStorage.setItem(storageKey,active);}}catch{try{const saved=sessionStorage.getItem(storageKey);if(valid(saved))active=saved;}catch{}}
  const studentNumber=()=> input.value.trim()===active ? active : '';
- const confirmation=el('button','Set number');
+ const confirmation=el('button','Set number'), clear=el('button','Clear');
+ clear.type='button';clear.setAttribute('aria-label','Clear student number');
  confirmation.type='button';
  status.role='status';status.id='fpl-number-status';status.style.display='block';
  input.autocomplete='off';input.inputMode='numeric';input.enterKeyHint='done';input.maxLength=12;input.spellcheck=false;
@@ -41,14 +42,15 @@
   const proposed=input.value.trim();
   status.textContent=proposed!==active
     ? 'Press Enter or Set number to confirm.'
-    : active ? 'Using student number '+active+' for this session.' : '';
-  confirmation.hidden=proposed===active;
+    : active ? 'Using student number '+active+' in this browser.' : '';
+  confirmation.hidden=proposed===active;clear.hidden=!active;
  }
  function confirmNumber(){
   const proposed=input.value.trim();
   if(proposed&&!valid(proposed)){status.textContent='Use digits only.';return;}
   active=proposed;input.value=active;
-  try{if(active)sessionStorage.setItem(storageKey,active);else sessionStorage.removeItem(storageKey);}catch{}
+  try{localStorage.setItem(storageKey,active);}catch{}
+  try{sessionStorage.removeItem(storageKey);}catch{}
   note();
  }
  input.addEventListener('input',note);
@@ -56,14 +58,16 @@
   if(event.key==='Enter'&&!event.isComposing){event.preventDefault();confirmNumber();}
  });
  confirmation.addEventListener('click',confirmNumber);
+ clear.addEventListener('click',()=>{input.value='';confirmNumber();input.focus();});
+ window.addEventListener('storage',event=>{if(event.key!==storageKey&&event.key!==null)return;const cleanInput=input.value.trim()===active;active=valid(event.newValue)?event.newValue:'';if(cleanInput||!active)input.value=active;note();});
  if(!analysisField){
-  box.setAttribute('style','margin:0 0 .75rem;max-width:100%;background:#152437;color:#f4f8ff;border:1px solid #6683a5;border-radius:.55rem;padding:.45rem .65rem;font:1rem/1.4 system-ui');
+  box.setAttribute('style','margin:0;max-width:100%;color:inherit;padding:.2rem 0;font:.92rem/1.4 system-ui');
   const label=el('label','Student number (optional) ');
   input.style.width='8ch';
-  label.append(input);box.append(label,confirmation,status);
+  label.append(input);box.append(label,confirmation,clear,status);
   globalThis.FPLMountStudentNumber=(where)=>{if(where&&box.parentNode!==where)where.prepend(box);};
  }else{
-  input.closest('label').after(confirmation,status);
+  input.closest('label').after(confirmation,clear,status);
  }
  note();
 

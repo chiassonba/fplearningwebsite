@@ -71,7 +71,13 @@
   const primary = document.querySelector('main');
   const navHost = el('div');
   const nav = navHost.attachShadow({mode:'open'});
-  nav.append(el('style', ':host{display:block;margin:.5rem 0 1rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}'), launch);
+  const quizBar = el('div', null, { class: 'quiz-bar' });
+  const numberSlot = el('div', null, { class: 'number-slot' });
+  quizBar.append(launch,numberSlot);
+  const mountNumber=()=>globalThis.FPLMountStudentNumber?.(numberSlot);
+  if(document.readyState==='complete')mountNumber();
+  else document.addEventListener('DOMContentLoaded',mountNumber,{once:true});
+  nav.append(el('style', ':host{display:block;margin:.5rem 0 1rem}.quiz-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem .85rem}.number-slot:empty{display:none}.number-slot{max-width:100%;min-width:0}.number-slot label{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap}.number-slot input{font:inherit}.number-slot button{margin-left:.4rem;padding:.2rem .45rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}button[hidden]{display:none!important}'), quizBar);
   if (header) header.after(navHost);
   else if (primary) primary.prepend(navHost);
   else document.body.prepend(navHost);
@@ -400,7 +406,7 @@
   launch.addEventListener('click',()=>{
     if (!panel.hidden) { prompt.focus(); return; }
     if (!tasks.length && !addTask()) return;
-    globalThis.FPLMountStudentNumber?.(response); render(false); host.hidden=false; panel.hidden=false; launch.setAttribute('aria-expanded','true');
+    mountNumber(); render(false); host.hidden=false; panel.hidden=false; launch.setAttribute('aria-expanded','true');
     useQuizGraph(); placeQuiz(); prompt.focus();
   });
   hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; restoreReferences(); launch.setAttribute('aria-expanded','false'); launch.focus();});
