@@ -33,6 +33,7 @@
  try{const saved=localStorage.getItem(storageKey);const migrated=saved===null?sessionStorage.getItem(storageKey):saved;if(valid(migrated)){active=migrated;if(saved===null)localStorage.setItem(storageKey,active);}}catch{try{const saved=sessionStorage.getItem(storageKey);if(valid(saved))active=saved;}catch{}}
  const studentNumber=()=> input.value.trim()===active ? active : '';
  const confirmation=el('button','Set number'), clear=el('button','Clear');
+ for(const button of [confirmation,clear]){button.style.backgroundColor='#8be5cf';button.style.color='#10251f';}
  clear.type='button';clear.setAttribute('aria-label','Clear student number');
  confirmation.type='button';
  status.role='status';status.id='fpl-number-status';status.style.display='block';
@@ -81,18 +82,72 @@
  }
  note();
 
+
+ // Report diagrams come from the assigned expression, not a learner's current graph window.
+ globalThis.FPLReportCurve=({evaluate,points=[],bounds=null,asymptote})=>{
+  if(typeof evaluate!=='function')return;
+  points=points.filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1]));
+  const xs=[0,...points.map(p=>p[0])], lo=Math.min(...xs),hi=Math.max(...xs), pad=Math.max(2,(hi-lo)*.25);
+  const x0=bounds?.xmin??lo-pad,x1=bounds?.xmax??hi+pad;
+  const samples=Array.from({length:181},(_,i)=>{const x=x0+(x1-x0)*i/180;return [x,evaluate(x)];});
+  const ys=[0,...points.map(p=>p[1]),...samples.map(p=>p[1])].filter(Number.isFinite);
+  if(Number.isFinite(asymptote))ys.push(asymptote);
+  const yLo=Math.min(...ys),yHi=Math.max(...ys), dy=Math.max(1,(yHi-yLo)*.09);
+  const y0=bounds?.ymin??yLo-dy,y1=bounds?.ymax??yHi+dy;
+  if(![x0,x1,y0,y1].every(Number.isFinite)||x1<=x0||y1<=y0)return;
+  const W=450,H=275,r=n=>Math.round(n*100)/100;
+  const X=x=>r((x-x0)/(x1-x0)*W),Y=y=>r((y1-y)/(y1-y0)*H);
+  const path=(points,role='outline',closed=false)=>({points,role,closed});
+  const axes=[], curves=[], labels=[];
+  if(x0<=0&&x1>=0){axes.push(path([[X(0),0],[X(0),H]]));labels.push({x:X(0),y:-16,text:'y'});}
+  if(y0<=0&&y1>=0){axes.push(path([[0,Y(0)],[W,Y(0)]]));labels.push({x:W+17,y:Y(0)+13,text:'x'});}
+  if(x0<=0&&x1>=0&&y0<=0&&y1>=0)labels.push({x:X(0)-15,y:Y(0)+16,text:'0'});
+  const fmt=n=>String(Number(n.toPrecision(4))).replace(/-/g,'−');
+  if(Number.isFinite(asymptote)&&asymptote>=y0&&asymptote<=y1){
+   axes.push(path([[0,Y(asymptote)],[W,Y(asymptote)]],'guide'));labels.push({x:W-34,y:Y(asymptote)-10,text:'y = '+fmt(asymptote)});
+  }
+  // Clip line segments at the vertical bounds; never join across an undefined sample.
+  let run=[];
+  const flush=()=>{if(run.length>1)curves.push(path(run,'outline'));run=[];};
+  for(let i=1;i<samples.length;i++){
+   const [ax,ay]=samples[i-1],[bx,by]=samples[i], min=Math.min(ay,by),max=Math.max(ay,by);
+   if(!Number.isFinite(ay)||!Number.isFinite(by)||max<y0||min>y1){flush();continue;}
+   const project=(x,y,x2,y2)=>{
+    const c=Math.min(y1,Math.max(y0,y));
+    return [X(c===y?x:x+(x2-x)*(c-y)/(y2-y)),Y(c)];
+   };
+   const first=project(ax,ay,bx,by),last=project(bx,by,ax,ay);
+   if(!run.length||run.at(-1)[0]!==first[0]||run.at(-1)[1]!==first[1]){flush();run.push(first);}
+   run.push(last);
+  }
+  flush();
+  if(!curves.length)return;
+  const seen=new Set(),labelAnchors=[];
+  for(const [x,y,show=true] of points){
+   if(x<x0||x>x1||y<y0||y>y1)continue;
+   const cx=X(x),cy=Y(y), key=cx+','+cy;
+   if(seen.has(key))continue;seen.add(key);
+   axes.push(path(Array.from({length:12},(_,i)=>[r(cx+3.5*Math.cos(i*Math.PI/6)),r(cy+3.5*Math.sin(i*Math.PI/6))]),'accent',true));
+   if(!show||x===0&&y===0||labelAnchors.length>=4)continue;
+   const px=cx+(cx>W*.60?-65:65),py=cy+(cy<38?24:-22);
+   if(labelAnchors.some(([u,v])=>Math.abs(u-px)<132&&Math.abs(v-py)<22))continue;
+   labelAnchors.push([px,py]);labels.push({x:px,y:py,text:'('+fmt(x)+', '+fmt(y)+')'});
+  }
+  return {kind:'chart',paths:[...axes,...curves],labels};
+ };
+
  function graphic(id,kind,showLabels=true){
   const svg=document.getElementById(id);
   if(!svg||typeof svg.getCTM!=='function')return;
   const base=svg.getCTM()?.inverse();
   if(!base)return;
-  const chart=kind==='chart';
+  const chart=kind==='chart', histogram=svg.dataset.reportChart==='histogram';
   const clean=v=>Math.round(v*1000)/1000;
   const transform=(x,y,m)=>{const t=new DOMPoint(x,y).matrixTransform(m).matrixTransform(base);return [clean(t.x),clean(t.y)];};
   const shapes=[];
   const query='path,polygon,polyline,line,rect,circle,ellipse';
   for(const node of svg.querySelectorAll(query)){
-   if(node.closest('defs,marker,clipPath,mask,pattern')||typeof node.getTotalLength!=='function')continue;
+   if((histogram&&node.classList.contains('grid'))||node.closest('defs,marker,clipPath,mask,pattern')||typeof node.getTotalLength!=='function')continue;
    const matrix=node.getCTM();if(!matrix)continue;
    const style=getComputedStyle(node),stroke=style.stroke;
    if(style.display==='none'||style.visibility==='hidden'||+style.opacity===0||style.strokeOpacity==='0')continue;
@@ -101,7 +156,11 @@
    if(!Number.isFinite(length)||length<1)continue;
    const tag=node.localName,closed=['polygon','rect','circle','ellipse'].includes(tag)||(tag==='path'&&/z\s*$/i.test(node.getAttribute('d')||''));
    let points;
-   if(tag==='line'){
+   if(histogram&&tag==='rect'){
+    const x=+node.getAttribute('x'),y=+node.getAttribute('y'),w=+node.getAttribute('width'),h=+node.getAttribute('height');
+    if(w<=0||h<=0)continue;
+    points=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([x,y])=>transform(x,y,matrix));
+   }else if(tag==='line'){
     points=[transform(+node.getAttribute('x1'),+node.getAttribute('y1'),matrix),transform(+node.getAttribute('x2'),+node.getAttribute('y2'),matrix)];
    }else if(tag==='polyline'||tag==='polygon'){
     points=Array.from(node.points).slice(0,chart?420:55).map(pt=>transform(pt.x,pt.y,matrix));
@@ -118,7 +177,7 @@
   for(const n of showLabels?svg.querySelectorAll('text'):[]){
    const m=n.getCTM(),value=n.textContent.trim().replace(/\s+/g,' ').slice(0,chart?44:28);
    if(!m||!value||n.closest('defs')||getComputedStyle(n).display==='none')continue;
-   try{const q=n.getStartPositionOfChar(0),[x,y]=transform(q.x,q.y,m);if(Number.isFinite(x)&&Number.isFinite(y))labels.push({x,y,text:value});}catch{}
+   try{const q=n.getStartPositionOfChar(0),bb=n.getBBox(),[x,y]=transform(bb.x+bb.width/2,q.y,m);if(Number.isFinite(x)&&Number.isFinite(y))labels.push({x,y,text:value});}catch{}
    if(labels.length>=(chart?60:20))break;
   }
   if(!shapes.length)return;

@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const key = document.currentScript?.dataset.quiz;
+  const iroc=key==='iroc-first-principles';
+  const styleLink=(name)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v=1'});
   const bank = globalThis.FPLQuizBank;
   const templates = key && bank && Object.hasOwn(bank, key) && Array.isArray(bank[key]) ? bank[key] : [];
   if (!templates.length || !document.body || document.getElementById('fplq-host')) return;
@@ -19,7 +21,7 @@
     ':host([hidden]){display:none!important}',
     '*{box-sizing:border-box}button,input,summary{font:inherit}button,summary{cursor:pointer}',
     ':focus-visible{outline:3px solid #fbd279;outline-offset:3px}',
-    'button{color:#f4f8ff;background:#0b1729;border:1px solid #6683a5;border-radius:.55rem;padding:.5rem .8rem;min-height:44px}button:hover{border-color:#8be9cf}button:disabled{opacity:.55;cursor:default}',
+    'button{color:#10251f;background:#8be5cf;border:1px solid #8be5cf;border-radius:.55rem;padding:.5rem .8rem;min-height:44px}button:hover:not(:disabled){background:#adf4e2;border-color:#adf4e2}button:disabled{opacity:1;background:#b2c9c2;color:#17231f;border-color:#b2c9c2;cursor:default}',
     '#launch,.primary{color:#062821;background:#8be9cf;border-color:#8be9cf;font-weight:750}',
     '#launch,.jump{display:inline-block;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;font-weight:750;text-decoration:none}',
     '#quiz{color:#f4f8ff;background:#152437;border:1px solid #6683a5;border-radius:.8rem;max-width:100%;padding:clamp(.75rem,2vw,1.2rem);scroll-margin-top:1rem}',
@@ -74,7 +76,7 @@
   const given = el('div'), response = el('div');
   given.append(progress, prompt, formula); response.append(form, reveal); work.append(given, response);
   const note = el('p', 'Use the lab tools, then check your answer here. Reference material is below or beside the quiz.', { class: 'quiet tools-note' });
-  panel.append(top, note, work, bottom); shadow.append(style, panel);
+  panel.append(top, note, work, bottom); shadow.append(iroc?styleLink('iroc-quiz-panel.css'):style, panel);
   const header = document.querySelector('main header, body > header, main > .hero');
   const primary = document.querySelector('main');
   const navHost = el('div');
@@ -85,8 +87,9 @@
   const mountNumber=()=>globalThis.FPLMountStudentNumber?.(numberSlot);
   if(document.readyState==='complete')mountNumber();
   else document.addEventListener('DOMContentLoaded',mountNumber,{once:true});
-  nav.append(el('style', ':host{display:block;margin:.5rem 0 1rem}.quiz-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem .85rem}.number-slot:empty{display:none}.number-slot{max-width:100%;min-width:0}.number-slot label{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap}.number-slot input{font:inherit}.number-slot button{margin-left:.4rem;padding:.2rem .45rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}button[hidden]{display:none!important}'), quizBar);
-  if (header) header.after(navHost);
+  nav.append(iroc?styleLink('iroc-quiz-toolbar.css'):el('style', ':host{display:block;margin:.5rem 0 1rem}.quiz-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem .85rem}.number-slot:empty{display:none}.number-slot{max-width:100%;min-width:0}.number-slot label{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap}.number-slot input{font:inherit}.number-slot button{margin-left:.4rem;padding:.2rem .45rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}button[hidden]{display:none!important}'), quizBar);
+  if (iroc && document.getElementById('iroc-quiz-toolbar')) document.getElementById('iroc-quiz-toolbar').append(navHost);
+  else if (header) header.after(navHost);
   else if (primary) primary.prepend(navHost);
   else document.body.prepend(navHost);
   const tools = el('span', null, {id:'fplq-lab-tools', tabindex:'-1'});
@@ -172,7 +175,7 @@
       "#choices"
     ],
     "pascal-binomial": [
-      "#triangle"
+      '.scroll[aria-label="Pascal’s triangle"]'
     ],
     "perfect-cuboid": [
       "figure"
@@ -391,7 +394,7 @@
         correct = Math.abs(guess - t.answer) <= tol + 8 * Number.EPSILON * Math.max(Math.abs(t.answer), Math.abs(guess), 1);
       }
     } else correct = [t.answer, ...(t.aliases ?? [])].some(candidate => normal(candidate) === normal(value));
-    if(!message)globalThis.FPLTrackCheck?.('quiz',t,correct,{prompt:t.prompt+(t.choices?'\nOptions: '+t.choices.join(' / '):''),formula:t.formula||'',answer:t.choices?t.choices[Number(value)]:typeof t.answer==='number'?value:correct?String(t.answer):'[Free text not retained]',correctAnswer:answerText(t),solution:t.explanation,diagram:key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):undefined});
+    if(!message)globalThis.FPLTrackCheck?.('quiz',t,correct,{prompt:t.prompt+(t.choices?'\nOptions: '+t.choices.join(' / '):''),formula:t.formula||'',answer:t.choices?t.choices[Number(value)]:typeof t.answer==='number'?value:correct?String(t.answer):'[Free text not retained]',correctAnswer:answerText(t),solution:t.explanation,diagram:reportDiagram(t)});
     s.status = correct ? 'right' : 'retry';
     s.message = message || (correct ? 'Correct.' : (t.formula ? 'Not quite. Try again using the formula above.' : 'Not quite. Try again.'));
     updateFeedback();
@@ -401,6 +404,11 @@
   next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); useQuizGraph(); } });
   generate.addEventListener('click', () => { if (addTask()) { render(); useQuizGraph(); } });
   restart.addEventListener('click', () => { if (addTask(true)) { render(); useQuizGraph(); } });
+  function reportDiagram(t){
+    try{
+      return key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t);
+    }catch{return undefined;}
+  }
   function useQuizGraph() {
     const graph = tasks[position]?.graph;
     if (!Array.isArray(graph)) return;

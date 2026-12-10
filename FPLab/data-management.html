@@ -302,9 +302,8 @@ function drawHist(values,n,kind){
   const span=width===0?fmt(min):'['+fmt(left)+', '+fmt(right)+(i===counts.length-1?']':')');
   p+=rect(L+i*w,y(count),w,base-y(count),i%2?'#78cbb8':'#8be5cf',span+': '+count)+ln(L+i*w,T,L+i*w,base,'grid');});
  if(width===0)p+=txt(L+PW/2,base+18,fmt(min));
- else {const x=scale(min,max);p+=labelsX(x,min,max,base,Math.min(4,n));}
- p+=txt(W/2,H-8,kind==='labels'?'Arbitrary category code':'Measurement value');
- return svg('Histogram with bin counts '+counts.join(', '),p)+'<p class="muted">'+(width===0?'All observations are at the same value.':'Adjacent intervals have equal width '+fmt(width)+'. The last bin includes its upper edge.')+' Bin counts: '+counts.join(', ')+'.</p>';
+ else {const x=scale(min,max), stride=Math.max(1,Math.ceil(counts.length/4));for(let i=0;i<=counts.length;i++){if(i!==counts.length&&i%stride!==0)continue;const edge=i===counts.length?max:min+i*width;p+=ln(x(edge),base,x(edge),base+4)+txt(x(edge),base+18,fmt(edge));}}
+ return svg('Histogram with bin counts '+counts.join(', '),p).replace('<svg ','<svg data-report-chart="histogram" ')+'<p class="muted">'+(width===0?'All observations are at the same value.':'Adjacent intervals have equal width '+fmt(width)+'. The last bin includes its upper edge.')+' Bin counts: '+counts.join(', ')+'.</p>';
 }
 function drawDot(values,kind){
  const [lo,hi]=range(values),x=scale(lo,hi,PW-15,L+7.5),pairs=frequencies(values,true),max=Math.max(...pairs.map(p=>p[1]));
@@ -559,4 +558,4 @@ dialog.addEventListener('keydown',event=>{
 })();
 </script>
 
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-exploration="true"></script></body></html>
+<script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com" data-exploration="true"></script></body></html>

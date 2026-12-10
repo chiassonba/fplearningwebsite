@@ -420,6 +420,11 @@ function fit(){
 }
 function refresh(){renderComparison();renderAnswers();if(!manual)fit();else draw();}
 const tickStep=(range,target)=>{let u=range/target,b=10**Math.floor(Math.log10(u));return [1,2,5,10].find(k=>k*b>=u)*b;};
+globalThis.FPLQuizReportDiagram=(t)=>{
+ if(!t.graph?.[0])return;
+ const q=Quad.parse(t.graph[0]), m=Quad.model(q);
+ return globalThis.FPLReportCurve?.({evaluate:x=>valueAt(q,m,x),points:[[m.h,m.k],[0,q.c],...m.roots.map(x=>[x,0])]});
+};
 function draw(){
  if(!camera)return;
  const r=cv.getBoundingClientRect(), w=r.width, hh=r.height;if(w<70||hh<70)return;
@@ -473,6 +478,6 @@ cv.addEventListener('keydown',e=>{const key=e.key;if(!['+','=','-','ArrowLeft','
 new ResizeObserver(draw).observe($('viewport'));
 buildSliders();buildBSliders();refresh();
 
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1" data-quiz="quadratics"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1" data-quiz="quadratics"></script>
+<script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

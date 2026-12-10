@@ -164,6 +164,11 @@ function ticks(min,max,count){
 }
 const line=(x,y,u,v,cl)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" class="'+cl+'"/>';
 const tick=(x,y,s,anchor='middle',cl='tick')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+anchor+'">'+s+'</text>';
+globalThis.FPLQuizReportDiagram=(t)=>{
+ if(!t.graph?.[0])return;
+ const q=parseEquation(t.graph[0]), f=features(q), bounds=windowOf(q,1);
+ return globalThis.FPLReportCurve?.({evaluate:x=>coordinate(q,x),bounds,points:[[0,f.intercept],[q.h,q.a+q.k]],asymptote:q.k});
+};
 function drawGraph(q,z){
  const {xmin,xmax,ymin,ymax}=windowOf(q,z);
  const X=x=>L+PW*(x-xmin)/(xmax-xmin),Y=y=>T+PH*(ymax-y)/(ymax-ymin);
@@ -203,6 +208,6 @@ function render(){
 }
 document.addEventListener('fpl-quiz-answer-visibility',render);
 apply({...presets.parent},'parent',true);
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1" data-quiz="exponential-functions"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1" data-quiz="exponential-functions"></script>
+<script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
