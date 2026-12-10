@@ -416,13 +416,20 @@
     }
     if(g.type==='pascal'){
       const choose=(n,k)=>{let c=1;for(let j=1;j<=k;j++)c=c*(n+1-j)/j;return Math.round(c);}, paths=[],labels=[];
-      for(let k=0;k<=g.row;k++){
-        const x=(k-g.row/2)*56;
-        paths.push(line([[x-25,0],[x+25,0],[x+25,72],[x-25,72]],k===g.column?'accent':'outline',true));
-        labels.push({x,y:36,text:String(choose(g.row,k))});
+      const middle=g.column-g.row/2;
+      for(let n=Math.max(0,g.row-1);n<=g.row+1;n++){
+        const y=(n-g.row)*52;
+        labels.push({x:-212,y,text:'Row '+n});
+        const shown=Array.from({length:n+1},(_,k)=>k).filter(k=>Math.abs(k-n/2-middle)<=2);
+        for(const k of shown){
+          const x=(k-n/2-middle)*70;
+          const selected=n===g.row&&k===g.column;
+          if(selected) paths.push(line([[x-30,y-19],[x+30,y-19],[x+30,y+19],[x-30,y+19]],'accent',true));
+          labels.push({x,y,text:String(choose(n,k))});
+        }
+        if(shown[0]>0)labels.push({x:-174,y,text:'…'});
+        if(shown.at(-1)<n)labels.push({x:174,y,text:'…'});
       }
-      labels.push({x:0,y:-24,text:'Pascal’s Triangle · row '+g.row});
-      const x=(g.column-g.row/2)*56;paths.push(line([[x,74],[x,111]],'accent'));labels.push({x,y:138,text:g.column===1?'x':'x^'+g.column});
       return {kind:'chart',paths,labels};
     }
   }
