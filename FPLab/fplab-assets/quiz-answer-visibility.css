@@ -1,0 +1,28 @@
+/* Automatic coordinates and solution readouts stay hidden until the quiz solution opens. */
+html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="hidden"] #solution,
+html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="hidden"] #graph .annotation.major { display:none !important; }
+html[data-fpl-quiz-lab="quadratics"][data-fpl-quiz-answers="hidden"] #facts .m,
+html[data-fpl-quiz-lab="quadratics"][data-fpl-quiz-answers="hidden"] #facts .g,
+html[data-fpl-quiz-lab="quadratics"][data-fpl-quiz-answers="hidden"] #curve2-facts,
+html[data-fpl-quiz-lab="quadratics"][data-fpl-quiz-answers="hidden"] #intersections,
+html[data-fpl-quiz-lab="quadratics"][data-fpl-quiz-answers="hidden"] #forms { display:none !important; }
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #vertex,
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #symmetry,
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #yIntercept,
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #xIntercept,
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #working,
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #values .vertex-row,
+html[data-fpl-quiz-lab="absolute-value"][data-fpl-quiz-answers="hidden"] #plot .fpl-answer-coordinate { display:none !important; }
+html[data-fpl-quiz-lab="function-explorer"][data-fpl-quiz-answers="hidden"] #zeros,
+html[data-fpl-quiz-lab="function-explorer"][data-fpl-quiz-answers="hidden"] #turns { display:none !important; }
+html[data-fpl-quiz-lab="exponential-functions"][data-fpl-quiz-answers="hidden"] #intercept,
+html[data-fpl-quiz-lab="exponential-functions"][data-fpl-quiz-answers="hidden"] #asymptote,
+html[data-fpl-quiz-lab="exponential-functions"][data-fpl-quiz-answers="hidden"] #points,
+html[data-fpl-quiz-lab="exponential-functions"][data-fpl-quiz-answers="hidden"] #ends { display:none !important; }
+html[data-fpl-quiz-lab="trigonometry-unit-circle"][data-fpl-quiz-answers="hidden"] #point,
+html[data-fpl-quiz-lab="trigonometry-unit-circle"][data-fpl-quiz-answers="hidden"] #cos,
+html[data-fpl-quiz-lab="trigonometry-unit-circle"][data-fpl-quiz-answers="hidden"] #sin,
+html[data-fpl-quiz-lab="trigonometry-unit-circle"][data-fpl-quiz-answers="hidden"] #tan { display:none !important; }
+html[data-fpl-quiz-lab="complex-unit-circle"][data-fpl-quiz-answers="hidden"] #re,
+html[data-fpl-quiz-lab="complex-unit-circle"][data-fpl-quiz-answers="hidden"] #im { display:none !important; }
+html[data-fpl-quiz-lab="conic-sections"][data-fpl-quiz-answers="hidden"] #facts { display:none !important; }

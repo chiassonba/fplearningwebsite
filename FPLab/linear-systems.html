@@ -62,6 +62,7 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 @media(max-width:380px){.row{grid-template-columns:minmax(5.25rem,1fr) minmax(2.6rem,1fr) 4.4rem}}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=1">
+<link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 </head>
 <body>
 <main>
@@ -259,7 +260,7 @@ function nicest(z){
   const p=10**Math.floor(Math.log10(z)),r=z/p;
   return p*(r<=1?1:r<=2?2:r<=5?5:10);
 }
-function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false){
+function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false,hideCoordinates=false){
   const finite=s.kind==='unique'&&Number.isFinite(s.x)&&Number.isFinite(s.y);
   const target=fit?Math.max(10,Math.abs(b1),Math.abs(b2),finite?Math.abs(s.x):0,finite?Math.abs(s.y):0)*1.14:10;
   const step=fit?nicest(target/5):2;
@@ -269,7 +270,7 @@ function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false){
   const line=(x1,y1,x2,y2,cls)=>'<line class="'+cls+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
   const dot=(x,y,r,fill,cls='marker')=>'<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
   const inside=(x,y)=>Math.abs(x)<=extent&&Math.abs(y)<=extent;
-  const out=['<title id="graph-svg-title">Graph of the two lines</title>','<desc id="graph-svg-description">Line 1: '+eqLabel(m1,b1,v1)+'. Line 2: '+eqLabel(m2,b2,v2)+'. '+(finite?'Intersection at ('+fmt(s.x)+', '+fmt(s.y)+').':s.kind==='parallel'?'No intersection.':s.kind==='same'?'Coincident lines.':'Intersection beyond numeric range.')+'</desc>','<defs><clipPath id="plot-clip"><rect x="43" y="43" width="404" height="404"/></clipPath></defs>'];
+  const out=['<title id="graph-svg-title">Graph of the two lines</title>','<desc id="graph-svg-description">Line 1: '+eqLabel(m1,b1,v1)+'. Line 2: '+eqLabel(m2,b2,v2)+'. '+(finite&&hideCoordinates?'The lines intersect.':finite?'Intersection at ('+fmt(s.x)+', '+fmt(s.y)+').':s.kind==='parallel'?'No intersection.':s.kind==='same'?'Coincident lines.':'Intersection beyond numeric range.')+'</desc>','<defs><clipPath id="plot-clip"><rect x="43" y="43" width="404" height="404"/></clipPath></defs>'];
   for(let i=-Math.min(10,Math.floor(extent/step+1e-9));i<=Math.min(10,Math.floor(extent/step+1e-9));i++){
     const value=i*step;
     if(!i)continue;
@@ -358,11 +359,12 @@ function render(){
   $('equation1').textContent='Line 1: '+eqLabel(m1,b1,vertical[0]);
   $('equation2').textContent='Line 2: '+eqLabel(m2,b2,vertical[1]);
   updateSolution(...vals,s,...vertical);
-  const g=graphMarkup(...vals,s,mode==='fit',$('rise').checked,...vertical);
+  const g=graphMarkup(...vals,s,mode==='fit',$('rise').checked,...vertical,document.documentElement.dataset.fplQuizAnswers==='hidden');
   $('graph').innerHTML=g.markup;
   $('graph-note').textContent=s.kind==='unique'&&!g.visible&&mode==='default'?'The crossing is outside this view. Select Fit both lines to see it.':
     mode==='fit'?'Fit view: each axis runs from '+fmt(-g.extent)+' to '+fmt(g.extent)+'.':'Default view: each axis runs from −10 to 10.';
 }
+document.addEventListener('fpl-quiz-answer-visibility',render);
 function clearError(i){
   $('eq'+i).removeAttribute('aria-invalid');
   $('eq-error'+i).textContent='';
@@ -422,7 +424,7 @@ $('reset').addEventListener('click',()=>{mode='default';render();});
 loadPreset('unique');
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=clean-report-1" data-quiz="linear-systems"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1" data-quiz="linear-systems"></script>
 <script defer src="./fplab-assets/progress-number.js?v=clean-report-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

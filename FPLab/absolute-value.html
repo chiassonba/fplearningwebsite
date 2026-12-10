@@ -23,6 +23,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}sv
 @media(max-width:760px){.layout{grid-template-columns:1fr}.stack{display:contents}.graph{grid-row:2}}@media(max-width:380px){.row{grid-template-columns:5.65rem minmax(0,1fr) 4.6rem}}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=1">
+<link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 </head>
 <body>
 <main>
@@ -191,7 +192,7 @@ function graph(a,h,k,info){
  const txt=(x,y,t,attrs='')=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+t+'</text>';
  const inside=(x,y)=>Math.abs(x)<=e&&Math.abs(y)<=e;
  const circles=[];
- const chunks=['<title id="svg-title">Parent and transformed absolute value functions</title>','<desc id="svg-desc">'+equation(a,h,k)+'. '+(a===0?'Constant function.':'Vertex '+point(h,k)+'.')+'</desc>','<defs><clipPath id="grid-clip"><rect x="46" y="46" width="408" height="408"/></clipPath></defs>'];
+ const chunks=['<title id="svg-title">Parent and transformed absolute value functions</title>','<desc id="svg-desc">'+equation(a,h,k)+'. '+(a===0?'Constant function.':document.documentElement.dataset.fplQuizAnswers==='hidden'?'Transformed V-shaped curve.':'Vertex '+point(h,k)+'.')+'</desc>','<defs><clipPath id="grid-clip"><rect x="46" y="46" width="408" height="408"/></clipPath></defs>'];
  const ticks=Math.min(12,Math.round(e/step));
  for(let i=-ticks;i<=ticks;i++){
   if(!i)continue;
@@ -217,7 +218,7 @@ function graph(a,h,k,info){
   mark(h,k,'#8be5cf',5.5);
   if(inside(h,k)){
    const right=X(h)<R-100,offset=right?10:-10;
-   chunks.push(txt(X(h)+offset,Y(k)<L+20?Y(k)+16:Y(k)-9,point(h,k),'class="flag" text-anchor="'+(right?'start':'end')+'"'));
+   chunks.push(txt(X(h)+offset,Y(k)<L+20?Y(k)+16:Y(k)-9,point(h,k),'class="flag fpl-answer-coordinate" text-anchor="'+(right?'start':'end')+'"'));
   }
  }
  chunks.push('</g>');
@@ -253,6 +254,7 @@ function render(){
  $('values').replaceChildren(rows);
  graph(...state,info);
 }
+document.addEventListener('fpl-quiz-answer-visibility',render);
 for(const [i,key] of keys.entries()){
  $(key).addEventListener('input',()=>{
   const values=keys.map(id=>$(id).valueAsNumber);
@@ -274,7 +276,7 @@ $('fit').addEventListener('click',()=>{view='fit';render();});
 $('resetZoom').addEventListener('click',()=>{view='default';render();});
 setState(presets.parent);
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="absolute-value"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1" data-quiz="absolute-value"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

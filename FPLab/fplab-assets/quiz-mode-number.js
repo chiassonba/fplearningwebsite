@@ -53,6 +53,14 @@
   const feedback = el('p', null, { id: 'feedback', role: 'status' });
   form.append(fields, submit, feedback);
   const reveal = el('details');
+  function updateCoordinateVisibility(){
+    const root=document.documentElement;
+    const next=host.hidden||panel.hidden?'explore':reveal.open?'shown':'hidden';
+    if(root.dataset.fplQuizLab===key&&root.dataset.fplQuizAnswers===next)return;
+    root.dataset.fplQuizLab=key;
+    root.dataset.fplQuizAnswers=next;
+    document.dispatchEvent(new CustomEvent('fpl-quiz-answer-visibility'));
+  }
   const summary = el('summary', 'Show worked answer');
   const explanation = el('p');
   reveal.append(summary, explanation);
@@ -332,6 +340,7 @@
   function render(moveFocus = true) {
     const t = tasks[position], s = state[position];
     reveal.open = false;
+    updateCoordinateVisibility();
     explanation.textContent = '';
     prompt.textContent = t.prompt;
     formula.hidden = !t.formula;
@@ -387,7 +396,7 @@
     s.message = message || (correct ? 'Correct.' : (t.formula ? 'Not quite. Try again using the formula above.' : 'Not quite. Try again.'));
     updateFeedback();
   });
-  reveal.addEventListener('toggle', showWork);
+  reveal.addEventListener('toggle',()=>{showWork();updateCoordinateVisibility();});
   prev.addEventListener('click', () => { if (position > 0) { position--; render(); useQuizGraph(); } });
   next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); useQuizGraph(); } });
   generate.addEventListener('click', () => { if (addTask()) { render(); useQuizGraph(); } });
@@ -406,10 +415,10 @@
   launch.addEventListener('click',()=>{
     if (!panel.hidden) { prompt.focus(); return; }
     if (!tasks.length && !addTask()) return;
-    mountNumber(); render(false); host.hidden=false; panel.hidden=false; launch.setAttribute('aria-expanded','true');
+    mountNumber(); render(false); host.hidden=false; panel.hidden=false; updateCoordinateVisibility(); launch.setAttribute('aria-expanded','true');
     useQuizGraph(); placeQuiz(); prompt.focus();
   });
-  hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; restoreReferences(); launch.setAttribute('aria-expanded','false'); launch.focus();});
+  hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; updateCoordinateVisibility(); restoreReferences(); launch.setAttribute('aria-expanded','false'); launch.focus();});
   close.addEventListener('click',()=>tools.focus({preventScroll:true}));
   // Quiz content becomes visible only when selected; Explore is never blocked.
 })();
