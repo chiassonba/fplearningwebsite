@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Compare the distance sunlight travels through the atmosphere and how it spreads across the ground on two dates.">
+<title>Seasonal Sunlight Geometry | FPLaboratory</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f6ff;--muted:#b4c5d8;--mint:#8be5cf;--amber:#ffd37a;--bg:#0c1422;--panel:#142236;--line:#344964}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#08101bd9,#08101be6),url("./fplab-assets/background.webp") center/cover fixed var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:78rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}a{color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:4px}h1,h2,h3,p,figure{margin:0}p+ p{margin-top:.65rem}h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;max-width:16ch;letter-spacing:-.045em}h2{font-size:1.25rem}h3{font-size:1.2rem}.muted,small{color:var(--muted)}
+header,.panel,.summary{background:var(--panel);border:1px solid var(--line);padding:clamp(.85rem,2vw,1.4rem);border-radius:.9rem}
+header{border-top:3px solid var(--mint);display:grid;grid-template-columns:1fr auto;gap:1rem;margin:.6rem 0 1rem}header p{margin-top:.6rem;max-width:65ch}.brand{width:4rem;height:auto;align-self:start}.eyebrow{color:var(--mint);font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.45rem}
+.orbit-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:.9rem}.dates,.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}.dates{margin-top:.95rem}.comparison{margin-top:.9rem}
+figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:#091625;user-select:none}figcaption{font-size:.86rem;margin-top:.45rem;color:var(--muted)}.control{margin:.95rem 0}.control:first-of-type{margin-top:.6rem}.labelrow{display:flex;justify-content:space-between;gap:.35rem;align-items:baseline;flex-wrap:wrap}output,.stat strong,.tabular{font-variant-numeric:tabular-nums}output{font-weight:800;color:var(--mint)}input[type=range]{display:block;accent-color:var(--mint);width:100%;margin:.45rem 0;min-height:1.5rem}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap;padding-top:.35rem}button{font:inherit;color:inherit;background:#1b3049;border:1px solid #58718b;border-radius:.5rem;min-height:2.7rem;padding:.38rem .65rem;cursor:pointer}button:hover{background:#254361}button:active{transform:translateY(1px)}
+.tag{font-weight:850;border-radius:99px;display:inline-grid;place-items:center;min-width:1.65rem;height:1.65rem;font-size:.85rem;margin-right:.3rem;color:#081321;background:var(--date)}
+.a{--date:var(--amber)}.b{--date:var(--mint)}.a output,.b output{color:var(--date)}.date-control input{accent-color:var(--date)}
+.summary{margin:.9rem 0;border-left:4px solid var(--mint);font-weight:650}.date-card h3{margin-bottom:.55rem}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:.75rem}.stat{background:#0e1c2e;border:1px solid var(--line);border-radius:.5rem;padding:.5rem}.stat span{display:block;font-size:.75rem;line-height:1.22;color:var(--muted);margin-bottom:.3rem}.stat strong{font-size:clamp(.91rem,2vw,1.38rem);line-height:1.1;display:block;overflow-wrap:anywhere}
+.foot{margin-top:.6rem}.math{margin-top:1rem}.math summary{cursor:pointer;font-weight:750;min-height:1.65rem}.math p{margin-top:.65rem}.math code{white-space:normal;color:var(--mint)}footer{padding:1rem 0;color:var(--muted);font-size:.85rem}.svgText{fill:#eaf2ff;font:600 14px system-ui,sans-serif}.svgSmall{fill:#b9cbdf;font:600 12px system-ui,sans-serif}.svgBig{fill:#eaf2ff;font:800 16px system-ui,sans-serif}
+@media(max-width:720px){.orbit-row,.comparison{grid-template-columns:1fr}}@media(max-width:460px){.dates{grid-template-columns:1fr}.brand{width:3rem}.stat{padding:.38rem}}
+</style>
+</head>
+<body>
+<main>
+<a href="./index.html#under-construction">← Back to FPLaboratory</a>
+<header><div><div class="eyebrow">Physics · Under construction</div><h1>Seasonal Sunlight Geometry</h1><p class="muted">Same Sun, same latitude, two dates. Watch the distance through the air and the patch of ground lit by an identical beam change at local solar noon.</p></div><img class="brand" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab A plus plus"></header>
+<div class="orbit-row">
+<section class="panel" aria-labelledby="orbit-title"><h2 id="orbit-title">Earth around the Sun</h2><figure><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
+<section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>
+<div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4">Ottawa</button><button type="button" data-lat="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
+<div class="control"><div class="labelrow"><label for="shell">Model atmosphere thickness</label><output id="shell-out" for="shell"></output></div><input id="shell" type="range" min="5" max="150" step="1" value="40"><small>The calculation uses this thickness. The drawn atmosphere is exaggerated separately so you can see the ray.</small></div>
+<div class="presets"><button type="button" id="solstices">Compare solstices</button><button type="button" id="equinox">Compare equinoxes</button><button type="button" id="swap">Swap dates</button></div>
+</section></div>
+<div class="dates">
+<section class="panel date-control a"><div class="labelrow"><label for="a"><span class="tag">A</span>First date</label><output id="a-out" for="a"></output></div><input id="a" type="range" min="0" max="364" value="171" aria-label="Date A"></section>
+<section class="panel date-control b"><div class="labelrow"><label for="b"><span class="tag">B</span>Second date</label><output id="b-out" for="b"></output></div><input id="b" type="range" min="0" max="364" value="354" aria-label="Date B"></section>
+</div>
+<div class="summary" id="summary"></div>
+<div class="comparison" id="comparison"></div>
+<details class="panel math"><summary>How we calculate it</summary>
+<p><strong>Sun angle.</strong> At solar noon, elevation is <code>90° − |latitude − solar declination|</code>. This model approximates declination over a circular orbit; the date labels use a representative non-leap year. See the <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA solar-position equations</a> for the fuller calculation.</p>
+<p><strong>Ray distance.</strong> Treat Earth as a sphere of radius <span class="tabular">6,371 km</span> and air as a spherical shell of chosen thickness <var>h</var>. Follow the ray backwards from the ground until it hits the outer circle. For elevation <var>θ</var>, <code>L² + 2R sin(θ)L = 2Rh + h²</code>. This curved-shell distance stays finite at the geometric horizon.</p>
+<p><strong>Ground area.</strong> A circular beam of <span class="tabular">1 m²</span> measured perpendicular to the rays makes an ellipse on a small, flat patch of ground. Its area is <code>1 m² ÷ sin(θ)</code>. Near the horizon this local flat-ground model stops being useful; below the horizon there is no direct beam.</p>
+<p class="muted">This lab models geometry only. It does not model refraction, atmospheric density, scattering, colour, or health effects.</p></details>
+<footer>First Principles Learning · Geometry only · Diagrams not to scale</footer>
+</main>
+<script>
+"use strict";
+const D=Math.PI/180,R=6371,EPS=23.44, N=365;
+const $=id=>document.getElementById(id);
+const controls=["lat","shell","a","b"].map($);
+const formatDate=new Intl.DateTimeFormat("en-CA",{month:"long",day:"numeric",timeZone:"UTC"});
+const date=d=>formatDate.format(new Date(Date.UTC(2025,0,d+1)));
+const round=(x,n=1)=>x.toLocaleString("en-CA",{minimumFractionDigits:n,maximumFractionDigits:n});
+function model(day,lat,h){
+  const decl=-EPS*Math.cos((day-354)*2*Math.PI/N);
+  const elevation=90-Math.abs(lat-decl);
+  const above=elevation>1e-9,horizon=Math.abs(elevation)<=1e-9;
+  const s=Math.max(0,Math.sin(elevation*D)), q=h*(2*R+h);
+  const length=(above||horizon)?q/(Math.sqrt((R*s)**2+q)+R*s):null;
+  return {day,decl,elevation,above,horizon,length,area:above?1/s:null};
+}
+function markOrbit(a,b){
+  const pos=d=>{const t=(d-171)*2*Math.PI/N;return [270+174*Math.cos(t),139+82*Math.sin(t)]};
+  const [ax,ay]=pos(a.day),[bx,by]=pos(b.day),overlap=Math.hypot(ax-bx,ay-by)<47;
+  const m=(x,y,col,letter,side)=>'<g transform="translate('+x+' '+y+')"><circle r="20" fill="none" stroke="'+col+'" stroke-width="2"/><circle r="15" fill="#3387b2"/><path d="M-13 6Q-3 10 13 -5" fill="none" stroke="#aee2d2" stroke-width="1.4"/><path d="M10 23L-10 -23" stroke="#f4f7ff" stroke-width="2"/><text x="-16" y="-26" class="svgSmall">N</text><circle cx="'+(side*29)+'" cy="0" r="10" fill="'+col+'"/><text x="'+(side*29)+'" y="4" text-anchor="middle" fill="#081321" font-size="12" font-weight="800">'+letter+'</text></g>';
+  const markerB=overlap?'<g transform="translate('+bx+' '+by+')"><circle r="23" fill="none" stroke="#8be5cf" stroke-width="2" stroke-dasharray="4 3"/><circle cx="-29" r="10" fill="#8be5cf"/><text x="-29" y="4" text-anchor="middle" fill="#081321" font-size="12" font-weight="800">B</text></g>':m(bx,by,"#8be5cf","B",bx<270?-1:1);
+  $("orbit").innerHTML='<ellipse cx="270" cy="139" rx="174" ry="82" fill="none" stroke="#68809b" stroke-width="2" stroke-dasharray="6 6"/><path d="M270 139L'+ax+' '+ay+'M270 139L'+bx+' '+by+'" stroke="#e2bd71" stroke-opacity=".4" stroke-width="2"/><circle cx="270" cy="139" r="34" fill="#ffbb53" opacity=".15"/><circle cx="270" cy="139" r="24" fill="#ffd37a"/><text x="270" y="144" text-anchor="middle" fill="#302009" font-size="14" font-weight="850">Sun</text><text x="103" y="239" text-anchor="middle" class="svgSmall">December solstice</text><text x="432" y="239" text-anchor="middle" class="svgSmall">June solstice</text>'+m(ax,ay,"#ffd37a","A",overlap?1:ax<270?-1:1)+markerB+'<text x="270" y="23" text-anchor="middle" class="svgSmall">'+(overlap?"Dates close together · both rings shown":"Axis direction stays fixed")+'</text>';
+}
+function section(v,h,col){
+  const x=258,y=119,r=171,H=25+27*Math.sqrt(h/150);
+  let ray="";
+  if(v.above||v.horizon){
+    const t=Math.max(0,v.elevation)*D,ux=-Math.cos(t),uy=-Math.sin(t),d=r*Math.sin(t), L=Math.sqrt(d*d+H*(2*r+H))-d;
+    const ax=x+ux*L,ay=y+uy*L, sx=ax+ux*36,sy=ay+uy*36;
+    const f=n=>n.toFixed(2);
+    ray='<path d="M'+f(sx)+' '+f(sy)+'L'+f(ax)+' '+f(ay)+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="4 3"/><path d="M'+f(ax)+' '+f(ay)+'L'+x+' '+y+'" stroke="'+col+'" stroke-width="5" stroke-linecap="round"/><circle cx="'+f(ax)+'" cy="'+f(ay)+'" r="4.5" fill="'+col+'"/><circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+col+'"/><text x="20" y="28" class="svgBig">Sunlight →</text>';
+  }else ray='<text x="215" y="67" text-anchor="middle" class="svgBig">Sun below the horizon</text><text x="215" y="89" text-anchor="middle" class="svgSmall">No direct sunlight reaches this spot.</text>';
+  return '<svg viewBox="0 0 430 190" role="img" aria-label="Curved atmosphere cross-section. '+(v.length===null?'No direct sunlight.':'Highlighted atmospheric path: '+round(v.length,1)+' kilometres.')+'"><circle cx="'+x+'" cy="'+(y+r)+'" r="'+(r+H)+'" fill="#235071" stroke="#6da8d1" stroke-width="1.5"/><circle cx="'+x+'" cy="'+(y+r)+'" r="'+r+'" fill="#183e3a" stroke="#84cdb5" stroke-width="1.5"/><path d="M'+(x-45)+' '+y+'h90" stroke="#b8c9d8" stroke-width="1.1" stroke-dasharray="4 4"/>'+ray+'<text x="411" y="117" text-anchor="end" class="svgSmall">Air shell</text><text x="411" y="170" text-anchor="end" class="svgSmall">Earth</text></svg>';
+}
+function footprint(v,col,scale){
+  if(!v.above)return '<svg viewBox="0 0 430 114" role="img" aria-label="No finite ground footprint"><text x="215" y="53" text-anchor="middle" class="svgBig">'+(v.horizon?"Grazing beam at the horizon":"No direct beam")+'</text><text x="215" y="76" text-anchor="middle" class="svgSmall">'+(v.horizon?"The flat-ground footprint has no finite area.":"No ground footprint to draw.")+'</text></svg>';
+  const rx=scale*v.area,capped=rx>100;
+  return '<svg viewBox="0 0 430 114" role="img" aria-label="A one square metre circular beam makes a ground footprint of '+round(v.area,2)+' square metres."><text x="76" y="22" text-anchor="middle" class="svgSmall">Beam cross-section</text><circle cx="76" cy="61" r="'+scale+'" fill="'+col+'" fill-opacity=".24" stroke="'+col+'" stroke-width="2"/><text x="76" y="104" text-anchor="middle" class="svgSmall">1 m²</text><text x="150" y="67" text-anchor="middle" class="svgBig">→</text><text x="303" y="22" text-anchor="middle" class="svgSmall">Footprint on level ground</text><ellipse cx="303" cy="61" rx="'+Math.min(100,rx)+'" ry="'+scale+'" fill="'+col+'" fill-opacity=".24" stroke="'+col+'" stroke-width="2"'+(capped?' stroke-dasharray="4 3"':'')+'/><text x="303" y="104" text-anchor="middle" class="svgSmall">'+(capped?"Drawing capped · ":"")+round(v.area,2)+' m²</text></svg>';
+}
+const stat=(label,value)=>'<div class="stat"><span>'+label+'</span><strong>'+value+'</strong></div>';
+function card(v,label,h,scale){
+  const cls=label.toLowerCase(),col=label==="A"?"#ffd37a":"#8be5cf";
+  return '<section class="panel date-card '+cls+'" aria-label="Date '+label+' results"><h3><span class="tag">'+label+'</span>'+date(v.day)+'</h3><div class="stats">'+stat("Noon Sun elevation",round(v.elevation)+"°")+stat("Path through air",v.length===null?"None":round(v.length)+" km")+stat("Ground area / 1 m² beam",v.area===null?"None":round(v.area,2)+" m²")+'</div><figure>'+section(v,h,col)+'<figcaption>Air path: the solid line starts where the ray enters the shell and ends at the ground.</figcaption></figure><figure class="foot">'+footprint(v,col,scale)+'<figcaption>Ground footprint: looking straight down. Both panels use the same display scale.</figcaption></figure></section>';
+}
+function render(){
+  const [lat,h,ad,bd]=controls.map(el=>Number(el.value));
+  const a=model(ad,lat,h),b=model(bd,lat,h);
+  $("lat-out").textContent=lat===0?"0° · Equator":round(Math.abs(lat))+"° "+(lat>0?"N":"S");
+  $("shell-out").textContent=h+" km";$("a-out").textContent=date(ad);$("b-out").textContent=date(bd);
+  $("lat").setAttribute("aria-valuetext",$("lat-out").textContent);$("shell").setAttribute("aria-valuetext",h+" kilometres");
+  $("a").setAttribute("aria-valuetext",date(ad));$("b").setAttribute("aria-valuetext",date(bd));
+  markOrbit(a,b);
+  const max=Math.max(a.area||1,b.area||1);
+  const scale=Math.max(13,Math.min(22,92/max));
+  $("comparison").innerHTML=card(a,"A",h,scale)+card(b,"B",h,scale);
+  let msg="";
+  if(a.above&&b.above){
+    const low=a.elevation<b.elevation?a:b,high=low===a?b:a,lab=low===a?"A":"B";
+    msg=Math.abs(a.elevation-b.elevation)<.05?"At this latitude, the noon Sun is at nearly the same angle on both dates. The air paths and footprints are nearly equal.":"On date "+lab+", the Sun is lower. Its ray travels "+round(low.length/high.length,2)+"× as far through the shell, and the same beam spreads over "+round(low.area/high.area,2)+"× as much ground.";
+  }else if(a.horizon||b.horizon)msg="At the geometric horizon, the curved-shell distance stays finite but the flat-ground footprint has no finite area.";
+  else if(a.above||b.above)msg="On date "+(a.above?"B":"A")+", the Sun is below the horizon even at noon. There is no direct beam to compare on that date.";
+  else msg="The Sun is below the horizon at noon on both dates. Try moving the latitude toward the equator.";
+  $("summary").textContent=msg;
+}
+controls.forEach(el=>el.addEventListener("input",render));
+document.querySelectorAll("[data-lat]").forEach(b=>b.addEventListener("click",()=>{$("lat").value=b.dataset.lat;render()}));
+$("solstices").addEventListener("click",()=>{$("a").value=171;$("b").value=354;render()});
+$("equinox").addEventListener("click",()=>{$("a").value=78;$("b").value=262;render()});
+$("swap").addEventListener("click",()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;render()});
+render();
+</script>
+</body>
+</html>
