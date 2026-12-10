@@ -19,6 +19,13 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 .summary{margin:.9rem 0;border-left:4px solid var(--mint);font-weight:650}.date-card h3{margin-bottom:.55rem}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:.75rem}.stat{background:#0e1c2e;border:1px solid var(--line);border-radius:.5rem;padding:.5rem}.stat span{display:block;font-size:.75rem;line-height:1.22;color:var(--muted);margin-bottom:.3rem}.stat strong{font-size:clamp(.91rem,2vw,1.38rem);line-height:1.1;display:block;overflow-wrap:anywhere}
 .foot{margin-top:.6rem}.math{margin-top:1rem}.math summary{cursor:pointer;font-weight:750;min-height:1.65rem}.math p{margin-top:.65rem}.math code{white-space:normal;color:var(--mint)}footer{padding:1rem 0;color:var(--muted);font-size:.85rem}.svgText{fill:#eaf2ff;font:600 14px system-ui,sans-serif}.svgSmall{fill:#b9cbdf;font:600 12px system-ui,sans-serif}.svgBig{fill:#eaf2ff;font:800 16px system-ui,sans-serif}
 @media(max-width:720px){.orbit-row,.comparison{grid-template-columns:1fr}}@media(max-width:460px){.dates{grid-template-columns:1fr}.brand{width:3rem}.stat{padding:.38rem}}
+.figure-tools{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:0 0 .45rem;flex-wrap:wrap}.figure-tools button,.viewer-actions button{min-height:44px}.large-compare{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}.large-compare button{flex:1 1 12rem}
+#diagram-viewer{width:min(96vw,76rem);max-width:none;max-height:94dvh;padding:0;border:1px solid var(--line);border-radius:1rem;background:var(--bg);color:var(--ink);overscroll-behavior:contain}#diagram-viewer::backdrop{background:#040a13df}#viewer-screen:fullscreen{background:var(--bg);color:var(--ink);width:100%;height:100%;max-height:none;margin:0;border:0;border-radius:0;overflow:auto}
+.viewer-tools{padding:clamp(.65rem,2vw,1.2rem);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}.viewer-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}.viewer-actions{display:flex;gap:.4rem;flex-wrap:wrap}.viewer-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.1rem .9rem;margin-top:.5rem}.viewer-control input{margin:.12rem 0}.viewer-control .labelrow{font-size:.83rem}
+.viewer-readout{margin-top:.35rem;color:var(--muted);font-size:.84rem}.viewer-art{padding:clamp(.65rem,2vw,1.2rem);display:grid;gap:.8rem;grid-template-columns:minmax(0,1fr);align-items:start}.viewer-art.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.viewer-art svg{height:auto;max-height:62dvh}.viewer-art h3{margin-bottom:.4rem}
+@media(max-width:720px){.viewer-art.pair{grid-template-columns:1fr}.viewer-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){#diagram-viewer{width:calc(100% - .7rem)}.viewer-actions{width:100%}.viewer-actions button{flex:1 1 auto}.viewer-readout{font-size:.78rem}}
+@media(max-height:480px){.viewer-tools{position:static}}
 </style>
 </head>
 <body>
@@ -26,7 +33,7 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 <a href="./index.html#under-construction">← Back to FPLaboratory</a>
 <header><div><div class="eyebrow">Physics · Under construction</div><h1>Seasonal Sunlight Geometry</h1><p class="muted">Same Sun, same latitude, two dates. Watch the distance through the air and the patch of ground lit by an identical beam change at local solar noon.</p></div><img class="brand" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab A plus plus"></header>
 <div class="orbit-row">
-<section class="panel" aria-labelledby="orbit-title"><h2 id="orbit-title">Earth around the Sun</h2><figure><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
+<section class="panel" aria-labelledby="orbit-title"><div class="figure-tools"><h2 id="orbit-title">Earth around the Sun</h2><button type="button" data-zoom="orbit" aria-label="Enlarge orbit">⛶ Enlarge</button></div><figure data-image="orbit"><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
 <section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>
 <div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4">Ottawa</button><button type="button" data-lat="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
 <div class="control"><div class="labelrow"><label for="shell">Model atmosphere thickness</label><output id="shell-out" for="shell"></output></div><input id="shell" type="range" min="5" max="150" step="1" value="40"><small>The calculation uses this thickness. The drawn atmosphere is exaggerated separately so you can see the ray.</small></div>
@@ -37,6 +44,7 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 <section class="panel date-control b"><div class="labelrow"><label for="b"><span class="tag">B</span>Second date</label><output id="b-out" for="b"></output></div><input id="b" type="range" min="0" max="364" value="354" aria-label="Date B"></section>
 </div>
 <div class="summary" id="summary"></div>
+<div class="large-compare"><button type="button" data-zoom="air-pair">⛶ Enlarge both air paths</button><button type="button" data-zoom="ground-pair">⛶ Enlarge both footprints</button></div>
 <div class="comparison" id="comparison"></div>
 <details class="panel math"><summary>How we calculate it</summary>
 <p><strong>Sun angle.</strong> At solar noon, elevation is <code>90° − |latitude − solar declination|</code>. This model approximates declination over a circular orbit; the date labels use a representative non-leap year. See the <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA solar-position equations</a> for the fuller calculation.</p>
@@ -45,6 +53,13 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 <p class="muted">This lab models geometry only. It does not model refraction, atmospheric density, scattering, colour, or health effects.</p></details>
 <footer>First Principles Learning · Geometry only · Diagrams not to scale</footer>
 </main>
+<dialog id="diagram-viewer" aria-labelledby="viewer-title"><div id="viewer-screen">
+<div class="viewer-tools">
+<div class="viewer-head"><h2 id="viewer-title">Diagram</h2><div class="viewer-actions"><button type="button" id="fullscreen-diagram">Full screen</button><button type="button" id="close-diagram" autofocus>Close</button></div></div>
+<div class="viewer-controls"><div class="viewer-control"><div class="labelrow"><label for="zoom-a">Date A</label><output id="zoom-a-out" for="zoom-a"></output></div><input id="zoom-a" type="range" min="0" max="364" step="1" data-mirror="a"></div><div class="viewer-control"><div class="labelrow"><label for="zoom-b">Date B</label><output id="zoom-b-out" for="zoom-b"></output></div><input id="zoom-b" type="range" min="0" max="364" step="1" data-mirror="b"></div><div class="viewer-control"><div class="labelrow"><label for="zoom-lat">Latitude</label><output id="zoom-lat-out" for="zoom-lat"></output></div><input id="zoom-lat" type="range" min="-90" max="90" step="0.1" data-mirror="lat"></div><div class="viewer-control"><div class="labelrow"><label for="zoom-shell">Air thickness</label><output id="zoom-shell-out" for="zoom-shell"></output></div><input id="zoom-shell" type="range" min="5" max="150" step="1" data-mirror="shell"></div></div>
+<p class="viewer-readout" id="viewer-readout"></p><p class="viewer-readout" id="viewer-notice" role="status" hidden></p>
+</div><div id="viewer-art" class="viewer-art"></div></div>
+</dialog>
 <script>
 "use strict";
 const D=Math.PI/180,R=6371,EPS=23.44, N=365;
@@ -87,7 +102,8 @@ function footprint(v,col,scale){
 const stat=(label,value)=>'<div class="stat"><span>'+label+'</span><strong>'+value+'</strong></div>';
 function card(v,label,h,scale){
   const cls=label.toLowerCase(),col=label==="A"?"#ffd37a":"#8be5cf";
-  return '<section class="panel date-card '+cls+'" aria-label="Date '+label+' results"><h3><span class="tag">'+label+'</span>'+date(v.day)+'</h3><div class="stats">'+stat("Noon Sun elevation",round(v.elevation)+"°")+stat("Path through air",v.length===null?"None":round(v.length)+" km")+stat("Ground area / 1 m² beam",v.area===null?"None":round(v.area,2)+" m²")+'</div><figure>'+section(v,h,col)+'<figcaption>Air path: the solid line starts where the ray enters the shell and ends at the ground.</figcaption></figure><figure class="foot">'+footprint(v,col,scale)+'<figcaption>Ground footprint: looking straight down. Both panels use the same display scale.</figcaption></figure></section>';
+  const bar=(key,name)=>'<div class="figure-tools"><b>'+name+'</b><button type="button" data-zoom="'+cls+'-'+key+'" aria-label="Enlarge '+name.toLowerCase()+', date '+label+'">⛶ Enlarge</button></div>';
+  return '<section class="panel date-card '+cls+'" aria-label="Date '+label+' results"><h3><span class="tag">'+label+'</span>'+date(v.day)+'</h3><div class="stats">'+stat("Noon Sun elevation",round(v.elevation)+"°")+stat("Path through air",v.length===null?"None":round(v.length)+" km")+stat("Ground area / 1 m² beam",v.area===null?"None":round(v.area,2)+" m²")+'</div>'+bar("air","Air path")+'<figure data-image="'+cls+'-air" data-label="'+label+' · '+date(v.day)+'">'+section(v,h,col)+'<figcaption>Air path: the solid line starts where the ray enters the shell and ends at the ground.</figcaption></figure><div class="foot">'+bar("ground","Ground footprint")+'</div><figure data-image="'+cls+'-ground" data-label="'+label+' · '+date(v.day)+'">'+footprint(v,col,scale)+'<figcaption>Ground footprint: looking straight down. Both panels use the same display scale.</figcaption></figure></section>';
 }
 function render(){
   const [lat,h,ad,bd]=controls.map(el=>Number(el.value));
@@ -108,7 +124,52 @@ function render(){
   else if(a.above||b.above)msg="On date "+(a.above?"B":"A")+", the Sun is below the horizon even at noon. There is no direct beam to compare on that date.";
   else msg="The Sun is below the horizon at noon on both dates. Try moving the latitude toward the equator.";
   $("summary").textContent=msg;
+  if(viewer.open) updateViewer();
 }
+const viewer=$("diagram-viewer"),screen=$("viewer-screen"),art=$("viewer-art");
+const views={orbit:["Earth around the Sun",["orbit"]],"a-air":["Date A · Air path",["a-air"]],"b-air":["Date B · Air path",["b-air"]],"a-ground":["Date A · Ground footprint",["a-ground"]],"b-ground":["Date B · Ground footprint",["b-ground"]],"air-pair":["Compare the air paths",["a-air","b-air"]],"ground-pair":["Compare the ground footprints",["a-ground","b-ground"]]};
+const mirrored=Array.from(viewer.querySelectorAll("[data-mirror]"));
+let openView="";
+function updateViewer(){
+  const [title,keys]=views[openView];
+  $("viewer-title").textContent=title; art.classList.toggle("pair",keys.length>1);
+  $("viewer-readout").textContent=$("summary").textContent;
+  mirrored.forEach(el=>{const source=$(el.dataset.mirror);el.value=source.value;el.setAttribute("aria-valuetext",source.getAttribute("aria-valuetext"));$(el.id+"-out").textContent=$(source.id+"-out").textContent;});
+  art.replaceChildren(...keys.map(key=>{
+    const source=document.querySelector('figure[data-image="'+key+'"]');const fig=source.cloneNode(true);
+    fig.querySelector("svg").removeAttribute("id");fig.removeAttribute("data-image");
+    if(source.dataset.label){const h=document.createElement("h3");h.textContent=source.dataset.label;fig.prepend(h);}
+    return fig;
+  }));
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-zoom]");
+  if(!b||!views[b.dataset.zoom])return;
+  openView=b.dataset.zoom; $("viewer-notice").hidden=true;updateViewer();viewer.showModal();$("close-diagram").focus();
+});
+mirrored.forEach(el=>el.addEventListener("input",()=>{$(el.dataset.mirror).value=el.value;render()}));
+$("fullscreen-diagram").addEventListener("click",async()=>{
+  try{
+    if(document.fullscreenElement===screen)await document.exitFullscreen();
+    else if(screen.requestFullscreen)await screen.requestFullscreen();
+    else throw Error("unavailable");
+    $("viewer-notice").hidden=true;
+  }catch{
+    $("viewer-notice").textContent="This browser does not allow full screen here. The enlarged view is still available.";
+    $("viewer-notice").hidden=false;
+  }
+});
+document.addEventListener("fullscreenchange",()=>{
+  $("fullscreen-diagram").textContent=document.fullscreenElement===screen?"Exit full screen":"Full screen";
+});
+$("close-diagram").addEventListener("click",async()=>{
+  if(document.fullscreenElement===screen)await document.exitFullscreen().catch(()=>{});
+  viewer.close();
+});
+viewer.addEventListener("close",()=>{
+  const last=openView;openView="";
+  const opener=document.querySelector('[data-zoom="'+last+'"]'); if(opener)opener.focus({preventScroll:true});
+});
 controls.forEach(el=>el.addEventListener("input",render));
 document.querySelectorAll("[data-lat]").forEach(b=>b.addEventListener("click",()=>{$("lat").value=b.dataset.lat;render()}));
 $("solstices").addEventListener("click",()=>{$("a").value=171;$("b").value=354;render()});
