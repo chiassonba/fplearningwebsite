@@ -25,18 +25,27 @@ main button:focus-visible,main select:focus-visible,main a:focus-visible,main su
 <style>.word-picture,.fpl-literacy-art{display:block;width:clamp(4.5rem,17vw,7rem);height:auto;margin-inline:auto}.sample .fpl-literacy-art{width:2.4rem}.choice .fpl-literacy-art{width:clamp(4.5rem,17vw,7rem)}</style>
 <style>.fpl-literacy-art{background:#eaf6ff;border-radius:.7rem}</style>
 <link rel="stylesheet" href="./fplab-assets/literacy-pictures.css?v=2">
+<style>
+/* Page controls stay on the chalkboard; only the learning activity is boxed. */
+main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0; padding-inline: calc(1px + var(--fpl-outer-gutter)); background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.fpl-open-shell > header { border-top: 3px solid var(--accent,#8be5cf); padding-top: .85rem; }
+.fpl-open-shell > header h1 { margin-top: 0; }
+.fpl-open-shell .fpl-page-lead { margin: .45rem 0; font-weight: 400; }
+.fpl-activity-panel { background: var(--ls-page); border: 1px solid var(--ls-edge); border-radius: 24px; box-shadow: 0 8px 26px #0002; padding: var(--fpl-outer-gutter); margin: 1rem calc(-1px - var(--fpl-outer-gutter)) 0; min-width: 0; }
+</style>
 </head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--letter-sounds">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<main>
+<main class="fpl-open-shell">
 <header>
 
 <h1>Letter Sounds</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p>
+<p class="fpl-page-lead">Look, listen, and pick one. Take as long as you need.</p>
 </header>
-<p>Look, listen, and pick one. Take as long as you need.</p>
+<div class="fpl-activity-panel">
 <div class="controls">
 <label>Letter set <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
@@ -55,6 +64,7 @@ main button:focus-visible,main select:focus-visible,main a:focus-visible,main su
 <details class="teacher" id="teacher"><summary>Grown-up cue</summary><p id="cue"></p></details>
 </section>
 <footer>First Principles Learning • Early Literacy</footer>
+</div>
 </main>
 <script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';

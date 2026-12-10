@@ -28,16 +28,25 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <style>#picture .fpl-literacy-art{display:block;width:clamp(7.5rem,24vw,10rem);height:auto;margin:.45rem auto}</style>
 <style>.fpl-literacy-art{background:#eaf6ff;border-radius:.7rem}</style>
 <link rel="stylesheet" href="./fplab-assets/literacy-pictures.css?v=2">
+<style>
+/* Page controls stay on the chalkboard; only the learning activity is boxed. */
+main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0; padding-inline: calc(1px + var(--fpl-outer-gutter)); background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.fpl-open-shell > header { border-top: 3px solid var(--accent,#8be5cf); padding-top: .85rem; }
+.fpl-open-shell > header h1 { margin-top: 0; }
+.fpl-open-shell .fpl-page-lead { margin: .45rem 0; font-weight: 400; }
+.fpl-activity-panel { background: #14263a; border: 1px solid #4c657b; border-radius: 24px; box-shadow: 0 8px 26px #0002; padding: var(--fpl-outer-gutter); margin: 1rem calc(-1px - var(--fpl-outer-gutter)) 0; min-width: 0; }
+</style>
 </head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--word-builder">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<main>
+<main class="fpl-open-shell">
 
-<header><p>FPLab · Literacy</p><h1>Word Builder</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p></header>
-<p>Say the word slowly, then tap the letters you hear. Or choose Free build and see what words you can make.</p>
+<header><p>FPLab · Literacy</p><h1>Word Builder</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="fpl-page-lead">Say the word slowly, then tap the letters you hear. Or choose Free build and see what words you can make.</p>
+</header>
+<div class="fpl-activity-panel">
 <div class="deck" role="group" aria-label="Practice set">
 <button type="button" data-set="0" aria-pressed="false">Short A</button>
 <button type="button" data-set="1" aria-pressed="false">Short I</button>
@@ -70,6 +79,7 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 <p><label>Choose a word <select id="target"></select></label></p>
 <p class="note">Pick a short vowel above. Letter checkboxes limit which words can appear. Each word shows up to four tiles. Keep this panel closed while the learner builds the word. Free build uses the current letter pool.</p>
 </details>
+</div>
 </main>
 <script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
