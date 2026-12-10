@@ -66,6 +66,23 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 </main>
 <script>
 'use strict';
+// Keep the mint quiz controls legible when the browser auto-darkens text.
+document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
+ const toolbar=document.querySelector('main > header + div')?.shadowRoot;
+ const quiz=document.getElementById('fplq-host')?.shadowRoot;
+ for(const root of [toolbar,quiz]){
+  if(!root)continue;
+  const captionStyle=document.createElement('style');
+  captionStyle.textContent='@media (forced-colors:none){.fpl-ink-label{display:inline-block;filter:brightness(0)}}';
+  root.append(captionStyle);
+  for(const button of root.querySelectorAll('button')){
+   const caption=document.createElement('span');
+   caption.className='fpl-ink-label';caption.textContent=button.textContent;
+   button.replaceChildren(caption);
+  }
+ }
+}),{once:true});
+
 const svg={
 MAP:'<path d="m18 33 28-8 28 9 28-8v62l-28 8-28-9-28 8z" fill="#83cf9c"/><path d="M46 25v62m28-53v62M28 72q19-26 34-16t26-13" fill="none" stroke-dasharray="5 6"/><circle cx="88" cy="43" r="5" fill="#ef8a66"/>',
 MAT:'<rect x="15" y="32" width="90" height="55" rx="8" fill="#ffba80"/><path d="M24 43h72v33H24zM32 66l10-13 12 12 13-12 12 13 10-13" fill="none"/>',
@@ -254,7 +271,7 @@ $('hear').addEventListener('click',()=>{
 });
 teacherControls();load();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="word-builder"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1" data-quiz="word-builder"></script>
+<script defer src="./fplab-assets/progress-number.js?v=word-contrast-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>
