@@ -191,5 +191,5 @@ scene.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId)setCamera(
 for(const k of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(k,e=>{if(gesture?.id===e.pointerId)gesture=null});
 scene.addEventListener('keydown',e=>{const shift=e.shiftKey?15:5,dirs={ArrowLeft:[-shift,0],ArrowRight:[shift,0],ArrowUp:[0,-shift],ArrowDown:[0,shift]};if(dirs[e.key]){e.preventDefault();const [x,y]=dirs[e.key];setCamera(az+x,el+y)}});
 setCamera(az,el);render();
-</script><script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
 </body></html>

@@ -2,6 +2,7 @@
 (() => {
  'use strict';
  const storageKey='fpl-progress-number';
+ const nativeButton=document.currentScript?.dataset.numberButton, numberHost=document.currentScript?.dataset.numberHost;
  const local=['127.0.0.1','localhost'].includes(location.hostname);
  const configured=document.currentScript?.dataset.endpoint||globalThis.FPLabProgressEndpoint||(local?location.origin:'');
  if(!configured)return;
@@ -65,7 +66,16 @@
   const label=el('label','Student number (optional) ');
   input.style.width='8ch';
   label.append(input);box.append(label,confirmation,clear,status);
-  globalThis.FPLMountStudentNumber=(where)=>{if(where&&box.parentNode!==where)where.prepend(box);};
+  const toolbar=nativeButton&&document.getElementById(nativeButton);
+  const dedicated=numberHost&&document.getElementById(numberHost);
+  if(toolbar){
+   const slot=el('span');
+   slot.style.cssText='display:inline-flex;max-width:100%;vertical-align:top;margin:0 0 .45rem .65rem;align-items:flex-start;flex-wrap:wrap;';
+   label.style.cssText='display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap;';
+   clear.style.marginLeft=confirmation.style.marginLeft='.35rem';
+   toolbar.after(slot);slot.append(box);
+  }else if(dedicated){dedicated.append(box);}
+  else globalThis.FPLMountStudentNumber=(where)=>{if(where&&box.parentNode!==where)where.prepend(box);};
  }else{
   input.closest('label').after(confirmation,clear,status);
  }

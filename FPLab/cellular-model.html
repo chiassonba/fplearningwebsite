@@ -200,6 +200,6 @@ $('explore').onclick=()=>host('explore');$('quiz').onclick=()=>host('quiz');
 $('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true);
 $('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
 initExtension();renderModel();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1" data-quiz="cellular-model"></script>
-<script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="cellular-model"></script>
+<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
 </body></html>
