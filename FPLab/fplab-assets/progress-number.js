@@ -32,6 +32,25 @@
  let active='';
  try{const saved=localStorage.getItem(storageKey);const migrated=saved===null?sessionStorage.getItem(storageKey):saved;if(valid(migrated)){active=migrated;if(saved===null)localStorage.setItem(storageKey,active);}}catch{try{const saved=sessionStorage.getItem(storageKey);if(valid(saved))active=saved;}catch{}}
  const studentNumber=()=> input.value.trim()===active ? active : '';
+ const viewKey='fpl-applet-layout';
+ const mobile=el('button','Mobile');
+ mobile.type='button';mobile.className='fpl-mobile-button';mobile.style.backgroundColor='#8be5cf';mobile.style.color='#10251f';
+ const theme=el('link');theme.rel='stylesheet';theme.href=new URL('./applet-mobile.css?v=1',document.currentScript.src).href;document.head.append(theme);
+ const root=document.documentElement;
+ root.dataset.fplLayoutLab=lab;
+ function applyView(value){
+  const compact=value==='mobile';
+  root.dataset.fplView=compact?'mobile':'desktop';
+  mobile.setAttribute('aria-pressed',String(compact));
+  requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+ }
+ let savedView='desktop';try{savedView=localStorage.getItem(viewKey)||savedView;}catch{}
+ applyView(savedView);
+ mobile.addEventListener('click',()=>{
+  const value=root.dataset.fplView==='mobile'?'desktop':'mobile';
+  applyView(value);try{localStorage.setItem(viewKey,value);}catch{}
+ });
+ window.addEventListener('storage',event=>{if(event.key===viewKey||event.key===null)applyView(event.newValue);});
  const confirmation=el('button','Set number'), clear=el('button','Clear');
  for(const button of [confirmation,clear]){button.style.backgroundColor='#8be5cf';button.style.color='#10251f';}
  clear.type='button';clear.setAttribute('aria-label','Clear student number');
@@ -66,7 +85,7 @@
   box.setAttribute('style','margin:0;max-width:100%;color:inherit;padding:.2rem 0;font:.92rem/1.4 system-ui');
   const label=el('label','Student number (optional) ');
   input.style.width='8ch';
-  label.append(input);box.append(label,confirmation,clear,status);
+  label.append(input);box.append(label,mobile,confirmation,clear,status);
   const toolbar=nativeButton&&document.getElementById(nativeButton);
   const dedicated=numberHost&&document.getElementById(numberHost);
   if(toolbar){
@@ -78,7 +97,7 @@
   }else if(dedicated){dedicated.append(box);}
   else globalThis.FPLMountStudentNumber=(where)=>{if(where&&box.parentNode!==where)where.prepend(box);};
  }else{
-  input.closest('label').after(confirmation,clear,status);
+  input.closest('label').after(mobile,confirmation,clear,status);
  }
  note();
 
