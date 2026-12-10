@@ -63,3 +63,19 @@ img.fpl-applet-logo {
 .fpl-applet-masthead--organic { max-width: 1160px; padding: 1rem clamp(1rem,3vw,2rem) 0; }
 header.fpl-header-single { grid-template-columns: minmax(0,1fr); }
 html.iroc-embed .fpl-applet-masthead { display: none; }
+
+/* The native practice modes share the standard toolbar's quiz button. */
+button.fpl-native-quiz {
+  background: #8be9cf !important;
+  color: #081511 !important;
+  border: 1px solid #8be9cf !important;
+  font: 700 1rem/1.4 system-ui, sans-serif !important;
+  border-radius: .5rem;
+  padding: .45rem .75rem;
+}
+button.fpl-native-quiz[aria-pressed="true"],
+button.fpl-native-quiz[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px #205449;
+}
+button.fpl-native-quiz:hover:not(:disabled) { background: #b2f5e5 !important; }
+button.fpl-native-quiz:focus-visible { outline: 3px solid #fbd279; outline-offset: 3px; }

@@ -5,13 +5,13 @@
 </style>
 <style>
 [hidden]{display:none!important}.switch{margin:.9rem 0}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.controls{display:grid;gap:.6rem}.controls label,.entry label{display:grid;gap:.18rem;min-width:0}.controls input,.controls select{width:100%;min-width:0}svg{display:block;width:100%;height:auto;background:#0b1729;border:1px solid var(--line);border-radius:.55rem;user-select:none}svg text{font-weight:700;fill:#f4f8ff;paint-order:stroke;stroke:#0b1729;stroke-width:4px;stroke-linejoin:round}.roles{display:flex;flex-wrap:wrap;gap:.45em 1.1em;padding:0;list-style:none;color:var(--muted)}.roles strong{color:var(--ink)}.formulae{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.55em 0}.formulae p{padding:.38rem .47rem;margin:0;border:1px solid var(--line);border-radius:.4rem;overflow-wrap:anywhere}.formulae p.active{color:var(--mint);border-color:var(--mint);font-weight:750}.formula-target{color:var(--mint);font-weight:730;overflow-wrap:anywhere}.work{border:1px solid var(--line);border-radius:.5rem;margin-top:.8rem;padding:.62rem .8rem}.work summary{font-weight:750;color:var(--mint)}.work ol{overflow-wrap:anywhere}.answer{color:var(--mint);font-weight:770}.status{margin:.45rem 0;color:var(--amber)}.entry{padding-top:.75rem;border-top:1px solid var(--line);margin-top:.75rem}.entry input{max-width:11rem;width:100%}.entry .row{align-items:end}.feedback{min-height:1.5em;margin:.35rem 0;color:var(--amber)}.feedback.good{color:var(--mint)}@media(max-width:740px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:360px){.formulae{grid-template-columns:minmax(0,1fr)}}
-</style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
+</style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=3">
 </head><body><main><div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><div class="eyebrow">FPLaboratory &middot; Trigonometry</div><h1>SOHCAHTOA Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Choose an acute angle in a right triangle, identify the sides relative to it, and find a missing length or angle.</p></header>
-<nav class="row switch" aria-label="Lab activity"><button type="button" id="explore" aria-pressed="true">Explore</button><button type="button" id="quiz" aria-pressed="false">Quiz mode</button></nav>
+<nav class="row switch" aria-label="Lab activity"><button type="button" id="explore" aria-pressed="true">Explore</button><button class="fpl-native-quiz" type="button" id="quiz" aria-pressed="false">Quiz mode</button></nav>
 <div class="layout">
 <section class="panel"><h2>Build the problem</h2>
 <div class="controls">
