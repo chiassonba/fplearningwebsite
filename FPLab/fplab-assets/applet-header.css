@@ -24,3 +24,42 @@ img.fpl-applet-logo {
 }
 
 @media (max-width: 650px) { header.fpl-header-stack { grid-template-columns: minmax(0,1fr); } }
+
+
+/* The index and wordmark sit on the page background, before the app header. */
+.fpl-applet-masthead {
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  margin-block: 0 .85rem;
+  padding: 0;
+  background: transparent;
+  font: 1rem/1.4 system-ui, sans-serif;
+  text-align: start;
+}
+.fpl-applet-masthead > a.fpl-applet-index { margin: 0 !important; }
+.fpl-applet-masthead > img.fpl-applet-logo {
+  width: clamp(18rem, 48vw, 28rem) !important;
+  max-width: 100% !important;
+}
+.fpl-applet-masthead--letter-sounds, .fpl-applet-masthead--word-builder,
+.fpl-applet-masthead--iroc, .fpl-applet-masthead--molecule, .fpl-applet-masthead--organic {
+  margin-inline: auto;
+}
+.fpl-applet-masthead--letter-sounds {
+  max-width: 56rem;
+  padding-inline: calc(1px + clamp(16px,4vw,38px));
+}
+.fpl-applet-masthead--word-builder {
+  max-width: 44rem;
+  padding-inline: calc(1px + clamp(14px,4vw,32px));
+}
+.fpl-applet-masthead--iroc {
+  max-width: 1420px;
+  padding: clamp(15px,3vw,42px) clamp(15px,3vw,42px) 0;
+}
+.fpl-applet-masthead--iroc + .iroc-applet-frame { padding-top: 0; }
+.fpl-applet-masthead--molecule { max-width: 1150px; padding: 1.2rem clamp(1rem,4vw,2rem) 0; }
+.fpl-applet-masthead--organic { max-width: 1160px; padding: 1rem clamp(1rem,3vw,2rem) 0; }
+header.fpl-header-single { grid-template-columns: minmax(0,1fr); }
+html.iroc-embed .fpl-applet-masthead { display: none; }
