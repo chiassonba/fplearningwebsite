@@ -1,6 +1,7 @@
 
 (() => {
  'use strict';
+ const exploration=document.currentScript?.dataset.exploration==='true';
  const key='fpl-progress-session-v2', invites='fpl-progress-invite-v2';
  if(!['https:','http:'].includes(location.protocol))return;
  const loopback=['127.0.0.1','localhost'].includes(location.hostname);
@@ -19,6 +20,29 @@
  }catch{}
  const problems=new Map();
  const request=(action,data)=>fetch(new URL('/v1/student/'+action,endpoint),{credentials:'omit',referrerPolicy:'no-referrer',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'}).then(async r=>({ok:r.ok,...await r.json()}));
+ if(exploration){
+
+  const field=document.getElementById('analysis-student-code');if(field&&session?.code)field.value=session.code;
+  globalThis.FPLTrackActivity=async (raw,analysis)=>{
+   const code=(raw||session?.code||'').trim().toUpperCase();
+   if(!/^(?=[A-Z0-9]*[0-9])[A-Z0-9]{1,12}$/.test(code))return 'Enter your student code or continue exploring without submitting.';
+   const token=pending||(session?.code===code?session.token:null);
+   if(!token)return 'Open your private practice link before submitting.';
+   try{
+    if(!session||session.code!==code){
+     const activated=await request('activate',{code,token});
+     if(!activated.ok)return activated.error||'The code could not be verified.';
+     session={code,token};try{sessionStorage.setItem(key,JSON.stringify(session));sessionStorage.removeItem(invites);}catch{}pending='';
+    }
+    const {chartIds,...snapshot}=analysis;
+    snapshot.diagrams=analysis.type==='category-frequencies'?[]:chartIds.map(id=>id?graphic(id,'figure')||null:null);
+    const result=await request('activity',{code,token,lab,event:crypto.randomUUID(),kind:'data-analysis',analysis:snapshot});
+    return result.ok?'Analysis recorded.':result.error||'Analysis was not recorded. You can keep exploring.';
+   }catch{return 'Analysis was not recorded. You can keep exploring.';}
+  };
+
+ return;
+ }
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
  const box=el('details'), summary=el('summary','Student code (optional)'), status=el('p');
  status.setAttribute('role','status');

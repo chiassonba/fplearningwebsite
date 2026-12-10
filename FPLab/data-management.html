@@ -36,7 +36,7 @@
 <div class="field"><label for="kind">What do the values represent?</label><select id="kind"><option value="numbers">Measurements or scores</option><option value="ordered">Measurements in time/order</option><option value="labels">Categories (one entry per observation)</option><option value="pairs">Ordered pairs (x, y)</option></select></div>
 <div class="field"><label for="bins">Equal-width histogram bins</label><select id="bins"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
 </div>
-<label for="data" class="dataLabel">Observations</label><textarea id="data" spellcheck="false" aria-describedby="inputHelp"></textarea><small id="inputHelp"></small>
+<form id="fpl-analysis-submit" style="display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.75rem 0" autocomplete="off"><label>Student code (optional) <input id="analysis-student-code" type="text" maxlength="12" size="12" autocomplete="off" spellcheck="false"></label><button type="submit">Submit analysis</button><p id="analysis-status" role="status" style="flex-basis:100%;margin:0">You can explore without submitting. Use a dataset without personal information.</p></form><label for="data" class="dataLabel">Observations</label><textarea id="data" spellcheck="false" aria-describedby="inputHelp"></textarea><small id="inputHelp"></small>
 <div class="pair-tools" id="pairTools" hidden>
 <label for="column">Summarise <select id="column"><option value="0">x values</option><option value="1" selected>y values</option></select></label>
 <label for="fit"><input type="checkbox" id="fit"> Linear regression</label>
@@ -416,7 +416,9 @@ function renderChart(target,type,kind,values,s,bins,paired,column){
  target.innerHTML='<p class="verdict '+tone+'"><strong>'+tag+':</strong> '+text+'</p>'+context+'<div class="plot">'+picture+'</div>';
 }
 let previousPaired=false, previousLeft='pie', previousRight='auto';
+let reportAnalysis=null;
 function update(){
+ reportAnalysis=null;
  const kind=$('kind').value,err=$('error'),bins=Number($('bins').value),raw=$('data').value;
  const isPaired=kind==='pairs'||(kind!=='labels'&&/[()]/.test(raw)), column=Number($('column').value);
  $('pairTools').hidden=!isPaired;
@@ -441,7 +443,21 @@ function update(){
  $('fences').innerHTML=notice+statsMarkup(values,activeKind,s);
  renderChart($('a'),left,activeKind,values,s,bins,paired,column);
  const comparison=right==='auto'?(paired?(left==='scatter'?'pairsTable':'scatter'):suggested(left,kind)):right;
+
  renderChart($('b'),comparison,activeKind,values,s,bins,paired,column);
+ const categoryCounts=()=>{const counts=new Map();for(const v of values)counts.set(v,(counts.get(v)||0)+1);return Array.from(counts.values()).map((frequency,i)=>({category:i+1,frequency}));};
+ const readRegion=id=>$(id).innerText.trim().replace(/\s+/g,' ').slice(0,1000);
+ const visuals=['a','b'].map((id,i)=>{const svg=$(id).querySelector('svg');if(svg)svg.id='analysis-chart-'+i;return svg?.id||'';});
+ const regressions=Array.from(document.querySelectorAll('#a .fit-result,#b .fit-result'),n=>n.innerText.trim().replace(/\s+/g,' '));
+ reportAnalysis={
+  type:paired?'ordered-pairs':activeKind==='labels'?'category-frequencies':'numeric', count:values.length,
+  observations:paired?paired.columns[0].slice(0,300).map((x,i)=>[x,paired.columns[1][i]]):activeKind==='labels'?categoryCounts().slice(0,300):values.slice(0,300),
+  ...(paired?{summaryColumn:column?'y':'x'}:{}),
+  charts:[left,comparison], chartNames:[left,comparison].map(key=>key==='scatter'?'Scatter plot':key==='pairsTable'?'Ordered-pair table':charts[key]||key), chartIds:visuals, regressionResults:[...new Set(regressions)], bins, linearFit:paired&&$('fit').checked, quadraticFit:paired&&$('fitQuadratic').checked,
+  centre:activeKind==='labels'?'Category labels omitted for privacy. See frequency counts.':readRegion('centre'),
+  fences:activeKind==='labels'?'Not applicable to categories.':readRegion('fences')
+ };
+
 }
 function preset(){
  const sample=samples[$('preset').value];
@@ -457,6 +473,13 @@ $('kind').addEventListener('change',()=>{$('preset').value='custom';update()});
 for(const id of ['bins','left','right','column','fit','fitQuadratic'])$(id).addEventListener('change',update);
 
 preset();
+$('fpl-analysis-submit').addEventListener('submit',async event=>{
+ event.preventDefault();const status=$('analysis-status'),button=event.currentTarget.querySelector('button'),code=$('analysis-student-code').value.trim();
+ if(!reportAnalysis){status.textContent='Enter a valid dataset before submitting.';return;}
+ if(reportAnalysis.count>300){status.textContent='Use at most 300 observations for a submitted analysis.';return;}
+ if(typeof globalThis.FPLTrackActivity!=='function'){status.textContent='Student reporting is not connected yet. You can still explore your data.';return;}
+ button.disabled=true;try{status.textContent=await globalThis.FPLTrackActivity(code,reportAnalysis);}finally{button.disabled=false;}
+});
 </script><dialog id="fpl-chart-dialog" class="fpl-chart-dialog" aria-labelledby="fpl-chart-dialog-title">
 <section id="fpl-chart-shell" class="fpl-chart-shell">
 <div class="fpl-chart-toolbar"><h2 id="fpl-chart-dialog-title">Full screen chart</h2><div class="fpl-chart-keys" aria-hidden="true">Esc to close</div><button id="fpl-chart-close" type="button" autofocus>Exit full screen</button></div>
@@ -534,4 +557,4 @@ dialog.addEventListener('keydown',event=>{
 })();
 </script>
 
-</body></html>
+<script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js?v=exploration-1" data-exploration="true"></script></body></html>
