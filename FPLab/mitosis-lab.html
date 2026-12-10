@@ -113,6 +113,12 @@ function render(t){
   arr(dots[j],{cx:dx,cy:dy});opacity(dots[j],chromCond*(1-split));
  }
 }
+function reportStage(t){
+ if(!globalThis.FPLCaptureReportFigure)return;
+ try{render(t);return globalThis.FPLCaptureReportFigure('scene','figure',false);}
+ catch{return undefined;}
+ finally{render(time);}
+}
 const duration=52;let time=0,current=-1,playing=false,frame=0,last=0;
 const phaseIndex=t=>phases.reduce((n,p,j)=>t>=p.start?j:n,0);
 function show(t){
@@ -163,7 +169,7 @@ function question(){
 }
 function choose(j,b){
  if(answered||finish)return;answered=true;
- {const [question,choices,correct,why]=order[qi];globalThis.FPLTrackCheck?.('cell-division',question,j===correct,{prompt:question+'\nOptions: '+choices.join(' / '),formula:'',answer:choices[j],correctAnswer:choices[correct],solution:why});
+ {const [question,choices,correct,why,phase]=order[qi];const end=phases[phase+1]?.start??duration;const diagram=reportStage(lerp(phases[phase].start,end,.66));globalThis.FPLTrackCheck?.('cell-division',question,j===correct,{prompt:question+'\nOptions: '+choices.join(' / '),formula:'',answer:choices[j],correctAnswer:choices[correct],solution:why,diagram});
 }
  const [p,c,right,why]=order[qi];
  if(j===right)score++;else b.classList.add("wrong");
@@ -208,11 +214,11 @@ const checkpoints=[
   const ca=chromInput.valueAsNumber,da=dnaInput.valueAsNumber,correct=ca===c&&da===d;
   const chosen=ca+" chromosomes; "+da+" DNA molecules", expected=c+" chromosomes; "+d+" DNA molecules";
   msg.className=correct?"ok":"retry";msg.textContent=(correct?"Correct. ":"Compare your counts again. Correct counts: " + expected + ". ")+cp.why;
-  globalThis.FPLTrackCheck?.("cell-division",cp.label+" / "+area,correct,{prompt:"Count chromosomes and DNA molecules. "+cp.label+" / "+area+".",formula:"A joined sister pair counts as one chromosome and contains two DNA molecules.",answer:chosen,correctAnswer:expected,solution:cp.why});
+  globalThis.FPLTrackCheck?.("cell-division",cp.label+" / "+area,correct,{prompt:"Count chromosomes and DNA molecules. "+cp.label+" / "+area+".",formula:"A joined sister pair counts as one chromosome and contains two DNA molecules.",answer:chosen,correctAnswer:expected,solution:cp.why,diagram:reportStage(cp.t)});
  };
 }
 
 show(0);newQuiz();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="mitosis-lab"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1" data-quiz="mitosis-lab"></script>
+<script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

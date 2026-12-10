@@ -68,21 +68,21 @@ const mathBank={
  ()=>{const r=R(2,8),h=R(2,12),x=2*Math.PI*r*(r+h);return N('A closed cylinder has radius '+r+' cm and height '+h+' cm. Use the rectangle and two circles in its net to find its surface area in cm\u00b2, to the nearest hundredth.',x,'The two circles contribute '+(2*r*r)+'\u03c0 and the rectangle contributes '+(2*r*h)+'\u03c0, giving about '+exact(x)+' cm\u00b2.','Lateral rectangle width = 2\u03c0r; disk area = \u03c0r\u00b2.');}
 ],
 'iroc-first-principles':[
- ()=>{const a=R(-8,8),b=R(-9,9),c=R(-5,5),x=2*a+b;return N('Use first principles to find the instantaneous rate of change of f(x) = x\u00b2'+tailTerm(b,'x')+tail(c)+' at x = '+shown(a)+'.',x,'After cancelling h, the difference quotient reduces to '+shown(x)+' + h. Let h tend to zero.',iroc,0);},
- ()=>{const a=R(-6,6),b=a+pick([.5,1,1.5,2]);return N('Find the secant slope of f(x) = x\u00b2 between x = '+shown(a)+' and x = '+shown(b)+'.',a+b,'('+shown(b*b)+' \u2212 '+shown(a*a)+')/('+shown(b)+' \u2212 ('+shown(a)+')) = '+shown(a+b)+'.','Secant slope = [f(b) \u2212 f(a)]/(b \u2212 a).',0);}
+ ()=>{const a=R(-8,8),b=R(-9,9),c=R(-5,5),x=2*a+b;return {...N('Use first principles to find the instantaneous rate of change of f(x) = x\u00b2'+tailTerm(b,'x')+tail(c)+' at x = '+shown(a)+'.',x,'After cancelling h, the difference quotient reduces to '+shown(x)+' + h. Let h tend to zero.',iroc,0),reportGeometry:{type:'poly',coefficients:[c,b,1],xs:[a]}};},
+ ()=>{const a=R(-6,6),b=a+pick([.5,1,1.5,2]);return {...N('Find the secant slope of f(x) = x\u00b2 between x = '+shown(a)+' and x = '+shown(b)+'.',a+b,'('+shown(b*b)+' \u2212 '+shown(a*a)+')/('+shown(b)+' \u2212 ('+shown(a)+')) = '+shown(a+b)+'.','Secant slope = [f(b) \u2212 f(a)]/(b \u2212 a).',0),reportGeometry:{type:'poly',coefficients:[0,0,1],xs:[a,b]}};}
 ],
 'pascal-binomial':[
- ()=>{const n=R(4,9),k=R(1,n-1),x=count(n,k);return N('What is the coefficient of x^'+k+' in (x + 1)^'+n+'?',x,'Choose '+k+' of the '+n+' factors to contribute x. C('+n+', '+k+') = '+x+'.',combinations,0);},
+ ()=>{const n=R(4,9),k=R(1,n-1),x=count(n,k);return {...N('What is the coefficient of '+(k===1?'x':'x^'+k)+' in (x + 1)^'+n+'?',x,'Choose '+k+' of the '+n+' factors to contribute x. C('+n+', '+k+') = '+x+'.',combinations,0),reportGeometry:{type:'pascal',row:n,column:k}};},
  ()=>{const a=R(2,6),b=R(2,5),x=count(a+b,b);return N('How many shortest routes use exactly '+a+' right moves and '+b+' up moves?',x,'Choose '+b+' of the '+(a+b)+' positions for the up moves. The other positions must be right moves.',combinations,0);}
 ],
 'trigonometry-unit-circle':[
- ()=>{const [n,d]=pick([[1,6],[1,4],[1,3],[3,4],[5,6],[5,4],[7,6],[7,4],[11,6]]),x=n*180/d;return N('Convert '+(n===1?'':n)+'\u03c0/'+d+' radians to degrees.',x,'Multiply by 180/\u03c0. Cancelling \u03c0 gives '+x+'\u00b0.','Degrees = radians \u00d7 180/\u03c0.',0);},
- ()=>{const a=R(1,23)*15,turns=R(1,4),b=a-360*turns;return N('Find the angle from 0\u00b0 (inclusive) to 360\u00b0 (exclusive) coterminal with '+shown(b)+'\u00b0.',a,'Add '+turns+' whole turns ('+360*turns+'\u00b0) to reach '+a+'\u00b0.');},
- ()=>{const a=pick([30,45,60,120,135,150,210,225,240,300,315,330]);const x=Math.sign(Math.cos(a*Math.PI/180));return C('Is cos '+a+'\u00b0 positive or negative?',['Positive','Negative'],x>0?'Positive':'Negative','Cosine is the horizontal coordinate, which is '+(x>0?'positive on the right':'negative on the left')+' side of the circle.',circle);}
+ ()=>{const [n,d]=pick([[1,6],[1,4],[1,3],[3,4],[5,6],[5,4],[7,6],[7,4],[11,6]]),x=n*180/d;return {...N('Convert '+(n===1?'':n)+'\u03c0/'+d+' radians to degrees.',x,'Multiply by 180/\u03c0. Cancelling \u03c0 gives '+x+'\u00b0.','Degrees = radians \u00d7 180/\u03c0.',0),reportGeometry:{type:'circle',degrees:x}};},
+ ()=>{const a=R(1,23)*15,turns=R(1,4),b=a-360*turns;return {...N('Find the angle from 0\u00b0 (inclusive) to 360\u00b0 (exclusive) coterminal with '+shown(b)+'\u00b0.',a,'Add '+turns+' whole turns ('+360*turns+'\u00b0) to reach '+a+'\u00b0.'),reportGeometry:{type:'circle',degrees:a}};},
+ ()=>{const a=pick([30,45,60,120,135,150,210,225,240,300,315,330]);const x=Math.sign(Math.cos(a*Math.PI/180));return {...C('Is cos '+a+'\u00b0 positive or negative?',['Positive','Negative'],x>0?'Positive':'Negative','Cosine is the horizontal coordinate, which is '+(x>0?'positive on the right':'negative on the left')+' side of the circle.',circle),reportGeometry:{type:'circle',degrees:a}};}
 ],
 'complex-unit-circle':[
- ()=>{const t=R(1,11),pts=['1','i','\u22121','\u2212i'],x=pts[t%4];return C('Start at 1. Where do you land after '+t+' counterclockwise quarter turns?',pts,x,'Each turn multiplies by i; i^'+t+' = '+x+'.',quarter);},
- ()=>{const a=pick([0,30,90,150,180,210,270,330]),x=Math.round(2*Math.sin(a*Math.PI/180))/2;return N('Give the imaginary component (coefficient of i) of the point at '+a+'\u00b0.',x,'The imaginary component is sin '+a+'\u00b0 = '+shown(x)+'.',quarter);}
+ ()=>{const t=R(1,11),pts=['1','i','\u22121','\u2212i'],x=pts[t%4];return {...C('Start at 1. Where do you land after '+t+' counterclockwise quarter turns?',pts,x,'Each turn multiplies by i; i^'+t+' = '+x+'.',quarter),reportGeometry:{type:'circle',degrees:90*t}};},
+ ()=>{const a=pick([0,30,90,150,180,210,270,330]),x=Math.round(2*Math.sin(a*Math.PI/180))/2;return {...N('Give the imaginary component (coefficient of i) of the point at '+a+'\u00b0.',x,'The imaginary component is sin '+a+'\u00b0 = '+shown(x)+'.',quarter),reportGeometry:{type:'circle',degrees:a}};}
 ],
 'conic-sections':[
  ()=>{const a=R(-6,6),b=R(-6,6),r=R(2,12);return N('Find the radius of (x '+S(-a)+')\u00b2 + (y '+S(-b)+')\u00b2 = '+r*r+'.',r,'Take the positive square root of the right-hand side.','Circle equation: (x \u2212 h)\u00b2 + (y \u2212 k)\u00b2 = r\u00b2.',0);},

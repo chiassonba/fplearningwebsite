@@ -151,11 +151,25 @@ get('webHabitat').onchange=webOrganisms;get('webOrganism').onchange=showWeb;webO
 
 let problem=null,round=0;
 const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function reportPyramid(q){
+ const paths=[],labels=[],numeric=typeof q.answer==='number';
+ (q.reportChains||[]).forEach((chain,col)=>{
+  const centre=180+395*col;
+  chain.forEach((name,i)=>{
+   const width=310-i*42, y=(chain.length-1-i)*60;
+   paths.push({closed:true,role:i===0?'outline':'secondary',points:[[centre-width/2,y],[centre+width/2,y],[centre+width/2+16,y+54],[centre-width/2-16,y+54]]});
+   const value=numeric?' · '+clean(q.seed[1]*(q.seed[2]/100)**i)+' kJ':'';
+   labels.push({x:centre,y:y+28,text:((i+1)+'. '+name+value).slice(0,44)});
+  });
+ });
+ return {kind:'chart',paths,labels};
+}
 function newQuestion(){const c=current(),e=amount(),r=Number(get('rate').value),depth=1+Math.floor(Math.random()*(c.org.length-1)),kind=round++%4;let q;
  if(kind===0&&e!==null){const exact=e*(r/100)**depth;q={prompt:'In '+c.name+', begin with '+String(e)+' kJ and transfer '+r+'% per link. How many kJ reach tier '+(depth+1)+' ('+c.org[depth]+')? Round to four significant figures if needed.',answer:exact,seed:[c.id,e,r,depth],formula:'Energy at tier n = producer energy × (transfer fraction)^(n − 1)',work:['Convert '+r+'% to '+r/100+'.','Apply '+depth+' transfer'+(depth===1?'':'s')+': '+clean(e)+' × ('+r/100+')^'+depth+' ≈ '+clean(exact)+' kJ.']};}
  else if(kind===1){const n=pick(c.org),idx=c.org.indexOf(n);q={prompt:'What is the trophic role of '+n+' along this selected path?',answer:tierNames[idx],choices:tierNames.slice(0,c.org.length),seed:[c.id,n],work:['Count the producer as level 1. '+n+' is at level '+(idx+1)+'.',c.why[idx]]};}
  else if(kind===2){const roles=[['Which organism makes organic matter from sunlight?',c.org[0],[...new Set([c.org[0],c.org[1],c.org.at(-1)])]],['Which direction does the arrow show?', 'Energy travels from food to eater',['Energy travels from food to eater','Energy travels from eater to food','Energy moves in both directions equally']]];const [prompt,answer,choices]=pick(roles);q={prompt,answer,choices,seed:[c.id,prompt],work:['The arrow starts at the food and points toward its consumer. Photosynthetic producers form the base.']};}
  else {const [a,b,why]=varied[pick(Object.keys(varied))];q={prompt:'Compare '+a.join(' → ')+' with '+b.join(' → ')+'. Why does the same final organism land on different tiers?',answer:'It eats at different positions in the two paths',choices:['It eats at different positions in the two paths','Its body size changes the tier automatically','Every species has exactly one tier'],seed:[a,b],work:[why]};}
+ q.reportChains=Array.isArray(q.seed[0])?q.seed:[c.org.slice()];
  problem=q;get('question').textContent=q.prompt;const out=get('answers');out.replaceChildren();
  if(q.choices){const group=el('fieldset'),legend=el('legend','Choose your answer');group.append(legend);[...q.choices].sort(()=>Math.random()-.5).forEach(answer=>{const label=el('label',undefined,{class:'choice'});label.append(el('input',undefined,{type:'radio',name:'answer',value:answer}),el('span',answer));group.append(label)});out.append(group);}
  else {const label=el('label','Your answer (kJ)',{class:'field'});label.append(el('input',undefined,{type:'number',name:'answer',step:'any',inputmode:'decimal'}));out.append(label);}
@@ -167,10 +181,10 @@ get('practice').onsubmit=e=>{e.preventDefault();if(!problem)return;const raw=new
  const numeric=typeof problem.answer==='number',v=numeric?Number(raw):raw,allowed=numeric?Number.isFinite(v):problem.choices.includes(v);if(!allowed){f.textContent='Enter a valid answer.';return;}
  const correct=numeric?Math.abs(v-problem.answer)<=Math.max(1e-12,Math.abs(problem.answer)*.0005):v===problem.answer;
  f.className=correct?'right':'retry';f.textContent=(correct?'Correct. ':'Not quite. ')+problem.work.join(' ');
- globalThis.FPLTrackCheck?.(numeric?'energy-transfer':'feeding-roles',problem.seed,correct,{prompt:problem.prompt,formula:problem.formula||'',answer:String(v),correctAnswer:numeric?clean(problem.answer)+' kJ':problem.answer,solution:problem.work});
+ globalThis.FPLTrackCheck?.(numeric?'energy-transfer':'feeding-roles',problem.seed,correct,{prompt:problem.prompt,formula:problem.formula||'',answer:String(v),correctAnswer:numeric?clean(problem.answer)+' kJ':problem.answer,solution:problem.work,diagram:reportPyramid(problem)});
 };
 })();
 </script>
 
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
+<script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
 </body></html>

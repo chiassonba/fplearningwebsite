@@ -184,6 +184,7 @@
   const kept=chart?shapes.slice(0,800):shapes.sort((a,b)=>b.length-a.length).slice(0,30);
   return {kind,paths:kept.map(x=>x.path),labels};
  }
+ globalThis.FPLCaptureReportFigure=graphic;
  const describe=x=>Array.isArray(x)?x.map(describe).join('; '):String(x??'');
  const clean=(x,max)=>describe(x).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').trim().slice(0,max);
  const lines=v=>(Array.isArray(v)?v:describe(v).split(/\n+/)).map(x=>clean(x,750)).filter(Boolean).slice(0,22);

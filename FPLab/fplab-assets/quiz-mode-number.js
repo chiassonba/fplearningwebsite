@@ -203,7 +203,7 @@
       "#amount-form"
     ],
     "trigonometry-unit-circle": [
-      ".plot"
+      ".board"
     ],
     "twin-prime-gaps": [
       "figure.figure"
@@ -236,9 +236,6 @@
     ],
     "perfect-cuboid": [
       "#readout-heading"
-    ],
-    "trigonometry-unit-circle": [
-      "#compare-heading"
     ],
     "vector-basics": [
       "#measures-title"
@@ -404,9 +401,35 @@
   next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); useQuizGraph(); } });
   generate.addEventListener('click', () => { if (addTask()) { render(); useQuizGraph(); } });
   restart.addEventListener('click', () => { if (addTask(true)) { render(); useQuizGraph(); } });
+
+  function supplementalDiagram(t){
+    const g=t.reportGeometry;
+    if(!g)return;
+    const line=(points,role='outline',closed=false)=>({points,role,closed});
+    if(g.type==='poly'){
+      const evaluate=x=>g.coefficients.reduceRight((sum,c)=>sum*x+c,0);
+      return globalThis.FPLReportCurve?.({evaluate,points:g.xs.map(x=>[x,evaluate(x)])});
+    }
+    if(g.type==='circle'){
+      const theta=g.degrees*Math.PI/180,p=[Math.cos(theta)*120,-Math.sin(theta)*120], circle=Array.from({length:96},(_,i)=>[120*Math.cos(i*Math.PI/48),120*Math.sin(i*Math.PI/48)]);
+      return {kind:'chart',paths:[line([[-144,0],[144,0]]),line([[0,-144],[0,144]]),line(circle,'outline',true),line([[0,0],p],'accent'),line(Array.from({length:12},(_,i)=>[p[0]+4*Math.cos(i*Math.PI/6),p[1]+4*Math.sin(i*Math.PI/6)]),'accent',true)],labels:[{x:151,y:0,text:'x'},{x:0,y:-152,text:'y'},{x:p[0]*.49+(Math.sin(theta)>=0?13:-13),y:p[1]*.49-14,text:'θ'},{x:0,y:170,text:String(g.degrees)+'°'}]};
+    }
+    if(g.type==='pascal'){
+      const choose=(n,k)=>{let c=1;for(let j=1;j<=k;j++)c=c*(n+1-j)/j;return Math.round(c);}, paths=[],labels=[];
+      for(let k=0;k<=g.row;k++){
+        const x=(k-g.row/2)*56;
+        paths.push(line([[x-25,0],[x+25,0],[x+25,72],[x-25,72]],k===g.column?'accent':'outline',true));
+        labels.push({x,y:36,text:String(choose(g.row,k))});
+      }
+      labels.push({x:0,y:-24,text:'Pascal’s Triangle · row '+g.row});
+      const x=(g.column-g.row/2)*56;paths.push(line([[x,74],[x,111]],'accent'));labels.push({x,y:138,text:g.column===1?'x':'x^'+g.column});
+      return {kind:'chart',paths,labels};
+    }
+  }
+
   function reportDiagram(t){
     try{
-      return key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t);
+      return key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t)??supplementalDiagram(t);
     }catch{return undefined;}
   }
   function useQuizGraph() {
