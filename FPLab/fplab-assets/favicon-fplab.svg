@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="FPLab A plus plus">
-  <rect x="1" y="1" width="30" height="30" rx="6" fill="#fff5df" stroke="#eedcc1"/>
-  <path d="M6 9h20M6 16h20M6 23h20M9 6v20M16 6v20M23 6v20" fill="none" stroke="#88a4b2" opacity=".28" stroke-width=".65"/>
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#ffffff" stroke="#d9d9d9"/>
+  <path d="M6 9h20M6 16h20M6 23h20M9 6v20M16 6v20M23 6v20" fill="none" stroke="#a7a7a7" opacity=".28" stroke-width=".65"/>
   <g fill="none" stroke="#ad2536" stroke-linecap="round" stroke-linejoin="round">
     <path d="m5 23 5-14 5 14M7 18h6" stroke-width="2.8"/>
     <path d="M19.5 12v6M16.5 15h6M26.5 9v6M23.5 12h6" stroke-width="2.05"/>
