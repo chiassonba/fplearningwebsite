@@ -39,3 +39,29 @@ html[data-fpl-view="mobile"] .template-grid { grid-template-columns:minmax(0,1fr
   }
  }
 }
+
+/* Desktop toolbar proportions match the deployed Mitosis Lab controls. */
+@media (min-width: 681px) {
+  .template-toolbar { align-items:flex-start; gap:.5rem .85rem; }
+  html.fpl-preview body .template-toolbar > button {
+    min-height:0;
+    border:0 !important;
+    padding:.45rem .75rem !important;
+  }
+  html.fpl-preview body .template-toolbar .fpl-student-code-slot {
+    margin:0 !important;
+  }
+  html.fpl-preview body .template-toolbar .fpl-student-code-slot button {
+    min-height:0;
+    border:0;
+    padding:.2rem .45rem;
+  }
+  html.fpl-preview body .template-toolbar #fpl-student-code {
+    min-height:0;
+    height:27px;
+    font:inherit;
+    padding:1px 2px;
+    background:#3b3b3b;
+    border:1px solid #858585;
+  }
+}
