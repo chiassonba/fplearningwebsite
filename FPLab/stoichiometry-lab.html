@@ -40,8 +40,8 @@
 </section>
 <section class="panel" id="stoich-quiz" aria-labelledby="quiz-title" hidden>
 <div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
-<p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p>
-<p class="note">Use the balanced coefficients. Round nonterminating answers to three decimal places. Adjusting the Explore tools above does not change your quiz problem.</p>
+<fieldset style="min-inline-size:0"><legend>Quiz givens (fixed)</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p class="note">Check answers uses this reaction and these starting amounts, even if you change the Explore tools above.</p></fieldset>
+<p class="note">Use the balanced coefficients. Round nonterminating answers to three decimal places.</p>
 <form id="quiz-check" novalidate><div class="grid quiz-fields">
 <label>Limiting reactant <select id="quiz-limit" required></select></label>
 <label><span id="quiz-target"></span> <input id="quiz-yield" type="number" min="0" step="any" inputmode="decimal" required></label>
@@ -266,7 +266,8 @@ $('hide-quiz').addEventListener('click',()=>{$('stoich-quiz').hidden=true;$('qui
 $('quiz-check').addEventListener('submit',event=>{
  event.preventDefault();if(!challenge)return;
  const {r,q,target,m,ans}=challenge,limit=$('quiz-limit'),yieldField=$('quiz-yield'),leftField=$('quiz-spare');
- const bad=[limit,yieldField,leftField].find(x=>!x.validity.valid);if(bad){$('quiz-feedback').textContent='Enter all three answers before checking.';bad.focus();return;}
+ const invalid=[[limit,'Choose the limiting reactant, or choose “Neither is in excess”.'],[yieldField,'Enter a nonnegative number for the yield of '+m.labels[2]+' (mol).'],[leftField,'Enter a nonnegative number for excess left over (mol). Enter 0 if neither is in excess.']].find(([field])=>!field.validity.valid);
+ if(invalid){const [field,message]=invalid;$('quiz-feedback').textContent=message;field.focus();return;}
  const spare=ans.kind==='b'?0:1,left=Math.max(0,ans.left[spare]);
  const limiting=ans.kind==='tie'?'Neither is in excess':m.labels[ans.kind==='a'?0:1];
  const close=(field,n)=>Math.abs(field.valueAsNumber-n)<.00050001;
