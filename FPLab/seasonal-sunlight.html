@@ -34,6 +34,7 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 .ray-globe-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.63rem}
 .globe-date{display:flex;align-items:center;gap:.25rem;margin:0 0 .4rem;color:var(--ink);font-size:.88rem}
 .globe-reading{font-size:.83rem;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:.38rem}
+.location-row .summary{margin:.65rem 0 .1rem;padding:.65rem .75rem;font-size:.92rem}
 .location-note{margin-top:.65rem;font-size:.84rem;color:var(--muted)}
 [data-location-map]{cursor:crosshair;touch-action:manipulation;outline-offset:3px;aspect-ratio:2/1;background:#b5d3e6}
 .map-caption{display:flex;justify-content:space-between;gap:.15rem .6rem;flex-wrap:wrap;align-items:baseline}
@@ -72,7 +73,8 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   <figure class="a ray-globe" data-image="globe-a"><figcaption class="globe-date"><span class="tag">A</span><strong id="globe-a-date"></strong></figcaption><svg id="globe-a" viewBox="0 0 306 247" role="img"></svg><p id="globe-a-reading" class="globe-reading"></p></figure>
   <figure class="b ray-globe" data-image="globe-b"><figcaption class="globe-date"><span class="tag">B</span><strong id="globe-b-date"></strong></figcaption><svg id="globe-b" viewBox="0 0 306 247" role="img"></svg><p id="globe-b-reading" class="globe-reading"></p></figure>
  </div>
- <p class="location-note">Parallel rays come from the left. The crosshair marks your place at local solar noon, shown in a cross-section through its noon meridian. The thick segment is its path through the air, not its distance from the Sun. The air shell is exaggerated.</p>
+ <div class="summary" id="summary" role="status"></div>
+ <p class="location-note">Parallel rays come from the left. The crosshair marks your place at local solar noon, shown in a cross-section through its noon meridian. The highlighted segment is its path through the air, not its distance from the Sun.</p>
  <p class="location-note">Both views face the Sun. Earth’s axis keeps pointing the same way in space, as shown in the orbit above.</p>
 </section>
 <section class="panel" aria-labelledby="map-title">
@@ -88,7 +90,6 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
  <p class="location-note">Longitude locates your pin and changes when local solar noon occurs. At solar noon on the same date, places at the same latitude have the same angle and air-path length in this model.</p>
 </section>
 </div>
-<div class="summary" id="summary"></div>
 <div class="large-compare"><button type="button" data-zoom="air-pair">⛶ Enlarge both air paths</button><button type="button" data-zoom="ground-pair">⛶ Enlarge both footprints</button></div>
 <div class="comparison" id="comparison"></div>
 <details class="panel math"><summary>How we calculate it</summary>
@@ -106,7 +107,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
 </div><div id="viewer-art" class="viewer-art"></div></div>
 </dialog>
 <script src="./fplab-assets/sunlight-coastlines.js?v=1"></script>
-<script src="./fplab-assets/sunlight-location.js?v=1"></script>
+<script src="./fplab-assets/sunlight-location.js?v=2"></script>
 <script>
 "use strict";
 const D=Math.PI/180,R=6371,EPS=23.44, N=365;
@@ -169,7 +170,7 @@ function render(){
   let msg="";
   if(a.above&&b.above){
     const low=a.elevation<b.elevation?a:b,high=low===a?b:a,lab=low===a?"A":"B";
-    msg=Math.abs(a.elevation-b.elevation)<.05?"At this latitude, the noon Sun is at nearly the same angle on both dates. The air paths and footprints are nearly equal.":"On date "+lab+", the Sun is lower. Its ray travels "+round(low.length/high.length,2)+"× as far through the shell, and the same beam spreads over "+round(low.area/high.area,2)+"× as much ground.";
+    msg=Math.abs(a.elevation-b.elevation)<.05?"At this latitude, the noon Sun is at nearly the same angle on both dates. The air paths and footprints are nearly equal.":"On "+date(low.day)+" ("+lab+"), the Sun is lower: "+round(low.length/high.length,2)+"× the air path and "+round(low.area/high.area,2)+"× the ground footprint.";
   }else if(a.horizon||b.horizon)msg="At the geometric horizon, the curved-shell distance stays finite but the flat-ground footprint has no finite area.";
   else if(a.above||b.above)msg="On date "+(a.above?"B":"A")+", the Sun is below the horizon even at noon. There is no direct beam to compare on that date.";
   else msg="The Sun is below the horizon at noon on both dates. Try moving the latitude toward the equator.";

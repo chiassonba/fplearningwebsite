@@ -82,7 +82,7 @@
     }
     return paths.join("");
   }
-  function makeGlobe(result,site,col){
+  function makeGlobe(result,site,col,formatNumber){
     const cx=185,cy=126,R=67, shell=R+13+16*Math.sqrt(site.thickness/150);
     const geometry=globeGeometry(site.latitude,site.longitude,result.decl);
     const position=p=>[cx+p[0]*R,cy+p[1]*R];
@@ -100,28 +100,36 @@
       const y=cy+d;
       if(Math.abs(y-ty)<7&&result.length!==null)return "";
       const end=n(cx-Math.sqrt(R*R-d*d));
-      return '<path d="M40 '+y+'H'+end+'" stroke="#ffd082" stroke-width="1.6" opacity=".48"/><path d="M68 '+(y-3)+'l5 3-5 3" fill="none" stroke="#ffd082" stroke-width="1.3" opacity=".67"/>';
+      return '<path d="M40 '+y+'H'+end+'" stroke="#ffd082" stroke-width="1.45" opacity=".25"/><path d="M68 '+(y-3)+'l5 3-5 3" fill="none" stroke="#ffd082" stroke-width="1.25" opacity=".34"/>';
     }).join("");
     const sun='<circle cx="18" cy="'+cy+'" r="17" fill="#ffd37a" opacity=".18"/><circle cx="18" cy="'+cy+'" r="12" fill="#ffcf76"/><text x="18" y="'+(cy+31)+'" text-anchor="middle" fill="#ffe6b3" font-size="11" font-weight="750">Sun</text>';
     const glow='<path d="'+ringPath(shell)+'" fill="#5badf5" fill-opacity=".18" stroke="#91ceff" stroke-width="1.8"/>';
     const planet='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#16446c" stroke="#95c0dd" stroke-width="1.4"/>'+
-      '<path d="'+medium+'" fill="none" stroke="#8fd6ef" stroke-width=".75" stroke-opacity=".46"/>'+
-      (coasts?'<path d="'+coasts+'" fill="none" stroke="#9fe5bb" stroke-width="1.05" stroke-opacity=".82" stroke-linejoin="round"/>':'')+
+      '<path d="'+medium+'" fill="none" stroke="#8fd6ef" stroke-width=".65" stroke-opacity=".26"/>'+
+      (coasts?'<path d="'+coasts+'" fill="none" stroke="#9fe5bb" stroke-width=".9" stroke-opacity=".57" stroke-linejoin="round"/>':'')+
       '<path d="M'+cx+' '+(cy-R)+'a'+R+' '+R+' 0 0 1 0 '+(2*R)+'z" fill="#031122" opacity=".54"/>';
     const axis='<path d="M'+northX+' '+northY+'L'+southX+' '+southY+'" stroke="#e6f1ff" stroke-width="1.5" stroke-dasharray="5 3" opacity=".8"/>'+
       '<circle cx="'+northX+'" cy="'+northY+'" r="2.4" fill="#f0f6ff"/>'+
       '<text x="'+n(northX+9)+'" y="'+n(northY+5)+'" class="svgText">N</text>';
-    let highlight="";
+    const textPaint='paint-order="stroke fill" stroke="#08172b" stroke-width="3.5" stroke-linejoin="round"';
+    let highlight="", annotation="";
     if(result.length!==null){
       const dy=ty-cy,entry=n(cx-Math.sqrt(Math.max(0,shell*shell-dy*dy)));
       highlight='<path d="M40 '+n(ty)+'H'+entry+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="4 3"/>'+
         '<path data-air-ray d="M'+entry+' '+n(ty)+'H'+n(tx)+'" fill="none" stroke="#0b2039" stroke-width="7" stroke-linecap="round"/>'+
         '<path d="M'+entry+' '+n(ty)+'H'+n(tx)+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>'+
         '<circle cx="'+entry+'" cy="'+n(ty)+'" r="3.5" fill="'+col+'"/>';
+      const labelX=n(Math.max(67,(tx+entry)/2)),labelY=n(ty-9);
+      annotation='<text data-ray-length x="'+labelX+'" y="'+labelY+'" text-anchor="middle" fill="'+col+'" font-size="13.5" font-weight="800" '+textPaint+'>'+formatNumber(result.length)+' km</text>';
+    }else{
+      const labelY=n(ty+(ty<126?26:-20)), leaderY=n(labelY-4);
+      annotation='<path d="M'+n(tx+7)+' '+n(ty+(ty<126?4:-4))+'L240 '+leaderY+'H295" fill="none" stroke="#dbe9fa" stroke-width="1.15" stroke-opacity=".78"/>'+
+        '<text data-night-label x="296" y="'+n(labelY+8)+'" text-anchor="end" fill="#f1f7ff" font-size="12.5" font-weight="750" '+textPaint+'><tspan x="296">No direct sunlight</tspan><tspan x="296" dy="14">at noon</tspan></text>';
     }
     const sight='<g data-globe-pin transform="translate('+n(tx)+' '+n(ty)+')"><circle r="7" fill="none" stroke="#08172b" stroke-width="4"/><path d="M-11 0h6m10 0h6M0 -11v6m0 10v6" fill="none" stroke="#08172b" stroke-width="4"/><circle r="7" fill="none" stroke="'+(result.length!==null?col:"#e4edf8")+'" stroke-width="1.7"/><path d="M-11 0h6m10 0h6M0 -11v6m0 10v6" fill="none" stroke="#f8fbff" stroke-width="1.4"/><circle r="2" fill="#f8fbff"/></g>';
     const shellLabel='<path d="M244 213L'+n(cx+shell*.53)+' '+n(cy+shell*.848)+'" fill="none" stroke="#9cc4eb" stroke-width="1"/><text x="247" y="220" fill="#d0e5fb" font-size="10.5" font-weight="650">Air shell</text>';
-    return backdrop+sun+glow+planet+rays+axis+shellLabel+highlight+sight;
+    const scaleNote='<text data-not-to-scale x="12" y="235" fill="#b9cfe5" font-size="11" font-weight="700">Not to scale</text>';
+    return backdrop+sun+glow+planet+rays+axis+shellLabel+scaleNote+highlight+sight+annotation;
   }
   function draw({latitude,longitude,thickness,dates,formatDate,formatNumber}){
     const coords=mark(latitude,"lat")+" · "+mark(longitude,"lon");
@@ -135,7 +143,7 @@
       const value=result.length===null?"No direct beam":formatNumber(result.length)+" km through air";
       $("globe-"+id+"-date").textContent=d;
       $("globe-"+id+"-reading").textContent="Noon angle "+angle+" · "+value;
-      svg.innerHTML=makeGlobe(result,{latitude,longitude,thickness},col);
+      svg.innerHTML=makeGlobe(result,{latitude,longitude,thickness},col,formatNumber);
       svg.setAttribute("aria-label",d+". Tilted Earth, air shell and parallel sunlight at "+coords+". Noon angle "+angle+". "+value+".");
     });
   }
