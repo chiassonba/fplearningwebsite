@@ -12,10 +12,22 @@
 .walk-box label{font-weight:700}.walk-box output{font-weight:750;color:var(--mint)}
 .walk-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.25rem 0}
 .walk-actions button{color:#f3f7ff;background:#223b59;padding:.36rem .65rem;font:inherit}
-.spin-row{display:flex;flex-wrap:wrap;gap:.3rem .45rem;margin:.45rem 0}
-.spin-cell{min-width:2.5rem;text-align:center;font-size:.82rem}
-.spin-arrows{display:block;min-height:2.2rem;padding:.12rem .3rem;font:700 1.25rem/1.45 system-ui,sans-serif;background:#0c192b;color:#e8f4ff;border:1px solid #6a83a0;border-radius:.24rem}
-.spin-cell[data-active] .spin-arrows{border:2px solid #ffd493;color:#ffd493}
+/* The same boxes stay in place while the electron count changes. */
+.spin-chart{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.7rem 1.05rem;margin:.55rem 0 .7rem}
+.spin-block{--orbit-bg:#194b55;--orbit-line:#578c96;max-width:100%}
+.spin-block[data-family="p"]{--orbit-bg:#34491f;--orbit-line:#798c54}
+.spin-block[data-family="d"]{--orbit-bg:#56264b;--orbit-line:#a16c92}
+.spin-block[data-family="f"]{--orbit-bg:#253b70;--orbit-line:#7089b7}
+.spin-block h4{font-size:.87rem;margin:0 0 .35rem;color:#d6e6f6;font-weight:700}
+.spin-sub{display:flex;align-items:center;gap:.28rem;margin-block:.18rem;color:#c3d3e6}
+.spin-sub[data-latest] .spin-name{color:#ffe3ab;font-weight:800}
+.spin-name{min-width:2ch;text-align:right;font-size:.84rem;font-variant-numeric:tabular-nums}
+.spin-arrows{display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;width:1.66rem;height:1.6rem;
+ font:650 1rem/1 system-ui,sans-serif;background:var(--orbit-bg);color:#f3f9ff;border:1px solid var(--orbit-line);border-radius:.17rem}
+.spin-arrows[aria-label$=", empty"]{background:color-mix(in srgb,var(--orbit-bg) 48%,#101b2a);border-color:color-mix(in srgb,var(--orbit-line) 66%,#101b2a)}
+.spin-arrows[data-active]{outline:2px solid #ffd493;outline-offset:1px;position:relative}
+.spin-arrows span[data-latest]{color:#ffd493;font-weight:850}
+@media(max-width:430px){.spin-chart{gap:.62rem .8rem}.spin-sub{gap:.18rem}.spin-arrows{width:1.55rem;height:1.5rem}}
 .shells button.shell{font:inherit;font-size:.86rem;cursor:pointer;min-height:34px}
 .shells button.shell[aria-pressed=true]{background:#8be5cf!important;color:#10251f!important}
 .shells button.shell:focus-visible{outline:2px solid #ffd493;outline-offset:2px}
@@ -57,14 +69,14 @@
 <article class="atom" id="first" aria-label="First element">
 <h3 id="nameA"></h3><p class="configuration" id="configA"></p><div class="shells" id="shellsA" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkA"> Build one electron at a time</label><div id="walkBodyA" hidden>
  <label for="walkStepA">Electrons added</label> <output id="walkLabelA" for="walkStepA"></output><input id="walkStepA" type="range" min="1" step="1" aria-describedby="walkHintA">
- <p class="muted" id="walkCountA"></p><div id="spinA" class="spin-row" role="group" aria-label="Orbital box diagram for the active subshell"></div>
+ <p class="muted" id="walkCountA"></p><div id="spinA" class="spin-chart" role="group" aria-label="Full orbital box diagram"></div>
  <div class="walk-actions"><button type="button" id="walkPlayA">Play outward</button><small id="walkHintA" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
 </div></div><p id="occupancyA"></p><div class="overlay-row" id="layerRowA"><label for="sLayerA">Overlay an s orbital</label><select id="sLayerA"><option value="">Off</option></select></div><div class="slice"><canvas id="canvasA" width="321" height="321" role="img" aria-describedby="noteA"></canvas><span class="axisH" id="horizontalA"></span><span class="axisV" id="verticalA"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeA" aria-hidden="true" hidden></span></div><p class="explain" id="noteA"></p>
 </article>
 <article class="atom" id="second" aria-label="Comparison element">
 <h3 id="nameB"></h3><p class="configuration" id="configB"></p><div class="shells" id="shellsB" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkB"> Build one electron at a time</label><div id="walkBodyB" hidden>
  <label for="walkStepB">Electrons added</label> <output id="walkLabelB" for="walkStepB"></output><input id="walkStepB" type="range" min="1" step="1" aria-describedby="walkHintB">
- <p class="muted" id="walkCountB"></p><div id="spinB" class="spin-row" role="group" aria-label="Orbital box diagram for the active subshell"></div>
+ <p class="muted" id="walkCountB"></p><div id="spinB" class="spin-chart" role="group" aria-label="Full orbital box diagram"></div>
  <div class="walk-actions"><button type="button" id="walkPlayB">Play outward</button><small id="walkHintB" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
 </div></div><p id="occupancyB"></p><div class="overlay-row" id="layerRowB"><label for="sLayerB">Overlay an s orbital</label><select id="sLayerB"><option value="">Off</option></select></div><div class="slice"><canvas id="canvasB" width="321" height="321" role="img" aria-describedby="noteB"></canvas><span class="axisH" id="horizontalB"></span><span class="axisV" id="verticalB"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeB" aria-hidden="true" hidden></span></div><p class="explain" id="noteB"></p>
 </article>
@@ -300,18 +312,49 @@ function showWalk(atom,side,build){
  $('walkLabel'+side).textContent=count+' / '+atom.z;
  $('walkCount'+side).textContent=atom.z+' protons stay fixed. '+count+' electron'+(count===1?'':'s')+' (same count as neutral '+context+'). '+(spin==='↑'?'New orbital: ':'Pairing in ')+a.n+shapes[modes[k]][0]+' '+spin+'.';
  $('walkPlay'+side).disabled=atom.z===1;
- const row=$('spin'+side);
- row.setAttribute('aria-label',a.n+a.l+' orbital boxes');
- row.replaceChildren();
- modes.forEach((mode,i)=>{
-  const up=a.count>i,down=a.count>modes.length+i,part=document.createElement('div'),box=document.createElement('span'),label=document.createElement('span');
-  part.className='spin-cell';if(i===k)part.dataset.active='';
-  label.textContent=shapes[mode][0];box.className='spin-arrows';
-  box.textContent=(up?'↑':'')+(down?'↓':'')||(String.fromCharCode(160));
-  box.setAttribute('aria-label',up?(down?'one up, one down':'one up'):'empty');
-  part.append(box,label);row.append(part);
- });
+ drawSpinChart(side,build);
 }
+function drawSpinChart(side,build){
+ const host=$('spin'+side);
+ if(!host.childElementCount){
+  // Rows use the same supported shell range as the element model. Empty
+  // orbitals keep their positions rather than appearing only when occupied.
+  for(const family of ['s','p','d','f']){
+   const section=document.createElement('section'),heading=document.createElement('h4');
+   section.className='spin-block';section.dataset.family=family;heading.textContent=family+' block';
+   section.setAttribute('aria-label',family+' block');section.append(heading);
+   const ns=keys.filter(key=>key[1]===family).map(key=>Number(key[0])).sort((a,b)=>b-a);
+   for(const n of ns){
+    const row=document.createElement('div'),name=document.createElement('span');
+    row.className='spin-sub';row.dataset.subshell=n+family;
+    name.className='spin-name';name.textContent=n+family;row.append(name);
+    for(const mode of electronModes[family]){
+     const box=document.createElement('span');box.className='spin-arrows';box.dataset.orbital=mode;
+     box.setAttribute('role','img');box.append(document.createElement('span'),document.createElement('span'));row.append(box);
+    }
+    section.append(row);
+   }
+   host.append(section);
+  }
+ }
+ const {active,k,spin}=build,activeShell=active.n+active.l;
+ const occupancies=new Map(build.partial.occupied.map(({n,l,count})=>[n+l,count]));
+ for(const row of host.querySelectorAll('[data-subshell]')){
+  const shell=row.dataset.subshell,count=occupancies.get(shell)||0,latest=shell===activeShell;
+  const boxes=[...row.querySelectorAll('.spin-arrows')];
+  row.toggleAttribute('data-latest',latest);
+  for(const [i,box] of boxes.entries()){
+   const up=count>i,down=count>boxes.length+i,here=latest&&i===k;
+   box.toggleAttribute('data-active',here);
+   const [u,d]=box.children;
+   u.textContent=up?'↑':'';d.textContent=down?'↓':'';
+   u.toggleAttribute('data-latest',here&&spin==='↑');d.toggleAttribute('data-latest',here&&spin==='↓');
+   const label=shell[0]+shapes[box.dataset.orbital][0];
+   box.setAttribute('aria-label',label+', '+(up?(down?'one up and one down':'one up'):'empty')+(here?', most recent '+(spin==='↑'?'up':'down')+' arrow':''));
+  }
+ }
+}
+
 function stopWalk(side){
  const w=walks[side];clearInterval(w.timer);w.timer=0;$('walkPlay'+side).textContent='Play outward';
 }
