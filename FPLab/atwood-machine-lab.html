@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
 <link rel="stylesheet" href="./fplab-assets/coupled-forces.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/atwood-lab.css?v=1">
 </head>
 <body data-lab="atwood"><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
@@ -16,12 +17,11 @@
 <div id="force-quiz-toolbar" class="fpl-index-quiz-row" role="group" aria-label="Practice mode"><button id="force-quiz-toggle" class="fpl-native-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
 <section class="force-panel" aria-labelledby="force-controls-heading">
 <h2 id="force-controls-heading">Practice options</h2>
-<p>Two hanging blocks share one rope. Work with balanced or unequal loads, infer a missing mass from a measurement, or predict what happens after release. Choose a problem type or leave it on Mixed practice.</p>
+<p>Work out which way the masses accelerate and which strands share a tension. Start with a single fixed pulley, or try a linked load, a movable pulley, or a compound system with three masses.</p>
 <div class="force-controls">
-<label for="force-level">Course mode<select id="force-level"><option value="4u">4U · Vertical pulley</option></select></label>
-<label for="force-pulley" id="force-pulley-label" hidden><input type="checkbox" id="force-pulley"> Include pulley setups</label>
+<label for="force-level">Course mode<select id="force-level"><option value="4u">4U · Pulley systems</option></select></label>
 <label for="force-focus">Problem type<select id="force-focus"><option value="mixed">Mixed practice</option></select></label>
-<label for="force-category">Question style<select id="force-category"><option value="mixed">Mixed (50% application, 30% algebra, 20% theory)</option><option value="application">Application</option><option value="algebra">Algebra</option><option value="theory">Theory</option></select></label>
+<label for="force-category">Question style<select id="force-category"><option value="mixed">Mixed</option><option value="application">Application</option><option value="algebra">Algebra</option><option value="theory">Theory</option></select></label>
 <label for="force-sci"><input type="checkbox" id="force-sci"> Scientific notation</label>
 <button type="button" id="force-new">New example</button>
 </div></section>
@@ -31,13 +31,15 @@
 <div><ul id="force-facts" aria-label="Given information"></ul><p id="force-direction"></p>
 <p id="force-task"></p>
 <form id="force-form" novalidate hidden>
-<div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><p id="force-feedback" role="status"></p></form></div>
-<figure><svg id="force-diagram" viewBox="0 0 530 315" role="img" aria-label="Setup diagram for the blocks and forces described in the problem"></svg><figcaption>Schematic, not to scale. The blue arrow with a + shows the chosen positive direction.</figcaption></figure>
+<div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><small id="force-precision">Use at least 3 significant figures, or enter 0 if exactly zero.</small><p id="force-feedback" role="status"></p></form></div>
+<figure class="atwood-setup"><button type="button" id="atwood-enlarge">Enlarge diagram</button><svg id="force-diagram" viewBox="0 0 530 315" role="img" aria-label="Setup diagram for the blocks and forces described in the problem"></svg><figcaption>Schematic, not to scale. Solid T₁ labels rope 1. Dashed T₂ labels the second rope or short cord. F marks a fixed pulley; P marks a movable pulley.</figcaption></figure>
 </div>
-<section id="force-fbd" class="force-fbd" aria-labelledby="force-fbd-title"><h3 id="force-fbd-title">Free body diagrams</h3><p>Forces on each block are drawn separately. Arrows show direction, not magnitude. Zero forces are omitted.</p><div id="force-bodies"></div></section>
+<section class="atwood-reference" aria-labelledby="atwood-formula-title"><h3 id="atwood-formula-title">Formulas and rope constraints</h3><p id="atwood-formulas"></p><p id="atwood-constraint"></p></section>
+<section id="force-fbd" class="force-fbd" aria-labelledby="force-fbd-title"><h3 id="force-fbd-title">Free body diagrams</h3><p>Arrows show force direction, not magnitude. Fg is the force of gravity. The ideal movable pulley has negligible mass.</p><div id="force-bodies"></div></section>
 <details id="force-solution"><summary>Worked solution</summary><ol id="force-work"></ol><p class="force-result" id="force-answer-display"></p></details>
 </section>
+<dialog id="atwood-dialog" aria-label="Enlarged Atwood setup"><button id="atwood-close" type="button" autofocus>Close diagram</button><div id="atwood-large-figure"></div></dialog>
 </main>
-<script src="./fplab-assets/coupled-forces.js?v=3"></script>
+<script src="./fplab-assets/atwood-lab.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="force-quiz-toggle" data-code-label="true"></script>
 </body></html>
