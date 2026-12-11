@@ -39,6 +39,8 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 @media(max-width:600px){.chart svg text{font-size:23px;stroke-width:2.4px}.chart svg .axis-tick-label{font-size:21px}.chart svg .optional-tick,.chart svg .mobile-axis-label{display:none}}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
+<script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -79,7 +81,8 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 </section>
 </div>
 <section class="panel bench" aria-labelledby="bench-heading">
-<h2 id="bench-heading">Principal rays</h2>
+<div class="fpl-bench-launch"><h2 id="bench-heading">Principal rays</h2><button type="button" data-bench-view="optic-live" data-bench-title="Principal rays" aria-label="Enlarge principal rays" aria-haspopup="dialog" aria-expanded="false">⛶ Enlarge</button></div>
+<div id="optic-live" data-bench-content style="--bench-min:570px">
 <div class="row bench-controls">
 <label><input id="show-parallel" type="checkbox" checked> 1. Parallel</label>
 <label><input id="show-central" type="checkbox" checked> 2. Centre / vertex</label>
@@ -87,9 +90,9 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <label><input id="extensions" type="checkbox" checked> Virtual extensions</label>
 </div>
 <div class="row bench-controls"><button id="fit" type="button">Fit image and object</button><button id="reset-view" type="button">Reset view</button></div>
-<figure class="chart"><svg id="graph" viewBox="0 0 800 400" role="img" aria-labelledby="graph-title graph-description"></svg>
+<figure class="chart"><div class="fpl-bench-graphic"><svg id="graph" viewBox="0 0 800 400" role="img" aria-labelledby="graph-title graph-description"></svg></div>
 <figcaption class="legend"><span class="r0key">━━ Parallel</span><span class="r1key">━━ Centre / vertex</span><span class="r2key">━━ Focus-aimed</span><span>┄┄ Backwards projection</span></figcaption></figure>
-<p class="hint" id="graph-note"></p>
+<p class="readout" id="graph-status" hidden></p><p class="hint" id="graph-note"></p></div>
 <div class="callout small" id="ray-guide"></div>
 <details><summary>Sign convention and model assumptions</summary>
 <p>Light comes from the left and the object is real, so dₒ is positive. Positive dᵢ means the image is in the direction light leaves the element: right of a lens, left of a mirror. Negative dᵢ means the rays only appear to come from that point: left of a lens, behind a mirror.</p>
@@ -259,8 +262,9 @@ function draw(res){
  p.push('</g>');
  $('graph').innerHTML=p.join('');
  const notes=['Horizontal and vertical drawing scales are equal. The x-axis is position relative to the element, not the signed dᵢ. The device height is schematic.'];
- if(res.infinite)notes.push('No finite image arrow: the outgoing rays are parallel.');
- else if(!imageVisible)notes.push(camera==='fit'?'The image is beyond the fit limit. Its equation values remain available.':'Part of the image is offscreen. Try Fit image and object.');
+ const status=$('graph-status');
+ status.textContent=res.infinite?'No finite image: outgoing rays are parallel.':!imageVisible?(camera==='fit'?'The image is beyond the fit limit. See the calculated image values outside this diagram.':'Image partly or fully offscreen. Try Fit image and object.') : '';
+ status.hidden=!status.textContent;
  if(omitted)notes.push(d===f?'At dₒ = f, no distinct focus-aimed ray from the object tip reaches the plane.':'A selected ray would meet the ideal element beyond this drawing, so that ray is omitted. Try fitting the image or moving away from F.');
  $('graph-note').textContent=notes.join(' ');
  $('ray-guide').textContent=kind==='lens'?

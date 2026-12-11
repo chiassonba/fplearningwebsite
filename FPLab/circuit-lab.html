@@ -11,6 +11,8 @@
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 <link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
+<script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
 </head><body><main>
 
 <div class="fpl-applet-masthead">
@@ -25,16 +27,16 @@
 <div id="sliders"></div>
 <div class="buttons" aria-label="Example settings"><button class="preset" id="equal" type="button">Equal resistors</button><button class="preset" id="unequal" type="button">Unequal resistors</button><button class="preset" id="reset" type="button">Reset circuit</button></div>
 <p class="note">Ideal virtual battery, switch, wires and resistors. All values are simulated.</p></section>
-<section class="card" aria-labelledby="meter-title"><h2 id="meter-title">Circuit and meters</h2><svg class="diagram" id="diagram" viewBox="0 0 440 277" role="img" aria-labelledby="svgTitle svgDesc"></svg><p class="note" id="diagram-note"></p>
+<section class="card" aria-labelledby="meter-title"><div class="fpl-bench-launch"><h2 id="meter-title">Circuit and meters</h2><button type="button" data-bench-view="basic-live" data-bench-title="Two-resistor circuit" aria-label="Enlarge two-resistor circuit" aria-haspopup="dialog" aria-expanded="false">⛶ Enlarge</button></div><div id="basic-live" data-bench-content><div class="fpl-bench-graphic"><svg class="diagram" id="diagram" viewBox="0 0 440 277" role="img" aria-labelledby="svgTitle svgDesc"></svg></div><p class="note" id="diagram-note"></p>
 <div class="metrics" aria-label="Circuit totals"><div class="metric"><small>Battery voltage</small><strong id="volts"></strong></div><div class="metric"><small>Total current</small><strong id="current"></strong></div><div class="metric"><small>Equivalent resistor load</small><strong id="equiv"></strong></div></div>
-<table><caption>Across each component</caption><thead><tr><th scope="col">Component</th><th scope="col">Voltage drop</th><th scope="col">Current</th></tr></thead><tbody><tr><th scope="row">R₁</th><td id="v1"></td><td id="i1"></td></tr><tr><th scope="row">R₂</th><td id="v2"></td><td id="i2"></td></tr><tr><th scope="row">Switch</th><td id="vs"></td><td id="is"></td></tr></tbody></table>
+<table><caption>Across each component</caption><thead><tr><th scope="col">Component</th><th scope="col">Voltage drop</th><th scope="col">Current</th></tr></thead><tbody><tr><th scope="row">R₁</th><td id="v1"></td><td id="i1"></td></tr><tr><th scope="row">R₂</th><td id="v2"></td><td id="i2"></td></tr><tr><th scope="row">Switch</th><td id="vs"></td><td id="is"></td></tr></tbody></table></div>
 </section></div>
 <section class="card" aria-labelledby="predict-title"><h2 id="predict-title">Predict, then compare</h2><p>Close the switch. Keep the battery voltage and both resistor values fixed. Which layout draws more total current?</p>
 <div class="buttons" role="group" aria-label="Predict which layout draws more current"><button type="button" data-pick="series" aria-pressed="false">Series</button><button type="button" data-pick="parallel" aria-pressed="false">Parallel</button><button type="button" data-pick="same" aria-pressed="false">Same current</button><button type="button" id="compare" class="primary" aria-expanded="false" aria-controls="comparison">Compare layouts</button></div>
 <div id="comparison" hidden><p id="result" class="result" role="status"></p><p id="comp-values"></p></div>
 <details><summary>Reveal the circuit rules</summary><div id="rules"></div></details>
 </section>
-<details class="card" id="advanced-circuits" open><summary>Advanced lab: mixed circuits &amp; virtual meter</summary>
+<details class="card" id="advanced-circuits"><summary>Advanced lab: mixed circuits &amp; virtual meter</summary>
 <p class="note">Use the original two-resistor circuit above for the basics. Here you can add branches or a bridge, change one component at a time, and track current, voltage, and power.</p>
 <div class="advanced-grid">
 <div>
@@ -45,8 +47,10 @@
 <button type="button" id="adv-hide" aria-controls="adv-readings" aria-expanded="true">Hide readings to predict</button>
 </div>
 <div>
-<svg class="diagram" id="adv-svg" viewBox="0 0 440 330" role="img" aria-labelledby="adv-svg-title"></svg>
+<div class="fpl-bench-launch"><h3>Network diagram</h3><button type="button" data-bench-view="advanced-live" data-bench-title="Advanced circuit" aria-label="Enlarge advanced circuit" aria-haspopup="dialog" aria-expanded="false">⛶ Enlarge</button></div>
+<div id="advanced-live" data-bench-content><div class="fpl-bench-graphic"><svg class="diagram" id="adv-svg" viewBox="0 0 440 330" role="img" aria-labelledby="adv-svg-title"></svg></div>
 <p class="note">P: battery + · S: after the switch · G: return (0 V). Lettered dots are circuit nodes.</p>
+<p id="adv-probe-legend" class="note"></p></div>
 </div>
 </div>
 <div id="adv-readings">
@@ -54,7 +58,7 @@
 <div class="advanced-grid">
 <section aria-labelledby="adv-meter-title"><h3 id="adv-meter-title">Try a virtual meter</h3>
 <label for="adv-meter">Meter</label><select id="adv-meter"><option value="voltage">Voltmeter: between two nodes</option><option value="current">Ammeter: along a branch</option><option value="power">Power: in a component</option></select>
-<div id="adv-probes"><label for="adv-red">Red probe</label><select id="adv-red"></select><label for="adv-black">Black probe</label><select id="adv-black"></select></div>
+<div id="adv-probes"><label for="adv-red">Red (+) probe</label><select id="adv-red"></select><label for="adv-black">Black (−) probe</label><select id="adv-black"></select></div>
 <div id="adv-branches" hidden><label for="adv-branch">Component</label><select id="adv-branch"></select></div>
 <p><output id="adv-reading" aria-live="polite"></output></p><p class="note" id="adv-meter-note"></p>
 </section>
@@ -226,6 +230,15 @@ function draw(topology){
  for(const [key,[x,y]] of Object.entries(coords)){
   h+=node(x,y)+txt(x+(key==='P'?-1:key==='A'?-15:key==='B'?15:0),y+(key==='G'?25:key==='A'||key==='B'?-13:-13),key);
  }
+ const plus=$('adv-red').value,minus=$('adv-black').value,voltage=opened&&$('adv-meter').value==='voltage';
+ if(voltage){
+  [plus,minus].forEach((terminal,i)=>{
+   const [x,y]=coords[terminal];
+   h+='<circle cx="'+x+'" cy="'+y+'" r="'+(i?13:9)+'" fill="none" stroke="'+(i?'#fff':'#ff9c9c')+'" stroke-width="2" '+(i?'stroke-dasharray="3 2"':'')+'/>';
+  });
+ }
+ $('adv-probe-legend').hidden=!voltage;
+ $('adv-probe-legend').textContent=voltage?'Voltmeter: + at '+plus+' (solid ring) · − at '+minus+' (dashed ring)':'';
  $('adv-svg').innerHTML=h;
 }
 function options(id,opts,backup){
@@ -274,8 +287,10 @@ function controls(){
 $('adv-layout').addEventListener('change',e=>{layout=e.target.value;choices();controls();render();});
 $('adv-switch').addEventListener('click',()=>{enabled=!enabled;render();});
 $('adv-reset').addEventListener('click',()=>{enabled=true;supply=12;values=defaults.slice();controls();render();});
-$('adv-hide').addEventListener('click',()=>{opened=!opened;$('adv-readings').hidden=!opened;$('adv-hide').setAttribute('aria-expanded',String(opened));$('adv-hide').textContent=opened?'Hide readings to predict':'Reveal readings';});
+$('adv-hide').addEventListener('click',()=>{opened=!opened;$('adv-readings').hidden=!opened;$('adv-hide').setAttribute('aria-expanded',String(opened));$('adv-hide').textContent=opened?'Hide readings to predict':'Reveal readings';render();});
 for(const id of ['adv-meter','adv-red','adv-black','adv-branch','adv-junction'])$(id).addEventListener('change',render);
+document.querySelector('a[href="#advanced-circuits"]').addEventListener('click',()=>{$('advanced-circuits').open=true;});
+if(location.hash==='#advanced-circuits')$('advanced-circuits').open=true;
 choices();controls();render();
 })();
 
