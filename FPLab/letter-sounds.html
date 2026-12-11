@@ -57,7 +57,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <h2 id="question" tabindex="-1"></h2>
 <div class="prompt" id="picture"></div>
 <p id="instruction"></p>
-<div class="actions"><button type="button" id="listen">Hear the word</button><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
+<div class="actions"><button type="button" id="listen">Hear the word</button><button type="button" id="spell" hidden>Hear it spelled</button><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
 <p class="audioStatus" id="audioStatus" role="status"></p>
 <div class="choices" id="choices"></div>
 <p class="status" id="feedback" role="status"></p>
@@ -67,7 +67,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <footer>First Principles Learning • Early Literacy</footer>
 </div>
 </main>
-<script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-voice.js?v=spelling-1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Apply a black paint finish to the toolbar labels, after browser auto-darkening.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -102,10 +102,10 @@ const offset={};
 let round,answered=false;
 function chooseItem(list, key){if(!(key in offset))offset[key]=0;return list[offset[key]++ % list.length]}
 function cancel(){globalThis.FPLLiteracyVoice?.stop()}
-async function play(){
+async function play(action=voice=>voice.play(round.text,Number(el('speed').value))){
  const current=round, voice=globalThis.FPLLiteracyVoice;
  el('audioStatus').textContent='';
- try{if(!voice)throw Error('Clip unavailable');await voice.play(round.text,Number(el('speed').value));}
+ try{if(!voice)throw Error('Clip unavailable');await action(voice);}
  catch{if(round===current)el('audioStatus').textContent='Audio didn’t play. A grown-up can read the cue below.';}
 }
 function render(focus){
@@ -140,6 +140,8 @@ function render(focus){
   }
  }
  el('listen').textContent=mode==='names'?'Hear the letter name':'Hear the word';
+ el('spell').hidden=mode==='names';
+ el('spell').disabled=!globalThis.FPLLiteracyVoice?.available||!globalThis.FPLLiteracyVoice.canSpell(round.text);
  if(!globalThis.FPLLiteracyVoice?.available)el('audioStatus').textContent='Audio isn’t available. Use the grown-up cue below.';
  for(const item of round.options){
   const b=document.createElement('button');b.type='button';b.className='choice';
@@ -147,13 +149,15 @@ function render(focus){
   if(mode==='ears'){b.innerHTML=svg(item,true);b.setAttribute('aria-label',item)}
   else{const span=document.createElement('span');span.className='letter';span.textContent=lower?item.toLowerCase():item;b.append(span);b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)}
   b.addEventListener('click',()=>{
+   if(mode!=='ears')play(voice=>voice.playLetter(item,Number(el('speed').value)));
    if(answered)return;
+   const visibleLetter=el('letterCase').value==='lower'?item.toLowerCase():item;
    if(item===round.pick){
     answered=true;el('next').textContent='Next word';b.classList.add('correct');
-    for(const choice of el('choices').children)choice.disabled=true;
+    if(mode==='ears')for(const choice of el('choices').children)choice.disabled=true;
     if(mode==='ears')el('feedback').textContent='You heard '+item+'.';
-    else if(mode==='names')el('feedback').textContent='You found '+(lower?item.toLowerCase():item)+'.';
-    else el('feedback').textContent=(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.';
+    else if(mode==='names')el('feedback').textContent='You found '+visibleLetter+'.';
+    else el('feedback').textContent=visibleLetter+' is the first letter in '+round.text+'.';
     el('next').focus();
    }else el('feedback').textContent='Not quite. Take another listen or try the other choice.';
   });
@@ -189,10 +193,11 @@ function explore(key){
 }
 for(const key of keys.all){
  const b=document.createElement('button');b.type='button';b.textContent=key;
- b.addEventListener('click',()=>explore(key));el('sound-tabs').append(b);
+ b.addEventListener('click',()=>{explore(key);play(voice=>voice.playLetter(key,Number(el('speed').value)));});el('sound-tabs').append(b);
 }
 explore('F');
-el('listen').addEventListener('click',play);
+el('listen').addEventListener('click',()=>play());
+el('spell').addEventListener('click',()=>play(voice=>voice.spell(round.text,Number(el('speed').value))));
 el('next').addEventListener('click',()=>render(true));
 window.addEventListener('pagehide',cancel);
 render(false);
