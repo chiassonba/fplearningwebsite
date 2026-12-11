@@ -88,3 +88,82 @@ button.fpl-native-quiz[aria-expanded="true"] {
 }
 button.fpl-native-quiz:hover:not(:disabled) { background: #b2f5e5 !important; }
 button.fpl-native-quiz:focus-visible { outline: 3px solid #fbd279; outline-offset: 3px; }
+
+/* Template Lab desktop frame. Keep each lab's panel order, typography and
+   interactions; Mobile mode uses the original layout and controls. */
+@media (min-width: 72rem) {
+  html:not(.iroc-embed):not([data-fpl-view="mobile"]) {
+    --fpl-desktop-width: 108rem;
+  }
+  html:not([data-fpl-view="mobile"]) body:has(> main > .fpl-applet-masthead, > .fpl-applet-masthead, > main .fpl-applet-index) > main:not(.template-main),
+  html:not([data-fpl-view="mobile"]) body:has(> :is(.fpl-applet-masthead--molecule,.fpl-applet-masthead--organic)) > header,
+  html:not([data-fpl-view="mobile"]) body > :is(.fpl-applet-masthead--molecule,.fpl-applet-masthead--organic),
+  html:not(.iroc-embed):not([data-fpl-view="mobile"]) body:has(> .iroc-applet-frame) > :is(.fpl-applet-masthead--iroc,.iroc-applet-frame),
+  html:not(.iroc-embed):not([data-fpl-view="mobile"]) body:has(> .iroc-applet-frame) > #root > :is(main,footer,.site-header) {
+    box-sizing: border-box;
+    width: min(var(--fpl-desktop-width),100%) !important;
+    max-width: var(--fpl-desktop-width) !important;
+    margin-inline: auto;
+  }
+  /* Keep these single-activity literacy pages within comfortable reading widths.
+     They get roughly 50% extra room, not blank columns or enlarged text. */
+  html:not([data-fpl-view="mobile"]) body:has(> .fpl-applet-masthead--letter-sounds) { --fpl-desktop-width: 84rem; }
+  html:not([data-fpl-view="mobile"]) body:has(> .fpl-applet-masthead--word-builder) { --fpl-desktop-width: 66rem; }
+  html:not([data-fpl-view="mobile"]) body:has(> .fpl-applet-masthead--letter-sounds) > .fpl-applet-masthead--letter-sounds,
+  html:not([data-fpl-view="mobile"]) body:has(> .fpl-applet-masthead--word-builder) > .fpl-applet-masthead--word-builder {
+    max-width: var(--fpl-desktop-width);
+  }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="letter-blends"] { --fpl-desktop-width: 73.5rem; }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="power-words"] { --fpl-desktop-width: 99rem; }
+}
+
+/* Match the compact Mitosis/Template toolbar without shrinking answer fields
+   or changing the controls inside an activity. Shadow toolbars already match. */
+@media (min-width: 681px) {
+  html:not(.iroc-embed):not([data-fpl-view="mobile"]) body:not(.fpl-template-page) :is(
+    button.fpl-native-quiz, button#cg-explore, button#explore-mode,
+    button#fbd-explore-mode, button#fbd-quiz-mode, button#exploreMode,
+    button#net-explore-btn, button#nf-explore-mode, button#nf-quiz-mode,
+    button#sh-explore, button#sl-explore, button#sl-quiz,
+    .row:has(> button#quiz.fpl-native-quiz) > button#explore,
+    .learn-mode > button#explore
+  ),
+  html[data-fpl-layout-lab="linear-relations"][data-fpl-view="desktop"] button#mode {
+    box-sizing: border-box;
+    font: 700 1rem/1.4 system-ui,sans-serif !important;
+    min-height: 0 !important;
+    padding: .45rem .75rem !important;
+    border: 0 !important;
+  }
+  html:not([data-fpl-view="mobile"]) body:not(.fpl-template-page) .fpl-student-code-slot {
+    margin: 0 0 0 .85rem !important;
+  }
+  html:not([data-fpl-view="mobile"]) body:not(.fpl-template-page) input[inputmode="numeric"][aria-describedby="fpl-number-status"] {
+    box-sizing: border-box;
+    min-height: 0 !important;
+    height: 27px !important;
+    padding: 1px 2px;
+    font: inherit;
+  }
+  html:not([data-fpl-view="mobile"]) body:not(.fpl-template-page) :is(.fpl-mobile-button,.fpl-student-code-slot button) {
+    box-sizing: border-box;
+    height: 29px;
+    min-height: 0 !important;
+    padding: .2rem .45rem;
+  }
+}
+
+/* Let existing diagrams use their wider panels where a legacy width cap
+   would leave the diagram at its old size. Preserve aspect ratios. */
+@media (min-width: 72rem) {
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="absolute-value"] figure:has(> #plot) { max-width: 100%; }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="linear-systems"] .chart { width: min(100%,52.5rem); }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="coordinate-geometry"] figure:has(> #cg-figure),
+  html[data-fpl-view="desktop"] #force-bodies figure { max-width: 45rem; }
+  html[data-fpl-view="desktop"] #drawing { width: min(100%,45rem); height: auto; }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="electron-cloud"] .slice { --orbital-view-width: min(40rem,75svh); }
+  html[data-fpl-view="desktop"] #triangle-diagram { width: min(100%,73.5rem); }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="pythagorean-theorem"] .proof-layout { max-width: 67.5rem; }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="pythagorean-theorem"] #triangle { max-width: 60rem; }
+  html[data-fpl-view="desktop"][data-fpl-layout-lab="slope-lab"] .sl-grid { grid-template-columns: minmax(0,1.7fr) minmax(230px,1fr); }
+}
