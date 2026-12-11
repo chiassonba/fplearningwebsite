@@ -40,6 +40,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #mt-feedback:empty{display:none}
 [hidden]{display:none!important}
 @media(max-width:760px){.mt-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the standard FPLab masthead on the dark blue shell; leave plots light for legibility. */
+body{background:#0c1422 linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)) fixed;background-image:linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed}
+main>header h1{color:#ecf4fc}
+main>header :is(.kicker,.sh-muted,.sl-muted){color:#c0cddd}
 </style>
 </head>
 <body><main>

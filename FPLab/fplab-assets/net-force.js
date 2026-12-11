@@ -57,9 +57,9 @@ function sketch(rows,opt={}){
   const known=rows.filter(r=>r.f!=null);
   const max=Math.max(1e-9,...known.map(r=>Math.abs(r.f)));
   rows.forEach(({f,label,col},i)=>{
-   const y=153+i*47, span=Math.abs(f||0),tx=f===null||f===0?260:f>0?401:119;
+   const y=153+i*47, span=Math.abs(f||0),tx=f===null||f===0?(i===0?104:416):f>0?401:119;
    if(span){const x=f>0?296:224, length=60+104*span/max;s+=arrow(x,y,x+Math.sign(f)*length,y,col);}
-   const labelY=f===0||f===null?(i===0?107:251):y-10;
+   const labelY=f===0||f===null?320:y-10;
    s+=svgText(tx,labelY,label+(f==null?'?':': '+fmt(span)+' N'),col,'middle',18);
   });
   if(opt.result!=null){

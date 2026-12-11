@@ -23,6 +23,11 @@ button[aria-pressed=true],button.sh-primary{background:#a9ebce;color:#111;border
 .sh-ok{color:#155a3e;font-weight:650}
 .sh-error{color:#a41931;font-weight:650}
 [hidden]{display:none!important}
+
+/* Keep the standard FPLab masthead on the dark blue shell; leave plots light for legibility. */
+body{background:#0c1422 linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)) fixed;background-image:linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed}
+main>header h1{color:#ecf4fc}
+main>header :is(.kicker,.sh-muted,.sl-muted){color:#c0cddd}
 </style></head><body><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="sh-muted">FPLaboratory · Physics</p><h1>Simple Harmonic Oscillator Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>

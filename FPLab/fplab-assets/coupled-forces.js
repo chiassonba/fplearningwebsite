@@ -49,8 +49,11 @@ function setup(svg,p,fmt){
  const arrow=(x1,y1,x2,y2)=>line(x1,y1,x2,y2,{stroke:'#175c9d','stroke-width':3,'marker-end':'url(#pull-tip)'});
  if(p.kind==='atwood'){
   line(300,33,300,72);line(263,34,337,34);
-  line(283,72,283,163,rope);line(317,72,317,218,rope);
-  pulley(300,72);add('path',{d:'M283 72a17 17 0 0 1 34 0',fill:'none',...rope});box(244,163,78,42,'A');box(278,218,78,42,'B');
+  line(269,72,269,163,rope);line(331,72,331,218,rope);
+  add('circle',{cx:300,cy:72,r:31,fill:'#e8eff8',stroke:'#354f68','stroke-width':3});
+  add('circle',{cx:300,cy:72,r:5,fill:'#354f68'});
+  add('path',{d:'M269 72a31 31 0 0 1 62 0',fill:'none',...rope});
+  box(241,163,56,42,'A');box(303,218,56,42,'B');
   label(196,189,fmt(p.m)+' kg');label(409,244,fmt(p.h)+' kg');
   arrow(220,151,220,100);label(198,127,'+');
   arrow(384,134,384,190);label(412,152,'+');
@@ -200,7 +203,7 @@ function explanation(p,r){
  if(rope)text.push('For B, mᴮg − T = mᴮa, so T = mᴮ(g − a) = '+roundValue(r.tension,'N')+'.');
  if(p.extra)text.push('Block B has negligible friction. The push from A is the only horizontal force on B: F = mᴮa = '+roundValue(r.contact,'N')+'.');
  const dir=r.acceleration===0?'The system stays at rest.':r.acceleration>0?(over?'B moves down and A moves up.':p.angle?'A moves up the incline.':'A moves right.'):(over?'A moves down and B moves up.':p.angle?'A moves down the incline.':'A moves left.');
- text.push(dir);
+ text.push(dir+(rope&&!over&&r.acceleration!==0?(r.acceleration>0?' B moves down.':' B moves up.') : ''));
  return text;
 }
 function render(){
@@ -209,7 +212,7 @@ function render(){
  const pieces=['Block A: '+fmt(p.m)+' kg'];
  if(p.h||p.extra)pieces.push('Block B: '+fmt(p.h||p.extra)+' kg');
  if(p.angle&&k!=='atwood')pieces.push('Incline: '+fmt(p.angle)+'°');
- if(!p.h)pieces.push('Applied force on A: '+fmt(p.pull)+' N'+(p.angle?' up the incline':' to the right'));
+ if(!p.h)pieces.push(p.pull?'Applied force on A: '+fmt(p.pull)+' N'+(p.angle?' up the incline':' to the right'):'No applied push or pull on A.');
  if(k!=='atwood')pieces.push('Static friction coefficient μₛ = '+fmt(p.ms),'Kinetic friction coefficient μₖ = '+fmt(p.mk));
  if(p.extra)pieces.push('A pushes B by contact. B has negligible friction.');
  if(p.h)pieces.push('Use a massless rope and frictionless pulley.');

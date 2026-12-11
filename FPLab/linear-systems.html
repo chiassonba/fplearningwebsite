@@ -51,7 +51,8 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 .dashed{stroke-dasharray:9 6}.triangle{fill:none;stroke-width:1.5;stroke-dasharray:4 3;opacity:.87}
 .marker{stroke:var(--deep);stroke-width:2}
 .result{font-size:1.12rem;color:var(--mint);font-weight:750;margin:.2rem 0 .45rem}
-.algebra{display:grid;gap:.24rem;margin:.8rem 0 0;padding:0;list-style:none}
+.method-buttons{display:flex;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .5rem}.method-buttons button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#10262b;font-weight:750}
+.algebra{display:grid;gap:.35rem;margin:.8rem 0 0;padding-left:1.45rem}.algebra li::marker{color:var(--mint);font-weight:750}
 .algebra li{background:var(--deep);border-left:2px solid var(--line);padding:.35rem .55rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .result,.note,.legend{overflow-wrap:anywhere}
 .legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.92rem;margin:.55rem 0}
@@ -95,8 +96,9 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 <p class="note prompt"><strong>Try it:</strong> Keep <em>b</em> fixed and change <em>m</em>. The line pivots through (0, <em>b</em>). Keep <em>m</em> fixed and change <em>b</em>. The line shifts straight up or down without changing its tilt.</p>
 </section>
 <section class="panel" aria-labelledby="solution-title">
-<h2 id="solution-title">Solve by substitution: replace one expression with an equal one</h2>
-<div id="solution" aria-live="polite" aria-atomic="true"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div>
+<h2 id="solution-title">Solve algebraically</h2>
+<div id="solution"><div class="method-buttons" role="group" aria-label="Solution method"><button type="button" id="method-substitution" aria-pressed="true">Substitution</button><button type="button" id="method-elimination" aria-pressed="false">Elimination</button></div>
+<p class="note" id="method-note"></p><div aria-live="polite"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div></div>
 </section>
 </div>
 <section class="panel" aria-labelledby="graph-title">
@@ -202,11 +204,11 @@ function solveExact(first,second){
   if(v1&&v2)return {kind:qequal(b1,b2)?'same':'parallel'};
   if(v1||v2){
     const v=v1?first:second,f=v1?second:first,x=v.br,y=qplus(qtimes(f.mr,x),f.br);
-    return {kind:'unique',x:qnumber(x),y:qnumber(y)};
+    return {kind:'unique',x:qnumber(x),y:qnumber(y),xr:x,yr:y};
   }
   if(qequal(m1,m2))return {kind:qequal(b1,b2)?'same':'parallel'};
   const dm=qminus(m1,m2),db=qminus(b2,b1),x=qdiv(db,dm),y=qplus(qtimes(m1,x),b1);
-  return {kind:'unique',x:qnumber(x),y:qnumber(y),deltaM:qnumber(dm),deltaB:qnumber(db)};
+  return {kind:'unique',x:qnumber(x),y:qnumber(y),xr:x,yr:y};
 }
 function lineFromControls(i){
   const remembered=exactLines[i-1],rawM=$('m'+i).value,rawB=$('b'+i).value;
@@ -214,50 +216,121 @@ function lineFromControls(i){
   if((!Number(rawM)&&line.mr[0])||(!Number(rawB)&&line.br[0]))throw Error('A nonzero coefficient is too small to graph.');
   return line;
 }
+const qfmt=q=>qspell(q).replace(/-/g,minus);
+const qabs=q=>[qa(q[0]),q[1]];
+const qgroup=q=>q[0]<0n||q[1]!==1n?'('+qfmt(q)+')':qfmt(q);
+const Qint=a=>[a,1n];
+const qAddition=q=>q[0]?(q[0]<0n?' − ':' + ')+qfmt(qabs(q)):'';
+function qTerm(q,name){
+ if(!q[0])return '';
+ const label=qabs(q), positive=q[0]>0n;
+ return (positive?'':minus)+(qequal(label,qone())?'':label[1]===1n?qfmt(label):'('+qfmt(label)+')')+name;
+}
+function qExpr(m,b){return m[0]?qTerm(m,'x')+qAddition(b):qfmt(b);}
+const exactLabel=l=>l.vertical?'x = '+qfmt(l.br):'y = '+qExpr(l.mr,l.br);
+const lcd=(a,b)=>a/qgcd(a,b)*b;
+function standard(line){
+ if(line.vertical)return [line.br[1],0n,line.br[0]];
+ const [a,b]=line.mr,[c,d]=line.br,k=lcd(b,d);
+ return [-a*(k/b),k,c*(k/d)];
+}
+function standardLabel([a,b,c]){
+ const x=qTerm(Qint(a),'x'),y=qTerm(Qint(b),'y');
+ return (x&&y?x+(b<0n?' − ':' + ')+qTerm(Qint(qa(b)),'y'):x||y||'0')+' = '+qfmt(Qint(c));
+}
+function explainDivision(name,num,den,answer){
+ return name+' = '+(qequal(den,qone())?qfmt(answer):qgroup(num)+' ÷ '+qgroup(den)+' = '+qfmt(answer));
+}
+function explainY(line,x,y,i){
+ const product=line.mr[0]?qgroup(line.mr)+' × '+qgroup(x)+qAddition(line.br):qfmt(line.br);
+ return 'Substitute x = '+qfmt(x)+' into Line '+i+': y = '+product+(product===qfmt(y)?'':' = '+qfmt(y))+'.';
+}
+function substitution(first,second,s){
+ if(first.vertical&&second.vertical){
+  if(s.kind==='same')return ['Both lines give x = '+qfmt(first.br)+'. Every value of y works on this line.'];
+  return ['Substitute x = '+qfmt(first.br)+' from Line 1 into Line 2: '+qfmt(first.br)+' = '+qfmt(second.br)+'. This is false, so the lines never meet.'];
+ }
+ if(first.vertical||second.vertical){
+  const i=first.vertical?2:1;
+  return ['The vertical line fixes x = '+qfmt(s.xr)+'.',explainY(i===2?second:first,s.xr,s.yr,i)];
+ }
+ const {mr:m1,br:b1}=first,{mr:m2,br:b2}=second;
+ const steps=['Both equations give y. Set their right sides equal: '+qExpr(m1,b1)+' = '+qExpr(m2,b2)+'.'];
+ if(s.kind==='parallel'){
+  steps.push('Remove the identical x term from each side: '+qfmt(b1)+' = '+qfmt(b2)+'. This is false, so there is no solution.');
+ }else if(s.kind==='same'){
+  steps.push('Subtract matching terms to get 0 = 0. This is true for every x, so both equations describe the same line.');
+ }else{
+  const dm=qminus(m1,m2),db=qminus(b2,b1);
+  steps.push('Move the x terms to the left and the constants to the right: '+qTerm(dm,'x')+' = '+qfmt(db)+'.',
+   'Solve for x: '+explainDivision('x',db,dm,s.xr)+'.',explainY(first,s.xr,s.yr,1));
+ }
+ return steps;
+}
+function scalingStep(rows){
+ const changed=rows.filter(r=>r.factor!==1n);
+ if(!changed.length)return '';
+ const action=changed.map(r=>'Line '+r.i+' by '+r.factor).join(' and ');
+ return 'Multiply '+action+': '+changed.map(r=>standardLabel(r.row)).join('; ')+'.';
+}
+function elimination(first,second,s){
+ const a=standard(first), b=standard(second);
+ const steps=['Move the variable terms to the left and clear any fractions. Line 1: '+standardLabel(a)+'. Line 2: '+standardLabel(b)+'.'];
+ if(first.vertical!==second.vertical){
+  const i=first.vertical?1:2, j=3-i, v=i===1?a:b, t=i===1?b:a;
+  const x=s.xr,y=s.yr,A=t[0],D=v[0];
+  if(!A){
+   steps.push('The variables are already separated. Line '+i+' gives x = '+qfmt(x)+', and Line '+j+' gives y = '+qfmt(y)+'.');
+  }else{
+   const g=qgcd(D,A),f=qa(D)/g,h=qa(A)/g,k=(A>0n)===(D>0n)?-1n:1n;
+   const scaledT=t.map(n=>n*f),scaledV=v.map(n=>n*h), remain=scaledT.map((n,nth)=>n+k*scaledV[nth]);
+   const scale=scalingStep([{i:j,factor:f,row:scaledT},{i,factor:h,row:scaledV}]);if(scale)steps.push(scale);
+   steps.push((k===1n?'Add the equations':'Subtract the vertical equation from the other equation')+' to eliminate x: '+standardLabel(remain)+'.',
+    'Solve for y: '+explainDivision('y',Qint(remain[2]),Qint(remain[1]),y)+'. The vertical line gives x = '+qfmt(x)+'.');
+  }
+  return steps;
+ }
+ const options=[1,0].filter(i=>a[i]&&b[i]).map(i=>{
+  const g=qgcd(a[i],b[i]); return {i,f:qa(b[i])/g,h:qa(a[i])/g};
+ });
+ options.sort((p,q)=>p.f+p.h<q.f+q.h?-1:p.f+p.h>q.f+q.h?1:0);
+ if(!options.length)throw Error('The system is missing an elimination coefficient.');
+ const {i,f,h}=options[0],j=1-i,xName=i===0?'x':'y',leftName=j===0?'x':'y';
+ const scaledA=a.map(n=>f*n),scaledB=b.map(n=>h*n), k=(a[i]>0n)===(b[i]>0n)?-1n:1n;
+ const scale=scalingStep([{i:1,factor:f,row:scaledA},{i:2,factor:h,row:scaledB}]);if(scale)steps.push(scale);
+ const remain=scaledA.map((n,r)=>n+k*scaledB[r]);
+ steps.push((k===1n?'Add the equations':'Subtract the second equation from the first')+' to eliminate '+xName+': '+standardLabel(remain)+'.');
+ if(s.kind!=='unique'){
+  steps.push(s.kind==='parallel'?'That equation is false. No point can satisfy both original equations.':'That equation is always true. Both equations describe the same line, so infinitely many points satisfy them.');
+  return steps;
+ }
+ const x=s.xr,y=s.yr;
+ steps.push('Solve for '+leftName+': '+explainDivision(leftName,Qint(remain[2]),Qint(remain[j]),j===0?x:y)+'.');
+ if(j===0){steps.push(explainY(first,x,y,1));}
+ else{
+  const num=a[0]?1:2, r=num===1?a:b, [A,B,C]=r, rest=qminus(Qint(C),qtimes(Qint(B),y));
+  steps.push('Substitute y = '+qfmt(y)+' into Line '+num+': '+qTerm(Qint(A),'x')+' = '+qfmt(Qint(C))+' − ('+qfmt(Qint(B))+' × '+qgroup(y)+') = '+qfmt(rest)+'.',
+    'Solve for x: '+explainDivision('x',rest,Qint(A),x)+'.');
+ }
+ return steps;
+}
 function setAlgebra(lines){
   $('algebra').replaceChildren(...lines.map(line=>{const el=document.createElement('li');el.textContent=line;return el;}));
 }
-function updateSolution(m1,b1,m2,b2,s,v1=false,v2=false){
-  if(v1||v2){
-    if(v1&&v2){
-      $('result').textContent=s.kind==='same'?'Infinitely many solutions':'No solution';
-      $('meaning').textContent=s.kind==='same'?'Both equations describe the same vertical line.':'Distinct vertical lines are parallel.';
-      setAlgebra([eqLabel(m1,b1,true)+' and '+eqLabel(m2,b2,true),s.kind==='same'?'Every y on that vertical line is a solution.':'One x cannot equal two different constants.']);
-    }else{
-      const {x,y}=s,m=v1?m2:m1,b=v1?b2:b1;
-      const exact=Number(absFmt(y))===Math.abs(y);
-      $('result').textContent='One solution: '+(exact?'':'approximately ')+'('+fmt(x)+', '+fmt(y)+')';
-      $('meaning').textContent='The vertical line fixes x. Substitute into the other equation to find y.';
-      setAlgebra(['The vertical line gives x = '+fmt(x),'Substitute: y = '+fmt(m)+' × '+par(x)+(b<0?' − ':' + ')+absFmt(b)+(exact?' = ':' ≈ ')+fmt(y)]);
-    }
-    return;
-  }
-  const start=expr(m1,b1)+' = '+expr(m2,b2);
-  if(s.kind==='unique'){
-    const {x,y}=s, valid=Number.isFinite(x)&&Number.isFinite(y);
-    if(!valid){$('result').textContent='One solution, beyond numeric range';$('meaning').textContent='Different slopes still guarantee one crossing.';setAlgebra([start]);return;}
-    const deltaM=s.deltaM,deltaB=s.deltaB;
-    const shownExactly=a=>Number(absFmt(a))===Math.abs(a);
-    const exactSymbol=a=>shownExactly(a)?' = ':' ≈ ';
-    const ratio=par(deltaB)+' ÷ '+par(deltaM);
-    const xTerm=shownExactly(x)?par(x):'('+ratio+')';
-    $('result').textContent='One solution: '+(shownExactly(x)&&shownExactly(y)?'':'approximately ')+'('+fmt(x)+', '+fmt(y)+')';
-    $('meaning').textContent='The slopes differ. This point is on both lines.';
-    setAlgebra([
-      'Set the right sides equal: '+start,
-      '('+fmt(m1)+' '+minus+' '+par(m2)+')x = '+fmt(b2)+' '+minus+' '+par(b1),
-      (deltaM===1?'x':deltaM===-1?'−x':fmt(deltaM)+'x')+' = '+fmt(deltaB)+' so x = '+par(deltaB)+' ÷ '+par(deltaM)+exactSymbol(x)+fmt(x),
-      'Substitute into Line 1: y = '+fmt(m1)+' × '+xTerm+(b1<0?' '+minus+' ':' + ')+absFmt(b1)+exactSymbol(y)+fmt(y)
-    ]);
-  }else if(s.kind==='parallel'){
-    $('result').textContent='No solution';
-    $('meaning').textContent='Same slope, different y-intercepts. Parallel lines do not meet.';
-    setAlgebra(['Set the right sides equal: '+start,'Subtract the same x term from both sides: '+fmt(b1)+' = '+fmt(b2)+' (false)']);
-  }else{
-    $('result').textContent='Infinitely many solutions';
-    $('meaning').textContent='Same slope and same y-intercept. Both equations describe the same line.';
-    setAlgebra(['Set the right sides equal: '+start,'Subtract matching terms: 0 = 0 (true for every x)']);
-  }
+let algebraMethod='substitution';
+function updateSolution(first,second,s){
+ const byElimination=algebraMethod==='elimination';
+ $('method-substitution').setAttribute('aria-pressed',String(!byElimination));
+ $('method-elimination').setAttribute('aria-pressed',String(byElimination));
+ $('method-note').textContent=byElimination?'Add or subtract equations to cancel one variable.':'Replace a variable with an equal expression.';
+ $('result').textContent=s.kind==='unique'?'One solution: ('+qfmt(s.xr)+', '+qfmt(s.yr)+')':s.kind==='same'?'Infinitely many solutions':'No solution';
+ $('meaning').textContent=s.kind==='unique'?'This point satisfies both equations.':s.kind==='same'?'The equations describe the same line.':'The equations describe parallel lines or distinct vertical lines.';
+ setAlgebra((byElimination?elimination:substitution)(first,second,s));
+}
+for(const method of ['substitution','elimination'])$('method-'+method).addEventListener('click',()=>{algebraMethod=method;render();});
+function pointLabel(s){
+ const exact='('+qfmt(s.xr)+', '+qfmt(s.yr)+')';
+ return exact.length<=23?exact:'≈ ('+fmt(s.x)+', '+fmt(s.y)+')';
 }
 const ORIGIN=245, MIN=43, MAX=447, HALF=202;
 function nicest(z){
@@ -275,7 +348,7 @@ function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false,hideCoordinates=fa
   const line=(x1,y1,x2,y2,cls)=>'<line class="'+cls+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
   const dot=(x,y,r,fill,cls='marker')=>'<circle class="'+cls+'" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
   const inside=(x,y)=>Math.abs(x)<=extent&&Math.abs(y)<=extent;
-  const out=['<title id="graph-svg-title">Graph of the two lines</title>','<desc id="graph-svg-description">Line 1: '+eqLabel(m1,b1,v1)+'. Line 2: '+eqLabel(m2,b2,v2)+'. '+(finite&&hideCoordinates?'The lines intersect.':finite?'Intersection at ('+fmt(s.x)+', '+fmt(s.y)+').':s.kind==='parallel'?'No intersection.':s.kind==='same'?'Coincident lines.':'Intersection beyond numeric range.')+'</desc>','<defs><clipPath id="plot-clip"><rect x="43" y="43" width="404" height="404"/></clipPath></defs>'];
+  const out=['<title id="graph-svg-title">Graph of the two lines</title>','<desc id="graph-svg-description">Line 1: '+eqLabel(m1,b1,v1)+'. Line 2: '+eqLabel(m2,b2,v2)+'. '+(finite&&hideCoordinates?'The lines intersect.':finite?'Intersection: '+pointLabel(s)+'.':s.kind==='parallel'?'No intersection.':s.kind==='same'?'Coincident lines.':'Intersection beyond numeric range.')+'</desc>','<defs><clipPath id="plot-clip"><rect x="43" y="43" width="404" height="404"/></clipPath></defs>'];
   for(let i=-Math.min(10,Math.floor(extent/step+1e-9));i<=Math.min(10,Math.floor(extent/step+1e-9));i++){
     const value=i*step;
     if(!i)continue;
@@ -311,7 +384,7 @@ function graphMarkup(m1,b1,m2,b2,s,fit,rise,v1=false,v2=false,hideCoordinates=fa
     }
   }
   if(finite&&inside(s.x,s.y)){
-    const x=X(s.x),y=Y(s.y),label='('+fmt(s.x)+', '+fmt(s.y)+')';
+    const x=X(s.x),y=Y(s.y),label=pointLabel(s);
     out.push(dot(x,y,7,'var(--mint)'),dot(x,y,3,'var(--deep)',''),t(x+(x>ORIGIN?-12:12),y+(y<MIN+20?19:-10),label,'annotation major',x>ORIGIN?'end':'start'));
   }
   return {markup:out.concat('</g>').join(''),extent,visible:finite&&inside(s.x,s.y)};
@@ -359,12 +432,13 @@ function render(){
     r.value=String(v);
   });
   const [m1,b1,m2,b2]=vals;
-  let s;
-  try{s=solveExact(lineFromControls(1),lineFromControls(2));}
+  let s,first,second;
+  try{first=lineFromControls(1);second=lineFromControls(2);s=solveExact(first,second);}
   catch(error){$('result').textContent='Waiting for supported coefficients';$('graph-note').textContent=error.message;$('meaning').textContent='';setAlgebra([]);return;}
-  $('equation1').textContent='Line 1: '+eqLabel(m1,b1,vertical[0]);
-  $('equation2').textContent='Line 2: '+eqLabel(m2,b2,vertical[1]);
-  updateSolution(...vals,s,...vertical);
+  $('equation1').textContent='Line 1: '+exactLabel(first);
+  $('equation2').textContent='Line 2: '+exactLabel(second);
+  try{updateSolution(first,second,s);}
+  catch(error){$('meaning').textContent='The exact steps exceed the supported size. The graph still shows the current system.';setAlgebra([]);}
   const g=graphMarkup(...vals,s,mode==='fit',$('rise').checked,...vertical,document.documentElement.dataset.fplQuizAnswers==='hidden');
   $('graph').innerHTML=g.markup;
   if($('rise').checked){
