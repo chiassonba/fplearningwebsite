@@ -8,13 +8,18 @@
  const spelling={"steady":{"file":"literacy-spelling-steady.mp3","cues":{"a":[0.0,0.607292],"b":[0.607292,0.605125],"c":[1.212417,0.622708],"d":[1.835125,0.611875],"e":[2.447,0.578167],"f":[3.025167,0.630792],"g":[3.655958,0.64175],"h":[4.297708,0.679542],"i":[4.97725,0.616292],"j":[5.593542,0.662208],"k":[6.25575,0.634208],"l":[6.889958,0.602875],"m":[7.492833,0.613375],"n":[8.106208,0.589375],"o":[8.695583,0.600417],"p":[9.296,0.604917],"q":[9.900917,0.64],"r":[10.540917,0.603417],"s":[11.144333,0.629083],"t":[11.773417,0.639167],"u":[12.412583,0.5975],"v":[13.010083,0.604375],"w":[13.614458,0.893958],"x":[14.508417,0.683292],"y":[15.191708,0.683292],"z":[15.875,0.650458],"spells":[16.525458,0.790875]}},"slow":{"file":"literacy-spelling-slow.mp3","cues":{"a":[0.0,0.739583],"b":[0.739583,0.737417],"c":[1.477,0.758],"d":[2.235,0.744167],"e":[2.979167,0.707458],"f":[3.686625,0.766083],"g":[4.452708,0.78],"h":[5.232708,0.823792],"i":[6.0565,0.751583],"j":[6.808083,0.803458],"k":[7.611542,0.772458],"l":[8.384,0.735167],"m":[9.119167,0.745667],"n":[9.864833,0.718667],"o":[10.5835,0.732708],"p":[11.316208,0.737208],"q":[12.053417,0.77825],"r":[12.831667,0.735708],"s":[13.567375,0.764375],"t":[14.33175,0.777417],"u":[15.109167,0.729792],"v":[15.838958,0.736667],"w":[16.575625,1.074042],"x":[17.649667,0.827542],"y":[18.477208,0.827542],"z":[19.30475,0.788708],"spells":[20.093458,0.953042]}},"slower":{"file":"literacy-spelling-slower.mp3","cues":{"a":[0.0,0.882958],"b":[0.882958,0.880792],"c":[1.76375,0.904333],"d":[2.668083,0.887542],"e":[3.555625,0.841875],"f":[4.3975,0.912417],"g":[5.309917,0.929375],"h":[6.239292,0.979083],"i":[7.218375,0.891958],"j":[8.110333,0.955792],"k":[9.066125,0.915833],"l":[9.981958,0.872583],"m":[10.854542,0.889042],"n":[11.743583,0.853083],"o":[12.596667,0.870125],"p":[13.466792,0.874625],"q":[14.341417,0.927625],"r":[15.269042,0.873125],"s":[16.142167,0.910708],"t":[17.052875,0.926792],"u":[17.979667,0.867208],"v":[18.846875,0.874083],"w":[19.720958,1.277125],"x":[20.998083,0.988833],"y":[21.986917,0.988833],"z":[22.97575,0.938083],"spells":[23.913833,1.138208]}}};
  const buffers=new Map();
  const Context=globalThis.AudioContext || globalThis.webkitAudioContext;
- const active=new Set();
+ const active=new Set(), timers=new Set();
+ let clearHighlight=null;
  let context, sequence=0;
  const key=text=>String(text??'').trim().toLowerCase();
  const has=text=>Object.hasOwn(cues,key(text));
  const canSpell=text=>/^[a-z]+(?: [a-z]+)*$/.test(key(text))&&has(text);
  function stop(){
   sequence++;
+  for(const timer of timers)clearTimeout(timer);
+  timers.clear();
+  clearHighlight?.();
+  clearHighlight=null;
   for(const source of active){
    source.onended=null;
    try{source.stop()}catch{}
@@ -31,14 +36,19 @@
   }
   return buffers.get(track.file);
  }
- async function playParts(parts,rate=1){
+ function phonics(){return {file:'literacy-phonics.mp3?v=1',cues:globalThis.FPLPhonicsCues||{}};}
+ function atTime(when,callback){
+  const timer=setTimeout(()=>{timers.delete(timer);callback();},Math.max(0,(when-context.currentTime)*1000));
+  timers.add(timer);
+ }
+ async function playParts(parts,rate=1,onPart){
   stop(); const ticket=sequence;
   if(!Context)throw Error('Audio is unavailable');
   const pace=rate<.79?'slower':rate<.95?'slow':'steady';
-  const sounds=parts.map(([text,isSpelling])=>{
-   const track=(isSpelling?spelling:tracks)[pace];
+  const sounds=parts.map(([text,kind])=>{
+   const track=kind==='phonics'?phonics():(kind?spelling:tracks)[pace];
    if(!Object.hasOwn(track.cues,text))throw Error('No literacy voice clip');
-   return {track,cue:track.cues[text]};
+   return {track,cue:track.cues[text],gap:kind==='phonics'&&text.startsWith('ph-')?(pace==='slower'?.32:pace==='slow'?.22:.13):0};
   });
   context??=new Context();
   const ready=context.resume();
@@ -46,16 +56,19 @@
   try{[decoded]=await Promise.all([Promise.all(sounds.map(({track})=>load(track))),ready]);}
   catch(error){if(ticket===sequence)throw error;return;}
   if(ticket!==sequence)return;
-  let when=context.currentTime+.025;
-  sounds.forEach(({cue},i)=>{
+  let when=context.currentTime+.045;
+  if(onPart)clearHighlight=()=>onPart(-1);
+  sounds.forEach(({cue,gap},i)=>{
    const source=context.createBufferSource();
    source.buffer=decoded[i];
    source.connect(context.destination);
    active.add(source);
    source.onended=()=>{if(active.delete(source))source.disconnect();};
    source.start(when,cue[0],cue[1]);
-   when+=cue[1];
+   if(onPart)atTime(when,()=>onPart(i));
+   when+=cue[1]+gap;
   });
+  if(onPart)atTime(when,()=>{clearHighlight?.();clearHighlight=null;});
  }
  const play=(text,rate)=>playParts([[key(text),false]],rate);
  const playLetter=(letter,rate)=>playParts([[key(letter),true]],rate);
@@ -64,6 +77,14 @@
   const word=key(text);
   return playParts([...word.replaceAll(' ','')].map(letter=>[letter,true]).concat([['spells',true],[word,false]]),rate);
  }
- globalThis.FPLLiteracyVoice=Object.freeze({available:!!Context,has,play,playLetter,canSpell,spell,stop});
+ const hasCue=cue=>Object.hasOwn(phonics().cues,cue);
+ const canSound=text=>/^[a-z]{3}$/.test(key(text))&&has(text)&&[...key(text)].every(letter=>hasCue('ph-'+letter));
+ const playGame=(cues,rate)=>playParts(cues.map(cue=>[cue,hasCue(cue)?'phonics':false]),rate);
+ async function soundWord(text,rate,onPart){
+  if(!canSound(text))throw Error('No phonics audio for this word');
+  const word=key(text);
+  return playParts([...word].map(letter=>['ph-'+letter,'phonics']).concat([[word,false]]),rate,onPart);
+ }
+ globalThis.FPLLiteracyVoice=Object.freeze({available:!!Context,has,play,playLetter,canSpell,spell,hasCue,canSound,soundWord,playGame,stop});
  addEventListener('pagehide',stop);
 })();

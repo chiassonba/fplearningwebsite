@@ -24,7 +24,7 @@ h2{font-size:1.25rem;margin:0 0 12px;text-align:center}.slots{margin:0 0 12px}
 .slot.active{border-color:#ffce78}.slot.filled{border-style:solid;color:#d5f4b9}.tile{background:#d3eaff;color:#132e47}
 .live{text-align:center;min-height:3em;margin:10px 0;color:#d0e9ff}.note{margin:6px 0 12px;color:#d0e9ff}.audio,.grownup{margin-top:14px;border-top:1px solid #55728a;padding-top:12px}
 .pool{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}.pool label{padding:6px 0}.pool input{width:17px;height:17px}.grownup select{font:inherit;min-height:40px;max-width:100%}summary{cursor:pointer;color:#d0e9ff;min-height:30px}.audio label{display:inline-flex;align-items:center;gap:8px;min-height:44px}.audio input{width:20px;height:20px}
-.word-voice-controls{display:inline-flex;flex-wrap:wrap;gap:8px;max-width:100%;vertical-align:middle}.slot.filled{padding:0}
+.word-voice-controls{display:inline-flex;flex-wrap:wrap;gap:8px;max-width:100%;vertical-align:middle}.slot.filled{padding:0}.slot.sounding{outline:4px solid #ffce78;outline-offset:2px;background:#ffdf98;color:#132238}
 [hidden]{display:none!important}.audio select{font:inherit;min-height:44px;margin-inline:4px}</style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
 <style>#picture .fpl-literacy-art{display:block;width:clamp(7.5rem,24vw,10rem);height:auto;margin:.45rem auto}</style>
@@ -71,7 +71,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 <div class="audio">
 <label><input type="checkbox" id="allow" checked> Use the FPLab voice</label>
 <span class="word-voice-controls"><button type="button" id="hear" disabled>Hear the word</button>
-<button type="button" id="spell" disabled>Hear it spelled</button></span>
+<button type="button" id="spell" disabled>Hear it spelled</button><button type="button" id="sound-word" disabled>Hear the sounds</button></span>
 <label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label>
 <p class="note" id="audio-note">Voice is optional. Have a grown-up read the cue if voice is off.</p>
 </div>
@@ -84,7 +84,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 </details>
 </div>
 </main>
-<script src="./fplab-assets/literacy-voice.js?v=spelling-1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-voice.js?v=phonics-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Keep the mint quiz controls legible when the browser auto-darkens text.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -155,7 +155,7 @@ function paintBoard(){
       if(free)el.addEventListener('keydown',event=>{
         if(event.key!=='Delete'&&event.key!=='Backspace')return;
         event.preventDefault();
-        built.splice(i,1);solved=false;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();
+        globalThis.FPLLiteracyVoice?.stop();built.splice(i,1);solved=false;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();
       });
     }
     el.className='slot'+(letter?' filled':i===built.length?' active':'');
@@ -263,7 +263,7 @@ $('choose-letters').addEventListener('click',()=>{
 $('all-letters').addEventListener('click',()=>{pools[set]=new Set(defaults[set]);target='';teacherControls();load(false);});
 $('familiar-letters').addEventListener('click',()=>{pools[set]=new Set([...defaults[set]].filter(letter=>familiar.has(letter)));target='';teacherControls();load(false);});
 $('target').addEventListener('change',()=>{target=$('target').value;load(false);});
-$('undo').addEventListener('click',()=>{if(!built.length)return;built.pop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(free?'Try another letter.':'Listen again for sound '+(built.length+1)+'.');});
+$('undo').addEventListener('click',()=>{if(!built.length)return;globalThis.FPLLiteracyVoice?.stop();built.pop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(free?'Try another letter.':'Listen again for sound '+(built.length+1)+'.');});
 $('reset').addEventListener('click',()=>{load();$('tiles').firstElementChild.focus();});
 $('hint').addEventListener('click',()=>{
   if(solved||!answer())return;
@@ -293,12 +293,16 @@ function updateVoice(){
   const enabled=$('allow').checked, voice=globalThis.FPLLiteracyVoice;
   $('hear').disabled=!(enabled&&voice?.available&&voice.has(audioWord()));
   $('spell').disabled=!(enabled&&voice?.available&&voice.canSpell(audioWord()));
-  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?.available?'Tap any letter to hear its name. Hear it spelled says each letter, then the whole word.':'Audio is unavailable. A grown-up can read the cue.';
+  $('sound-word').disabled=!(enabled&&voice?.available&&voice.canSound?.(audioWord()));
+  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?.available?'Tap any letter to hear its name. Hear it spelled plays the letter names. Hear the sounds puts the sounds together.':'Audio is unavailable. A grown-up can read the cue.';
   if(!enabled)voice?.stop();
 }
 $('allow').addEventListener('change',updateVoice);
 $('hear').addEventListener('click',()=>playVoice(voice=>voice.play(audioWord(),voiceSpeed())));
 $('spell').addEventListener('click',()=>playVoice(voice=>voice.spell(audioWord(),voiceSpeed())));
+$('sound-word').addEventListener('click',()=>playVoice(voice=>voice.soundWord(audioWord(),voiceSpeed(),part=>{
+  [...$('slots').children].forEach((slot,i)=>slot.classList.toggle('sounding',!!built[i]&&(part===i||part===3)));
+})));
 window.addEventListener('pagehide',()=>globalThis.FPLLiteracyVoice?.stop());
 teacherControls();load();
 </script>

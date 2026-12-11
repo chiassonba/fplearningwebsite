@@ -34,6 +34,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 .fpl-open-shell .fpl-page-lead { margin: .45rem 0; font-weight: 400; }
 .fpl-activity-panel { background: var(--ls-page); border: 1px solid var(--ls-edge); border-radius: 24px; box-shadow: 0 8px 26px #0002; padding: var(--fpl-outer-gutter); margin: 1rem calc(-1px - var(--fpl-outer-gutter)) 0; min-width: 0; }
 </style>
+<link rel="stylesheet" href="./fplab-assets/abc-games.css?v=1">
 </head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--letter-sounds">
@@ -47,6 +48,12 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <p class="fpl-page-lead">Look, listen, and pick one. Take as long as you need.</p>
 </header>
 <div class="fpl-activity-panel">
+<div id="abc-games-intro" class="abc-games-intro">
+ <button id="abc-games-open" type="button">▶ Five-word games</button>
+ <span>Three ways to play</span>
+</div>
+<section id="abc-games" aria-labelledby="abc-game-title" hidden></section>
+<div id="abc-letter-practice">
 <div class="controls">
 <label>Letter set <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
@@ -64,10 +71,11 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <button type="button" class="primary" id="next">Skip to next</button>
 <details class="teacher" id="teacher"><summary>Grown-up cue</summary><p id="cue"></p></details>
 </section>
+</div>
 <footer>First Principles Learning • Early Literacy</footer>
 </div>
 </main>
-<script src="./fplab-assets/literacy-voice.js?v=spelling-1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-voice.js?v=phonics-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Apply a black paint finish to the toolbar labels, after browser auto-darkening.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -202,6 +210,7 @@ el('next').addEventListener('click',()=>render(true));
 window.addEventListener('pagehide',cancel);
 render(false);
 </script>
+<script defer src="./fplab-assets/abc-games.js?v=1"></script>
 <script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1" data-quiz="letter-sounds"></script>
 </html>
 
