@@ -28,7 +28,7 @@ function drawData(){
  const tag=(p,text,cls='vertex')=>labels.push({p,text,cls});
  const mark=(o,start,sweep,text,id,r=33,labelR=68)=>{
   const points=Array.from({length:Math.ceil(Math.abs(sweep)/8)+1},(_,i,seq)=>point(o,r,start+sweep*i/Math.ceil(Math.abs(sweep)/8)));
-  angles.push({points,id,label:{p:point(o,labelR,start+sweep/2),text,cls:'angle-label'+(/^[0-9]+°$/.test(text)?'':' target')}});
+  angles.push({points,id,anchor:point(o,r,start+sweep/2),label:{p:point(o,labelR,start+sweep/2),text,cls:'angle-label'+(/^[0-9]+°$/.test(text)?'':' target')}});
  };
  const between=(o,a,b,text,id,r,labelR)=>{
   let start=deg(o,a),delta=norm(deg(o,b)-start);
@@ -152,7 +152,7 @@ function problem(type){
  const [A,B,C]=triangle(g,b,c),D=[C[0]+(A[1]-C[1])/Math.tan(b*rad),A[1]],E=[540,A[1]];
  g.line(B,E);g.line(C,D);g.tick(A,C);g.tick(C,D);g.tag([D[0],D[1]+27],'D');
  g.between(B,C,E,d(180-c),'ext',31,78);
- g.between(C,D,B,d(s),'add',26,76);g.between(C,A,D,'x','x',37,68);
+ g.between(C,D,B,d(s),'add',26,76);g.angles.at(-1).label.callout=[95,-19];g.between(C,A,D,'x','x',37,68);
  g.between(D,C,A,'y','y',28,57);
  title='Composite challenge: isosceles and exterior';prompt='Find x and y. AC and CD are equal.';key='straight';hint='First turn the exterior angle at B into the interior angle at B.';
  vals=[answer('x',x),answer('y',b)];
@@ -207,6 +207,59 @@ function generate(){
 $('family').replaceChildren(new Option('Mixed practice',''),...Object.entries(families).map(([key,name])=>new Option(name,key)));
 const ruleNames=Object.entries(rules);
 $('rule-list').replaceChildren(...ruleNames.flatMap(([, [title,detail]])=>[Object.assign(document.createElement('dt'),{textContent:title,className:'rule'}),Object.assign(document.createElement('dd'),{textContent:detail})]));
+const measure=document.createElement('canvas').getContext('2d');
+function labelBox(text,[x,y],vertex=false){
+ const font=vertex?20:25; measure.font='700 '+font+'px system-ui';
+ const w=measure.measureText(text).width/2+9,h=font*.62+7;
+ return {left:x-w,right:x+w,top:y-h,bottom:y+h,w,h};
+}
+function overlaps(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
+function crosses(a,b,box){
+ let from=0,to=1;
+ for(let j=0;j<2;j++){
+  const t=b[j]-a[j], lo=j?box.top:box.left,hi=j?box.bottom:box.right;
+  if(!t){if(a[j]<lo||a[j]>hi)return false;continue;}
+  const p=(lo-a[j])/t,q=(hi-a[j])/t;
+  from=Math.max(from,Math.min(p,q));to=Math.min(to,Math.max(p,q));
+  if(from>to)return false;
+ }
+ return true;
+}
+function placeAngleLabels(g,paths,project,active){
+ const tags=g.labels.map(o=>({...o,p:project(o.p)})),leaders=[];
+ const taken=tags.map(o=>labelBox(o.text,o.p,true));
+ const lines=paths.flatMap(o=>o.points.slice(1).map((b,i)=>[o.points[i],b]));
+ const angles=g.angles.filter(o=>o.label.text).sort((a,b)=>Number(!!b.label.callout)-Number(!!a.label.callout));
+ for(const a of angles){
+  const anchor=project(a.anchor),preferred=project(a.label.p);
+  const requested=a.label.callout?anchor.map((v,i)=>v+a.label.callout[i]):preferred;
+  const inset=(pos)=>{const b=labelBox(a.label.text,pos);return [Math.round(Math.max(b.w+7,Math.min(593-b.w,pos[0]))),Math.round(Math.max(b.h+7,Math.min(343-b.h,pos[1])))];};
+  const candidates=[requested];
+  if(!a.label.callout){
+   const ray=preferred.map((v,i)=>v-anchor[i]),unit=Math.hypot(...ray)||1;
+   for(const offset of [21,42,63])candidates.push(preferred.map((v,i)=>v+offset*ray[i]/unit));
+  }
+  for(let r=22;r<=154;r+=22)for(let t=0;t<360;t+=45)candidates.push(point(requested,r,t));
+  // Reserve clear drawing space at the margins as a last resort.
+  for(let y=28;y<=326;y+=28)for(let x=65;x<=565;x+=50)candidates.push([x,y]);
+  const inside=(p)=>{const box=labelBox(a.label.text,p);return !taken.some(b=>overlaps(box,b));};
+  let chosen=candidates.map(inset).find(p=>{
+   const box=labelBox(a.label.text,p);
+   return inside(p)&&!lines.some(([u,v])=>crosses(u,v,box));
+  });
+  chosen??=candidates.map(inset).find(inside)??inset(requested);
+  const box=labelBox(a.label.text,chosen);
+  taken.push(box);
+  if(a.label.callout||Math.hypot(chosen[0]-preferred[0],chosen[1]-preferred[1])>13){
+   const dx=anchor[0]-chosen[0],dy=anchor[1]-chosen[1],m=1/Math.max(Math.abs(dx)/(box.w+2),Math.abs(dy)/(box.h+2),1);
+   const end=[Math.round(chosen[0]+dx*m),Math.round(chosen[1]+dy*m)];
+   leaders.push({points:[anchor,end],cls:'leader'+(active.includes(a.id)?' current':'')});
+   lines.push([anchor,end]);
+  }
+  tags.push({...a.label,p:chosen,cls:a.label.cls+(active.includes(a.id)?' current-label':'')});
+ }
+ return {tags,leaders};
+}
 function diagram(item,active=[]){
  const g=item.g;
  const objects=[...g.strokes,...g.angles.map(a=>({...a,cls:'arc'+(active.includes(a.id)?' current':'')}))];
@@ -217,11 +270,12 @@ function diagram(item,active=[]){
  const scale=Math.min(1.24,460/(xmax-xmin),250/(ymax-ymin));
  const project=([x,y])=>[Math.round((x-(xmin+xmax)/2)*scale+300),Math.round((y-(ymin+ymax)/2)*scale+175)];
  const paths=objects.map(o=>({...o,points:o.points.map(project)}));
- const tags=labels.map(o=>({...o,p:project(o.p)}));
+ const {tags,leaders}=placeAngleLabels(g,paths,project,active);
+ paths.push(...leaders);
  $('diagram').innerHTML='<title id="shape-title">'+esc(item.title)+'</title><desc id="shape-desc">'+esc(item.prompt+' Diagram labels: '+tags.map(o=>o.text).join(', ')+'.')+'</desc>'+
  paths.map(o=>'<polyline class="'+o.cls+'" points="'+o.points.map(p=>p.join(',')).join(' ')+'"/>').join('')+
  tags.map(o=>'<text class="'+o.cls+'" x="'+o.p[0]+'" y="'+o.p[1]+'">'+esc(o.text)+'</text>').join('');
- return {kind:'chart',paths:paths.map(o=>({points:o.points,role:o.cls==='stem'?'outline':o.cls.startsWith('arc')?'accent':'secondary'})),labels:tags.map(o=>({x:o.p[0],y:o.p[1],text:o.text}))};
+ return {kind:'chart',paths:paths.map(o=>({points:o.points,role:o.cls==='stem'?'outline':o.cls.startsWith('arc')?'accent':o.cls.startsWith('leader')?'guide':'secondary'})),labels:tags.map(o=>({x:o.p[0],y:o.p[1],text:o.text}))};
 }
 function showStep(){
  const done=step>=current.steps.length, state=done?null:current.steps[step];
