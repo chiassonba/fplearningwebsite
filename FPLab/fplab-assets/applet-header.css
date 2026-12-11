@@ -1,7 +1,7 @@
 /* Shared masthead and motto for every FPLab applet. */
 a.fpl-applet-index {
   display: inline-block !important;
-  font: normal 600 16px/1.4 system-ui, sans-serif !important;
+  font: normal 400 14px/1.4 system-ui, sans-serif !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
   color: #8be5cf !important;

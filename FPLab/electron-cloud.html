@@ -5,8 +5,36 @@
 <title>FPLaboratory · Electron Cloud Explorer</title>
 <style>
 :root{color-scheme:dark;--bg:#0c1422;--panel:#142236;--ink:#f3f7ff;--muted:#bdcde1;--line:#344a65;--mint:#8be5cf;--blue:#9fc5ff;--amber:#ffd493;--lav:#c7aff7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:78rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:3px solid var(--mint);padding-top:1rem}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.06;letter-spacing:-.04em;margin:.22em 0}h2,h3{line-height:1.22;margin:.05em 0 .55em}h3{font-size:1.12rem}p{margin:.48rem 0}.muted,small{color:var(--muted)}a{color:var(--mint)}.brand{color:var(--mint);font-size:.88rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;margin:.6rem 0 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.85rem,2vw,1.3rem);min-width:0;margin-top:1rem}.group{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}.field{display:grid;gap:.3rem;min-width:min(100%,11rem);flex:1}.field label{font-weight:680}input,select,button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:.42rem;padding:.42rem .58rem;font:inherit;min-width:0}select{width:100%}button{cursor:pointer}button:hover{border-color:var(--mint)}button[aria-pressed=true]{background:var(--mint);border-color:transparent;color:var(--bg)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.ptable{display:grid;grid-template-columns:repeat(8,minmax(1.9rem,1fr));gap:clamp(.2rem,.8vw,.6rem);max-width:50rem;margin:.7rem 0}.groupNum{text-align:center;font-size:.82rem;color:var(--muted)}.ptable button{padding:.27em .1em;line-height:1.1;font-weight:740;font-size:clamp(.95rem,2vw,1.2rem)}.ptable button small{display:block;font-size:.64em;font-weight:580;color:inherit;margin-top:.24rem}.paired{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;margin-top:.85rem}.atom{background:var(--bg);border:1px solid var(--line);border-radius:.62rem;padding:.8rem;min-width:0}.atom h3{color:var(--mint)}.configuration{font:1.25rem/1.48 "Cambria Math",Georgia,serif;word-spacing:.22em;overflow-wrap:anywhere}.configuration sup{font-size:.69em}.shells{margin:.6rem 0;display:flex;gap:.42rem;flex-wrap:wrap}.shell{border-radius:.4rem;padding:.2rem .46rem;background:#21354b;color:var(--blue);font-size:.88rem}.outer{color:var(--mint);border:1px solid #527b77}.slice{position:relative;aspect-ratio:1;max-width:28rem;margin:.65rem auto 0;overflow:hidden;border:1px solid #30445f;border-radius:.45rem;isolation:isolate;background:#08111e}.slice canvas{display:block;width:100%;height:100%;object-fit:contain}.axisH,.axisV{position:absolute;pointer-events:none;color:#b9c9df;font:700 .8rem system-ui;text-shadow:0 0 5px #000}.axisH{right:.38rem;top:calc(50% + .24rem)}.axisV{left:calc(50% + .24rem);top:.35rem}.nucleus{position:absolute;pointer-events:none;width:.48rem;height:.48rem;background:#fff1ae;border:1px solid #182437;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}.explain{color:var(--muted);min-height:2.66rem;font-size:.93rem}.swatch{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:#fff1ae;margin-right:.2rem}.radial{margin:.65rem 0 .5rem;overflow:hidden;border-radius:.45rem;background:#08111e}.radial svg{display:block;width:100%;height:auto}.curveLegend{display:flex;gap:1rem;flex-wrap:wrap}.curveLegend i{display:inline-block;width:1.05rem;height:.16rem;vertical-align:middle;margin-right:.34rem;background:var(--mint)}.curveLegend .other i{background:var(--lav)}details{margin:.75rem 0}summary{cursor:pointer;color:var(--mint)}li{margin:.4rem 0}[hidden]{display:none!important}
-.tableScroll{overflow-x:auto;padding:.2rem .2rem .65rem}.tableScroll .ptable{grid-template-columns:repeat(18,minmax(2.45rem,1fr));min-width:52rem;gap:.25rem}.tableScroll .ptable button{min-width:0;padding:.28rem .08rem;font-size:1rem}.tableScroll .ptable .groupNum{font-size:.75rem}.family-f{border-color:#ac8ae1!important}.provenance{display:block;font-size:.87rem;color:#ffd698;margin-top:.2rem}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=4">
-<style>.orbitalSpin{touch-action:pan-y;cursor:grab}.orbitalSpin:active{cursor:grabbing}.orbitalSpin:focus-visible{outline:3px solid #ffd493;outline-offset:2px}.key-phase{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.04em;background:#7dc5ff}.key-phase.neg{background:#ffb079}.view-tools{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.view-tools button{font:inherit;padding:.35em .7em;border:1px solid var(--line);border-radius:.35em;background:#1b3050;color:var(--ink)}.node-overlay:not([hidden]){position:absolute;z-index:1;left:9%;right:9%;top:56%;padding:.35rem;background:#142339;color:#fff;text-align:center;border:1px solid #66819e;border-radius:.3rem}</style></head><body><main>
+.tableScroll{overflow-x:auto;padding:.2rem .2rem .65rem}.tableScroll .ptable{grid-template-columns:repeat(18,minmax(2.45rem,1fr));min-width:52rem;gap:.25rem}.tableScroll .ptable button{min-width:0;padding:.28rem .08rem;font-size:1rem}.tableScroll .ptable .groupNum{font-size:.75rem}.family-f{border-color:#ac8ae1!important}.provenance{display:block;font-size:.87rem;color:#ffd698;margin-top:.2rem}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
+<style>
+.walk-box{margin:.6rem 0;padding:.65rem;background:#162a42;border:1px solid var(--line);border-radius:.5rem}
+.walk-box input[type=range]{display:block;width:100%;margin:.5rem 0;accent-color:var(--mint)}
+.walk-box label{font-weight:700}.walk-box output{font-weight:750;color:var(--mint)}
+.walk-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.25rem 0}
+.walk-actions button{color:#f3f7ff;background:#223b59;padding:.36rem .65rem;font:inherit}
+.spin-row{display:flex;flex-wrap:wrap;gap:.3rem .45rem;margin:.45rem 0}
+.spin-cell{min-width:2.5rem;text-align:center;font-size:.82rem}
+.spin-arrows{display:block;min-height:2.2rem;padding:.12rem .3rem;font:700 1.25rem/1.45 system-ui,sans-serif;background:#0c192b;color:#e8f4ff;border:1px solid #6a83a0;border-radius:.24rem}
+.spin-cell[data-active] .spin-arrows{border:2px solid #ffd493;color:#ffd493}
+.shells button.shell{font:inherit;font-size:.86rem;cursor:pointer;min-height:34px}
+.shells button.shell[aria-pressed=true]{background:#8be5cf!important;color:#10251f!important}
+.shells button.shell:focus-visible{outline:2px solid #ffd493;outline-offset:2px}
+.overlay-row{margin:.32rem 0 .75rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.overlay-row select{font:inherit;min-width:min(100%,7rem)}
+@supports (grid-template-rows:subgrid){
+ @media(min-width:780px){
+  .paired:has(#second:not([hidden])) .atom{display:grid;grid-template-rows:subgrid;grid-row:1/span 8;align-items:start;row-gap:0}
+  .paired:has(#second:not([hidden])) .atom>h3{grid-row:1}
+  .paired:has(#second:not([hidden])) .atom>.configuration{grid-row:2}
+  .paired:has(#second:not([hidden])) .atom>.shells{grid-row:3}
+  .paired:has(#second:not([hidden])) .atom>.walk-box{grid-row:4}
+  .paired:has(#second:not([hidden])) .atom>p[id^=occupancy]{grid-row:5}
+  .paired:has(#second:not([hidden])) .atom>.overlay-row{grid-row:6}
+  .paired:has(#second:not([hidden])) .atom>.slice{grid-row:7;width:min(100%,28rem)}
+  .paired:has(#second:not([hidden])) .atom>.explain{grid-row:8}
+ }
+}
+.orbitalSpin{touch-action:pan-y;cursor:grab}.orbitalSpin:active{cursor:grabbing}.orbitalSpin:focus-visible{outline:3px solid #ffd493;outline-offset:2px}.key-phase{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.04em;background:#7dc5ff}.key-phase.neg{background:#ffb079}.view-tools{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.view-tools button{font:inherit;padding:.35em .7em;border:1px solid var(--line);border-radius:.35em;background:#1b3050;color:var(--ink)}.node-overlay:not([hidden]){position:absolute;z-index:1;left:9%;right:9%;top:56%;padding:.35rem;background:#142339;color:#fff;text-align:center;border:1px solid #66819e;border-radius:.3rem}</style></head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
@@ -22,15 +50,23 @@
 <section class="panel" aria-labelledby="sliceHead"><h2 id="sliceHead">Orbital shapes in 3D</h2><p id="scaleNote" class="muted"></p>
 <div id="shape-key">
 <p class="muted"><span class="key-phase"></span> Positive phase &nbsp; <span class="key-phase neg"></span> Negative phase. Colour shows the sign of the wave, <strong>not</strong> electric charge or the number of electrons.</p>
-<div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span></div>
+<div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span> <label for="size3d">3D scale</label><select id="size3d"><option value="auto">Automatic (shared when comparing)</option><option value="shared">One fixed model scale</option><option value="fit">Fit the current view</option><option value="equal">Equal drawn size (not to scale)</option></select></div>
 </div>
 <p class="muted" id="density-key" hidden><span class="swatch"></span>Nucleus marker, not drawn to scale. Brighter points show higher relative density <em>in that image</em>. Each slice is scaled independently; brightness is not a measure of electron count.</p>
 <div class="paired">
 <article class="atom" id="first" aria-label="First element">
-<h3 id="nameA"></h3><p class="configuration" id="configA"></p><div class="shells" id="shellsA" aria-label="Electrons per principal shell"></div><p id="occupancyA"></p><div class="slice"><canvas id="canvasA" width="321" height="321" role="img" aria-describedby="noteA"></canvas><span class="axisH" id="horizontalA"></span><span class="axisV" id="verticalA"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeA" aria-hidden="true" hidden></span></div><p class="explain" id="noteA"></p>
+<h3 id="nameA"></h3><p class="configuration" id="configA"></p><div class="shells" id="shellsA" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkA"> Build one electron at a time</label><div id="walkBodyA" hidden>
+ <label for="walkStepA">Electrons added</label> <output id="walkLabelA" for="walkStepA"></output><input id="walkStepA" type="range" min="1" step="1" aria-describedby="walkHintA">
+ <p class="muted" id="walkCountA"></p><div id="spinA" class="spin-row" role="group" aria-label="Orbital box diagram for the active subshell"></div>
+ <div class="walk-actions"><button type="button" id="walkPlayA">Play outward</button><small id="walkHintA" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
+</div></div><p id="occupancyA"></p><div class="overlay-row" id="layerRowA"><label for="sLayerA">Overlay an s orbital</label><select id="sLayerA"><option value="">Off</option></select></div><div class="slice"><canvas id="canvasA" width="321" height="321" role="img" aria-describedby="noteA"></canvas><span class="axisH" id="horizontalA"></span><span class="axisV" id="verticalA"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeA" aria-hidden="true" hidden></span></div><p class="explain" id="noteA"></p>
 </article>
 <article class="atom" id="second" aria-label="Comparison element">
-<h3 id="nameB"></h3><p class="configuration" id="configB"></p><div class="shells" id="shellsB" aria-label="Electrons per principal shell"></div><p id="occupancyB"></p><div class="slice"><canvas id="canvasB" width="321" height="321" role="img" aria-describedby="noteB"></canvas><span class="axisH" id="horizontalB"></span><span class="axisV" id="verticalB"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeB" aria-hidden="true" hidden></span></div><p class="explain" id="noteB"></p>
+<h3 id="nameB"></h3><p class="configuration" id="configB"></p><div class="shells" id="shellsB" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkB"> Build one electron at a time</label><div id="walkBodyB" hidden>
+ <label for="walkStepB">Electrons added</label> <output id="walkLabelB" for="walkStepB"></output><input id="walkStepB" type="range" min="1" step="1" aria-describedby="walkHintB">
+ <p class="muted" id="walkCountB"></p><div id="spinB" class="spin-row" role="group" aria-label="Orbital box diagram for the active subshell"></div>
+ <div class="walk-actions"><button type="button" id="walkPlayB">Play outward</button><small id="walkHintB" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
+</div></div><p id="occupancyB"></p><div class="overlay-row" id="layerRowB"><label for="sLayerB">Overlay an s orbital</label><select id="sLayerB"><option value="">Off</option></select></div><div class="slice"><canvas id="canvasB" width="321" height="321" role="img" aria-describedby="noteB"></canvas><span class="axisH" id="horizontalB"></span><span class="axisV" id="verticalB"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeB" aria-hidden="true" hidden></span></div><p class="explain" id="noteB"></p>
 </article>
 </div>
 
@@ -39,8 +75,11 @@
 <p class="muted">The graph sums over directions. Each curve describes the model probability per unit radius for one electron in that orbital; peaks show where equal-thickness shells collect more probability. It is not a plot of electrons moving around the nucleus.</p>
 <div class="radial" id="radial"></div><div class="curveLegend" id="radialLegend"></div><p id="trend"></p>
 </section>
-<section class="panel" aria-labelledby="modelHead"><h2 id="modelHead">What the model can show</h2><ul>
-<li><strong>Shells are not rings.</strong> Shell labels summarise electron counts by principal quantum number. The slice shows probability density through the middle of the orbital, not an electron path. The 3D model shows the angular shape, not a hard surface or the full cloud of an atom.</li>
+<section class="panel" aria-labelledby="modelHead"><h2 id="modelHead">What the model can show</h2><details><summary>Why are there layers, lobes, and spin arrows?</summary>
+<p>Bound electrons occupy allowed wave patterns. An s orbital has no angular node; p, d, and f orbitals have angular nodes that split space into lobes. The nucleus pulls electrons inward, and inner electrons partly shield outer electrons from that attraction. Higher shells generally reach farther, but the patterns overlap.</p>
+<p>By Hund’s rule, orbitals of the same energy within a subshell get one electron each before pairing. By the Pauli principle, a pair in one orbital has opposite spins. The ↑ and ↓ arrows are labels for those spin states, not little arrows showing the electron turning.</p>
+<p>The build is a teaching sequence toward the selected atom’s neutral configuration. Steps group by shell, not by actual ion formation or energy order. The element names beside the slider compare electron counts only. The shapes are separate model orbitals, not a sum of their probability densities or hard boundaries.</p></details><ul>
+<li><strong>Shells are not rings.</strong> The shell buttons show electron counts by principal quantum number. Select one to inspect an inner shell. The slice shows probability density through the middle of the orbital, not an electron path. The 3D model shows the angular shape, not a hard surface or the full cloud of an atom.</li>
 <li><strong>Shielding matters.</strong> Shells and subshells fill at different rates. Compare the same orbital family across the periodic table, and check which principal shell the model selected for each atom.</li>
 <li><strong>Nodes are places where the model predicts zero probability density.</strong> An s orbital is symmetric. A p orbital has a nodal plane. Four d orbitals have four lobes; the d(z²) orbital has two lobes and a doughnut-shaped band. The f family includes several different lobe patterns. An orbital is one shape, not the combined density of a whole subshell.</li></ul>
 <details><summary>Sources, model and limitations</summary><p>Neutral ground-state configurations follow the <a href="https://www.nist.gov/system/files/documents/2024/06/25/NIST_periodictable_June24_iupac.pdf">NIST periodic table, June 2024</a>. The entries for elements 104–118 are shown as predictions. For a single orbital the picture uses a normalised hydrogen-like radial function and a real spherical harmonic, substituting a simple Slater-style screened charge for the atomic number. In an s or p group, other s and p electrons in the same shell contribute 0.35 to screening (0.30 for 1s), electrons one shell inside contribute 0.85, and deeper electrons contribute 1. For d and f, other electrons in the same subshell contribute 0.35 and earlier groups contribute 1.</p><p>These sketches omit relativistic effects, electron correlation and orbital interactions. Limitations matter especially for heavy atoms. The pictures are not measured clouds, not full-atom electron-density maps, and not quantitative radii. Orientation examples indicate shapes, not which particular orbital orientations an atom occupies. Brightness of a thin slice is not probability of being exactly on the slice. Distances are illustrative model units.</p><p>For the angular functions, see <a href="https://dlmf.nist.gov/14.30">NIST’s spherical harmonics reference</a>. The rotatable view was inspired by <a href="https://ptable.com/about/">Michael Dayah’s Ptable</a>. This lab uses its own drawings and code.</p></details></section>
@@ -79,8 +118,12 @@ for(const family of 'spdf'){
  for(const [id,[name]] of Object.entries(shapes))if(id[0]===family)options.append(new Option(name,id));
  $('orbital').append(options);
 }
-function featured(atom){
- const filled=atom.occupied;
+function featured(atom,shell){
+ const filled=shell?atom.occupied.filter(o=>o.n===shell):atom.occupied;
+ if(shell){
+  const top=filled.slice().sort((a,b)=>subs.indexOf(b.l)-subs.indexOf(a.l))[0];
+  return {s:'s',p:'px',d:'dxz',f:'f3x'}[top?.l]||'s';
+ }
  if(((atom.z>=57&&atom.z<=71)||(atom.z>=89&&atom.z<=103))&&filled.some(v=>v.l==='f'))return 'f3x';
  const best=filled.filter(v=>v.l!=='s').sort((a,b)=>b.n-a.n||subs.indexOf(b.l)-subs.indexOf(a.l))[0];
  return {p:'px',d:'dxz',f:'f3x'}[best?.l]||'s';
@@ -116,15 +159,16 @@ function laguerre(k,a,x){
  for(let m=2;m<=k;m++){const next=((2*m-1+a-x)*current-(m-1+a)*prev)/m;prev=current;current=next;}
  return current;
 }
-function orbital(atom,mode){
+function orbital(atom,mode,shell=0){
  const automatic=mode==='auto';
- if(automatic)mode=featured(atom);
+ if(automatic)mode=featured(atom,shell);
  const [shapeName,preferred,note,normA,angular]=shapes[mode];
  const label=mode[0],l=subs.indexOf(label),occ=atom.occupied.filter(v=>v.l===label).at(-1);
  // Preserve valence-shell s/p exploration for the original H–Ar range.
- const n=!automatic&&atom.z<=18&&l<2?atom.n:occ?.n;
+ const n=shell||(!automatic&&atom.z<=18&&l<2?atom.n:occ?.n);
  if(!n||n<=l)return null;
  const occupancy=atom.occupied.find(v=>v.n===n&&v.l===label)?.count||0;
+ if(shell&&!occupancy)return null;
  const z=charge(atom,n,l,occupancy),factor=2*z/n;
  const norm=Math.sqrt(factor**3*factorial(n-l-1)/(2*n*factorial(n+l)));
  const radial=r=>{const rho=factor*r;return norm*Math.exp(-rho/2)*rho**l*laguerre(n-l-1,2*l+1,rho);};
@@ -133,7 +177,7 @@ function orbital(atom,mode){
   if(!r)return l?0:R*R*normA**2;
   return (R*normA*angular(x/r,y/r,z/r))**2;
  };
- return {n,l,mode,label,radial,density,occupancy,radialNodes:n-l-1,radius:Math.max(5,4*n*n/z),shapeName,preferred,note};
+ return {n,l,mode,label,radial,density,occupancy,radialNodes:n-l-1,radius:Math.max(5,4*n*n/z),meanRadius:(3*n*n-l*(l+1))/(2*z),shapeName,preferred,note};
 }
 function slicePoint(plane,u,v){return plane==='xz'?[u,0,v]:plane==='xy'?[u,v,0]:plane==='diag'?[u*Math.SQRT1_2,u*Math.SQRT1_2,v]:[0,u,v]}
 function isNodal(o,plane){
@@ -163,9 +207,10 @@ function paint(canvas,o,plane,radius,compare){
  ctx.putImageData(img,0,0);
 }
 const meshCache=new Map();
-function shapeMesh(mode){
- if(meshCache.has(mode))return meshCache.get(mode);
- const angular=shapes[mode][4],n=58,m=96;
+function shapeMesh(mode,coarse=false){
+ const key=mode+(coarse?'-coarse':'');
+ if(meshCache.has(key))return meshCache.get(key);
+ const angular=shapes[mode][4],n=coarse?22:58,m=coarse?40:96;
  const grid=Array.from({length:n+1},(_,j)=>Array.from({length:m},(_,i)=>{
   const t=Math.PI*j/n,p=2*Math.PI*i/m,dir=[Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t)];
   return {dir,a:angular(...dir)};
@@ -196,7 +241,7 @@ function shapeMesh(mode){
   const k=(i+1)%m;
   face([grid[j][i],grid[j+1][i],grid[j+1][k],grid[j][k]]);
  }
- meshCache.set(mode,faces);return faces;
+ meshCache.set(key,faces);return faces;
 }
 const viewBase={
  xy:([x,y,z])=>[x,y,z],
@@ -210,26 +255,112 @@ const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const colour=(c,t)=>'rgb('+c.map(v=>Math.round(18+(v-18)*t)).join(',')+')';
 const rotations={A:{yaw:-.39,pitch:.37},B:{yaw:-.39,pitch:.37}};
 const guidance=['x','y','z'];
-let viewOrbitals={};
+const electronModes={s:['s'],p:['px','py','pz'],d:['dxz','dxy','dyz','dx2','dz'],f:['f3x','f3y','fxy','f2z','f1x','f1y','fz']};
+const walks={A:{enabled:false,e:1,timer:0},B:{enabled:false,e:1,timer:0}};
+const shellChoice={A:0,B:0},viewOrbitals={},viewLayers={};
+const order=atom=>atom.occupied.slice().sort((a,b)=>a.n-b.n||subs.indexOf(a.l)-subs.indexOf(b.l));
+const radiusText=x=>String(Number(x.toPrecision(3)));
+const sizeRef=atom=>atom?Math.max(...atom.occupied.map(({n,l,count})=>{
+ const k=subs.indexOf(l);return (3*n*n-k*(k+1))/(2*charge(atom,n,k,count));
+})):0;
+function buildModel(atom,count){
+ const taken=[];let remaining=Math.max(1,Math.min(count,atom.z));
+ for(const entry of order(atom)){
+  const count=Math.min(entry.count,remaining);taken.push({...entry,count});remaining-=count;if(!remaining)break;
+ }
+ const partial={...atom,occupied:taken,shells:atom.shells.map((_,i)=>taken.filter(o=>o.n===i+1).reduce((s,o)=>s+o.count,0))};
+ const active=taken.at(-1),modes=electronModes[active.l],k=(active.count-1)%modes.length;
+ const models=taken.flatMap(({n,l,count})=>electronModes[l].slice(0,count).map(mode=>orbital(partial,mode,n)));
+ const current=orbital(partial,modes[k],active.n);
+ const spin=active.count>modes.length?'↓':'↑';
+ return {partial,active,k,modes,spin,current,models};
+}
+function setupShells(atom,shown,side){
+ const host=$('shells'+side),layer=$('sLayer'+side);
+ if(host.dataset.z!==String(atom.z)){
+  host.dataset.z=String(atom.z);host.replaceChildren();
+  const add=n=>{const b=document.createElement('button');b.className='shell'+(n===atom.n?' outer':'');b.type='button';b.dataset.shell=n;host.append(b);};
+  add(0);atom.shells.forEach((v,i)=>{if(v)add(i+1);});
+  layer.replaceChildren(new Option('Off',''),...atom.occupied.filter(o=>o.l==='s').map(o=>new Option(o.n+'s',o.n)));
+ }
+ for(const b of host.children){
+  const n=Number(b.dataset.shell);
+  b.textContent=n?'Shell '+n+': '+(shown.shells[n-1]||0)+' e⁻':'All shells';
+  b.setAttribute('aria-pressed',String(n===(walks[side].enabled?(shown.occupied.at(-1)?.n||1):shellChoice[side])));
+ }
+}
+function showWalk(atom,side,build){
+ const w=walks[side];
+ $('walk'+side).checked=w.enabled;$('walkBody'+side).hidden=!build;
+ if(!build)return;
+ const range=$('walkStep'+side),count=w.e,context=elements[count-1][1];
+ const {active:a,modes,k,spin}=build;
+ range.max=String(atom.z);range.value=String(count);range.disabled=atom.z===1;
+ range.setAttribute('aria-valuetext',count+' of '+atom.z+' electrons; '+a.n+shapes[modes[k]][0]+' spin '+(spin==='↑'?'up':'down'));
+ $('walkLabel'+side).textContent=count+' / '+atom.z;
+ $('walkCount'+side).textContent=atom.z+' protons stay fixed. '+count+' electron'+(count===1?'':'s')+' (same count as neutral '+context+'). '+(spin==='↑'?'New orbital: ':'Pairing in ')+a.n+shapes[modes[k]][0]+' '+spin+'.';
+ $('walkPlay'+side).disabled=atom.z===1;
+ const row=$('spin'+side);
+ row.setAttribute('aria-label',a.n+a.l+' orbital boxes');
+ row.replaceChildren();
+ modes.forEach((mode,i)=>{
+  const up=a.count>i,down=a.count>modes.length+i,part=document.createElement('div'),box=document.createElement('span'),label=document.createElement('span');
+  part.className='spin-cell';if(i===k)part.dataset.active='';
+  label.textContent=shapes[mode][0];box.className='spin-arrows';
+  box.textContent=(up?'↑':'')+(down?'↓':'')||(String.fromCharCode(160));
+  box.setAttribute('aria-label',up?(down?'one up, one down':'one up'):'empty');
+  part.append(box,label);row.append(part);
+ });
+}
+function stopWalk(side){
+ const w=walks[side];clearInterval(w.timer);w.timer=0;$('walkPlay'+side).textContent='Play outward';
+}
+function playWalk(side){
+ const w=walks[side],slider=$('walkStep'+side);
+ if(w.timer){stopWalk(side);return;}
+ if(!w.enabled||Number(slider.max)<=1)return;
+ if(w.e>=Number(slider.max)){w.e=1;update();}
+ $('walkPlay'+side).textContent='Pause';
+ w.timer=setInterval(()=>{
+  if(!w.enabled||w.e>=Number(slider.max)){stopWalk(side);return;}
+  w.e++;update();
+  if(w.e>=Number(slider.max))stopWalk(side);
+ },1300);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const side of ['A','B'])stopWalk(side);});
+function sphereGuide(ctx,cx,cy,r,primary){
+ if(r<.40)return;
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fillStyle=primary?'rgba(170,240,216,.12)':'rgba(170,240,216,.015)';ctx.fill();
+ ctx.strokeStyle=primary?'#c8f6e2':'rgba(167,232,209,.46)';ctx.lineWidth=primary?1.45:1;ctx.setLineDash([4,3]);ctx.stroke();
+ if(primary&&r>10){
+  ctx.globalAlpha=.40;
+  ctx.beginPath();ctx.ellipse(cx,cy,r,r*.35,0,0,2*Math.PI);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,cy,r*.42,r,-.28,0,2*Math.PI);ctx.stroke();
+ }
+ ctx.restore();
+}
+
 function paintShape(side){
- const canvas=$('canvas'+side),o=viewOrbitals[side];
+ const canvas=$('canvas'+side),o=viewOrbitals[side],layers=viewLayers[side];
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,s=w*.385;
  const bg=ctx.createRadialGradient(cx,cy,8,cx,cy,w*.65);
  bg.addColorStop(0,'#152841');bg.addColorStop(1,'#08111e');
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);if(!o)return;
- const {yaw,pitch}=rotations[side],co=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
+ const yaw=rotations[side].yaw-(layers.build ? .29 : 0),pitch=rotations[side].pitch+(layers.build ? .18 : 0),co=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(pitch),st=Math.sin(pitch);
  const project=p=>{
-  const [x,y,z]=viewBase[o.preferred](p),u=co*x+si*z,d=co*z-si*x;
+  const [x,y,z]=viewBase[layers.build?'xz':o.preferred](p),u=co*x+si*z,d=co*z-si*x;
   return [u,ct*y-st*d,st*y+ct*d];
  };
- const screen=p=>[cx+p[0]*s,cy-p[1]*s];
+ const screen=(p,scale=1)=>[cx+p[0]*s*scale,cy-p[1]*s*scale];
  const arrows=guidance.map((name,i)=>[name,screen(project(guidance.map((_,j)=>i===j?1.22:0))),screen(project(guidance.map((_,j)=>i===j?-1.04:0)))]);
  ctx.strokeStyle='#6f8ca4';ctx.lineWidth=.85;ctx.setLineDash([4,5]);
  for(const [,pos,neg] of arrows){ctx.beginPath();ctx.moveTo(...neg);ctx.lineTo(...pos);ctx.stroke();}
  ctx.setLineDash([]);
  const faces=[];
- for(const {p,sign} of shapeMesh(o.mode)){
+ for(const {model,scale,alpha} of layers.meshes){
+  if(scale*s<.45)continue;
+  for(const {p,sign} of shapeMesh(model.mode,alpha<1)){
   const v=p.map(project),a=v[0],b=v[1],c=v[2],n=cross3(sub3(b,a),sub3(c,a)),len=Math.hypot(...n);
   if(len<1e-7)continue;
   const centre=a.map((x,i)=>(x+b[i]+c[i])/3);
@@ -238,13 +369,16 @@ function paintShape(side){
   const diffuse=Math.max(0,dot3(n,[-.48,.53,.70])/len);
   const gloss=Math.pow(Math.max(0,dot3(n,[-.22,.31,.92])/len),18);
   const tint=sign>0?[120,198,255]:[255,170,112];
-  faces.push({depth:centre[2],v:v.map(screen),fill:colour(tint,Math.min(1.25,.38+.68*diffuse+.20*gloss))});
+  faces.push({depth:centre[2]*scale,v:v.map(pt=>screen(pt,scale)),alpha,fill:colour(tint,Math.min(1.25,.38+.68*diffuse+.20*gloss))});
+  }
  }
  faces.sort((a,b)=>a.depth-b.depth);ctx.lineWidth=.9;
- for(const f of faces){ctx.beginPath();ctx.moveTo(...f.v[0]);ctx.lineTo(...f.v[1]);ctx.lineTo(...f.v[2]);ctx.closePath();ctx.fillStyle=f.fill;ctx.strokeStyle=f.fill;ctx.fill();ctx.stroke();}
+ for(const f of faces){ctx.globalAlpha=f.alpha;ctx.beginPath();ctx.moveTo(...f.v[0]);ctx.lineTo(...f.v[1]);ctx.lineTo(...f.v[2]);ctx.closePath();ctx.fillStyle=f.fill;ctx.strokeStyle=f.fill;ctx.fill();if(f.alpha===1)ctx.stroke();}
+ ctx.globalAlpha=1;
+ for(const layer of layers.spheres)sphereGuide(ctx,cx,cy,s*layer.scale,layer.primary);
  ctx.fillStyle='#c9ddf0';ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  for(const [name,pos] of arrows)if(Math.hypot(pos[0]-cx,pos[1]-cy)>.75*s)ctx.fillText('+'+name,pos[0],pos[1]);
- ctx.beginPath();ctx.fillStyle='#ffe0a4';ctx.arc(cx,cy,2,0,2*Math.PI);ctx.fill();
+ if(layers.meshes.every(x=>x.scale*s>3)&&layers.spheres.every(x=>x.scale*s>3)){ctx.beginPath();ctx.fillStyle='#ffe0a4';ctx.arc(cx,cy,2,0,2*Math.PI);ctx.fill();}
 }
 function rotate(side,dx,dy){
  rotations[side].yaw+=dx;rotations[side].pitch+=dy;
@@ -276,13 +410,33 @@ $('reset-view').addEventListener('click',()=>{
  }
 });
 
-function drawAtom(atom,o,side,plane,radius,shape){
+function drawAtom(atom,o,side,plane,radius,shape,build,scaleMode,shared){
  $('name'+side).textContent=atom.name+' ('+atom.symbol+'), Z = '+atom.z;
- $('config'+side).innerHTML=atom.occupied.map(({n,l,count})=>n+l+'<sup>'+count+'</sup>').join(' ')+(atom.predicted?'<span class="provenance">Predicted ground-state configuration</span>':'');
- $('shells'+side).innerHTML=atom.shells.map((count,i)=>'<span class="shell'+(i+1===atom.n?' outer':'')+'">Shell '+(i+1)+': '+count+' e⁻</span>').join('');
+ const shown=build?.partial||atom;
+ $('config'+side).innerHTML=shown.occupied.map(({n,l,count})=>n+l+'<sup>'+count+'</sup>').join(' ')+(atom.predicted?'<span class="provenance">Predicted ground-state configuration</span>':'');
+ setupShells(atom,shown,side);showWalk(atom,side,build);
+ $('layerRow'+side).hidden=!shape||!!build;
+ const manual=Number($('sLayer'+side).value);
+ const extra=!build&&manual?orbital(atom,'s',manual):null;
+ const main=build?.current||o;
+ const group=build?build.models:[o,extra].filter(Boolean);
+ // A new s shell stays translucent so the earlier angular patterns can still be seen.
+ const others=group.filter(q=>q.mode!=='s');
+ const solid=main?.mode==='s'?(others.at(-1)||group.find(q=>q.n<main.n)||main):main;
+ const prior=build?others.filter(q=>q.n!==solid?.n||q.mode!==solid?.mode).slice(-16):[];
+ const globes=group.filter(q=>q.mode==='s'&&!(solid?.mode==='s'&&q.n===solid.n));
+ const ref=shared||Math.max(1e-9,...group.map(q=>q.meanRadius));
+ const ratio=q=>scaleMode==='equal'?1:q.meanRadius/ref;
+ viewLayers[side]={
+  build:!!build,
+  meshes:[...prior.map(model=>({model,scale:ratio(model),alpha:.23})),...(solid?[{model:solid,scale:ratio(solid),alpha:1}]:[])],
+  spheres:globes.map((model,i)=>({scale:ratio(model),primary:i===globes.length-1}))
+ };
+ viewOrbitals[side]=solid;
+
  const slice=shape?null:(plane==='auto'?(o?.preferred||'xz'):plane);
  const canvas=$('canvas'+side),nodePlane=slice&&isNodal(o,slice);
- viewOrbitals[side]=o;
+
  for(const id of ['horizontal','vertical'])$(id+side).hidden=shape;
  const nucleus=canvas.parentElement.querySelector('.nucleus');nucleus.hidden=shape;
  if(slice){$('horizontal'+side).textContent=planeAxes[slice][0];$('vertical'+side).textContent=planeAxes[slice][1];}
@@ -297,9 +451,16 @@ function drawAtom(atom,o,side,plane,radius,shape){
   const code=o.n+o.shapeName;
   $('occupancy'+side).textContent=o.occupancy?code+' · '+o.occupancy+' electron'+(o.occupancy===1?'':'s')+' in the '+o.n+o.label+' subshell.':code+' · Unoccupied in the ground state; schematic view only.';
   const radialNote=o.radialNodes?o.radialNodes+' radial node'+(o.radialNodes===1?'':'s')+'.':'No radial nodes.';
-  note=shape?o.note+' Use the 2D slice to inspect radial density.':
+  note=shape?o.note+' Average model radius: '+radiusText(o.meanRadius)+' model units.':
    nodePlane?'The whole slice is a nodal plane. Choose “Best plane for this orbital” to see the lobes.':
    (o.mode==='dz'&&slice==='xy'?'This plane cuts only through the middle ring of d(z²). ':o.note+' ')+radialNote;
+ }
+ if(build&&shape){
+  if(main.mode==='s'&&solid!==main)note=main.n+'s is the highlighted sphere (average radius '+radiusText(main.meanRadius)+'). Earlier orbital shapes stay inside or overlap it; the outline is not an edge.';
+  else note+=' Earlier occupied shapes are shown faintly; a paired arrow adds no new lobe.';
+ }else if(shape&&extra&&o){
+  note+=extra.n===o.n&&o.mode==='s'?' The selected layer is already the main orbital.':' Dashed overlay: '+extra.n+'s (average radius '+radiusText(extra.meanRadius)+').';
+  if(Math.min(extra.meanRadius,o.meanRadius)/Math.max(extra.meanRadius,o.meanRadius)<.025&&scaleMode!=='equal')note+=' The smaller shape may be a dot; choose Equal drawn size to inspect it.';
  }
  $('note'+side).textContent=note;
  const node=$('node'+side);node.hidden=!nodePlane;node.textContent=nodePlane?'Nodal plane · zero density in this slice':'';
@@ -328,24 +489,30 @@ const bySymbol=elementQuery?elements.findIndex(([symbol])=>symbol.toLowerCase()=
 const byNumber=Number(elementQuery);
 const linkedElement=bySymbol||(Number.isInteger(byNumber)&&byNumber>=1&&byNumber<=118?byNumber:0);
 let selection=linkedElement||11;
+if(new URLSearchParams(location.search).get('build')==='1')walks.A.enabled=true;
 function update(){
  const left=ground(selection),right=$('compare').value?ground(Number($('compare').value)):null;
  const mode=$('orbital').value,plane=$('plane').value,shape=$('display').value==='shape';
  $('shape-key').hidden=!shape;$('density-key').hidden=shape;$('plane-field').hidden=shape;
  $('sliceHead').textContent=shape?'Orbital shapes in 3D':'Electron probability in a slice';
  $('ptable').querySelectorAll('[data-z]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.z)===selection)));
- const a=orbital(left,mode),b=right?orbital(right,mode):null;
+ const aw=walks.A.enabled?buildModel(left,walks.A.e):null,bw=right&&walks.B.enabled?buildModel(right,walks.B.e):null;
+ const a=aw?.current||orbital(left,mode,shellChoice.A),b=right?(bw?.current||orbital(right,mode,shellChoice.B)):null;
  const radius=Math.max(a?.radius||0,b?.radius||0,5);
- $('scaleNote').textContent=shape?'Each shape is scaled to fit. Compare lobe patterns and orientations, not orbital size.':
-   'Both slices share a distance scale. '+(plane==='auto'?'Each uses a plane that shows the selected orbital.':'Both cut through the nucleus along the selected plane.');
- drawAtom(left,a,'A',plane,radius,shape);
+ const scaleMode=$('size3d').value;
+ const shared=(scaleMode==='shared'||(scaleMode==='auto'&&!!(right||(shellChoice.A&&!aw))))?Math.max(sizeRef(left),sizeRef(right),a?.meanRadius||0,b?.meanRadius||0,1e-9):0;
+ $('scaleNote').textContent=shape?(scaleMode==='equal'?'Equal drawn sizes show symmetry only. They do not show relative size.':
+    shared?'Both atoms and their shells use the same model distance scale.':'The view fits the current group; the drawn layers still share a scale.')+
+    (aw||bw?' Faint layers are individual orbital sketches, not summed probability density.':''):
+   'Both slices share a distance scale and show the active orbital. '+(plane==='auto'?'Each uses a plane that shows the selected orbital.':'Both cut through the nucleus along the selected plane.');
+ drawAtom(left,a,'A',plane,radius,shape,aw,scaleMode,shared);
  $('second').hidden=!right;
- if(right)drawAtom(right,b,'B',plane,radius,shape);
+ if(right)drawAtom(right,b,'B',plane,radius,shape,bw,scaleMode,shared);
  $('radial').innerHTML=a||b?radialPlot(a,b,radius):'<p class="muted" style="padding:.7rem">No orbital of this family is available for the selection.</p>';
  $('radialLegend').innerHTML=(a?'<span><i></i>'+left.symbol+' '+a.n+a.label+'</span>':'')+(b?'<span class="other"><i></i>'+right.symbol+' '+b.n+b.label+'</span>':'');
  let tip;
  if(!right)tip='Choose a comparison element to compare two profiles on one shared scale.';
- else if(right.z===left.z)tip='The same element and orbital are shown twice; the radial profiles coincide.';
+ else if(right.z===left.z&&a&&b&&a.n===b.n&&a.mode===b.mode&&!aw&&!bw)tip='The same element and orbital are shown twice; the radial profiles coincide.';
  else if(!a||!b)tip='Try the s family to compare a sketch for both elements.';
  else if(a.mode!==b.mode)tip='Automatic mode can feature different orbitals. Select an orbital explicitly to compare the same shape in both elements.';
  else if(a.n!==b.n)tip='The selected orbitals have different principal quantum numbers. Compare radial nodes and the shapes of the curves, not the colour brightness.';
@@ -361,9 +528,26 @@ $('primary').innerHTML=opts;
 $('primary').value=String(selection);
 $('compare').innerHTML='<option value="">Single element</option>'+opts;
 $('compare').value=linkedElement?'':'17';
-$('ptable').addEventListener('click',e=>{const button=e.target.closest('[data-z]');if(button){selection=Number(button.dataset.z);$('primary').value=String(selection);update();}});
-$('primary').addEventListener('change',()=>{selection=Number($('primary').value);update();});
-for(const id of ['compare','orbital','plane','display'])$(id).addEventListener('change',update);
+function choosePrimary(z){stopWalk('A');walks.A.e=1;shellChoice.A=0;selection=z;$('primary').value=String(z);update();}
+$('ptable').addEventListener('click',e=>{const button=e.target.closest('[data-z]');if(button)choosePrimary(Number(button.dataset.z));});
+$('primary').addEventListener('change',()=>choosePrimary(Number($('primary').value)));
+$('compare').addEventListener('change',()=>{stopWalk('B');walks.B.e=1;shellChoice.B=0;update();});
+for(const side of ['A','B']){
+ const w=walks[side];
+ $('walk'+side).addEventListener('change',e=>{stopWalk(side);w.enabled=e.target.checked;if(w.enabled)w.e=1;update();});
+ $('walkStep'+side).addEventListener('input',e=>{stopWalk(side);w.e=Number(e.target.value);update();});
+ $('walkPlay'+side).addEventListener('click',()=>playWalk(side));
+ $('sLayer'+side).addEventListener('change',update);
+ $('shells'+side).addEventListener('click',e=>{
+  const button=e.target.closest('[data-shell]');if(!button)return;
+  const n=Number(button.dataset.shell),atom=ground(side==='A'?selection:Number($('compare').value));
+  stopWalk(side);
+  if(w.enabled)w.e=1+(n?atom.occupied.filter(o=>o.n<n).reduce((acc,o)=>acc+o.count,0):0);
+  else{shellChoice[side]=n;if(n&&!orbital(atom,$('orbital').value,n))$('orbital').value='auto';}
+  update();
+ });
+}
+for(const id of ['orbital','plane','display','size3d'])$(id).addEventListener('change',update);
 update();
 </script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="electron-cloud"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
