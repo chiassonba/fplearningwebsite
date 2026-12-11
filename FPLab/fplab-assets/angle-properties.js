@@ -73,8 +73,9 @@ function problem(type){
  const n=rand(3,5),a=180/n;
  title='Equal sectors on a straight line';prompt='The marked angles are equal. How many degrees is each one?';key='straight';hint='Add only the sectors on the marked half turn.';
  g.line(point(O,230,0),point(O,230,180));
- for(let i=1;i<n;i++)g.line(O,point(O,146,i*a));
- for(let i=0;i<n;i++)g.mark(O,i*a,a,'x','x'+i,39,96);
+ // Leave enough space for each label to sit between its rays, without a pointer.
+ for(let i=1;i<n;i++)g.line(O,point(O,174,i*a));
+ for(let i=0;i<n;i++)g.mark(O,i*a,a,'x','x'+i,39,132);
  vals=[answer('x',a)];steps=[mk(n+' equal angles share a straight angle: '+n+'x = 180°.',['x0','x1','x2','x3','x4']),mk('x = 180 ÷ '+n+' = '+d(a)+'.',['x0','x1','x2','x3','x4'])];break;
  }
  case 'right':{
@@ -273,6 +274,7 @@ function diagram(item,active=[]){
  const paths=objects.map(o=>({...o,points:o.points.map(project)}));
  const {tags,leaders}=placeAngleLabels(g,paths,project,active);
  paths.push(...leaders);
+ $('pointer-note').hidden=!leaders.length;
  $('diagram').innerHTML='<title id="shape-title">'+esc(item.title)+'</title><desc id="shape-desc">'+esc(item.prompt+' Diagram labels: '+tags.map(o=>o.text).join(', ')+'.')+'</desc>'+
  paths.map(o=>'<polyline class="'+o.cls+'" points="'+o.points.map(p=>p.join(',')).join(' ')+'"/>').join('')+
  tags.map(o=>'<text class="'+o.cls+'" x="'+o.p[0]+'" y="'+o.p[1]+'">'+esc(o.text)+'</text>').join('');

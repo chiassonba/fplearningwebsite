@@ -12,7 +12,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);bor
 <div class="row heading"><h2 id="diagram-heading">Read the diagram</h2><div class="row"><button type="button" id="enlarge" aria-haspopup="dialog">⛶ Enlarge diagram</button></div></div>
 <div class="row toolbar"><label class="control">Problem family<select id="family"></select></label><button type="button" id="next">New problem</button></div>
 <p id="prompt" role="status"></p>
-<figure id="picture" class="diagram-card"><svg id="diagram" viewBox="0 0 600 350" role="img" aria-labelledby="shape-title shape-desc"></svg><figcaption class="legend">Labels with ° are angle measures, not side lengths. In ∠DEC, the middle letter E names the corner. Matching arrows mark parallel lines; matching ticks mark equal side lengths. Dashed pointers connect offset labels to their angle arcs.</figcaption></figure>
+<figure id="picture" class="diagram-card"><svg id="diagram" viewBox="0 0 600 350" role="img" aria-labelledby="shape-title shape-desc"></svg><figcaption class="legend">Labels with ° are angle measures, not side lengths. In ∠DEC, the middle letter E names the corner. Matching arrows mark parallel lines; matching ticks mark equal side lengths. <span id="pointer-note" hidden>Dashed pointers connect offset labels to their angle arcs.</span></figcaption></figure>
 </section>
 <section class="panel" id="explore" aria-labelledby="step-heading"><h2 id="step-heading">Work it out</h2><p id="step-line" aria-live="polite"></p><div class="row"><button type="button" id="step-back" disabled>Previous step</button><button type="button" id="step-next">First step</button><button type="button" id="step-all">Show all steps</button></div><ol id="explore-steps" class="work" hidden></ol></section>
 <section class="panel" id="quiz" aria-labelledby="quiz-heading" hidden><h2 id="quiz-heading">Quiz</h2><form id="check" novalidate>
@@ -23,6 +23,6 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);bor
 <details class="panel" id="reference"><summary>Angle names and rules</summary><p>Read the middle letter first: ∠DEC is the angle at E, between ED and EC. If there’s only one interior angle at E, you can just call it ∠E. When several angles share a corner, use three letters or the marked arc to tell them apart.</p><dl id="rule-list"></dl></details>
 </main>
 <dialog id="viewer" aria-labelledby="viewer-title"><div class="row heading"><h2 id="viewer-title">Angle diagram</h2><button type="button" id="close-view">Close</button></div><div id="view-slot"></div></dialog>
-<script src="./fplab-assets/angle-properties.js?v=angle-names-1" defer></script>
+<script src="./fplab-assets/angle-properties.js?v=fan-spacing-1" defer></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
 </body></html>
