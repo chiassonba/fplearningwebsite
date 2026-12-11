@@ -71,7 +71,7 @@
   .paired:has(#second:not([hidden])) .atom>.explain{grid-row:8}
  }
 }
-.slice[data-step-fit="true"]{--orbital-view-width:min(40rem,75svh)}.orbitalSpin{touch-action:pan-y;cursor:grab}.orbitalSpin:active{cursor:grabbing}.orbitalSpin:focus-visible{outline:3px solid #ffd493;outline-offset:2px}.key-phase{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.04em;background:#7dc5ff}.key-phase.neg{background:#ffb079}.view-tools{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.view-tools button{font:inherit;padding:.35em .7em;border:1px solid var(--line);border-radius:.35em;background:#1b3050;color:var(--ink)}.node-overlay:not([hidden]){position:absolute;z-index:1;left:9%;right:9%;top:56%;padding:.35rem;background:#142339;color:#fff;text-align:center;border:1px solid #66819e;border-radius:.3rem}</style></head><body><main>
+.slice[data-step-fit="true"]{--orbital-view-width:min(40rem,75svh)}.orbitalSpin{touch-action:pan-y;cursor:grab}.orbitalSpin:active{cursor:grabbing}.orbitalSpin:focus-visible{outline:3px solid #ffd493;outline-offset:2px}.key-phase{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.04em;background:#7dc5ff}.key-phase.neg{background:#ffb079}.key-phase.now-pos{background:#366def}.key-phase.now-neg{background:#cc304e}.view-tools{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.view-tools button{font:inherit;padding:.35em .7em;border:1px solid var(--line);border-radius:.35em;background:#1b3050;color:var(--ink)}.node-overlay:not([hidden]){position:absolute;z-index:1;left:9%;right:9%;top:56%;padding:.35rem;background:#142339;color:#fff;text-align:center;border:1px solid #66819e;border-radius:.3rem}</style></head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
@@ -87,7 +87,7 @@
 <section class="panel" aria-labelledby="sliceHead"><h2 id="sliceHead">Orbital shapes in 3D</h2><p id="scaleNote" class="muted"></p>
 <div id="shape-key">
 <p class="muted"><span class="key-phase"></span> Positive phase &nbsp; <span class="key-phase neg"></span> Negative phase. Colour shows the sign of the wave, <strong>not</strong> electric charge or the number of electrons.</p>
-<div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span> <label for="size3d">3D scale</label><select id="size3d"><option value="auto">Fit each build step (automatic)</option><option value="shared">One fixed model scale</option><option value="fit">Fit the current view</option><option value="equal">Equal drawn size (not to scale)</option></select></div>
+<p class="muted" id="current-phase-key" hidden><span class="key-phase now-pos"></span> Deep blue (+) and <span class="key-phase now-neg"></span> deep red (−) mark the current orbital. Earlier layers keep their faded colours.</p><div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span> <label for="size3d">3D scale</label><select id="size3d"><option value="auto">Fit each build step (automatic)</option><option value="shared">One fixed model scale</option><option value="fit">Fit the current view</option><option value="equal">Equal drawn size (not to scale)</option></select></div>
 </div>
 <p class="muted" id="density-key" hidden><span class="swatch"></span>Nucleus marker, not drawn to scale. Brighter points show higher relative density <em>in that image</em>. Each slice is scaled independently; brightness is not a measure of electron count.</p>
 <div class="paired">
@@ -396,10 +396,10 @@ function playWalk(side){
  },1300);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const side of ['A','B'])stopWalk(side);});
-function sphereGuide(ctx,cx,cy,r,primary){
+function sphereGuide(ctx,cx,cy,r,primary,active=false){
  if(r<.40)return;
- ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fillStyle=primary?'rgba(170,240,216,.12)':'rgba(170,240,216,.015)';ctx.fill();
- ctx.strokeStyle=primary?'#c8f6e2':'rgba(167,232,209,.46)';ctx.lineWidth=primary?1.45:1;ctx.setLineDash([4,3]);ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fillStyle=active?'rgba(54,109,239,.16)':primary?'rgba(170,240,216,.12)':'rgba(170,240,216,.015)';ctx.fill();
+ ctx.strokeStyle=active?'#6594ff':primary?'#c8f6e2':'rgba(167,232,209,.46)';ctx.lineWidth=active?2.45:primary?1.45:1;ctx.setLineDash([4,3]);ctx.stroke();
  if(primary&&r>10){
   ctx.globalAlpha=.40;
   ctx.beginPath();ctx.ellipse(cx,cy,r,r*.35,0,0,2*Math.PI);ctx.stroke();
@@ -408,6 +408,7 @@ function sphereGuide(ctx,cx,cy,r,primary){
  ctx.restore();
 }
 
+const phaseColour=(sign,active)=>active?(sign>0?[54,109,239]:[204,48,78]):(sign>0?[120,198,255]:[255,170,112]);
 function paintShape(side){
  const canvas=$('canvas'+side),o=viewOrbitals[side],layers=viewLayers[side];
  const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -427,7 +428,7 @@ function paintShape(side){
  ctx.setLineDash([]);
  const faces=[];
  let extX=Math.max(0,...layers.spheres.map(q=>q.scale)),extY=extX;
- for(const {model,scale,alpha} of layers.meshes){
+ for(const {model,scale,alpha,active} of layers.meshes){
   if(scale*s<.45)continue;
   for(const {p,sign} of shapeMesh(model.mode,alpha<1)){
    const v=p.map(project),a=v[0],b=v[1],c=v[2],n=cross3(sub3(b,a),sub3(c,a)),len=Math.hypot(...n);
@@ -437,7 +438,7 @@ function paintShape(side){
    if(n[2]<0)continue;
    for(const pt of v){extX=Math.max(extX,Math.abs(pt[0])*scale);extY=Math.max(extY,Math.abs(pt[1])*scale);}
    const diffuse=Math.max(0,dot3(n,[-.48,.53,.70])/len),gloss=Math.pow(Math.max(0,dot3(n,[-.22,.31,.92])/len),18);
-   const tint=sign>0?[120,198,255]:[255,170,112];
+   const tint=phaseColour(sign,active);
    faces.push({depth:centre[2]*scale,v,scale,alpha,fill:colour(tint,Math.min(1.25,.38+.68*diffuse+.20*gloss))});
   }
  }
@@ -452,7 +453,7 @@ function paintShape(side){
   ctx.globalAlpha=f.alpha;ctx.beginPath();ctx.moveTo(...v[0]);ctx.lineTo(...v[1]);ctx.lineTo(...v[2]);ctx.closePath();ctx.fillStyle=f.fill;ctx.strokeStyle=f.fill;ctx.fill();if(f.alpha===1)ctx.stroke();
  }
  ctx.globalAlpha=1;
- for(const layer of layers.spheres)sphereGuide(ctx,cx,cy,zoom*layer.scale,layer.primary);
+ for(const layer of layers.spheres)sphereGuide(ctx,cx,cy,zoom*layer.scale,layer.primary,layer.active);
  ctx.fillStyle='#c9ddf0';ctx.font='600 '+Math.round(w*12/321)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  for(const [name,pos] of arrows)if(Math.hypot(pos[0]-cx,pos[1]-cy)>.75*s)ctx.fillText('+'+name,pos[0],pos[1]);
  if(layers.meshes.every(x=>x.scale*zoom>3)&&layers.spheres.every(x=>x.scale*zoom>3)){ctx.beginPath();ctx.fillStyle='#ffe0a4';ctx.arc(cx,cy,2,0,2*Math.PI);ctx.fill();}
@@ -504,10 +505,11 @@ function drawAtom(atom,o,side,plane,radius,shape,build,scaleMode,shared){
  const globes=group.filter(q=>q.mode==='s'&&!(solid?.mode==='s'&&q.n===solid.n));
  const ref=shared||Math.max(1e-9,...group.map(q=>q.meanRadius));
  const ratio=q=>scaleMode==='equal'?1:q.meanRadius/ref;
+ const isCurrent=q=>!!build&&q.n===main.n&&q.mode===main.mode;
  viewLayers[side]={
   build:!!build,fit:!shared&&scaleMode!=='equal',
-  meshes:[...prior.map(model=>({model,scale:ratio(model),alpha:.23})),...(solid?[{model:solid,scale:ratio(solid),alpha:1}]:[])],
-  spheres:globes.map((model,i)=>({scale:ratio(model),primary:i===globes.length-1}))
+  meshes:[...prior.map(model=>({model,scale:ratio(model),alpha:.23})),...(solid?[{model:solid,scale:ratio(solid),alpha:1,active:isCurrent(solid)}]:[])],
+  spheres:globes.map((model,i)=>({scale:ratio(model),primary:i===globes.length-1,active:isCurrent(model)}))
  };
  viewOrbitals[side]=solid;
 
@@ -584,6 +586,7 @@ function update(){
  setupShells(left,aw?.partial||left,'A');if(right)setupShells(right,bw?.partial||right,'B');
  const a=aw?.current||orbital(left,mode,shellChoice.A),b=right?(bw?.current||orbital(right,mode,shellChoice.B)):null;
  const scaleMode=$('size3d').value,building=!!(aw||bw);
+ $('current-phase-key').hidden=!building;
  // A finished comparison atom must not make the first step of a build microscopic.
  const compareVisible=scaleMode==='auto'&&right&&!building;
  function visibleSize(atom,o,side){
