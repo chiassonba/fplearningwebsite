@@ -14,10 +14,12 @@
 <section class="panel" aria-labelledby="tool-title">
 <h2 id="tool-title">From a flat net to a solid</h2>
 <p>Surface area measures the outside of a solid. Volume measures how much space the solid takes up.</p>
-<div class="row"><label for="shape">Solid</label><select id="shape"><option value="mix" hidden>Mix core solids</option><optgroup label="Core solids"><option value="box">Rectangular prism</option><option value="tri">Right triangular prism</option><option value="pyramid">Square pyramid</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option></optgroup><optgroup label="Optional challenge"><option value="sphere">Sphere</option></optgroup></select></div>
+<div class="row"><label for="shape">Solid</label><select id="shape"><option value="mix" hidden>Mix core solids</option><optgroup label="Core solids"><option value="box">Rectangular prism</option><option value="tri">Right triangular prism</option><option value="pyramid">Square pyramid</option><option value="pyramid-rect">Rectangular pyramid</option><option value="pyramid-tri">Right triangular pyramid</option><option value="pyramid-reg">Regular polygon pyramid (3–20 sides)</option><option value="cylinder">Cylinder</option><option value="cone">Right circular cone</option></optgroup><optgroup label="Optional challenge"><option value="cone-oblique">Oblique circular cone</option><option value="cone-ellipse">Elliptical cone</option><option value="sphere">Sphere</option></optgroup></select></div>
 <div id="explore-controls"><div class="dimensions" id="sliders"></div></div>
 <div id="quiz-options" hidden>
 <div class="row"><label for="target">Find</label><select id="target"><option value="area">Surface area</option><option value="volume">Volume</option><option value="both">Surface area and volume</option><option value="mix">Mix all three question types</option></select>
+<label id="sides-label" hidden>Base sides <select id="sides-choice"><option value="mix">Random (3–20)</option></select></label>
+<label id="advanced-label" class="check"><input type="checkbox" id="advanced"> Include advanced cones</label>
 <label id="extra-label" class="check"><input type="checkbox" id="extra"> Include spheres in the mix</label><button type="button" id="next">New problem</button></div>
 </div>
 <div class="readout"><strong id="solid-name"></strong><ul id="givens" aria-label="Dimensions"></ul></div>
@@ -37,10 +39,10 @@
 </form></section>
 <div id="results" class="row" aria-live="polite"><p id="area-result"></p><p id="volume-result"></p></div>
 <details id="worked"><summary>Worked solution</summary><div id="steps"></div></details>
-<details><summary>Which height should I use?</summary><p>The perpendicular height goes straight from the base to the opposite base or tip. Use it for volume. For the area of a pyramid’s triangular faces or a cone’s curved surface, use the <strong>slant height</strong> instead. It runs along the outside from the tip to the middle of a base edge on a square pyramid, or to the rim on a cone.</p></details>
+<details><summary>Which height should I use?</summary><p>The perpendicular height goes straight from the base to the opposite base or tip. Use it for volume. For the area of a pyramid’s triangular faces or a cone’s curved surface, use the <strong>slant height</strong> instead. It runs along the outside from the tip to the middle of a base edge on a square pyramid, or to the rim on a cone. Rectangular pyramids can have two different face heights. An oblique or elliptical cone has no single slant height.</p></details>
 </section>
 <dialog id="zoom" aria-labelledby="zoom-title"><div class="row"><h2 id="zoom-title">Diagrams</h2><form method="dialog"><button autofocus>Close</button></form></div><div id="zoom-drawings"></div></dialog>
 </main>
-<script src="./fplab-assets/solid-measurement.js"></script>
+<script src="./fplab-assets/solid-measurement.js?v=pyramid-cone-families-1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
 </body></html>
