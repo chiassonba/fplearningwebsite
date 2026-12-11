@@ -3,9 +3,10 @@
   const byId = id => document.getElementById('mt-' + id);
   const rand = (a,b) => a + Math.floor(Math.random() * (b-a+1));
   const pick = values => values[rand(0,values.length-1)];
-  const normal = value => Number(value.toPrecision(7)).toString().replace(/^-/,'−');
+  // Generated positions are multiples of at least 0.0001 m. Hide binary rounding residue, not real motion.
+  const normal = value => Math.abs(value)<1e-12 ? '0' : Number(value.toPrecision(7)).toString().replace(/^-/,'−');
   const sci = value => {
-    if (!value) return '0';
+    if (Math.abs(value)<1e-12) return '0';
     const [coefficient, exponent] = Number(value).toExponential(3).split('e');
     const power = String(Number(exponent)).replace(/[-0-9]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻');
     return normal(Number(coefficient)) + ' × 10' + power;
@@ -121,10 +122,17 @@
       markup+=drawLine(L,height,R,height,value===0?'stroke="#54718c" stroke-width="1.5"':'stroke="#e0eaf4"');
       markup+=svgText(L-9,height+4,fmt(value),'end',W<470?'style="font-size:11px"':'');
     }
-    const tickPoints = W<480 ? trip.points.filter((_,i)=>i===0||i===trip.points.length-1) : trip.points;
-    tickPoints.forEach(p=>{
-      markup+=drawLine(x(p.t),T,x(p.t),B+4,'stroke="#e0eaf4"');
-      markup+=svgText(x(p.t),B+19,fmt(p.t),'middle',W<470?'style="font-size:11px"':'');
+    let labelRight=-Infinity;
+    const endPoint=trip.points.at(-1), endText=fmt(endPoint.t), approxWidth=text=>text.length*(W<470?6.7:7.5);
+    const labelEnd=R-approxWidth(endText);
+    trip.points.forEach((p,i)=>{
+      const tickX=x(p.t),label=fmt(p.t), estimate=approxWidth(label);
+      const first=i===0, last=p===endPoint, left=first?tickX:last?labelEnd:tickX-estimate/2;
+      markup+=drawLine(tickX,T,tickX,B+4,'stroke="#e0eaf4"');
+      if(first||last||(left>labelRight+5&&left+estimate<labelEnd-5)){
+        markup+=svgText(tickX,B+19,label,first?'start':last?'end':'middle',W<470?'style="font-size:11px"':'');
+        labelRight=left+estimate;
+      }
     });
     markup+=drawLine(L,T,L,B,'stroke="#54718c" stroke-width="1.5"')+drawLine(L,B,R,B,'stroke="#54718c" stroke-width="1.5"');
     markup+=svgText(L,17,names[graph]+' ('+unit+')','start','font-weight="700"')+svgText((R+L)/2,H-9,'Time (s)','middle','font-weight="700"');

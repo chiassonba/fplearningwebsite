@@ -69,7 +69,7 @@ function draw(){
   markup+=l(P(t),origin-4,P(t),origin+4,more)+txt(P(t),origin+18,int(t));
   markup+=l(origin-4,Q(t),origin+4,Q(t),more)+txt(origin-8,Q(t)+5,int(t),'end');
  }
- const {A,B}=points,{rise,run}=diff(A,B),hideB=isQuiz&&task.missingCoordinate;
+ const {A,B}=points,{rise,run}=diff(A,B),hideB=isQuiz&&task.missingCoordinate&&!el('worked').open;
  const point=(item,name,offset=1)=>{
   const x=P(item.x),y=Q(item.y),lx=Math.min(449,Math.max(20,x+15*offset)),ly=Math.min(449,Math.max(20,y-14));
   return '<circle cx="'+x+'" cy="'+y+'" r="5.2" fill="#204f84" stroke="#fff" stroke-width="1.7"/>'+txt(lx,ly,name,'middle','#143b64','19');
@@ -81,7 +81,7 @@ function draw(){
     markup+='<path d="M'+P(A.x)+' '+Q(A.y)+'H'+P(B.x)+'V'+Q(B.y)+'" fill="none" stroke="#99540e" stroke-width="2.5" stroke-dasharray="7 4"/>';
     const side=Math.sign(run),vertical=Math.sign(rise);
     markup+='<path d="M'+(P(B.x)-side*9)+' '+Q(A.y)+'v'+(-vertical*9)+'h'+(side*9)+'" fill="none" stroke="#99540e" stroke-width="1.5"/>';
-    if(!isQuiz){
+    if(!isQuiz||el('worked').open){
      const runY=Q(A.y)+Math.sign(rise)*23,riseX=Math.max(25,Math.min(445,P(B.x)+side*30));
      markup+=txt((P(A.x)+P(B.x))/2,Math.max(15,Math.min(460,runY)),'run '+int(run),'middle','#834207','16');
      markup+=txt(riseX,(Q(A.y)+Q(B.y))/2,'rise '+int(rise),'middle','#834207','16');
@@ -158,6 +158,7 @@ el('form').addEventListener('submit',evt=>{
  el('feedback').className=ok?'sl-ok':'sl-error';
  set('feedback',ok?'Correct.':valid?'Not quite. Recheck the signs and the order of subtraction.':'Enter an integer, an exact fraction, or “undefined”.');
 });
+el('worked').addEventListener('toggle',()=>{if(isQuiz)draw();});
 el('next').addEventListener('click',refresh);el('topic').addEventListener('change',refresh);
 el('explore').addEventListener('click',()=>mode(false));el('quiz').addEventListener('click',()=>mode(true));
 mode(false);

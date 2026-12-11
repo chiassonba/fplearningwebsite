@@ -58,7 +58,7 @@ function modify(){
   live=inputForm==="standard"?model(...["A","B","C"].map(id=>parse($(id).value))):model(neg(parse($("m").value)),O,parse($("b").value));
   $("input-note").textContent="";
  } catch(e){
-  live=null;$("input-note").textContent=e.message;props([]);$("explore-steps").hidden=true;draw();return;
+  live=null;$("input-note").textContent=e.message;$("plot-note").textContent="Enter a valid equation to see the graph.";props([]);$("explore-steps").hidden=true;draw();return;
  }
  const {A,B,C,std,kind,m,b,x}=live;
  $("explore-steps").hidden=false;
@@ -121,11 +121,11 @@ function draw(){
   for(const [x,y] of marks)create("circle",{cx:sx(x),cy:sy(y),r:6,fill:"#ffe092",stroke:"#0b1828","stroke-width":2});
   svg.setAttribute("aria-label",standard(M.std)+". Marked points show unique intercepts in view.");
  }else{
-  const caption=quiz?"Graph hidden until you show the solution":M&&M.kind==="all"?"Every point is a solution":M&&M.kind==="none"?"No solutions":"Enter a valid equation";
-  graphText(262.5,386,caption,"middle");
+  const caption=quiz?($('solution').hidden?"Try the question to unlock the graph.":"Open the worked solution to see the graph."):M&&M.kind==="all"?"Every point is a solution":M&&M.kind==="none"?"No solutions":"Enter a valid equation";
+  graphText(262.5,406,caption,"middle");
   svg.setAttribute("aria-label",caption);
  }
- if($("viewer").open)$("enlarged").replaceChildren(svg.cloneNode(true));
+ if($("viewer").open)copyGraphToViewer();
 }
 const types=["convert","back","intercepts","points","vertical"];
 function generate(focus){
@@ -152,7 +152,7 @@ function generate(focus){
     labels=["Slope m","Intercept b"];answers=[line.m,line.b];
     steps=["Move the x term to the right: "+term(b,"y")+" = "+terms(term(neg(a),"x"),fmt(c))+".","Divide each term by "+fmt(b)+": m = "+fmt(line.m)+" and b = "+fmt(line.b)+".",slope(line.m,line.b)];
    }else if(type==="back"){
-    prompt="Rewrite "+slope(line.m,line.b)+" as Ax + By = C. Use whole-number coefficients with no common factor greater than 1 and A positive.";
+    prompt="Rewrite "+slope(line.m,line.b)+" as Ax + By = C. Use integer coefficients with no common factor greater than 1 and A positive.";
     labels=["Coefficient A","Coefficient B","Constant C"];answers=line.std;
     steps=["Move the x term to the left, then clear the denominators.","Reduce the three coefficients by any common factor and multiply both sides by −1 if A is negative.",standard(line.std)];
    }else{
@@ -168,7 +168,7 @@ function generate(focus){
 function newQuiz(){
  q=generate($("focus").value);
  $("prompt").textContent=q.prompt;$("feedback").textContent="";
- $("solution").open=false;$("plot-note").textContent="Open the worked solution to see the graph.";
+ $("solution").open=false;$("solution").hidden=true;$("zoom").disabled=true;$("plot-note").textContent="Try the question to unlock the worked solution and its graph.";
  $("slots").replaceChildren();
  q.labels.forEach((name,i)=>{
   const label=document.createElement("label"),input=document.createElement("input");
@@ -191,18 +191,30 @@ for(const id of ["A","B","C","m","b"])$(id).addEventListener("input",modify);
 $("mode").addEventListener("click",()=>{
  quiz=!quiz;$("mode").textContent=quiz?"Exit quiz mode":"Quiz mode";$("mode").setAttribute("aria-pressed",quiz);
  $("explore").hidden=quiz;$("quiz").hidden=!quiz;$("work-heading").textContent=quiz?"Practice":"Explore a relation";
- if(quiz)newQuiz();else modify();
+ if(quiz)newQuiz();else{$("zoom").disabled=false;modify();}
 });
 $("focus").addEventListener("change",newQuiz);$("new").addEventListener("click",newQuiz);
-$("solution").addEventListener("toggle",()=>{if(quiz){$("plot-note").textContent=$("solution").open?"Marked points are the intercepts when they are unique.":"Open the worked solution to see the graph.";draw();}});
+$("solution").addEventListener("toggle",()=>{if(quiz){
+ const solution=$("solution");
+ $("zoom").disabled=!solution.open;
+ $("plot-note").textContent=solution.open?"Marked points are the intercepts when they are unique.":solution.hidden?"Try the question to unlock the worked solution and its graph.":"Open the worked solution to see the graph.";
+ draw();
+}});
 $("answers").addEventListener("submit",event=>{
  event.preventDefault();
  try{
-  const missing=q.answers.map((value,i)=>equal(value,parse($("answer-"+i).value))?null:q.labels[i]).filter(Boolean);
+  const entered=q.answers.map((_,i)=>parse($("answer-"+i).value));
+  const missing=q.answers.map((value,i)=>equal(value,entered[i])?null:q.labels[i]).filter(Boolean);
+  $("solution").hidden=false;
   $("feedback").textContent=missing.length?"Check "+missing.join(", ")+". Use exact values rather than rounded decimals.":"Correct.";
  }catch(e){$("feedback").textContent=e.message;}
 });
-$("zoom").addEventListener("click",()=>{$("enlarged").replaceChildren($("graph").cloneNode(true));$("enlarged").firstChild.removeAttribute("id");$("viewer").showModal();});
+function copyGraphToViewer(){
+ const graph=$("graph").cloneNode(true);
+ graph.removeAttribute("id");
+ $("enlarged").replaceChildren(graph);
+}
+$("zoom").addEventListener("click",()=>{copyGraphToViewer();$("viewer").showModal();});
 $("close").addEventListener("click",()=>$("viewer").close());
 modify();
 })();

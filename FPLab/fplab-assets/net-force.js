@@ -6,6 +6,7 @@ const zero=n=>Math.abs(n)<1e-11?0:n;
 const base=['force','mass','accel','sum','balance'];
 const kinds={force:'Find net force',mass:'Find mass',accel:'Find acceleration',sum:'Add two horizontal forces',balance:'Find a balancing force',vector:'Add two angled forces'};
 let quiz=false, problem=null, last='', bag=[];
+let forcePair3U=[18,-10], forcePair4U=null, previous4U=false;
 const advanced=()=>id('course').value==='4u', sci=()=>id('scientific').checked;
 function fmt(n) {
   n=zero(n);
@@ -177,7 +178,7 @@ function explore(){
   put('explore-intro','View a block from above on a frictionless surface. Change the two force magnitudes, their angles or the block’s mass.');
   const [x,y]=vectorSum(f,t,g,w), v=Math.hypot(x,y);
   put('net',fmt(v)+' N');put('acceleration',fmt(v/m)+' m/s²');
-  put('explore-explain','Net force components: Fₓ = '+fmt(x)+' N, Fᵧ = '+fmt(y)+' N. Divide each by the mass to get acceleration components.');
+  put('explore-explain',showComponents('Force 1',f,t,...components(f,t))+' '+showComponents('Force 2',g,w,...components(g,w))+' Add the components: Fₓ = '+fmt(x)+' N and Fᵧ = '+fmt(y)+' N. Dividing each by the mass gives aₓ = '+fmt(x/m)+' m/s² and aᵧ = '+fmt(y/m)+' m/s².');
   sketch([row(f,'F₁',blue,t),row(g,'F₂',red,w)],{mass:m,top:true,result:[x,y]});
  }else{
   put('explore-intro','A block is on a horizontal, frictionless surface. Change the mass or either horizontal force. Positive values point right; negative values point left.');
@@ -192,8 +193,12 @@ id('course').addEventListener('change',()=>{
  option.hidden=option.disabled=!v4;
  if(!v4&&id('topic').value==='vector')id('topic').value='mixed';
  for(const name of ['a1','a2'])id(name+'-row').hidden=!v4;
- for(const name of ['f1','f2']){const i=id(name),v=Number(i.value);i.min=v4?'0':'-50';i.value=String(v4?Math.abs(v):v);}
- if(!v4)id('f2').value=String(-Math.abs(Number(id('f2').value)));
+ const forces=['f1','f2'].map(name=>id(name));
+ const outgoing=forces.map(input=>Number(input.value));
+ if(previous4U)forcePair4U=outgoing;else forcePair3U=outgoing;
+ const incoming=v4?(forcePair4U??forcePair3U.map(Math.abs)):forcePair3U;
+ forces.forEach((input,i)=>{input.min=v4?'0':'-50';input.value=String(incoming[i]);});
+ previous4U=v4;
  bag=[];if(quiz)newProblem();else explore();
 });
 id('explore-mode').addEventListener('click',()=>{if(quiz)setMode('explore')});

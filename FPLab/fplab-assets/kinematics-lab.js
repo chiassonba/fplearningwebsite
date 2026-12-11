@@ -29,9 +29,12 @@ function explore(){
  const a=nval("angle",35,$("level").value==="4U"?-75:0,90), s=nval("speed",12,1,30);
  const h=nval("height",1.5,0,20);
  const peak=model(h,s,a).peak;
- const land=$("level").value==="4U"?nval("land",1,0,Math.max(0,Math.min(20,peak-.1))):0;
+ const maximumCatch=Math.max(0,Math.min(20,Math.floor((peak-.1)*10)/10));
+ $("land").max=String(maximumCatch);
+ const land=$("level").value==="4U"?nval("land",Math.min(1,maximumCatch),0,maximumCatch):0;
+ // Keep the numeric field aligned with the illustrated catch height after other controls lower the peak.
+ if($("level").value==="4U"&&$("land").value!==""&&Number($("land").value)!==land)$("land").value=String(land);
  flight=model(h,s,a,land);
- $("land").max=String(Math.max(0,Math.floor((peak-.1)*10)/10));
  draw();
 }
 function makeQuestion() {
@@ -175,7 +178,8 @@ $("play").addEventListener("click",()=>{
 });
 $("answer").addEventListener("submit",e=>{
  e.preventDefault();
- const raw=$("entry").value.trim().replace("−","-");
+ const digits="⁰¹²³⁴⁵⁶⁷⁸⁹";
+ const raw=$("entry").value.trim().replace(/[−⁻]/g,"-").replace(/⁺/g,"+").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>digits.indexOf(c)).replace(/\s+/g,"").replace(/(?:[×x*])10\^?/i,"e");
  const val=/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
  if(!Number.isFinite(val)){$("feedback").textContent="Enter a number, without units.";return}
  const {ans}=question, correct=Math.abs(val-ans)<=Math.max(0.005,Math.abs(ans)*0.008);

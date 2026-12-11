@@ -13,7 +13,7 @@ function make(key){
  const base={key,m,a,mu,dir:{w:270},why:['Gravity pulls vertically down, regardless of the direction of motion.'],extra:{}};
  if(key==='flat'||key==='static'){
   const q=key==='static'; const push=q?Math.floor(.65*mu*w):Math.ceil(.4*w);
-  return {...base,title:q?'A crate that does not move':'A moving crate', object:'Crate', prompt:`A ${supplied(m)} kg crate is on a horizontal floor. A worker pushes it horizontally to the ${towards} with ${supplied(push)} N. ${q?'It stays at rest. Its coefficient of static friction is '+mu+'.':'It is sliding to the '+towards+'.'} Draw the forces on the crate.`,dir:{...base.dir,n:90,a:e,k:back},why:[...base.why,'The normal force points straight up, perpendicular to the floor.',`The applied force points ${towards}.`,q?'Static friction opposes the direction the crate would begin to slide.':'Kinetic friction opposes the direction the crate is sliding.']};
+  return {...base,title:q?'A crate that does not move':'A moving crate', object:'Crate', prompt:`A ${supplied(m)} kg crate is on a rough, horizontal floor. A worker pushes it horizontally to the ${towards} with ${supplied(push)} N. ${q?'It stays at rest. Its coefficient of static friction is '+mu+'.':'It is sliding to the '+towards+'.'} Draw the forces on the crate.`,dir:{...base.dir,n:90,a:e,k:back},why:[...base.why,'The normal force points straight up, perpendicular to the floor.',`The applied force points ${towards}.`,q?'Static friction opposes the direction the crate would begin to slide.':'Kinetic friction opposes the direction the crate is sliding.']};
  }
  if(key==='lift')return {...base,title:'A load on a rope',object:'Load',prompt:`A ${supplied(m)} kg load hangs freely from a vertical rope and is ${pick(['held at rest','rising at constant speed','accelerating downward','accelerating upward'])}. Ignore air resistance. Draw the forces on the load.`,dir:{...base.dir,t:90},why:[...base.why,'Tension pulls upward, along the taut rope. A suspended load has no supporting surface, so there is no normal force.']};
  if(key==='ramp'){
@@ -68,7 +68,7 @@ function draw(){
   if(!Object.hasOwn(selected,id))continue;
   const deg=selected[id], a=deg*Math.PI/180, c=Math.cos(a), s=Math.sin(a), repeats=count[deg]??0;
   count[deg]=repeats+1;
-  const radius=96+repeats*27,nudge=(repeats?1:-1)*8;
+  const radius=84+repeats*20,nudge=(repeats%2?1:-1)*7;
   const cx=240+nudge*s,cy=214+nudge*c,x=cx+radius*c,y=cy-radius*s;
   el('line',{x1:cx+13*c,y1:cy-13*s,x2:x,y2:y,stroke:colour,'stroke-width':4,'stroke-linecap':'round'});
   el('polygon',{points:`${x},${y} ${x-14*c+6*s},${y+14*s+6*c} ${x-14*c-6*s},${y+14*s-6*c}`,fill:colour});
