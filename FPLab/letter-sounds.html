@@ -35,6 +35,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 .fpl-activity-panel { background: var(--ls-page); border: 1px solid var(--ls-edge); border-radius: 24px; box-shadow: 0 8px 26px #0002; padding: var(--fpl-outer-gutter); margin: 1rem calc(-1px - var(--fpl-outer-gutter)) 0; min-width: 0; }
 </style>
 <link rel="stylesheet" href="./fplab-assets/abc-games.css?v=1">
+<style>.fpl-literacy-quiz-toolbar{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin:.65rem 0 .9rem}.fpl-literacy-quiz-toolbar .fpl-student-code-slot{min-width:0}</style>
 </head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--letter-sounds">
@@ -47,6 +48,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <h1>Letter Sounds</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p>
 <p class="fpl-page-lead">Look, listen, and pick one. Take as long as you need.</p>
 </header>
+<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
 <div class="fpl-activity-panel">
 <div id="abc-games-intro" class="abc-games-intro">
  <button id="abc-games-open" type="button">▶ Five-word game</button>
@@ -57,7 +59,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <div class="controls">
 <label>Letters to practise <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
-<p>Choose the letters you want to practise. Quiz mode is a separate reading activity and may use other letters.</p>
+<p>Choose the letters you want to practise. Quiz mode uses the letters and activity you select here. The five-word game stays practice.</p>
 <label>Activity <select id="mode"><option value="sounds">Beginning sounds</option><option value="names">Letter names</option><option value="ears">Fan or pan?</option></select></label>
 </div>
 <details class="teacher" id="explore"><summary>Explore sounds</summary><p>Tap a letter to hear its name. Then say its sound yourself and look at the pictures.</p><div id="sound-tabs" class="actions"></div><p id="mouth" aria-live="polite"></p><div id="examples" class="actions"></div></details>
@@ -76,19 +78,8 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <footer>First Principles Learning • Early Literacy</footer>
 </div>
 </main>
-<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=1"></script><script>
 'use strict';
-// Apply a black paint finish to the toolbar labels, after browser auto-darkening.
-document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
- const toolbar=document.querySelector('main > header + div')?.shadowRoot;
- const buttons=toolbar?.querySelectorAll('button');
- for(const button of buttons||[]){
-  const caption=document.createElement('span');
-  caption.textContent=button.textContent;
-  if(!matchMedia('(forced-colors: active)').matches){caption.style.display='inline-block';caption.style.filter='brightness(0)';}
-  button.replaceChildren(caption);
- }
-}),{once:true});
 const el=id=>document.getElementById(id);
 const drawings={
  fan:'<circle cx="48" cy="46" r="35" fill="#e0f1ff" stroke="#23496a" stroke-width="4"/><path d="M48 44C22 46 24 25 39 26c12 2 10 13 9 18m2 2c7-25 27-16 21-2-5 10-17 4-21 2m-2 2c17 18-1 31-9 19-6-9 5-16 9-19" fill="#508bcd"/><circle cx="48" cy="46" r="5" fill="#173e68"/><path d="M48 82v12m-18 0h36" stroke="#23496a" stroke-width="4" stroke-linecap="round"/>',
@@ -108,7 +99,13 @@ const svg=(word,decorative=false)=>globalThis.FPLLiteracyArt?.svg(word,{decorati
 const spellName={F:'eff',M:'em',A:'ay',T:'tee',S:'ess',P:'pee',N:'en',J:'jay'};
 const promptVoice={F:'The letter eff.',M:'The letter em.',A:'The letter ay.',T:'The letter tee.',S:'The letter ess.',P:'The letter pee.',N:'The letter en.',J:'The letter jay.'};
 const practiceDeck=globalThis.FPLLiteracyDeck;
-let round,answered=false;
+let round,answered=false,quiz=false;
+const setQuiz=FPLLiteracyQuiz.bind("literacy-quiz-toggle",on=>{
+ quiz=on;setQuiz(on);
+ if(on&&!el('abc-games').hidden)el('abc-game-back')?.click();
+ render(false);
+});
+el('abc-games-open').addEventListener('click',()=>{if(quiz){quiz=false;setQuiz(false);}});
 function cancel(){globalThis.FPLLiteracyVoice?.stop()}
 async function play(action=voice=>voice.play(round.text,Number(el('speed').value))){
  const current=round, voice=globalThis.FPLLiteracyVoice;
@@ -163,7 +160,21 @@ function render(focus){
    if(mode!=='ears')play(voice=>voice.playLetter(item,Number(el('speed').value)));
    if(answered)return;
    const visibleLetter=el('letterCase').value==='lower'?item.toLowerCase():item;
-   if(item===round.pick){
+   const correct=item===round.pick;
+   if(quiz){
+    const form=letter=>el('letterCase').value==='lower'?letter.toLowerCase():letter;
+    const correctName=mode==='ears'?round.pick:form(round.pick);
+    const prompt=mode==='ears'?'Listen, then pick the picture. Spoken word: '+round.text+'. Picture choices: fan, pan.'
+      :mode==='names'?'Listen for the letter name '+round.pick+'. Choose its '+el('letterCase').value+'case form. Choices: '+round.options.map(form).join(', ')+'.'
+      :'Say the name of the picture: '+round.text+'. Which letter makes the first sound? Choices: '+round.options.map(form).join(', ')+'.';
+    const solution=mode==='ears'?'Listen to the first sound and choose the picture for “'+round.pick+'”.'
+      :mode==='names'?'The spoken letter name matches '+correctName+'.'
+      :'Say “'+round.text+'” slowly. Its first sound is written with '+correctName+'.';
+    const diagram=mode==='sounds'?(FPLLiteracyQuiz.picture(round.text)??FPLLiteracyQuiz.boxes(round.options.map(form)))
+      :mode==='ears'?FPLLiteracyQuiz.pictures(round.options):FPLLiteracyQuiz.boxes(round.options.map(form));
+    globalThis.FPLTrackCheck?.('quiz',round,correct,{prompt,answer:mode==='ears'?item:visibleLetter,correctAnswer:correctName,solution,diagram});
+   }
+   if(correct){
     answered=true;el('next').textContent=mode==='names'?'Next letter':'Next word';b.classList.add('correct');
     if(mode!=='names'&&!el('spell').disabled)el('spell').hidden=false;
     if(mode==='ears')for(const choice of el('choices').children)choice.disabled=true;
@@ -180,7 +191,8 @@ function render(focus){
 for(const id of ['mode','pack'])el(id).addEventListener('change',()=>render(false));
 el('letterCase').addEventListener('change',()=>{
  if(el('mode').value==='ears')return;
- // Preserve the exercise when changing case.
+ // Preserve the exercise when changing case; separate report questions for each displayed case.
+ round={...round};
  const lower=el('letterCase').value==='lower';
  [...el('choices').children].forEach((b,i)=>{const item=round.options[i];b.firstChild.textContent=lower?item.toLowerCase():item;b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)});
  if(answered){const item=round.pick;el('feedback').textContent=el('mode').value==='names'?'You found '+(lower?item.toLowerCase():item)+'.':(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.'}
@@ -215,7 +227,6 @@ window.addEventListener('pagehide',cancel);
 render(false);
 </script>
 <script defer src="./fplab-assets/abc-games.js?v=phonics-paused-1"></script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1&amp;deck=1&amp;clarity=1" data-quiz="letter-sounds"></script>
 </html>
 
-<script defer src="./fplab-assets/progress-number.js?v=letters-palette-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+<script defer src="./fplab-assets/progress-number.js?v=letters-palette-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="literacy-quiz-toggle" data-code-label="true"></script>

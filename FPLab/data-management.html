@@ -30,12 +30,28 @@
 </style>
 <style>.fit-result{margin:.6rem 0;padding:.45rem .6rem;border-left:1px solid var(--line);background:var(--panel)}.fit-result p{margin:.25rem 0}.fit-result i{display:inline-block;width:1.75rem;border-top:3px solid;margin-right:.45rem;vertical-align:middle}</style>
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
+<link rel="stylesheet" href="./fplab-assets/data-management-quiz.css?v=1">
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a id="back" href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><div class="kicker">First Principles Learning · Data Management</div><h1>How should we graph it?</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><div class="student-number-toolbar" style="display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .6rem;margin:.55rem 0 .8rem" aria-label="Student number"><label>Student number (optional) <input id="analysis-student-code" type="text" maxlength="12" size="12" autocomplete="off" spellcheck="false"></label></div><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
+<header><div class="kicker">First Principles Learning · Data Management</div><h1>How should we graph it?</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><div class="student-number-toolbar" style="display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .6rem;margin:.55rem 0 .8rem" aria-label="Data Management controls"><button type="button" id="dm-quiz-toggle" class="fpl-native-quiz" aria-pressed="false" aria-controls="dm-quiz">Quiz mode</button><label>Student number (optional) <input id="analysis-student-code" type="text" maxlength="12" size="12" autocomplete="off" spellcheck="false"></label></div><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
+<section class="panel" id="dm-quiz" aria-labelledby="dm-quiz-title" hidden>
+<h2 id="dm-quiz-title">Data Management Quiz</h2>
+<div class="dm-quiz-grid">
+<div>
+<div class="dm-quiz-controls"><label for="dm-quiz-topic">Problem type <select id="dm-quiz-topic"><option value="mixed">Mixed practice</option><option value="centre">Centre and spread</option><option value="outliers">Outlier fences</option><option value="charts">Charts and frequency</option><option value="pairs">Paired data</option></select></label><button type="button" id="dm-quiz-new">New problem</button></div>
+<h3 id="dm-quiz-question" tabindex="-1"></h3><p id="dm-quiz-data"></p>
+<figure id="dm-quiz-figure" hidden><div id="dm-quiz-chart"></div><figcaption id="dm-quiz-caption" class="muted"></figcaption></figure>
+<form id="dm-quiz-form" class="dm-quiz-controls" novalidate><div><label id="dm-num-label" for="dm-quiz-number">Your answer</label><input id="dm-quiz-number" type="text" inputmode="decimal" autocomplete="off" maxlength="40"></div><div id="dm-choice-wrap" hidden><label for="dm-quiz-choice">Your answer</label><select id="dm-quiz-choice"><option value="">Choose an answer</option></select></div><button type="submit">Check answer</button></form>
+<p id="dm-quiz-feedback" role="status"></p>
+<details id="dm-quiz-work"><summary>Worked solution</summary><ol id="dm-quiz-steps"></ol></details>
+</div>
+<aside class="dm-quiz-reference" aria-labelledby="dm-quiz-formulas"><h3 id="dm-quiz-formulas">Formula and graph reference</h3><ul id="dm-quiz-rules"></ul></aside>
+</div>
+</section>
+<div id="dm-explore">
 <section class="panel" aria-labelledby="dataHead"><h2 id="dataHead">1. Set the data</h2>
 <div class="controls">
 <div class="field"><label for="preset">Example</label><select id="preset"><option value="random" selected>Random sample (10 observations)</option><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="study">Practice time and quiz score (paired)</option><option value="arc">Height over time (paired)</option><option value="custom">Custom data</option></select></div>
@@ -56,6 +72,7 @@
 <article class="card"><div class="fpl-chart-head"><h3>Chart to try</h3><button id="fpl-chart-expand-a" type="button" aria-label="Full screen: chart to try" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="left">Choose the first graph or table</label><select id="left"></select></div><div id="a"></div></article>
 <article class="card"><div class="fpl-chart-head"><h3>Comparison</h3><button id="fpl-chart-expand-b" type="button" aria-label="Full screen: comparison" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="right">Choose a second graph or table</label><select id="right"></select></div><div id="b"></div></article>
 </div><p class="muted">Ask: Which graph preserves the information needed for your question? Which choices throw information away or suggest a pattern that is not really there?</p><fieldset id="analysis-model-decision" hidden style="margin:.75rem 0;min-inline-size:0;padding:.65rem;border:1px solid currentColor;border-radius:.45rem"><legend>Which model fits the problem?</legend><label for="analysis-model-choice">Model choice</label> <select id="analysis-model-choice" form="fpl-analysis-submit"><option value="">Choose a model (optional)</option><option value="linear">Linear regression</option><option value="quadratic">Quadratic regression</option></select><label for="analysis-model-reason" style="display:block;margin-top:.45rem">Why does it make sense for the problem?</label><textarea id="analysis-model-reason" form="fpl-analysis-submit" maxlength="750" rows="3" placeholder="Explain what the pattern means in context. Don’t include names or personal information." style="width:100%;min-height:4rem"></textarea></fieldset><div style="display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.75rem 0"><button type="submit" form="fpl-analysis-submit" aria-describedby="analysis-compare-status">Submit analysis</button><p id="analysis-compare-status" role="status" style="flex-basis:100%;margin:0"></p></div></section>
+</div>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -627,4 +644,5 @@ dialog.addEventListener('keydown',event=>{
 })();
 </script>
 
-<script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com" data-exploration="true"></script></body></html>
+<script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com" data-exploration="true"></script>
+<script defer src="./fplab-assets/data-management-quiz.js?v=1"></script></body></html>

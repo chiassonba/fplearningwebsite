@@ -38,6 +38,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 .fpl-open-shell .fpl-page-lead { margin: .45rem 0; font-weight: 400; }
 .fpl-activity-panel { background: #14263a; border: 1px solid #4c657b; border-radius: 24px; box-shadow: 0 8px 26px #0002; padding: var(--fpl-outer-gutter); margin: 1rem calc(-1px - var(--fpl-outer-gutter)) 0; min-width: 0; }
 </style>
+<style>.fpl-literacy-quiz-toolbar{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin:.65rem 0 .9rem}.fpl-literacy-quiz-toolbar .fpl-student-code-slot{min-width:0}</style>
 </head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--word-builder">
@@ -48,6 +49,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 
 <header><p>FPLab · Literacy</p><h1>Word Builder</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="fpl-page-lead">Say the word slowly, then tap the letters you hear. Or choose Free build and see what words you can make.</p>
 </header>
+<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
 <div class="fpl-activity-panel">
 <div class="deck" role="group" aria-label="Practice set">
 <button type="button" data-set="0" aria-pressed="false">Short A</button>
@@ -84,24 +86,8 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 </details>
 </div>
 </main>
-<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=1"></script><script>
 'use strict';
-// Keep the mint quiz controls legible when the browser auto-darkens text.
-document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
- const toolbar=document.querySelector('main > header + div')?.shadowRoot;
- const quiz=document.getElementById('fplq-host')?.shadowRoot;
- for(const root of [toolbar,quiz]){
-  if(!root)continue;
-  const captionStyle=document.createElement('style');
-  captionStyle.textContent='@media (forced-colors:none){.fpl-ink-label{display:inline-block;filter:brightness(0)}}';
-  root.append(captionStyle);
-  for(const button of root.querySelectorAll('button')){
-   const caption=document.createElement('span');
-   caption.className='fpl-ink-label';caption.textContent=button.textContent;
-   button.replaceChildren(caption);
-  }
- }
-}),{once:true});
 
 const svg={
 MAP:'<path d="m18 33 28-8 28 9 28-8v62l-28 8-28-9-28 8z" fill="#83cf9c"/><path d="M46 25v62m28-53v62M28 72q19-26 34-16t26-13" fill="none" stroke-dasharray="5 6"/><circle cx="88" cy="43" r="5" fill="#ef8a66"/>',
@@ -142,7 +128,9 @@ function choices(word){
   return [...letters].sort();
 }
 let pools=defaults.map(group=>new Set(group));
-let set=5,target='', built=[], solved=false, hint=0, free=false, clue=false;
+let set=5,target='', built=[], solved=false, hint=0, free=false, clue=false, quiz=false,checkSteps=[];
+const setQuiz=FPLLiteracyQuiz.bind('literacy-quiz-toggle',on=>{quiz=on;setQuiz(on);if(on)free=false;syncSets();load(false);});
+function syncSets(){document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(!free&&Number(b.dataset.set)===set)));}
 const eligible=()=>sets[set].filter(word=>[...word].every(letter=>pools[set].has(letter)));
 const drawWord=words=>globalThis.FPLLiteracyDeck.draw('builder-'+set+'-'+[...pools[set]].sort().join(''),words)||'';
 const answer=()=>target;
@@ -207,7 +195,7 @@ function load(closeCue=true){
   globalThis.FPLLiteracyVoice?.stop();
   const words=eligible();
   if(!words.includes(target))target=drawWord(words);
-  built=[]; solved=false; hint=0;clue=false;
+  built=[]; solved=false; hint=0;clue=false;checkSteps=Array.from({length:3},()=>({}));
   $('board-title').textContent=free?'Make a word':'Build the word';
   $('free').setAttribute('aria-pressed',String(free));
   const word=answer();
@@ -234,7 +222,15 @@ function pick(letter){
   }
   if(solved||!answer())return;
   const word=answer();
-  if(letter!==word[built.length]){
+  const i=built.length, correct=letter===word[i];
+  if(quiz&&i<3){
+    const place=['first','middle','last'][i],tiles=choices(word).join(', ');
+    const prompt='Listen to “'+word.toLowerCase()+'”. Choose the '+place+' letter. Tiles: '+tiles+'.';
+    const solution='Say “'+word.toLowerCase()+'” slowly. Its '+place+' letter is '+word[i]+'.';
+    const diagram=FPLLiteracyQuiz.boxes(Array.from({length:3},(_,j)=>j<i?built[j]:''),i);
+    globalThis.FPLTrackCheck?.('quiz',checkSteps[i],correct,{prompt,answer:letter,correctAnswer:word[i],solution,diagram});
+  }
+  if(!correct){
     const tried=letter;
     const spot=$('slots').children[built.length];
     spot.style.outline='3px solid currentColor';spot.style.outlineOffset='3px';
@@ -251,7 +247,7 @@ function changeSet(n){
   load();
 }
 document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>changeSet(Number(b.dataset.set))));
-$('free').addEventListener('click',()=>{free=!free;document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',!free&&Number(b.dataset.set)===set));load();});
+$('free').addEventListener('click',()=>{free=!free;if(free&&quiz){quiz=false;setQuiz(false);}document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',!free&&Number(b.dataset.set)===set));load();});
 $('clue').addEventListener('click',()=>{if(answer()&&!solved&&!free){clue=!clue;paintBoard();say(clue?'Say the name of the picture.':'Picture clue hidden.');}});
 $('next').addEventListener('click',()=>{
   const words=eligible();
@@ -310,7 +306,6 @@ $('sound-word').addEventListener('click',()=>playVoice(voice=>voice.soundWord(au
 window.addEventListener('pagehide',()=>globalThis.FPLLiteracyVoice?.stop());
 teacherControls();load();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1&amp;deck=1&amp;clarity=1" data-quiz="word-builder"></script>
-<script defer src="./fplab-assets/progress-number.js?v=word-contrast-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+<script defer src="./fplab-assets/progress-number.js?v=word-contrast-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="literacy-quiz-toggle" data-code-label="true"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@
 <style>#art .fpl-literacy-art{display:block;width:clamp(7.5rem,24vw,11rem);height:auto;margin-inline:auto}</style>
 <style>.fpl-literacy-art{background:#eaf6ff;border-radius:.7rem}</style>
 <link rel="stylesheet" href="./fplab-assets/literacy-pictures.css?v=2">
+<style>.fpl-literacy-quiz-toolbar{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin:.65rem 0 .9rem}.blend-quiz-choices{display:flex;gap:.5rem;flex-wrap:wrap}.blend-quiz-choices button{display:grid;place-items:center;width:7rem;min-height:5rem}.blend-quiz-choices svg{max-width:100%;height:auto}.blend-emoji{font-size:2.15rem}</style>
 </head><body><main>
 
 <div class="fpl-applet-masthead">
@@ -21,6 +22,7 @@
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><p class="eyebrow">FPLAB · LITERACY</p><h1>Sound Blending</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="lead">Say each letter sound in order. Then say the whole word and check the picture.</p></header>
+<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
 <section class="panel" aria-label="Blend a word">
 <div class="toolbar" role="group" aria-label="Play mode"><button type="button" id="stepMode" aria-pressed="true">Blend a word</button><button type="button" id="exploreMode" aria-pressed="false">Word playground</button></div>
 <div class="toolbar"><label>Word set <select id="deck"></select></label></div>
@@ -30,6 +32,7 @@
 <div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
 <p id="status" class="status" role="status" aria-atomic="true"></p>
 <div class="toolbar"><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
+<div id="blend-quiz" hidden><h3 id="blend-quiz-question">Which picture matches the word you just read?</h3><div id="blend-quiz-choices" class="blend-quiz-choices" role="group" aria-labelledby="blend-quiz-question"></div></div>
 <div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong><button type="button" id="hear">Hear the whole word</button><p class="voice-note" id="voiceNote" role="status"></p></div>
 </div>
 <details class="controls"><summary>Grown-up cue and optional word voice</summary>
@@ -39,7 +42,7 @@
 </details>
 </section>
 <footer>First Principles Learning</footer>
-</main><script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+</main><script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=1"></script><script>
 'use strict';
 const decks=[{"title":"Short A","example":"apple","words":[["CAT","🐱","a cat"],["BAT","🦇","a bat with wings"],["HAT","👒","a hat"],["RAT","🐀","a rat"],["MAP","🗺️","a map"],["MAT","▧","a floor mat"],["TAP","🚰","a water tap"],["PAN","🍳","a frying pan"],["FAN","🌀","a fan that moves air"],["BAG","👜","a bag"],["CAP","🧢","a baseball cap"],["VAN","🚐","a van"],["JAM","🫙🍓","a jar of jam"]]},{"title":"Short I","example":"insect","words":[["PIG","🐷","a pig"],["PIN","📌","a pushpin"],["BIN","🗑️","a bin"],["FIN","🦈","the fin on a shark"],["LID","🫙","the lid on a can"],["KIT","🧰","a tool kit"],["LIP","👄","a lip"],["SIP","🧃","a sip of juice"],["WIG","👩‍🦱","a wig"],["SIT","🧘","someone sitting"],["DIP","🥣","a bowl of dip"],["RIP","📄⚡","a rip in a sheet of paper"]]},{"title":"Short O","example":"octopus","words":[["DOG","🐶","a dog"],["LOG","🪵","a log"],["POT","🍲","a cooking pot"],["DOT","🟣","a purple dot"],["MOP","🧹💧","a mop for the floor"],["TOP","","a spinning top"],["HOP","🐇","a hopping rabbit"],["POP","🍿","popcorn popping"],["COB","🌽","corn on the cob"],["HOT","🥵","a face feeling hot"]]},{"title":"Short E","example":"egg","words":[["HEN","🐔","a hen"],["PEN","🖊️","a pen"],["NET","🥅","a net"],["PET","🐕💛","a pet dog"],["BED","🛏️","a bed"],["WEB","🕸️","a spider web"],["JET","✈️","a jet"],["WET","☔","a wet umbrella"],["LEG","🦵","a leg"],["RED","🟥","the colour red"],["PEG","🧷","a peg that holds something"]]},{"title":"Short U","example":"umbrella","words":[["SUN","☀️","the sun"],["CUP","☕","a cup"],["BUS","🚌","a bus"],["BUG","🐞","a bug"],["MUG","☕⭐","a mug"],["RUG","▤","a striped rug"],["HUG","🫂","two people hugging"],["TUB","🛁","a bath tub"],["PUP","🐕","a pup"],["MUD","🥾💦","mud on a boot"],["NUT","🥜","a nut"],["CUT","✂️","scissors making a cut"]]},{"title":"Consonant blends","example":"keep each sound","words":[["FROG","🐸","a frog"],["CRAB","🦀","a crab"],["DRUM","🥁","a drum"],["FLAG","🚩","a flag"],["PLUG","🔌","an electric plug"],["CLAP","👏","hands clapping"],["SLIP","🧊","someone slipping on ice"],["NEST","🪺","a bird nest"],["TENT","⛺","a tent"],["BEND","↪️","a bend in a path"],["JUMP","🦘","a kangaroo jumping"],["STAMP","💌","a stamp on a letter"],["CLAMP","🗜️","a clamp"],["PLANT","🪴","a plant"],["SKIP","🪢","a skipping rope"]]}];
 const drawings={
@@ -55,7 +58,8 @@ WIG:"<path d=\"M32 37q0-23 28-23t28 23v16q12 11 2 17-8 4-16-6-8 13-14 3-7 10-14-
  SLIP:'<path d="M8 66h103" stroke="#6094c2" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="13" r="8" fill="#fac4a5"/><path d="m61 23-14 17 18 6 14-10M48 38 31 53l-13-2m33-8 21 12 18 1m-35-25-15-8-11 1m34 1 19 4 9-8" stroke="#513f77" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
 };
 const $=id=>document.getElementById(id);
-let d=0,index=-1,exploring=false,active=-1,blended=false,revealed=false,seen=new Set();
+let d=0,index=-1,exploring=false,active=-1,blended=false,revealed=false,seen=new Set(),quiz=false,quizSeed;
+const setQuiz=FPLLiteracyQuiz.bind('literacy-quiz-toggle',on=>{quiz=on;setQuiz(on);mode(false);});
 const rotationKey='fpl-letter-blends-rotation-v1';
 let rotation={};
 try{const saved=JSON.parse(localStorage.getItem(rotationKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))rotation=saved;}catch{}
@@ -104,7 +108,8 @@ function paintWords(){
  $('sameEnd').disabled=!decks[d].words.some(([w],i)=>i!==index&&endingOf(w)===endingOf(word()[0]));
 }
 function draw(){
- stopVoice();active=-1;seen=new Set();blended=false;revealed=false;
+ stopVoice();active=-1;seen=new Set();blended=false;revealed=false;quizSeed={};
+ $('blend-quiz').hidden=true;$('blend-quiz-choices').replaceChildren();
  const [spelling,,meaning]=word();
  $('deck').value=String(d);$('sounds').replaceChildren();$('sounds').classList.remove('together');
  [...spelling].forEach((letter,i)=>{
@@ -137,6 +142,7 @@ function showPicture(){
 }
 $('deck').addEventListener('change',()=>{d=Number($('deck').value);nextWord();draw();});
 function mode(next){
+ if(next&&quiz){quiz=false;setQuiz(false);}
  exploring=next;$('explore').hidden=!next;$('stepMode').setAttribute('aria-pressed',String(!next));$('exploreMode').setAttribute('aria-pressed',String(next));draw();
 }
 $('stepMode').onclick=()=>mode(false);$('exploreMode').onclick=()=>mode(true);
@@ -145,9 +151,34 @@ $('blend').onclick=()=>{
  if(revealed)return;
  if(blended)return;
  if(!exploring&&seen.size<word()[0].length){note('Tap every letter and say its sound. Then tap Slide together again.');return;}
- blended=true;$('sounds').classList.add('together');$('pictureButton').hidden=false;
- $('blend').disabled=true;$('step').disabled=true;$('pictureButton').focus();note('Move your finger from left to right as you say the whole word. Then tap Show picture to check it.');
+ blended=true;$('sounds').classList.add('together');$('pictureButton').hidden=quiz;
+ $('blend').disabled=true;$('step').disabled=true;
+ if(quiz){question();note('Say the whole word, then choose its picture.');}
+ else{$('pictureButton').focus();note('Move your finger from left to right as you say the whole word. Then tap Show picture to check it.');}
 };
+function question(){
+ const current=word(), spelling=current[0], ambiguous=[['CUP','MUG'],['PET','PUP','DOG']];
+ const alternatives=decks[d].words.filter(row=>row!==current&&!ambiguous.some(group=>group.includes(spelling)&&group.includes(row[0])));
+ const shuffle=list=>{for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;};
+ const options=shuffle([current,...shuffle(alternatives).slice(0,2)]);
+ const choices=$('blend-quiz-choices');
+ for(const [candidate,glyph,meaning] of options){
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',meaning);
+  const shared=globalThis.FPLLiteracyArt?.svg(candidate,{decorative:true});
+  if(shared)b.innerHTML=shared;
+  else if(drawings[candidate])b.innerHTML='<svg viewBox="0 0 120 80" aria-hidden="true">'+drawings[candidate]+'</svg>';
+  else{const art=document.createElement('span');art.className='blend-emoji';art.textContent=glyph||meaning;b.append(art);}
+  b.addEventListener('click',()=>{
+   if(!quiz||revealed)return;
+   const correct=spelling===candidate, reportDiagram=FPLLiteracyQuiz.pictures(options.map(row=>row[0].toLowerCase()));
+   globalThis.FPLTrackCheck?.('quiz',quizSeed,correct,{prompt:'Blend '+spelling.split('').join(' ')+' and find its picture. Picture choices: '+options.map(row=>row[2]).join('; ')+'.',answer:meaning,correctAnswer:current[2],solution:'Say each marked sound in order, then slide them together to say “'+spelling.toLowerCase()+'”.',diagram:reportDiagram});
+   if(correct){for(const option of choices.children)option.disabled=true;showPicture();}
+   else note('Try saying the whole word again. Which picture fits what you hear?');
+  });
+  choices.append(b);
+ }
+ $('blend-quiz').hidden=false;choices.firstElementChild?.focus();
+}
 $('pictureButton').onclick=showPicture;
 $('next').onclick=()=>{nextWord();draw();};
 $('sameEnd').onclick=()=>{
@@ -165,6 +196,6 @@ $('hear').onclick=async()=>{
 };
 window.addEventListener('pagehide',stopVoice);
 nextWord();draw();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="letter-blends"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
+</script>
+<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="literacy-quiz-toggle" data-code-label="true"></script>
 </body></html>

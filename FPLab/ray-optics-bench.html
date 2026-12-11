@@ -13,7 +13,7 @@ main{max-width:87rem;margin:auto;padding:clamp(1rem,4vw,3rem)}header{border-top:
 h1{font-size:clamp(2.15rem,6vw,3.55rem);line-height:1.06;margin:.22rem 0 .42rem}h2{font-size:1.19rem;margin:0 0 .52rem}h3{font-size:1rem;margin:.9rem 0 .3rem}
 p{margin:.26rem 0}.muted,.hint{color:var(--muted)}.hint{font-size:.9rem}.error{color:var(--rose)}.error:empty{display:none}
 .panel{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:.74rem;padding:clamp(.76rem,2vw,1.15rem)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.58fr);gap:1rem;align-items:start}.stack{display:grid;gap:1rem}
+.fpl-optics-reference{margin-bottom:1rem}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.58fr);gap:1rem;align-items:start}.stack{display:grid;gap:1rem}
 .row{display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap}
 button,select,input:not([type=checkbox],[type=range]){background:var(--dark);color:var(--text);border:1px solid var(--line);border-radius:.42rem;font:inherit;padding:.35rem .48rem;max-width:100%}
 button,select{cursor:pointer}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}[aria-invalid=true]{border-color:var(--rose)!important}
@@ -51,6 +51,11 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <header>
 <div class="brand">First Principles Learning · FPLaboratory</div><h1>Ray Optics Bench</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p>
 <p class="muted">Move an object, change the focal length, and trace where the rays meet or appear to come from.</p></header>
+<aside class="panel fpl-optics-reference" aria-labelledby="optics-formula-title">
+<h2 id="optics-formula-title">Formula reference</h2>
+<p><strong>Image distance:</strong> 1/f = 1/dₒ + 1/dᵢ &nbsp; <strong>Magnification:</strong> m = −dᵢ/dₒ = hᵢ/hₒ &nbsp; <strong>Mirror radius:</strong> R = 2|f|</p>
+<p class="hint">For a real object, dₒ is positive. Use positive f for a concave mirror or converging lens, negative f for a convex mirror or diverging lens. A positive dᵢ is on the outgoing side (in front of a mirror, opposite the object for a lens); a negative dᵢ is virtual. A negative m means inverted.</p>
+</aside>
 <div class="layout">
 <div class="stack">
 <section class="panel" aria-labelledby="controls-heading">
@@ -310,7 +315,7 @@ $('reset-view').addEventListener('click',()=>{camera='object';draw(solve(...valu
 accept(values);
 })();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="ray-optics-bench"></script>
+<script defer src="./fplab-assets/ray-optics-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="ray-optics-bench"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

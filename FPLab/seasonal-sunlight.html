@@ -46,7 +46,9 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 @media(max-width:470px){.ray-globe-pair{grid-template-columns:1fr}.ray-globe svg{max-height:320px}.ray-globe+.ray-globe{margin-top:.3rem}}
 header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px solid var(--mint); border-radius: 0; padding: .85rem 0 0; }
 </style>
-<style>.dates>.presets{grid-column:1/-1}</style></head>
+<style>.dates>.presets{grid-column:1/-1}</style>
+<link rel="stylesheet" href="./fplab-assets/seasonal-sunlight-quiz.css?v=1">
+</head>
 <body>
 <main>
 
@@ -54,7 +56,39 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   <a href="./index.html#physics" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header class="fpl-header-stack fpl-header-single fpl-sunlight-open"><div><div class="eyebrow">Physics · Sunlight Geometry</div><h1>Seasonal Sunlight Geometry</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="muted">Pick a place on Earth and compare two dates. See how tilt changes the distance sunlight travels through the air and the patch of ground lit by the same beam at local solar noon.</p></div></header><div id="sunlightStudentNumber"></div>
+<header class="fpl-header-stack fpl-header-single fpl-sunlight-open"><div><div class="eyebrow">Physics · Sunlight Geometry</div><h1>Seasonal Sunlight Geometry</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="muted">Pick a place on Earth and compare two dates. See how tilt changes the distance sunlight travels through the air and the patch of ground lit by the same beam at local solar noon.</p></div></header><div class="ssq-toolbar" aria-label="Learning mode"><button id="sunlight-quiz-mode" type="button" aria-controls="sunlight-quiz" aria-pressed="false" class="fpl-native-quiz">Quiz mode</button></div>
+<section id="sunlight-quiz" class="panel" aria-labelledby="ssq-title" hidden>
+<h2 id="ssq-title">Seasonal Sunlight Quiz</h2>
+<div class="ssq-controls">
+<label>Course <select id="ssq-level"><option value="3U">3U · Multiple choice</option><option value="4U">4U · Calculations</option></select></label>
+<label>Problem type <select id="ssq-topic"><option value="mixed">Mixed practice</option><option value="angle">Dates and Sun angle</option><option value="area">Ground footprint</option><option value="air">Air-path distance</option><option value="intensity">Light intensity</option></select></label>
+<button type="button" id="ssq-new">New problem</button>
+</div>
+<div class="ssq-grid">
+<div>
+<p id="ssq-kind" class="muted"></p>
+<p id="ssq-givens"></p>
+<h3 id="ssq-question"></h3>
+<form id="ssq-form" aria-labelledby="ssq-question" novalidate>
+<div id="ssq-choices"></div>
+<label id="ssq-number-label" for="ssq-answer" hidden>Your answer (<span id="ssq-unit"></span>)</label>
+<input type="text" id="ssq-answer" inputmode="decimal" autocomplete="off" hidden>
+<button type="submit">Check answer</button>
+</form>
+<p id="ssq-feedback" role="status"></p>
+<details id="ssq-solution"><summary>Worked solution</summary><ol id="ssq-steps"></ol></details>
+</div>
+<div>
+<aside class="ssq-reference" aria-labelledby="ssq-reference-title">
+<h3 id="ssq-reference-title">Formula reference</h3>
+<p id="ssq-formulas"></p>
+<p class="muted">Local solar noon, a circular orbit, a spherical model Earth and a level patch of ground. Air-shell thickness is a model input, not a real atmospheric edge. Intensity is direct power per square metre on level ground, with no absorption, scattering or clouds.</p>
+</aside>
+<figure><svg id="ssq-diagram" viewBox="0 0 500 182" role="img" aria-label="Assigned quiz setup"></svg><figcaption>Assigned problem · schematic, not to scale.</figcaption></figure>
+</div>
+</div>
+</section>
+<div id="sunlight-explore">
 <div class="orbit-row">
 <section class="panel" aria-labelledby="orbit-title"><div class="figure-tools"><h2 id="orbit-title">Earth around the Sun</h2><button type="button" data-zoom="orbit" aria-label="Enlarge orbit">⛶ Enlarge</button></div><figure data-image="orbit"><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
 <section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>
@@ -98,7 +132,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
 <p><strong>Ray distance.</strong> Treat Earth as a sphere of radius <span class="tabular">6,371 km</span> and air as a spherical shell of chosen thickness <var>h</var>. Follow the ray backwards from the ground until it hits the outer circle. For elevation <var>θ</var>, <code>L² + 2R sin(θ)L = 2Rh + h²</code>. This curved-shell distance stays finite at the geometric horizon.</p>
 <p><strong>Ground area.</strong> A circular beam of <span class="tabular">1 m²</span> measured perpendicular to the rays makes an ellipse on a small, flat patch of ground. Its area is <code>1 m² ÷ sin(θ)</code>. Near the horizon this local flat-ground model stops being useful; below the horizon there is no direct beam.</p>
 <p class="muted">This lab models geometry only. It does not model refraction, atmospheric density, scattering, colour, or health effects.</p></details>
-<footer>First Principles Learning · Geometry only · Diagrams not to scale</footer>
+</div><footer>First Principles Learning · Geometry only · Diagrams not to scale</footer>
 </main>
 <dialog id="diagram-viewer" aria-labelledby="viewer-title"><div id="viewer-screen">
 <div class="viewer-tools">
@@ -241,5 +275,6 @@ $("equinox").addEventListener("click",()=>{$("a").value=78;$("b").value=262;rend
 $("swap").addEventListener("click",()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;render()});
 render();
 </script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-host="sunlightStudentNumber"></script></body>
+<script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="sunlight-quiz-mode" data-code-label="true"></script>
+<script defer src="./fplab-assets/seasonal-sunlight-quiz.js?v=1"></script></body>
 </html>

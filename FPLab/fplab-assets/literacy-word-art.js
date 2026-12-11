@@ -162,9 +162,9 @@ function paintedCard(key,label,decorative){
  const src=escape(new URL(pack+'.webp',pictureFolder).href);
  return '<svg class="fpl-literacy-art fpl-painted" xmlns="http://www.w3.org/2000/svg" viewBox="'+x+' '+y+' 300 252" width="300" height="252" focusable="false" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+escape(label||key)+'"')+'><image href="'+src+'" width="'+w+'" height="'+h+'"/></svg>';
 }
-function svg(word, {label,decorative=false}={}) {
+function svg(word, {label,decorative=false,vectorOnly=false}={}) {
   const key=String(word??'').trim().toLowerCase();
-  if (Object.hasOwn(painted,key)) return paintedCard(key,label,decorative);
+  if (!vectorOnly && Object.hasOwn(painted,key)) return paintedCard(key,label,decorative);
   if (!Object.hasOwn(art,key)) return '';
   return '<svg class="fpl-literacy-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" width="120" height="110" focusable="false" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+escape(label||key)+'"')+'><g stroke-linecap="round" stroke-linejoin="round">'+art[key]+'</g></svg>';
 }
