@@ -28,7 +28,7 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 @media(max-width:460px){#diagram-viewer{width:calc(100% - .7rem)}.viewer-actions{width:100%}.viewer-actions button{flex:1 1 auto}.viewer-readout{font-size:.78rem}}
 @media(max-height:480px){.viewer-tools{position:static}}
 </style>
-<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=4">
 <style>
 .location-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:.95rem;align-items:start}
 .ray-globe-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.63rem}
@@ -54,7 +54,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   <a href="./index.html#physics" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header class="fpl-header-stack fpl-header-single fpl-sunlight-open"><div><div class="eyebrow">Physics · Sunlight Geometry</div><h1>Seasonal Sunlight Geometry</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Pick a place on Earth and compare two dates. See how tilt changes the distance sunlight travels through the air and the patch of ground lit by the same beam at local solar noon.</p></div></header><div id="sunlightStudentNumber"></div>
+<header class="fpl-header-stack fpl-header-single fpl-sunlight-open"><div><div class="eyebrow">Physics · Sunlight Geometry</div><h1>Seasonal Sunlight Geometry</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="muted">Pick a place on Earth and compare two dates. See how tilt changes the distance sunlight travels through the air and the patch of ground lit by the same beam at local solar noon.</p></div></header><div id="sunlightStudentNumber"></div>
 <div class="orbit-row">
 <section class="panel" aria-labelledby="orbit-title"><div class="figure-tools"><h2 id="orbit-title">Earth around the Sun</h2><button type="button" data-zoom="orbit" aria-label="Enlarge orbit">⛶ Enlarge</button></div><figure data-image="orbit"><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
 <section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>

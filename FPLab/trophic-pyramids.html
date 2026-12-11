@@ -26,14 +26,14 @@ input[type=range]{width:100%;accent-color:var(--mint)}.twocol{display:grid;grid-
 @media(max-width:760px){.twocol{grid-template-columns:1fr}.tier{width:max(80%,var(--w))}.row .field{flex:1 1 10rem}.catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}}
 @media(max-width:360px){.tier{width:100%}.energy{font-size:.85em}}
 </style>
-<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=4">
 </head>
 <body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html#biology" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><p class="eyebrow">Biology &middot; Ecology</p><h1>Trophic Pyramids Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="subtle">Follow energy from producers to top predators. This is an ecological food pyramid, not a guide to human nutrition.</p><button type="button" id="quizMode" class="fpl-native-quiz primary" aria-controls="quiz" aria-expanded="false">Quiz mode</button></header>
+<header><p class="eyebrow">Biology &middot; Ecology</p><h1>Trophic Pyramids Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="subtle">Follow energy from producers to top predators. This is an ecological food pyramid, not a guide to human nutrition.</p><button type="button" id="quizMode" class="fpl-native-quiz primary" aria-controls="quiz" aria-expanded="false">Quiz mode</button></header>
 <section class="card" aria-labelledby="graph-heading"><h2 id="graph-heading">Energy pyramid · one feeding path</h2>
 <div class="row"><label class="field">Food chain <select id="chain"></select></label><label class="field">Producer energy (kJ) <input type="number" id="energy" min="1" max="1000000000" step="any" value="10000" inputmode="decimal"></label><label class="field">Transfer at each link: <output id="rateOut" for="rate">10%</output><input type="range" id="rate" min="1" max="40" value="10"></label><button type="button" id="reset">Reset energy</button></div>
 

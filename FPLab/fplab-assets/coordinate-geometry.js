@@ -9,8 +9,35 @@
  const lineEq=(vertical,m,b,ml,bl)=>vertical?'x = '+bl:m===0?'y = '+bl:'y = '+(m===1?'':m===-1?'−':ml)+'x'+(b===0?'':b<0?' − '+bl.replace(/^−/,''):' + '+bl);
  const same=(a,b)=>a.every((x,i)=>x===b[i]);
  const types=['midpoint','length','median','bisector','circle','circle-read','applications'];
- const recent=new Map();
- let quiz=false, data, problem, exampleId=0, saved, lastMix='';
+ const applications=['halfway','route','equidistant','sprinkler'];
+ const contextKeys=['mixed','application'];
+ const procedureKeys=types.filter(x=>x!=='applications'&&x!=='circle-read');
+ const memoryKey='fplab-coordinate-generator-v2';
+ const history={recent:Object.create(null),draws:Object.create(null)};
+ // Keep only short, anonymous exercise fingerprints; no student or response data.
+ try{
+  const savedHistory=JSON.parse(localStorage.getItem(memoryKey));
+  for(const key of procedureKeys){
+   const rows=savedHistory?.recent?.[key];
+   if(Array.isArray(rows))history.recent[key]=rows.filter(row=>Array.isArray(row)&&row.length===2&&row.every(v=>typeof v==='string'&&v.length<100)).slice(0,24);
+  }
+  for(const key of contextKeys){
+   const values=key==='mixed'?types:applications,d=savedHistory?.draws?.[key];
+   if(d&&values.includes(d.last)&&Array.isArray(d.left)){
+    history.draws[key]={last:d.last,left:[...new Set(d.left.filter(v=>values.includes(v)&&v!==d.last))]};
+   }
+  }
+ }catch{} // The lab also works when storage is unavailable.
+ function remember(){try{localStorage.setItem(memoryKey,JSON.stringify(history));}catch{}}
+ function drawChoice(key,values){
+  const bag=history.draws[key]??(history.draws[key]={last:'',left:[]});
+  if(!bag.left.length)bag.left=values.slice();
+  const choices=bag.left.filter(v=>v!==bag.last);
+  const selected=pick(choices.length?choices:bag.left);
+  bag.left.splice(bag.left.indexOf(selected),1);bag.last=selected;
+  return selected;
+ }
+ let quiz=false, data, problem, exampleId=0, saved;
  const numeric=(label,n,tolerance=1e-9)=>({label,n,tolerance});
  function compute(d){
   const {kind,A,B,C,O,r}=d;
@@ -29,8 +56,10 @@
    return {ask:ask+lenPrompt,fields:[numeric(kind==='length'?'Length (units)':'Distance (metres)',D,.00500000001)],solution:lenSteps,answer:fmt(D)+(kind==='length'?' units':' m'),leg:true,formula:'AB = √((Δx)² + (Δy)²)'};
   }
   if(kind==='median'){
-   const med=dist(C,M),steps=midSteps.slice(0,2).concat(['Draw the median from vertex C to M'+coord(M)+', the midpoint of opposite side AB.','From C to M, Δx = '+signed(M[0]-C[0])+' and Δy = '+signed(M[1]-C[1])+'. The length CM is '+(Number.isInteger(med)?'':'about ')+fmt(med)+' units.']);
-   return {ask:'Triangle ABC has vertices A'+coord(A)+', B'+coord(B)+' and C'+coord(C)+'. Find the midpoint M of opposite side AB and the length of the median from C to M. '+lenPrompt,fields:[...midFields,numeric('Median length CM (units)',med,.00500000001)],solution:steps,answer:'M'+coord(M)+'; CM = '+fmt(med)+' units',mid:M,median:true,formula:'Find the midpoint of AB, then use CM = √((Δx)² + (Δy)²).'};
+   const [u,v,w]=d.names,base=u+v,median=w+'M',med=dist(C,M);
+   const vertices=Object.entries({[u]:A,[v]:B,[w]:C}).sort(([a],[b])=>a.localeCompare(b)).map(([name,pt])=>name+coord(pt));
+   const steps=midSteps.slice(0,2).concat(['Draw the median from vertex '+w+' to M'+coord(M)+', the midpoint of opposite side '+base+'.','From '+w+' to M, Δx = '+signed(M[0]-C[0])+' and Δy = '+signed(M[1]-C[1])+'. The length '+median+' is '+(Number.isInteger(med)?'':'about ')+fmt(med)+' units.']);
+   return {ask:'Triangle ABC has vertices '+vertices[0]+', '+vertices[1]+' and '+vertices[2]+'. Find the midpoint M of side '+base+' and the length of the median from '+w+' to M. '+lenPrompt,fields:[...midFields,numeric('Median length '+median+' (units)',med,.00500000001)],solution:steps,answer:'M'+coord(M)+'; '+median+' = '+fmt(med)+' units',mid:M,median:true,formula:'Find the midpoint of '+base+', then use '+median+' = √((Δx)² + (Δy)²).'};
   }
   if(kind==='bisector'||(kind==='applications'&&d.variant==='equidistant')){
    const vertical=dy===0,m=vertical?null:-dx/dy,b=vertical?M[0]:M[1]-m*M[0];
@@ -52,15 +81,60 @@
   return {ask:ask+' Enter h, k and r² for (x − h)² + (y − k)² = r².',fields:[numeric('h (centre x-coordinate)',O[0]),numeric('k (centre y-coordinate)',O[1]),numeric('r² (right side)',sq(r))],solution:['Use the centre coordinates h = '+signed(O[0])+' and k = '+signed(O[1])+'.','Square the radius: '+r+'² = '+sq(r)+'.','Substitute and simplify the signs: '+eq+'.'],answer:eq,circle:true,formula:'(x − h)² + (y − k)² = r²'};
  }
  function cross(A,B,C){const [x,y]=diff(A,B),[u,v]=diff(A,C);return x*v-y*u;}
- function make(kind){
-  let A=[roll(-7,6),roll(-7,6)],B=[roll(-6,7),roll(-6,7)],C=[roll(-7,7),roll(-7,7)];
-  const variant=kind==='applications'?pick(['halfway','route','equidistant','sprinkler']):'';
-  if(kind==='bisector'||variant==='equidistant'){const t=roll(0,5);if(t===0)B[0]=A[0];if(t===1)B[1]=A[1];}
-  if(same(A,B))B=B.map((n,i)=>i===0?n+1:n);
-  while(kind==='median'&&(Math.abs(cross(A,B,C))<7||dist(C,A)<2||dist(C,B)<2))C=[roll(-8,8),roll(-8,8)];
-  return {kind,A,B,C,O:roll(1,5)===1?[0,0]:[roll(-4,4),roll(-4,4)],r:roll(2,6),variant};
+
+ const procedures={halfway:'midpoint',route:'length',equidistant:'bisector',sprinkler:'circle'};
+ const direction=n=>roll(0,1)?n:-n;
+ const coordinate=()=>roll(-12,12);
+ function make(kind,variant=''){
+  const procedure=procedures[variant]??kind;
+  if(procedure==='circle'||procedure==='circle-read'){
+   const regime=roll(0,9),nonZero=()=>direction(roll(1,12)),r=roll(1,9);
+   const O=regime===0?[0,0]:regime<4?(roll(0,1)?[0,nonZero()]:[nonZero(),0]):[nonZero(),nonZero()];
+   return {kind,variant,O,r,A:[0,0],B:[1,0],C:[0,1]};
+  }
+  const orientation=roll(0,9);
+  let vector;
+  if(procedure==='length'&&orientation<3){
+   // Generate exact-distance examples from Euclid's formula, alongside non-integer distances.
+   const m=roll(2,4),n=roll(1,m-1),u=m*m-n*n,v=2*m*n;
+   const scale=roll(1,Math.floor(24/Math.max(u,v)));
+   const legs=[direction(u*scale),direction(v*scale)];
+   vector=roll(0,1)?legs:legs.reverse();
+  }else if(orientation===3||(procedure==='bisector'&&orientation===0)){
+   vector=[0,direction(roll(4,20))];
+  }else if(orientation===4||(procedure==='bisector'&&orientation===1)){
+   vector=[direction(roll(4,20)),0];
+  }else{
+   vector=[direction(roll(2,21)),direction(roll(2,21))];
+   if(Math.hypot(...vector)<4)vector[roll(0,1)]=direction(roll(4,9));
+  }
+  if(procedure==='bisector'&&orientation===2){vector[0]=direction(roll(4,18));vector[1]=direction(1);}
+  const A=vector.map(v=>roll(Math.max(-12,-12-v),Math.min(12,12-v)));
+  const B=A.map((v,i)=>v+vector[i]);
+  let C=[0,0],names;
+  if(procedure==='median'){
+   const altitude=P=>Math.abs(cross(A,B,P))/Math.hypot(...vector);
+   const allowed=P=>altitude(P)>=3&&dist(A,P)>=4&&dist(B,P)>=4;
+   for(let i=0;i<64;i++){C=[coordinate(),coordinate()];if(allowed(C))break;}
+   // Non-degenerate fallback if the random attempts are exhausted.
+   if(!allowed(C))C=[[-12,-12],[12,-12],[12,12],[-12,12]].sort((p,q)=>altitude(q)-altitude(p))[0];
+   names=pick([['A','B','C'],['B','C','A'],['C','A','B']]);
+  }
+  return {kind,A,B,C,O:[0,0],r:1,variant,...(names?{names}:{})};
  }
- const starter={kind:'midpoint',A:[-5,4],B:[5,-2],C:[4,6],O:[0,0],r:4,variant:''};
+ function fingerprints(d,p,procedure){
+  if(p.circle){
+   return [JSON.stringify([d.O,d.r]),'radius '+d.r+' region '+d.O.map(Math.sign).join(',')];
+  }
+  const ends=[d.A.join(','),d.B.join(',')].sort();
+  const [dx,dy]=diff(d.A,d.B);
+  const delta=[Math.abs(dx),Math.abs(dy)].sort((a,b)=>a-b).join(',');
+  if(p.median){
+   const squareDist=(U,V)=>diff(U,V).reduce((a,b)=>a+b*b,0);
+   return [ends.join('|')+'|'+d.C.join(','),[squareDist(d.A,d.B),...[squareDist(d.A,d.C),squareDist(d.B,d.C)].sort((a,b)=>a-b)].join(',')];
+  }
+  return [ends.join('|'),procedure==='length'?String(sq(dx)+sq(dy)):procedure==='bisector'?p.answer:delta];
+ }
 
  const ns='http://www.w3.org/2000/svg';
  function element(parent,tag,attrs,content){
@@ -138,11 +212,12 @@
     const len=Math.hypot(dx,dy),u=[dx/len,dy/len],v=[n[0]/len,n[1]/len],r=.55;
     element(g,'polyline',{points:[[r,0],[r,r],[0,r]].map(([a,b])=>plot(M.map((x,i)=>x+a*u[i]+b*v[i])).join(',')).join(' '),fill:'none',stroke:'#98edd0','stroke-width':1.9});
    }
-   const points=[point(A,'A','#99caff'),point(B,'B','#99caff')];
-   if(p.median)points.push(point(C,'C','#99caff'));
+   const [a,b,c]=p.median?d.names:['A','B','C'];
+   const points=[point(A,a,'#99caff'),point(B,b,'#99caff')];
+   if(p.median)points.push(point(C,c,'#99caff'));
    if(p.mid&&reveal)points.push(point(p.mid,'M','#98edd0'));
    labels(points);
-   caption=p.median?(reveal?'The mint median connects C to M, the midpoint of AB.':'Find M on AB first. The median starts at C.'):
+   caption=p.median?(reveal?'The mint median connects '+c+' to M, the midpoint of '+a+b+'.':'Find M on '+a+b+' first. The median starts at '+c+'.'):
     p.bisect?(reveal?'The dashed mint line is the perpendicular bisector. The square marks 90°.':'Start by finding the middle of AB.'):
     p.leg?(reveal?'Dashed guides show the horizontal and vertical changes.':'Use the coordinates to calculate the horizontal and vertical changes.'):
     reveal?'M marks the halfway point of AB.':'A and B are the endpoints of the segment.';
@@ -160,11 +235,12 @@
   if(quiz)return;
   const controls=problem.circle?['O','r']:problem.median?['A','B','C']:['A','B'];
   for(const name of controls){
-   const box=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=name==='r'?'Radius':name==='O'?'Centre O':'Point '+name;box.append(legend);
+   const display=problem.median?data.names['ABC'.indexOf(name)]:name;
+   const box=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=name==='r'?'Radius':name==='O'?'Centre O':'Point '+display;box.append(legend);
    for(const i of name==='r'?[0]:[0,1]){
     const label=document.createElement('label');label.textContent=name==='r'?'r':i?'y':'x';
     const f=document.createElement('input');f.type='number';f.min=name==='r'?'1':'-12';f.max=name==='r'?'9':'12';f.step='1';
-    f.value=name==='r'?data.r:data[name][i];f.setAttribute('aria-label',name==='r'?'Radius':name+' '+(i?'y':'x')+'-coordinate');label.append(f);box.append(label);
+    f.value=name==='r'?data.r:data[name][i];f.setAttribute('aria-label',name==='r'?'Radius':display+' '+(i?'y':'x')+'-coordinate');label.append(f);box.append(label);
     f.addEventListener('change',()=>{
      const v=f.valueAsNumber,old=name==='r'?data.r:data[name][i];
      if(!Number.isInteger(v)||v<+f.min||v>+f.max){f.value=old;f.setCustomValidity('Enter a whole number from '+f.min+' to '+f.max+'.');f.reportValidity();f.setCustomValidity('');return;}
@@ -193,12 +269,27 @@
   if(reset)$('worked').open=open;
   draw(!quiz||$('worked').open);
  }
+
  function next(){
-  let k=$('kind').value;
-  if(k==='mixed'){k=pick(types.filter(v=>v!==lastMix));lastMix=k;}
-  const previous=recent.get(k)??[];
-  for(let i=0;i<40;i++){data=make(k);problem=compute(data);if(!previous.includes(problem.ask))break;}
-  recent.set(k,[problem.ask,...previous].slice(0,18));exampleId++;paint();
+  const choice=$('kind').value;
+  const k=choice==='mixed'?drawChoice('mixed',types):choice;
+  const variant=k==='applications'?drawChoice('application',applications):'';
+  const procedure=procedures[variant]??k,historyKind=procedure==='circle-read'?'circle':procedure,previous=history.recent[historyKind]??[];
+  let choiceData;
+  for(let i=0;i<80;i++){
+   const candidate=make(k,variant),p=compute(candidate),f=fingerprints(candidate,p,procedure);
+   if(previous.some(row=>row[0]===f[0]))continue;
+   choiceData??={candidate,p,f};
+   if(!previous.slice(0,8).some(row=>row[1]===f[1])){choiceData={candidate,p,f};break;}
+  }
+  // The exact problem space exceeds the small fingerprint window for every procedure.
+  if(!choiceData){
+   const candidate=make(k,variant),p=compute(candidate);
+   choiceData={candidate,p,f:fingerprints(candidate,p,procedure)};
+  }
+  data=choiceData.candidate;problem=choiceData.p;
+  history.recent[historyKind]=[choiceData.f,...previous].slice(0,24);
+  remember();exampleId++;paint();
  }
  function switchMode(on){
   if(on===quiz)return;
@@ -233,5 +324,5 @@
  $('worked').addEventListener('toggle',()=>{if(quiz)draw($('worked').open);});
  $('explore').addEventListener('click',()=>switchMode(false));$('quiz').addEventListener('click',()=>switchMode(true));
  $('kind').addEventListener('change',next);$('next').addEventListener('click',next);
- data=starter;problem=compute(data);paint();
+ next();
 })();

@@ -1,7 +1,7 @@
-/* Consistent return link and wordmark for the FPLab applets. */
+/* Shared masthead and motto for every FPLab applet. */
 a.fpl-applet-index {
   display: inline-block !important;
-  font: normal 600 1rem/1.4 system-ui, sans-serif !important;
+  font: normal 600 16px/1.4 system-ui, sans-serif !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
   color: #8be5cf !important;
@@ -15,7 +15,7 @@ a.fpl-applet-index:hover { color: #c8fff0 !important; }
 a.fpl-applet-index:focus-visible { outline: 2px solid #8be5cf; outline-offset: 3px; }
 img.fpl-applet-logo {
   display: block !important;
-  width: clamp(18rem, 48vw, 28rem) !important;
+  width: min(clamp(288px, 48vw, 448px), calc(100vw - 68px)) !important;
   max-width: 100% !important;
   height: auto !important;
   aspect-ratio: 700 / 182;
@@ -36,12 +36,10 @@ img.fpl-applet-logo {
   background: transparent;
   font: 1rem/1.4 system-ui, sans-serif;
   text-align: start;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 .fpl-applet-masthead > a.fpl-applet-index { margin: 0 !important; }
-.fpl-applet-masthead > img.fpl-applet-logo {
-  width: clamp(18rem, 48vw, 28rem) !important;
-  max-width: 100% !important;
-}
 .fpl-applet-masthead--letter-sounds, .fpl-applet-masthead--word-builder,
 .fpl-applet-masthead--iroc, .fpl-applet-masthead--molecule, .fpl-applet-masthead--organic {
   margin-inline: auto;
@@ -63,6 +61,17 @@ img.fpl-applet-logo {
 .fpl-applet-masthead--organic { max-width: 1160px; padding: 1rem clamp(1rem,3vw,2rem) 0; }
 header.fpl-header-single { grid-template-columns: minmax(0,1fr); }
 html.iroc-embed .fpl-applet-masthead { display: none; }
+
+/* The slogan sits in the app heading, separate from the page-level masthead. */
+p.fpl-motto {
+  font: normal 700 clamp(14px, 2.2vw, 16px)/1.35 system-ui, sans-serif !important;
+  color: #8be5cf !important;
+  margin: .32rem 0 .62rem !important;
+  letter-spacing: .01em !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+}
+.fpl-motto-math { white-space: nowrap; }
 
 /* The native practice modes share the standard toolbar's quiz button. */
 button.fpl-native-quiz {
