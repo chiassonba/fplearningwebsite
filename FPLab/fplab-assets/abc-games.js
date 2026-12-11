@@ -15,6 +15,13 @@
   {id:'match',icon:'🖼️',title:'Match the picture',hint:'Which picture starts with that sound?'},
   {id:'change',icon:'🔄',title:'Change a letter',hint:'Turn one word into another.'}
  ];
+ // Keep the two listening games in source; they need a trustworthy isolated sound.
+ const playable=kinds.filter(({id})=>id==='change'||voice?.isolatedSounds);
+ const menuTitle=playable.length>1?'Five-word games':'Five-word game';
+ if(playable.length>1){
+  open.textContent='▶ '+menuTitle;
+  get('abc-games-caption').textContent='Three ways to play';
+ }
  const shuffle=items=>{
   const copy=[...items];
   for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
@@ -63,7 +70,7 @@
  }
  section.innerHTML=`
   <div class="abc-games-bar"><button type="button" id="abc-game-back">← Letter practice</button><label>Voice speed <select id="abc-game-speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
-  <h2 id="abc-game-title" tabindex="-1">Five-word games</h2>
+  <h2 id="abc-game-title" tabindex="-1">${menuTitle}</h2>
   <div id="abc-game-body"></div>
   <p id="abc-game-feedback" class="abc-feedback" role="status"></p>
   <p id="abc-game-audio-status" class="abc-audio-status" role="status"></p>`;
@@ -71,13 +78,14 @@
  function cancel(){session++;voice?.stop();}
  function menu(){
   cancel();
-  heading.textContent='Five-word games';
-  body.innerHTML='<p>Pick a game. Listen as many times as you like.</p><div class="abc-game-menu">'+kinds.map(g=>'<button type="button" data-game="'+g.id+'"><span aria-hidden="true">'+g.icon+'</span><strong>'+g.title+'</strong><small>'+g.hint+'</small></button>').join('')+'</div>';
+  heading.textContent=menuTitle;
+  body.innerHTML='<p>'+(playable.length>1?'Pick a game. ':'')+'Listen as many times as you like.</p><div class="abc-game-menu">'+playable.map(g=>'<button type="button" data-game="'+g.id+'"><span aria-hidden="true">'+g.icon+'</span><strong>'+g.title+'</strong><small>'+g.hint+'</small></button>').join('')+'</div>';
   msg('');byId('abc-game-audio-status').textContent='';
   for(const button of body.querySelectorAll('[data-game]'))button.onclick=()=>start(button.dataset.game);
   heading.focus();
  }
  function start(id){
+  if(!playable.some(entry=>entry.id===id))return;
   game=id;deck=makeDeck(id);step=0;
   if(deck.length!==count){msg('This game is unavailable. Try another one.');return;}
   draw();
@@ -148,6 +156,7 @@
   body.innerHTML='<div class="abc-stars" aria-hidden="true">★ ★ ★ ★ ★</div><div class="abc-game-finish"><button type="button" class="abc-next" id="abc-game-again">↻ Play again</button><button type="button" id="abc-game-menu">Pick a different game</button></div>';
   msg('');byId('abc-game-audio-status').textContent='';
   byId('abc-game-again').onclick=()=>start(game);
+  byId('abc-game-menu').hidden=playable.length<2;
   byId('abc-game-menu').onclick=menu;
   byId('abc-game-again').focus();
   say(['complete']);

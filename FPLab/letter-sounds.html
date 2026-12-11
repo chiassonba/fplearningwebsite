@@ -49,8 +49,8 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 </header>
 <div class="fpl-activity-panel">
 <div id="abc-games-intro" class="abc-games-intro">
- <button id="abc-games-open" type="button">▶ Five-word games</button>
- <span>Three ways to play</span>
+ <button id="abc-games-open" type="button">▶ Five-word game</button>
+ <span id="abc-games-caption">Change one letter at a time</span>
 </div>
 <section id="abc-games" aria-labelledby="abc-game-title" hidden></section>
 <div id="abc-letter-practice">
@@ -75,7 +75,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <footer>First Principles Learning • Early Literacy</footer>
 </div>
 </main>
-<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-3"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Apply a black paint finish to the toolbar labels, after browser auto-darkening.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -212,7 +212,7 @@ el('next').addEventListener('click',()=>render(true));
 window.addEventListener('pagehide',cancel);
 render(false);
 </script>
-<script defer src="./fplab-assets/abc-games.js?v=1"></script>
+<script defer src="./fplab-assets/abc-games.js?v=phonics-paused-1"></script>
 <script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1&amp;deck=1" data-quiz="letter-sounds"></script>
 </html>
 

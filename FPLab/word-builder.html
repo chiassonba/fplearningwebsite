@@ -71,7 +71,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 <div class="audio">
 <label><input type="checkbox" id="allow" checked> Use the FPLab voice</label>
 <span class="word-voice-controls"><button type="button" id="hear" disabled>Hear the word</button>
-<button type="button" id="spell" disabled>Hear it spelled</button><button type="button" id="sound-word" disabled>Hear the sounds</button></span>
+<button type="button" id="spell" disabled>Hear it spelled</button><button type="button" id="sound-word" hidden disabled>Hear the sounds</button></span>
 <label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label>
 <p class="note" id="audio-note">Voice is optional. Have a grown-up read the cue if voice is off.</p>
 </div>
@@ -84,7 +84,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 </details>
 </div>
 </main>
-<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-3"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Keep the mint quiz controls legible when the browser auto-darkens text.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -294,8 +294,9 @@ function updateVoice(){
   const enabled=$('allow').checked, voice=globalThis.FPLLiteracyVoice;
   $('hear').disabled=!(enabled&&voice?.available&&voice.has(audioWord()));
   $('spell').disabled=!(enabled&&voice?.available&&voice.canSpell(audioWord()));
+  $('sound-word').hidden=!voice?.isolatedSounds;
   $('sound-word').disabled=!(enabled&&voice?.available&&voice.canSound?.(audioWord()));
-  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?.available?'Tap any letter to hear its name. Hear it spelled plays the letter names. Hear the sounds puts the sounds together.':'Audio is unavailable. A grown-up can read the cue.';
+  $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?.available?('Tap any letter to hear its name. Hear it spelled plays the letter names.'+(voice.isolatedSounds?' Hear the sounds puts the sounds together.':'')):'Audio is unavailable. A grown-up can read the cue.';
   if(!enabled)voice?.stop();
 }
 $('allow').addEventListener('change',updateVoice);
