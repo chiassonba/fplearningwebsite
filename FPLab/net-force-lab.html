@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Force and Net Force Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
+<link rel="stylesheet" href="./fplab-assets/net-force.css?v=1">
+<script defer src="./fplab-assets/net-force.js?v=1"></script>
+</head>
+<body><main class="nf-main">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header class="nf-heading"><p class="nf-eyebrow">FPLaboratory · Physics</p><h1>Force and Net Force Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
+<div class="nf-row nf-mode" role="group" aria-label="Learning mode"><button id="nf-explore-mode" type="button" aria-pressed="true">Explore</button><button id="nf-quiz-mode" type="button" aria-pressed="false">Quiz mode</button><label class="nf-switch">Course <select id="nf-course"><option value="3u" selected>3U</option><option value="4u">4U</option></select></label><label class="nf-switch"><input id="nf-scientific" type="checkbox"> Scientific notation</label></div>
+<div class="nf-layout">
+<section class="nf-card" aria-labelledby="nf-panel-title">
+<p class="nf-eyebrow" id="nf-kicker">Newton’s second law in one dimension</p>
+<h2 id="nf-panel-title">Which way does the block accelerate?</h2>
+<div id="nf-explore">
+<p id="nf-explore-intro">A block rests on a horizontal, frictionless surface. Change the mass or either horizontal force. Positive values point right; negative values point left.</p>
+<div class="nf-controls">
+<label>Mass (kg)<input id="nf-m" type="range" min="1" max="20" step=".5" value="4"><output id="nf-m-read" for="nf-m"></output></label>
+<label>Force 1 (N)<input id="nf-f1" type="range" min="-50" max="50" step="1" value="18"><output id="nf-f1-read" for="nf-f1"></output></label>
+<label>Force 2 (N)<input id="nf-f2" type="range" min="-50" max="50" step="1" value="-10"><output id="nf-f2-read" for="nf-f2"></output></label>
+<label id="nf-a1-row" hidden>Angle 1 (°)<input id="nf-a1" type="range" min="0" max="359" step="1" value="45"><output id="nf-a1-read" for="nf-a1"></output></label>
+<label id="nf-a2-row" hidden>Angle 2 (°)<input id="nf-a2" type="range" min="0" max="359" step="1" value="315"><output id="nf-a2-read" for="nf-a2"></output></label>
+</div>
+<div class="nf-result"><b>Net force</b><output id="nf-net"></output><b>Acceleration</b><output id="nf-acceleration"></output></div>
+<p id="nf-explore-explain"></p>
+</div>
+<div id="nf-quiz" hidden>
+<div class="nf-row"><label for="nf-topic">Problem type</label><select id="nf-topic"><option value="mixed" selected>Mixed practice</option><option value="force">Find net force from mass and acceleration</option><option value="mass">Find mass</option><option value="accel">Find acceleration</option><option value="sum">Add two horizontal forces</option><option value="balance">Find a balancing force</option><option value="vector" hidden disabled>Add two angled forces</option></select><button id="nf-next" type="button">New problem</button></div>
+<p id="nf-prompt" aria-live="polite"></p><p class="nf-direction" id="nf-direction">Use a positive sign for right and a negative sign for left. Round to at least 3 significant figures if needed.</p>
+<form id="nf-form">
+<label id="nf-answer-label" for="nf-answer">Answer</label>
+<div class="nf-row"><input id="nf-answer" type="text" inputmode="text" autocomplete="off" required placeholder="e.g., −10 or −1e1"><button type="submit">Check answer</button></div>
+<p class="nf-feedback" id="nf-feedback" role="status"></p>
+</form>
+<details id="nf-worked"><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
+</div>
+</section>
+<section class="nf-card nf-visual" aria-labelledby="nf-visual-title">
+<h2 id="nf-visual-title">Free-body diagram</h2>
+<figure><svg id="nf-figure" viewBox="0 0 520 360" role="img" aria-labelledby="nf-svg-title nf-svg-desc"><title id="nf-svg-title">Block and horizontal forces</title><desc id="nf-svg-desc"></desc><g id="nf-diagram"></g></svg><figcaption id="nf-caption">The normal force and weight balance vertically.</figcaption></figure>
+</section>
+</div>
+<section class="nf-card nf-reference" aria-labelledby="nf-ref-title"><h2 id="nf-ref-title">Quick reference</h2><dl>
+<div><dt>Net force</dt><dd>Add the signed horizontal forces: F<sub>net</sub> = F₁ + F₂.</dd></div>
+<div><dt>Newton’s second law</dt><dd>F<sub>net</sub> = ma. Acceleration points in the direction of the net force.</dd></div>
+<div><dt>Balanced forces</dt><dd>When F<sub>net</sub> = 0, the velocity stays constant. An object already at rest stays at rest.</dd></div>
+</dl></section>
+</main></body></html>

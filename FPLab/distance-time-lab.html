@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Distance and Time Graph Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#132d44;background:#eff6ff}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1120px;margin:auto;padding:20px 18px 54px}
+header{margin:16px 0}
+h1,h2,h3,p{margin:0 0 .7em}
+h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1}
+h2{line-height:1.2}
+.kicker{font-weight:700;color:#365577}
+.mt-panel{background:#fff;border:1px solid #ccdcea;border-radius:16px;padding:clamp(12px,3vw,24px);margin:14px 0;min-width:0}
+.mt-row{display:flex;flex-wrap:wrap;gap:9px 13px;align-items:center;margin:.55rem 0}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=text]{padding:.5rem .7rem;background:#fff;border:1px solid #7590a9;border-radius:8px;max-width:100%}
+button{cursor:pointer}
+button[aria-pressed=true],button.mt-main{background:#a9ebce;color:#111;border-color:#458365;font-weight:650}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3153b9;outline-offset:2px}
+.mt-graph{display:block;width:100%;min-width:0;max-height:520px;background:white;border:1px solid #d4e0ec;border-radius:11px}
+.mt-scroll{overflow:auto}
+.mt-grid{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.mt-table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:.92rem}
+.mt-table th,.mt-table td{padding:.37rem .48rem;text-align:right;border-bottom:1px solid #d4e0ec;white-space:nowrap}
+.mt-table th:first-child,.mt-table td:first-child{text-align:left}
+.mt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:.7rem 0}
+.mt-stats div{background:#eef7fd;padding:.5rem .65rem;border-radius:8px}
+.mt-stats strong{display:block;font-variant-numeric:tabular-nums}
+.mt-muted{color:#42586c}
+.mt-range{min-width:100px;flex:1}
+.mt-error{color:#a41931;font-weight:650}
+.mt-ok{color:#155a3e;font-weight:650}
+#mt-feedback:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:760px){.mt-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body><main>
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p class="kicker">FPLaboratory · Physics</p><h1>Distance and Time Graph Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
+<div class="mt-row" role="group" aria-label="Learning mode"><button id="mt-explore" type="button" aria-pressed="true">Explore</button><button id="mt-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
+<section class="mt-panel" aria-labelledby="mt-trip-heading">
+<h2 id="mt-trip-heading">One journey, three graphs</h2>
+<div class="mt-row">
+<label id="mt-topic-label" for="mt-topic">Practice topic</label>
+<select id="mt-topic"><option value="mixed">Mixed practice</option><option value="interval">Read a time interval</option><option value="total">Compare the whole journey</option></select>
+<button id="mt-new" type="button" class="mt-main">New journey</button>
+<label><input id="mt-sci" type="checkbox"> Scientific notation</label>
+</div>
+<p id="mt-context"></p>
+<section id="mt-quiz-panel" hidden aria-labelledby="mt-question">
+<h3 id="mt-question"></h3>
+<p id="mt-guidance" class="mt-muted"></p>
+<form id="mt-form" novalidate>
+<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><span id="mt-units"></span><button class="mt-main" type="submit">Check answer</button></div>
+<p role="status" id="mt-feedback"></p>
+</form>
+</section>
+<div class="mt-row" role="group" aria-label="Graph to display">
+<button type="button" data-mt-graph="position" aria-pressed="true">Position</button>
+<button type="button" data-mt-graph="distance" aria-pressed="false">Distance travelled</button>
+<button type="button" data-mt-graph="velocity" aria-pressed="false">Velocity</button>
+</div>
+<div class="mt-grid">
+<div>
+<svg class="mt-graph" id="mt-figure" viewBox="0 0 620 370" role="img" aria-labelledby="mt-svg-title mt-svg-desc">
+<title id="mt-svg-title">Position versus time</title><desc id="mt-svg-desc"></desc><g id="mt-plot"></g>
+</svg>
+<p class="mt-muted" id="mt-caption"></p>
+<div id="mt-scrub">
+<div class="mt-row"><button id="mt-play" type="button">Play journey</button><label for="mt-time">Time</label><input type="range" id="mt-time" class="mt-range" min="0" step="0.05" value="0"><output id="mt-clock" for="mt-time"></output></div>
+<svg id="mt-track" viewBox="0 0 620 64" aria-hidden="true" class="mt-graph"></svg>
+<div class="mt-stats" id="mt-stats"></div>
+</div>
+</div>
+<div>
+<h3>Graph readings</h3>
+<div class="mt-scroll"><table class="mt-table"><thead id="mt-head"></thead><tbody id="mt-body"></tbody></table></div>
+<p class="mt-muted" id="mt-table-note"></p>
+</div>
+</div>
+<details id="mt-worked"><summary>Worked solution</summary><ol id="mt-steps"></ol></details>
+</section>
+<section class="mt-panel" aria-labelledby="mt-guide"><h2 id="mt-guide">How to read each graph</h2>
+<ul>
+<li><strong>Position:</strong> height tells you where the object is. The slope gives its signed velocity.</li>
+<li><strong>Cumulative distance:</strong> height tells you how far the object has travelled. It never falls, even when the object turns around. Its slope is speed.</li>
+<li><strong>Velocity:</strong> height tells you velocity, including sign. Multiply by the time interval to find the change in position. Add the signed areas for displacement or the magnitudes of those areas for total distance.</li>
+</ul><p><strong>Displacement = final position − initial position.</strong> Average velocity uses displacement; average speed uses total distance. Divide either one by the full elapsed time, including stops.</p></section>
+</main>
+<script src="./fplab-assets/distance-time-lab.js?v=1"></script>
+</body>
+</html>

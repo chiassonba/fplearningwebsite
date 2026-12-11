@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organic Namer | FPLaboratory</title>
 <style>
-:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#435772;--fg:#ecf4fc;--dim:#c0cddd;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1160px;margin:auto;padding:1rem clamp(1rem,3vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.1;margin:.3rem 0}h2{margin:0 0 .55rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.15em;font-size:.74rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.muted{color:var(--dim)}button,select{max-width:100%;background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.48}.primary,button[aria-pressed=true]{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}button:hover:not(:disabled){border-color:var(--accent)}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}.viewport{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px;background:#131e2d}svg{display:block;min-width:100%;height:auto;touch-action:none}.atom{cursor:pointer}.atom:focus-visible circle{stroke:var(--warm);stroke-width:5}.atom text{pointer-events:none}.key{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.answer{font-size:clamp(1.3rem,4vw,2.2rem);font-weight:750;color:var(--accent);overflow-wrap:anywhere}.warn{color:var(--warm)}ol{padding-left:1.3rem}li{margin:.35rem 0}@media(max-width:790px){.grid{display:block}}
+:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#435772;--fg:#ecf4fc;--dim:#c0cddd;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1160px;margin:auto;padding:1rem clamp(1rem,3vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.1;margin:.3rem 0}h2{margin:0 0 .55rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.15em;font-size:.74rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.muted{color:var(--dim)}button,select{max-width:100%;background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.48}.primary,button[aria-pressed=true]{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}button:hover:not(:disabled){border-color:var(--accent)}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}.viewport{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px;background:#131e2d}svg{display:block;min-width:100%;height:auto;touch-action:pan-x pan-y}.atom{touch-action:none} [hidden]{display:none!important}.atom{cursor:pointer}.atom:focus-visible circle{stroke:var(--warm);stroke-width:5}.atom text{pointer-events:none}.key{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.answer{font-size:clamp(1.3rem,4vw,2.2rem);font-weight:750;color:var(--accent);overflow-wrap:anywhere}.warn{color:var(--warm)}ol{padding-left:1.3rem}li{margin:.35rem 0}@media(max-width:790px){.grid{display:block}}
 </style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
 </head>
 <body><div class="fpl-applet-masthead fpl-applet-masthead--organic">
@@ -15,23 +15,23 @@
 <header><p class="eyebrow">FPLaboratory / Chemistry</p><h1>Organic Namer</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Grow a carbon chain, add branches, and see which path becomes the parent in its systematic name.</p></header>
 <main>
 <section class="panel"><div class="bar"><label for="preset">Try a molecule</label><select id="preset">
-<option value="start">Propane · ready to branch</option><option value="isobutane">2-Methylpropane</option><option value="dimethyl">2,3-Dimethylbutane</option><option value="ethyl">3-Ethyl-2-methylpentane</option><option value="tie">3-Ethyl-4-methylhexane · numbering tie</option><option value="ene">But-1-ene</option><option value="yne">Pent-2-yne</option><option value="alcohol">Propan-2-ol</option><option value="chloro">2-Chloropropane</option><option value="aldehyde">Butanal</option><option value="acid">Butanoic acid</option><option value="methane">Methane · fresh start</option>
-</select><button id="load">Load example</button></div></section>
+<option value="start">Start from a three-carbon chain</option><option value="isobutane">One methyl branch</option><option value="dimethyl">Two methyl branches</option><option value="ethyl">One ethyl and one methyl branch</option><option value="tie">Numbering tie · different branches</option><option value="ene">Double bond at an end</option><option value="yne">Triple bond inside a chain</option><option value="alcohol">Hydroxyl on a middle carbon</option><option value="chloro">Chloro substituent</option><option value="aldehyde">Aldehyde</option><option value="acid">Carboxylic acid</option><option value="methane">Methane · fresh start</option>
+</select><button id="load">Load example</button><button id="random">New random example</button></div></section>
 <div class="grid"><div><section class="panel" aria-labelledby="canvasTitle"><h2 id="canvasTitle">Carbon skeleton</h2>
-<div class="viewport" tabindex="0" aria-label="Scrollable carbon diagram"><svg id="diagram" role="group" aria-label="Carbon skeleton; choose a carbon to edit"></svg></div>
-<p class="key"><strong>C labels</strong> identify atoms while editing. <strong>Mint badges</strong> give positions in the name; the numbers may differ. Hydrogen counts fill each carbon’s four bonds. Drag carbon nodes to rearrange the whiteboard. Use Place loose carbon to add a node on blank space, then choose two carbons and connect them. This is a connectivity diagram, not a 3D or stereochemical drawing.</p>
+<p id="diagramHint" class="muted">Choose a carbon on the diagram or use a C-number button. The last carbon you choose is where new atoms and groups go.</p><div class="bar"><button id="numbering" aria-pressed="true">Show parent numbering</button><button id="reveal" aria-pressed="true">Show name and steps</button></div><div class="viewport" tabindex="0" aria-label="Scrollable carbon diagram"><svg id="diagram" role="group" aria-label="Carbon skeleton; choose a carbon to edit"></svg></div>
+<p class="key"><strong>C labels</strong> are editing IDs. <strong>Mint badges</strong> show positions in the name. Hydrogen counts complete each carbon’s four bonds. Drag atoms to make space. This is a connectivity drawing, not a 3D shape.</p>
 <div id="verdict"><p id="name" class="answer"></p><p id="formula"></p></div><div class="bar" id="choices" aria-label="Select carbon by ID"></div></section>
 </div>
-<div><section class="panel"><h2>Build your molecule</h2><p id="selected" role="status"></p>
+<div><section class="panel"><h2>Build your molecule</h2><div class="bar"><button id="undo" aria-keyshortcuts="Control+Z Meta+Z">Undo edit</button><button id="redo">Redo edit</button><button id="clear">Clear selection</button></div><p id="selected" role="status"></p>
 <div class="bar"><button id="add" class="primary">Add carbon here</button><button id="remove">Remove end or loose carbon</button></div>
-<p class="muted">Choose a carbon to build from. Choose a second carbon to connect them or change their bond. You can remove a carbon if it is unconnected or is bonded to only one other carbon.</p>
+<p class="muted">Choose one carbon to add or remove an atom or attach a group. Choose two to set or remove their bond. Only end or unconnected carbons can be removed.</p>
 <div class="bar"><button id="loose" aria-pressed="false">Place loose carbon</button><button id="arrange">Auto-arrange</button></div>
 <div class="bar"><button data-order="1">Single</button><button data-order="2">Double</button><button data-order="3">Triple</button><button id="disconnect">Disconnect bond</button></div>
 <h2>Functional groups</h2><div class="bar"><label for="group">Add to selected carbon</label><select id="group"><option value="OH">−OH · hydroxyl</option><option value="Cl">−Cl · chloro</option><option value="Br">−Br · bromo</option><option value="CHO">−CHO · formyl</option><option value="COOH">−COOH · carboxyl</option></select><button id="setGroup">Attach</button><button id="removeGroup">Remove group</button></div>
 <p class="muted">Each selected carbon supports one group. Formyl and carboxyl each attach one additional carbon.</p>
 <p id="notice" role="status"></p><div class="bar"><button id="reset">Reset to one carbon</button></div></section>
 <section class="panel"><h2>What this app names</h2><p>Open carbon chains of up to 20 carbons. For alkanes, each branch off the parent must be a straight alkyl group. For alkenes and alkynes, only an unbranched chain with one double or triple bond is supported. The app also names straight saturated chains bearing one hydroxyl, chloro, bromo, formyl or carboxyl group. Other combinations can be drawn but aren’t named.</p><p class="muted">No rings or stereochemical descriptors. An alkene name describes connectivity only; possible E/Z configurations are not assigned. A name does not establish stability or safety.</p><p><a href="https://iupac.qmul.ac.uk/BlueBook/P4.html">IUPAC Blue Book: parent selection and numbering</a><br><a href="https://iupac.qmul.ac.uk/BlueBook/P3.html">IUPAC Blue Book: unsaturation and alkyl prefixes</a></p></section></div></div>
-<section class="panel"><h2>How the name was chosen</h2><ol id="explanation"></ol></section></main><script>
+<section id="reasonPanel" class="panel"><h2>How the name was chosen</h2><ol id="explanation"></ol></section></main><script>
 'use strict';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',limit=20;
 const stems=['','meth','eth','prop','but','pent','hex','hept','oct','non','dec','undec','dodec','tridec','tetradec','pentadec','hexadec','heptadec','octadec','nonadec','eicos'];
@@ -41,6 +41,22 @@ const presets={start:[3,[],[]],isobutane:[3,[[2,1]],[]],dimethyl:[4,[[2,1],[3,1]
 const groupNames={OH:'hydroxyl',Cl:'chloro',Br:'bromo',CHO:'formyl',COOH:'carboxyl'};
 const groupPresets={alcohol:[3,2,'OH'],chloro:[3,2,'Cl'],aldehyde:[3,1,'CHO'],acid:[3,1,'COOH']};
 let atoms=[],bonds=[],picked=[],nextId=1,groups=new Map(),manual=new Map(),placing=false,drag=null,suppressClick=0;
+let showNumbers=true,showName=true;
+const past=[],future=[];
+const snapshot=()=>JSON.stringify({atoms,bonds,picked,nextId,groups:[...groups],manual:[...manual],preset:$('preset').value});
+function record(before){
+ if(before===snapshot())return;
+ past.push(before);if(past.length>50)past.shift();
+ future.length=0;syncHistory();
+}
+function syncHistory(){$('undo').disabled=!past.length;$('redo').disabled=!future.length;}
+function restore(saved){
+ const s=JSON.parse(saved);
+ ({atoms,bonds,picked,nextId}=s);groups=new Map(s.groups);manual=new Map(s.manual);$('preset').value=s.preset;
+ placing=false;drag=null;status('');render();
+}
+function travel(src,dest){if(!src.length)return;dest.push(snapshot());restore(src.pop());}
+
 const matches=(b,a,c)=>(b.a===a&&b.b===c)||(b.a===c&&b.b===a);
 const edge=(a,b)=>bonds.find(e=>matches(e,a,b));
 const alpha=(a,b)=>a<b?-1:a>b?1:0;
@@ -114,7 +130,7 @@ function naming(ids,edges,attached=new Map()){
    name=longest<=2?stems[longest]+'anol':stems[longest]+'an-'+locant+'-ol';
    reasons.push('Number from the end that gives the hydroxyl group the lower position: '+locant+'. Use the suffix -ol.');
   }else if(type==='Cl'||type==='Br'){
-   name=(longest===1?'':locant+'-')+groupNames[type]+stems[longest]+'ane';
+   name=(longest<=2?'':locant+'-')+groupNames[type]+stems[longest]+'ane';
    reasons.push('Number from the end that gives the '+groupNames[type]+' substituent the lower position: '+locant+'. Write that group’s name before the parent-chain name.');
   }else{
    if(locant!==1)return no('To use the aldehyde or carboxylic acid suffix in this tool, attach the group to an end carbon.');
@@ -189,7 +205,7 @@ function layout(adj,path){
 }
 function draw(data){
  const root=$('diagram');root.replaceChildren();
- const adj=data.adj,path=data.path??[],nums=new Map(path.map((id,i)=>[id,i+(data.extraParent?2:1)]));
+ const adj=data.adj,path=data.path??[],nums=new Map((showNumbers?path:[]).map((id,i)=>[id,i+(data.extraParent?2:1)]));
  if(!adj)return;
  const {nodes,w,h}=layout(adj,path);
  root.setAttribute('viewBox','0 0 '+Math.max(292,w)+' '+h);
@@ -197,7 +213,7 @@ function draw(data){
  const shift=Math.max(0,(292-w)/2);
  for(const e of bonds){
   const pairA=nodes.get(e.a),pairB=nodes.get(e.b);if(!pairA||!pairB)continue;
-  const [x,y]=pairA,[u,v]=pairB,dx=u-x,dy=v-y,d=Math.hypot(dx,dy),parent=nums.has(e.a)&&nums.has(e.b);
+  const [x,y]=pairA,[u,v]=pairB,dx=u-x,dy=v-y,d=Math.hypot(dx,dy),parent=nums.has(e.a)&&nums.has(e.b);if(d<1)continue;
   const selected=picked.length===2&&matches(e,...picked);
   for(let k=0;k<e.order;k++){
    const off=(k-(e.order-1)/2)*6;
@@ -217,9 +233,9 @@ function draw(data){
    // Show the attachment; terminal aldehyde/acid groups supply parent position 1.
    svg(g,'line',{x1:x+shift+16,y1:y-15,x2:gx-9,y2:gy+7,stroke:'#ffcf87','stroke-width':2});
    svg(g,'rect',{x:gx-28,y:gy-9,width:56,height:18,rx:8,fill:'#324152',stroke:'#ffcf87'});
-   txt(g,gx,gy,tag+(data.extraParent?' (1)':''),{'font-size':11,fill:'#ffcf87'});
+   txt(g,gx,gy,tag+(showNumbers&&data.extraParent?' (1)':''),{'font-size':11,fill:'#ffcf87'});
   }
-  g.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id,x:e.clientX,y:e.clientY,start:[x,y],moved:false};});
+  g.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id,x:e.clientX,y:e.clientY,start:[x,y],moved:false,before:snapshot()};});
   g.addEventListener('click',()=>{if(Date.now()>suppressClick)choose(id,true);});g.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();choose(id,true);}});
  }
 }
@@ -236,6 +252,10 @@ function status(msg){$('notice').textContent=msg;$('notice').className=msg?'warn
 function render(){
  const data=naming(atoms,bonds,groups),id=picked.at(-1),adj=data.adj||adjacency(atoms,bonds);
  draw(data);
+ $('numbering').setAttribute('aria-pressed',showNumbers);
+ $('reveal').setAttribute('aria-pressed',showName);
+ $('name').hidden=!showName;$('reasonPanel').hidden=!showName;
+ $('clear').disabled=!picked.length;syncHistory();
  $('name').textContent=data.name||(/must be connected|Invalid carbon bond|Duplicate carbon bond|more than four bonds/i.test(data.error||'')?'Check the structure':'Outside naming scope');$('name').className=data.error?'answer warn':'answer';
  $('formula').textContent=data.formula?'Molecular formula: '+data.formula.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]):'';
  const ol=$('explanation');ol.replaceChildren();
@@ -264,6 +284,34 @@ function load(key){
  picked=[key==='start'?2:atoms[0]];status('');render();
 }
 $('load').onclick=()=>load($('preset').value);
+$('numbering').onclick=()=>{showNumbers=!showNumbers;draw(naming(atoms,bonds,groups));$('numbering').setAttribute('aria-pressed',showNumbers);};
+$('reveal').onclick=()=>{showName=!showName;render();};
+$('clear').onclick=()=>{picked=[];placing=false;status('');render();};
+$('undo').onclick=()=>travel(past,future);
+$('redo').onclick=()=>travel(future,past);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+$('random').onclick=()=>{
+ const last=naming(atoms,bonds,groups).name;
+ for(let tries=0;tries<30;tries++){
+  const n=ri(3,9),kind=ri(0,7);
+  atoms=Array.from({length:n},(_,i)=>i+1);
+  bonds=atoms.slice(1).map(b=>({a:b-1,b,order:1}));groups.clear();manual.clear();nextId=n+1;
+  if(kind===0||kind===1){
+   const positions=Array.from({length:n-2},(_,i)=>i+2);
+   for(let i=0;i<(kind===0?1:Math.min(3,positions.length));i++){
+    const a=positions.splice(ri(0,positions.length-1),1)[0],b=nextId++;atoms.push(b);bonds.push({a,b,order:1});
+   }
+  }else if(kind===2||kind===3){bonds[ri(0,bonds.length-1)].order=kind===2?2:3;}
+  else {const group=['OH','Cl','CHO','COOH'][kind-4];groups.set(kind>=6?(ri(0,1)?1:n):ri(1,n),group);}
+  if(naming(atoms,bonds,groups).name!==last)break;
+ }
+ picked=[];placing=false;status('New structure ready.');render();
+};
+document.addEventListener('keydown', e=>{
+ if(!((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z')||/^(input|textarea|select)$/i.test(e.target.tagName))return;
+ e.preventDefault();e.shiftKey?travel(future,past):travel(past,future);
+});
+
 $('reset').onclick=()=>{$('preset').value='methane';load('methane');};
 $('add').onclick=()=>{
  const a=picked.at(-1);if(a===undefined||atoms.length>=limit||bondSum(adjacency(atoms,bonds),a)+(groups.has(a)?1:0)>=4)return;
@@ -305,7 +353,7 @@ function svgPoint(x,y){
 }
 function placeLoose(x,y){
  if(!placing||atoms.length>=limit)return;
- const id=nextId++;atoms.push(id);picked=[id];manual.set(id,[Math.max(32,x),Math.max(76,y)]);placing=false;status('');render();
+ const before=snapshot(),id=nextId++;atoms.push(id);picked=[id];manual.set(id,[Math.max(32,x),Math.max(76,y)]);placing=false;status('');render();record(before);
 }
 $('diagram').addEventListener('click',e=>{
  if(!placing||Date.now()<=suppressClick||e.target.closest?.('.atom'))return;
@@ -323,10 +371,14 @@ window.addEventListener('pointermove',e=>{
  manual.set(drag.id,[Math.max(32,drag.start[0]+to.x-from.x),Math.max(76,drag.start[1]+to.y-from.y)]);render();
 });
 function endDrag(){
- if(drag?.moved)suppressClick=Date.now()+320;
+ if(drag?.moved){suppressClick=Date.now()+320;record(drag.before);}
  drag=null;
 }
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+for(const button of document.querySelectorAll('#load,#reset,#random,#add,#remove,#disconnect,#setGroup,#removeGroup,#arrange,[data-order]')){
+ const handler=button.onclick;
+ button.onclick=()=>{const before=snapshot();handler();record(before);};
+}
 load('start');
 </script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="organic-namer"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
