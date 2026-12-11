@@ -30,13 +30,12 @@
 <div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
 <p id="status" class="status" role="status" aria-atomic="true"></p>
 <div class="toolbar"><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
-<div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong></div>
+<div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong><button type="button" id="hear">Hear the whole word</button><p class="voice-note" id="voiceNote" role="status"></p></div>
 </div>
 <details class="controls"><summary>Grown-up cue and optional word voice</summary>
 <p>Point to each tile and model its sound, not its letter name. Hold a sound you can stretch, like /m/ or /f/. Keep quick sounds like /t/ and /p/ short, without adding an extra “uh”. Then sweep your finger across and say the word smoothly.</p><p id="adult"></p>
 <p class="soft">The device reads the whole word only. It does not try to say individual sounds.</p>
-<div class="toolbar"><button type="button" id="hear">Hear the word</button><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
-<p class="voice-note" id="voiceNote" role="status"></p>
+<div class="toolbar"><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
 </details>
 </section>
 <footer>First Principles Learning</footer>
@@ -94,6 +93,7 @@ function mark(i,focus=false){
  const w=word()[0];
  note('Say the '+w[i].toLowerCase()+' sound. '+(seen.size===w.length?'Ready to slide the sounds together?':'Then try the next sound.'));
 }
+const endingOf=spelling=>spelling.slice(spelling.search(/[AEIOU]/));
 function paintWords(){
  $('wordChoices').replaceChildren();
  for(const [i,[w]] of decks[d].words.entries()){
@@ -101,7 +101,7 @@ function paintWords(){
   b.addEventListener('click',()=>{selectWord(i);draw();$('wordChoices').children[i]?.focus();});
   $('wordChoices').append(b);
  }
- $('sameEnd').disabled=!decks[d].words.some(([w],i)=>i!==index&&w.slice(1)===word()[0].slice(1));
+ $('sameEnd').disabled=!decks[d].words.some(([w],i)=>i!==index&&endingOf(w)===endingOf(word()[0]));
 }
 function draw(){
  stopVoice();active=-1;seen=new Set();blended=false;revealed=false;
@@ -115,7 +115,7 @@ function draw(){
   $('sounds').append(b);
  });
  $('pictureButton').hidden=true;$('reward').hidden=true;$('art').replaceChildren();$('printed').textContent='';
- $('blend').textContent='Slide together';$('next').textContent='Skip to next';
+ $('blend').disabled=false;$('step').disabled=false;$('blend').textContent='Slide together';$('next').textContent='Skip to next';
  $('cue').textContent=exploring?'Try these sounds any way you like':'Tap the sounds, then try the whole word';
  $('deckHint').textContent=d===5?'Two consonants can sit together. Keep both sounds.':decks[d].title+' as in '+decks[d].example;
  $('adult').textContent='Today’s word: '+spelling.toLowerCase()+' ('+meaning+').';
@@ -143,15 +143,16 @@ $('stepMode').onclick=()=>mode(false);$('exploreMode').onclick=()=>mode(true);
 $('step').onclick=()=>mark((active+1)%word()[0].length);
 $('blend').onclick=()=>{
  if(revealed)return;
- if(blended){showPicture();return;}
+ if(blended)return;
+ if(!exploring&&seen.size<word()[0].length){note('Try each letter sound first. Then slide the sounds together.');return;}
  blended=true;$('sounds').classList.add('together');$('pictureButton').hidden=false;
- $('blend').textContent='Say it together';note('Sweep across the letters and say them as one word. Then check the picture.');
+ $('blend').disabled=true;$('step').disabled=true;$('pictureButton').focus();note('Sweep across the letters and say them as one word. Then check the picture.');
 };
 $('pictureButton').onclick=showPicture;
 $('next').onclick=()=>{nextWord();draw();};
 $('sameEnd').onclick=()=>{
- const ending=word()[0].slice(1),state=deckRotation();
- const matches=decks[d].words.map((entry,i)=>i).filter(i=>i!==index&&decks[d].words[i][0].slice(1)===ending);
+ const ending=endingOf(word()[0]),state=deckRotation();
+ const matches=decks[d].words.map((entry,i)=>i).filter(i=>i!==index&&endingOf(decks[d].words[i][0])===ending);
  const fresh=matches.filter(i=>!state.shown.includes(decks[d].words[i][0]));
  const choices=fresh.length?fresh:matches;
  if(choices.length){selectWord(choices[Math.floor(Math.random()*choices.length)]);draw();}
@@ -160,7 +161,7 @@ $('hear').onclick=async()=>{
  const current=word()[0], voice=globalThis.FPLLiteracyVoice;
  $('voiceNote').textContent='';
  try{if(!voice)throw Error('Clip unavailable');await voice.play(current,Number($('speed').value));}
- catch{if(word()[0]===current)$('voiceNote').textContent='Audio didn’t play. Read the grown-up cue above.';}
+ catch{if(word()[0]===current)$('voiceNote').textContent='Audio didn’t play. Open the grown-up cue below.';}
 };
 window.addEventListener('pagehide',stopVoice);
 nextWord();draw();

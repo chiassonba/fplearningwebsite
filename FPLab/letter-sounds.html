@@ -57,6 +57,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <div class="controls">
 <label>Letter set <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
+<p>Pick a letter pack for picture and listening practice. Quiz mode is a separate written check and can use letters outside your pack.</p>
 <label>Activity <select id="mode"><option value="sounds">Beginning sounds</option><option value="names">Letter names</option><option value="ears">Fan or pan?</option></select></label>
 </div>
 <details class="teacher" id="explore"><summary>Explore sounds</summary><p>Try the sounds yourself. No right or wrong answers here.</p><div id="sound-tabs" class="actions"></div><p id="mouth" aria-live="polite"></p><div id="examples" class="actions"></div></details>
@@ -150,7 +151,7 @@ function render(focus){
   }
  }
  el('listen').textContent=mode==='names'?'Hear the letter name':'Hear the word';
- el('spell').hidden=mode==='names';
+ el('spell').hidden=true;
  el('spell').disabled=!globalThis.FPLLiteracyVoice?.available||!globalThis.FPLLiteracyVoice.canSpell(round.text);
  if(!globalThis.FPLLiteracyVoice?.available)el('audioStatus').textContent='Audio isn’t available. Use the grown-up cue below.';
  for(const item of round.options){
@@ -163,7 +164,8 @@ function render(focus){
    if(answered)return;
    const visibleLetter=el('letterCase').value==='lower'?item.toLowerCase():item;
    if(item===round.pick){
-    answered=true;el('next').textContent='Next word';b.classList.add('correct');
+    answered=true;el('next').textContent=mode==='names'?'Next letter':'Next word';b.classList.add('correct');
+    if(mode!=='names'&&!el('spell').disabled)el('spell').hidden=false;
     if(mode==='ears')for(const choice of el('choices').children)choice.disabled=true;
     if(mode==='ears')el('feedback').textContent='You heard '+item+'.';
     else if(mode==='names')el('feedback').textContent='You found '+visibleLetter+'.';
@@ -207,7 +209,7 @@ for(const key of keys.all){
 }
 explore('F');
 el('listen').addEventListener('click',()=>play());
-el('spell').addEventListener('click',()=>play(voice=>voice.spell(round.text,Number(el('speed').value))));
+el('spell').addEventListener('click',()=>{if(answered&&!el('spell').hidden)play(voice=>voice.spell(round.text,Number(el('speed').value)));});
 el('next').addEventListener('click',()=>render(true));
 window.addEventListener('pagehide',cancel);
 render(false);

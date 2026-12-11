@@ -228,7 +228,7 @@ function load(closeCue=true){
 }
 function pick(letter){
   if(free){
-    if(built.length===3){built=[];solved=false;}
+    if(built.length===3){say('All three spots are full. Tap Undo to change a letter, or Start over.');return;}
     built.push(letter);const made=built.join('');solved=built.length===3&&Object.hasOwn(wordbank,made);paintBoard();updateVoice();
     say(solved?'You found '+made+'!':built.length===3?'Try saying it. Tap Undo to change a letter or start a new word.':'Keep trying letters.');return;
   }
@@ -236,7 +236,9 @@ function pick(letter){
   const word=answer();
   if(letter!==word[built.length]){
     const tried=letter;
-    say('Try again. Say the word slowly and listen for sound '+(built.length+1)+'. You tried '+tried+'.');
+    const spot=$('slots').children[built.length];
+    spot.style.outline='3px solid currentColor';spot.style.outlineOffset='3px';
+    say('Try the outlined '+['first','middle','last'][built.length]+' spot. Say the word slowly and listen for that sound. You tried '+tried+'.');
     return;
   }
   built.push(letter); solved=built.length===3; paintBoard();

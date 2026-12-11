@@ -98,6 +98,7 @@ const shapes={
  brick:'<path d="m49 14 7 23 30 18v9l-29-7 3 17-10 7-10-7 3-17-29 7v-9l30-18z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M49 36v20m-24 7v7m50-7v7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
 };
 const defaults=['brick','mine','ring'];
+let transferCard=null,visibleChoices=[];
 let theme='ring',mode='explore',level='standard',picked=new Set(defaults),queue=[],card=null,selected=null,checked=false,assisted=false,savedNote=false;
 const preferenceKey='fpl-power-words-choices-v1';
 const rotationKey='fpl-power-words-rotation-v1';
@@ -177,6 +178,7 @@ function resetQueue(){
 function weave(pools){const result=[];const size=Math.max(0,...pools.map(a=>a.length));for(let i=0;i<size;i++)for(const a of pools)if(a[i])result.push(a[i]);return result;}
 function makeButton(title,parent,onClick,pressed){const el=document.createElement('button');el.type='button';el.textContent=title;if(pressed!==undefined)el.setAttribute('aria-pressed',String(pressed));el.addEventListener('click',onClick);parent.append(el);return el;}
 function updateFilters(){
+ transferCard=null;
  for(const input of $('themes').querySelectorAll('input'))input.checked=picked.has(input.value);
  savePreferences();resetQueue();open(false,false);
 }
@@ -194,14 +196,16 @@ function renderSentence(template,verb,highlight){const [l,r]=template.split('|')
 function clearTutor(){$('reading').value='';$('meaning').value='';$('saved').textContent='';$('save').disabled=true;$('tutorControls').querySelector('details').open=false;savedNote=false;}
 function add(entry){log.push({date:day(),theme,...entry});log=log.slice(-160);persist();renderLog();}
 function open(advance,moveFocus){
- selected=null;checked=false;assisted=false;clearTutor();
+ selected=null;checked=false;assisted=false;visibleChoices=[];clearTutor();
  for(const id of ['explore','check','transfer'])$(id).setAttribute('aria-pressed',String(id===mode));
  if(!queue.length)resetQueue();
- card=queue.shift()||null;
+ const resume=mode==='transfer'&&!advance&&transferCard;
+ card=resume||queue.shift()||null;
+ if(mode==='transfer')transferCard=card;
  $('activityPane').hidden=!card;
  $('intro').textContent=picked.size===0?'Tick at least one theme to start.':(picked.size===1?'One theme selected.':picked.size+' themes selected. The activity takes turns across your choices.')+(level==='short'?' Short lines with simple wording. Read together if it helps.':'');
  if(!card){$('illustration').replaceChildren();activeDraft='';return;}
- rememberCard(card);
+ if(!resume)rememberCard(card);
  theme=card.theme;
  const [accent,wash]=accents[theme];document.documentElement.style.setProperty('--accent',accent);document.documentElement.style.setProperty('--wash',wash);
  const glyph={pets:'🐾',dance:'♫',fairy:'✦',art:'✎'}[theme];
@@ -228,6 +232,7 @@ function open(advance,moveFocus){
   activeDraft='';
   renderSentence(mode==='check'?card.item[1]:template,mode==='check'?card.item[2]:base,false);
   const answer=card.item?.[3];const order=mode==='check'?shuffle(card.short?[answer,(answer+1)%3]:[0,1,2]):[-1,0,1,2];
+  visibleChoices=order.filter(i=>i>=0);
   for(const i of order){
    const label=i===-1?base:variants[i][0];
    const b=makeButton(label,$('choices'),()=>{
@@ -244,7 +249,7 @@ function open(advance,moveFocus){
 function markSeen(){const local=Array.isArray(seen[theme])?seen[theme]:[];seen[theme]=[...new Set([...local,card.id])];persist();}
 $('hint').addEventListener('click',()=>{
  if(checked)return;assisted=true;$('hint').disabled=true;
- $('detail').textContent=card.set.slice(3,6).map(([word,gloss])=>word+': '+gloss).join('. ')+'.';
+ $('detail').textContent=visibleChoices.map(i=>card.set[3+i]).map(([word,gloss])=>word+': '+gloss).join('. ')+'.';
 });
 $('submit').addEventListener('click',()=>{
  if(mode!=='check'||selected===null||checked)return;
@@ -297,7 +302,7 @@ $('save').addEventListener('click',()=>{
 function renderLog(){
  const independent=log.filter(x=>x.kind==='check'&&!x.help),supported=log.filter(x=>x.kind==='check'&&x.help),obs=log.filter(x=>x.kind==='tutor');
  const count=a=>a.filter(x=>x.correct===true).length+' of '+a.length;
- $('counts').textContent='Matching first choices without app help: '+count(independent)+'. With word help: '+count(supported)+'. Tutor observations: '+obs.length+'.';
+ $('counts').textContent='Matching submitted choices without app help: '+count(independent)+'. With word help: '+count(supported)+'. Tutor observations: '+obs.length+'.';
  $('records').replaceChildren();
  if(!log.length){$('records').textContent='No attempts or tutor observations yet.';return;}
  const ol=document.createElement('ol');$('records').append(ol);
