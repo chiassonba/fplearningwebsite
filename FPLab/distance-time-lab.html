@@ -43,8 +43,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 [hidden]{display:none!important}
 @media(max-width:760px){.mt-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* Match the established Physics palette while keeping both plots on white. */
+.mt-reference,#mt-worked{padding:.75rem 1rem;background:#0c1829;border:1px solid #486183;border-radius:.65rem;margin:.8rem 0}
+.mt-reference h3,.mt-reference p{margin:0 0 .4rem}
+.mt-formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.55rem;margin:.55rem 0}
+.mt-formulas p{padding:.55rem .7rem;border-inline-start:3px solid #5e789a;margin:0;min-width:0}
+.mt-formulas p[data-selected]{border-inline-start-color:#8be9cf;background:#172e47}
 #mt-worked summary{font-weight:700;color:#b6eddd;cursor:pointer}
+#mt-worked li{margin:.4rem 0}
+#mt-worked summary:focus-visible{outline:3px solid #fbd279;outline-offset:3px}
+html[data-fpl-view="mobile"] .mt-grid{grid-template-columns:minmax(0,1fr)}
 </style>
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 </head>
@@ -61,6 +68,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <label><input id="mt-sci" type="checkbox"> Scientific notation</label>
 </div>
 <p id="mt-context"></p>
+<aside class="mt-reference" aria-labelledby="mt-reference-heading">
+<h3 id="mt-reference-heading">Formula reference</h3>
+<div class="mt-formulas">
+<p data-mt-formula="position"><strong>Position graph</strong><br>Δx = x₂ − x₁<br>Velocity = slope = Δx ÷ Δt</p>
+<p data-mt-formula="distance"><strong>Distance graph</strong><br>Δd = d₂ − d₁<br>Speed = slope = Δd ÷ Δt</p>
+<p data-mt-formula="velocity"><strong>Velocity graph</strong><br>Δx = signed area = v × Δt<br>Distance = |v × Δt|</p>
+<p><strong>Whole journey</strong><br>D = Σ |Δx| (add each leg’s distance)<br>Average speed = D ÷ T<br>Average velocity = total Δx ÷ T</p>
+</div>
+<p class="mt-muted">Δt = t₂ − t₁. The subscripts 1 and 2 mark the start and end of the interval. x is position, d is distance travelled so far, v is signed velocity, and T is the total time, including stops.</p>
+</aside>
 <section id="mt-quiz-panel" hidden aria-labelledby="mt-question">
 <h3 id="mt-question"></h3>
 <p id="mt-guidance" class="mt-muted"></p>
@@ -101,7 +118,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <li><strong>Velocity:</strong> height tells you velocity, including sign. Multiply by the time interval to find the change in position. Add the signed areas for displacement or the magnitudes of those areas for total distance.</li>
 </ul><p><strong>Displacement = final position − initial position.</strong> Average velocity uses displacement; average speed uses total distance. Divide either one by the full elapsed time, including stops.</p></section>
 </main>
-<script src="./fplab-assets/distance-time-lab.js?v=3"></script>
+<script src="./fplab-assets/distance-time-lab.js?v=4"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="mt-quiz" data-code-label="true"></script>
 </body>
 </html>

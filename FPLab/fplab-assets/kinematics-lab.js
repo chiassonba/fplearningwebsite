@@ -34,7 +34,8 @@ function explore(){
  const land=$("level").value==="4U"?nval("land",Math.min(1,maximumCatch),0,maximumCatch):0;
  // Keep the numeric field aligned with the illustrated catch height after other controls lower the peak.
  if($("level").value==="4U"&&$("land").value!==""&&Number($("land").value)!==land)$("land").value=String(land);
- flight=model(h,s,a,land);
+ const is4=$("level").value==="4U";
+ flight=is4?model(h,s,a,land):model(h,0,0,0,[nval("vx0",10,0,30),nval("vy0",7,-25,30)]);
  draw();
 }
 // Each shuffled mixed block has five applications, three calculations and two concepts.
@@ -117,69 +118,154 @@ function quizText(){
  $("question").textContent=question.text;
  $("unit").textContent=unit;
  const components=is4?"Take right and up as positive, so θ = "+fmt(a)+"°. Resolve the initial velocity: vₓ = v₀ cos θ = "+fmt(s)+" cos("+fmt(a)+"°) = "+fmt(vx)+" m/s; vᵧ₀ = v₀ sin θ = "+fmt(s)+" sin("+fmt(a)+"°) = "+fmt(vy)+" m/s. ":"Take right and up as positive. Start with vₓ = "+fmt(vx)+" m/s and vᵧ₀ = "+fmt(vy)+" m/s. ";
- const landing="Set the final height y_f = "+fmt(land)+" m. Solve y_f = y₀ + vᵧ₀t − ½gt². Use the later root for the descending crossing: t = (vᵧ₀ + √(vᵧ₀² + 2g(y₀ − y_f)))/g = "+fmt(t)+" s. ";
+ const landing="Set the final height y_f = "+fmt(land)+" m. Solve y_f = y₀ + vᵧ₀t − ½gt². Use the later root for the descending crossing: t = (vᵧ₀ + √(vᵧ₀² + 2g(y₀ − y_f)))/g = ("+fmt(vy)+" + √(("+fmt(vy)+")² + 2("+fmt(g)+")("+fmt(h)+" − "+fmt(land)+")))/"+fmt(g)+" = "+fmt(t)+" s.";
  const solution={
    xSample:"Horizontal displacement Δx = vₓt = "+fmt(vx)+" × "+fmt(sample)+" = "+fmt(ans)+" m.",
-   ySample:"Height y = y₀ + vᵧ₀t − ½gt² = "+fmt(ans)+" m at t = "+fmt(sample)+" s.",
-   vySample:"Apply vᵧ = vᵧ₀ − gt at t = "+fmt(sample)+" s: vᵧ = "+fmt(ans)+" m/s.",
-   time:landing,range:landing+"Then Δx = vₓt = "+fmt(ans)+" m.",
-   peak:"At the highest point vᵧ = 0, so t = vᵧ₀/g = "+fmt(peakTime)+" s. Then yₘₐₓ = y₀ + vᵧ₀²/(2g) = "+fmt(ans)+" m.",
-   rising:"Set vᵧ = vᵧ₀ − gt = 0. Thus t = vᵧ₀/g = "+fmt(ans)+" s.",
+   ySample:"Height y = y₀ + vᵧ₀t − ½gt² = "+fmt(h)+" + ("+fmt(vy)+")("+fmt(sample)+") − ½("+fmt(g)+")("+fmt(sample)+")² = "+fmt(ans)+" m.",
+   vySample:"Apply vᵧ = vᵧ₀ − gt = "+fmt(vy)+" − ("+fmt(g)+")("+fmt(sample)+") = "+fmt(ans)+" m/s.",
+   time:"",range:"Then Δx = vₓt = ("+fmt(vx)+")("+fmt(t)+") = "+fmt(ans)+" m.",
+   peak:"At the highest point vᵧ = 0, so t = vᵧ₀/g = "+fmt(vy)+"/"+fmt(g)+" = "+fmt(peakTime)+" s. Then yₘₐₓ = y₀ + vᵧ₀²/(2g) = "+fmt(h)+" + ("+fmt(vy)+")²/(2 × "+fmt(g)+") = "+fmt(ans)+" m.",
+   rising:"Set vᵧ = vᵧ₀ − gt = 0. Thus t = vᵧ₀/g = "+fmt(vy)+"/"+fmt(g)+" = "+fmt(ans)+" s.",
    vx:"The horizontal component stays constant throughout the flight.",
-   impact:landing+"Then vᵧ = vᵧ₀ − gt = "+fmt(ans)+" m/s.",
-   speed:landing+"The components at that time are vₓ = "+fmt(vx)+" m/s and vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. Speed = √(vₓ² + vᵧ²) = "+fmt(ans)+" m/s.",
-   direction:landing+"Then vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. The downward angle is arctan(|vᵧ|/vₓ) = "+fmt(ans)+"°."
+   impact:"Then vᵧ = vᵧ₀ − gt = "+fmt(vy)+" − ("+fmt(g)+")("+fmt(t)+") = "+fmt(ans)+" m/s.",
+   speed:"The components at that time are vₓ = "+fmt(vx)+" m/s and vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. Speed = √(vₓ² + vᵧ²) = "+fmt(ans)+" m/s.",
+   direction:"Then vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. The downward angle is arctan(|vᵧ|/vₓ) = "+fmt(ans)+"°."
  }[target];
- $("work").textContent=choice?choice[3]:components+solution;
+ const usesLanding=["time","range","impact","speed","direction"].includes(target);
+ question.work=choice?[choice[3]]:[components,...(usesLanding?[landing]:[]),...(solution?[solution]:[])];
+ renderWork($("work"),question.work);
 }
 function regenerate(){
  stop();question=makeQuestion();flight=question.f;fraction=0;
  $("feedback").textContent="";$("entry").value="";$("solution").open=false;
  quizText();draw();
 }
+const palette={x:"#8cdcff",y:"#a1f1aa",v:"#ffe08f",g:"#ffb0ba"};
+let drawing;
 function element(tag,attrs,txt){
  const node=document.createElementNS(sv,tag);
  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));
  if(txt!==undefined)node.textContent=txt;
- $("plot").append(node);return node;
+ drawing.append(node);return node;
 }
 function line(x1,y1,x2,y2,colour,width=2,dash=""){element("line",{x1,y1,x2,y2,stroke:colour,"stroke-width":width,"stroke-dasharray":dash})}
-function label(x,y,s,anchor="start"){element("text",{x,y,fill:"#dbeaff","font-size":21,"font-family":"system-ui,sans-serif","text-anchor":anchor},s)}
+function label(x,y,s,anchor="start",size=19,fill="#dbeaff"){element("text",{x,y,fill,"font-size":size,"font-family":"system-ui,sans-serif","text-anchor":anchor},s)}
+function arrow(x,y,dx,dy,colour,width=2.8,dash=""){
+ const len=Math.hypot(dx,dy);if(len<4)return;
+ const ux=dx/len,uy=dy/len,tipX=x+dx,tipY=y+dy,a=Math.min(8,len*.43),b=a*.55;
+ line(x,y,tipX-ux*a*.35,tipY-uy*a*.35,colour,width,dash);
+ element("polygon",{points:`${tipX},${tipY} ${tipX-ux*a-uy*b},${tipY-uy*a+ux*b} ${tipX-ux*a+uy*b},${tipY-uy*a-ux*b}`,fill:colour});
+}
 function draw(){
- const f=flight,plot=$("plot"),ground=285,top=55,axis=60;
- const maxX=f.range?f.range*1.15:1,maxY=Math.max(0.5,f.peak*1.17);
- const scale=Math.min((545-axis)/maxX,(ground-top)/maxY);
- const lone=f.vx===0&&f.t>0;
+ const f=flight,plot=$("plot"),ground=278,axis=83,t=quiz?0:f.t*fraction;
+ const maxX=Math.max(0.5,f.range),maxY=Math.max(0.5,f.peak);
+ const scale=Math.min((488-axis)/maxX,(ground-90)/maxY);
+ const lone=f.vx===0;
  const X=v=>lone?300:axis+v*scale;
  const Y=v=>ground-v*scale;
- plot.replaceChildren();
- const title=quiz?"Schematic path of the ball. Numerical results are hidden.":"Animated side view of the ball’s flight.";
+ drawing=plot;plot.replaceChildren();
+ const title=quiz?"Schematic path of the ball. Numerical results are hidden.":"Side view of the ball’s flight, with equal-time dots and velocity arrows.";
  plot.setAttribute("aria-label",title);
  element("title",{},title);
- line(axis,ground,554,ground,"#91acc8");
- line(axis,ground,axis,40,"#91acc8");
- label(axis,30,"height y");
- if(!lone)label(554,322,"distance x","end");
- label(20,304,"0");
- if(quiz)label(555,28,"Schematic","end");
- if(f.land>0){line(axis,Y(f.land),X(f.range),Y(f.land),"#a9f3d7",2,"5 5");label(555,48,"Dashed: catch height","end")}
+ line(axis,ground,568,ground,"#91acc8");
+ line(axis,ground,axis,53,"#91acc8");
+ label(axis,36,"Height y");
+ if(!lone)label(565,322,"Horizontal displacement Δx","end");
+ label(axis-13,299,"0","end",17);
+ if(quiz) label(567,33,"Schematic","end",17);
+ if(f.land>0){
+  line(axis,Y(f.land),Math.max(axis+8,X(f.range)),Y(f.land),"#a9f3d7",1.6,"5 5");
+  label(567,54,"Dashed: catch height","end",16);
+ }
  const coords=Array.from({length:81},(_,i)=>{const u=f.t*i/80;return X(f.xAt(u))+","+Y(f.yAt(u))}).join(" ");
- element("polyline",{points:coords,fill:"none",stroke:"#63c8ed","stroke-width":4,"stroke-linecap":"round","stroke-linejoin":"round"});
- const t=quiz?0:f.t*fraction, px=X(f.xAt(t)), py=Y(f.yAt(t));
- element("circle",{cx:px,cy:py,r:9,fill:"#ffdd7c",stroke:"#fff4cf","stroke-width":2});
+ element("polyline",{points:coords,fill:"none",stroke:"#63c8ed","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"});
+ if(!quiz&&f.t>0){
+  const dots=lone?Array.from({length:7},(_,i)=>f.t*i/6):Array.from({length:9},(_,i)=>f.t*i/8);
+  for(const u of dots)element("circle",{cx:X(f.xAt(u)),cy:Y(f.yAt(u)),r:3.5,fill:"#b5e3fa",stroke:"#0c192c","stroke-width":1});
+ }
+ const px=X(f.xAt(t)),py=Y(f.yAt(t)),vy=f.vy-g*t;
+ if(!quiz&&f.t>0){
+  const velocityScale=64/Math.max(1,Math.hypot(f.vx,f.vy),Math.hypot(f.vx,f.impactVy));
+  const dx=f.vx*velocityScale,dy=-vy*velocityScale;
+  if(Math.abs(dx)>4&&Math.abs(dy)>4){
+   arrow(px,py,dx,0,palette.x,2.5);
+   arrow(px,py,0,dy,palette.y,2.5);
+   line(px+dx,py,px+dx,py+dy,palette.y,1.15,"4 4");
+   line(px,py+dy,px+dx,py+dy,palette.x,1.15,"4 4");
+   arrow(px,py,dx,dy,palette.v,3.3);
+  }else if(Math.abs(dx)>4)arrow(px,py,dx,0,palette.x,3.2);
+  else arrow(px,py,0,dy,palette.y,3.2);
+  arrow(541,108,0,35,palette.g,3);
+  label(554,135,"aᵧ","start",17,palette.g);
+ }
+ element("circle",{cx:px,cy:py,r:7,fill:"#ffdd7c",stroke:"#fff4cf","stroke-width":2});
  if(!quiz){
-  const yEnd=Y(f.peak);
-  if(f.peak>0)line(axis,yEnd,Math.max(axis+10,X(f.xAt(f.peakTime))),yEnd,"#88b1b9",1.5,"5 5");
   $("scrub").value=String(Math.round(1000*fraction));
   $("time-label").textContent=format(t)+" s";
-  $("measure").innerHTML="";
-  const values=[["Time",t,"s"],["Horizontal displacement",f.xAt(t),"m"],["Height",f.yAt(t),"m"],["Horizontal velocity",f.vx,"m/s"],["Vertical velocity",f.vy-g*t,"m/s"],["Speed",Math.hypot(f.vx,f.vy-g*t),"m/s"]];
+  const hasApex=f.peakTime>0&&f.peakTime<f.t;
+  $("apex").disabled=!hasApex;
+  $("end").disabled=$("play").disabled=$("scrub").disabled=f.t<=0;
+  $("phase").textContent=f.t===0?"No airborne interval at these starting settings. Raise the starting height or give the ball an upward velocity."
+   : fraction===0?"Launch: compare the starting horizontal and vertical velocities."
+   : fraction>=1?"End of flight: just before contact, gravity is still acting downward."
+   : Math.abs(vy)<.035?"Highest point: vertical velocity is zero; gravity still acts downward."
+   : vy>0?"Rising: gravity is reducing the upward velocity."
+   :"Falling: the vertical velocity is negative and increasing in magnitude.";
+  const values=[["Horizontal displacement",f.xAt(t),"m"],["Height",f.yAt(t),"m"],["Horizontal velocity",f.vx,"m/s"],["Vertical velocity",vy,"m/s"],["Speed",Math.hypot(f.vx,vy),"m/s"],["Vertical acceleration",-g,"m/s²"]];
+  $("measure").replaceChildren();
   for(const [name,num,unit] of values){
    const term=document.createElement("dt"), data=document.createElement("dd");
    term.textContent=name;data.textContent=format(num)+" "+unit;
    $("measure").append(term,data);
   }
+  if($("explore-solution").open)exploreWork(t);
+  drawMotion(t);
  }
+}
+function drawMotion(t){
+ const f=flight,mode=$("graph-kind").value,safeTime=f.t||1;
+ const data={
+  position:[["Δx (m)",f.xAt],["y (m)",f.yAt],"Horizontal position changes at a constant rate. Vertical position curves because gravity changes vᵧ."],
+  velocity:[["vₓ (m/s)",()=>f.vx],["vᵧ (m/s)",u=>f.vy-g*u],"The horizontal line is flat. The vertical line has slope −g and crosses zero at an interior highest point."],
+  acceleration:[["aₓ (m/s²)",()=>0],["aᵧ (m/s²)",()=>-g],"Horizontal acceleration stays zero. Vertical acceleration stays −9.81 m/s², even at the highest point."]
+ }[mode];
+ const plot=$("motion-graph");drawing=plot;plot.replaceChildren();
+ plot.setAttribute("aria-label",mode+" against time; horizontal above vertical, cursor at "+format(t)+" seconds");
+ element("title",{},plot.getAttribute("aria-label"));
+ const x0=102,x1=515,X=u=>x0+(x1-x0)*u/safeTime;
+ for(let i=0;i<2;i++){
+  const [name,at]=data[i],c=i?palette.y:palette.x, top=12+i*92, bot=top+71;
+  const pts=Array.from({length:41},(_,j)=>[f.t*j/40,at(f.t*j/40)]);
+  const vals=pts.map(p=>p[1]),lo=Math.min(...vals,0),hi=Math.max(...vals,0);
+  const pad=Math.max(.25,(hi-lo)*.16),Y=v=>bot-(v-lo+pad)*(bot-top)/(hi-lo+2*pad);
+  line(x0,top,x0,bot,"#7894ad",1.1);line(x0,Y(0),x1,Y(0),"#7894ad",1.1,"4 4");
+  label(x0-7,top+14,name,"end",16,c);
+  const tick=v=>String(Number(v.toFixed(1)));
+  label(x1+6,Y(0)+5,"0","start",15,c);
+  for(const mark of [lo,hi])if(mark!==0&&Math.abs(Y(mark)-Y(0))>13){
+   line(x0,Y(mark),x1,Y(mark),"#344c65",1,"3 5");
+   label(x1+6,Y(mark)+5,tick(mark),"start",15,c);
+  }
+  element("polyline",{points:pts.map(([u,v])=>X(u)+","+Y(v)).join(" "),fill:"none",stroke:c,"stroke-width":3});
+  line(X(t),top,X(t),bot,"#ffe08f",1.25,"3 4");
+  element("circle",{cx:X(t),cy:Y(at(t)),r:4.6,fill:"#ffe08f",stroke:"#0c192c","stroke-width":1.5});
+ }
+ label(x0,208,"0","middle",16);
+ if(f.t>0)label(x1,208,format(f.t)+" s","end",16);
+ label((x0+x1)/2,226,"Time after release","middle",16);
+ $("graph-note").textContent=f.t>0?data[2]:"Choose settings with an airborne interval to see how the motion changes over time.";
+}
+function renderWork(el,steps){
+ el.replaceChildren(...steps.map((text,i)=>{const p=document.createElement("p");p.textContent=(i+1)+". "+text;return p;}));
+}
+function exploreWork(t){
+ const f=flight,n=format,v=f.vy-g*t;
+ const steps=[];
+ if($("level").value==="4U")steps.push("Resolve the starting velocity. vₓ₀ = "+n(f.s)+" cos("+n(f.a)+"°) = "+n(f.vx)+" m/s; vᵧ₀ = "+n(f.s)+" sin("+n(f.a)+"°) = "+n(f.vy)+" m/s.");
+ steps.push("Horizontal: Δx = vₓ₀t = ("+n(f.vx)+")("+n(t)+") = "+n(f.xAt(t))+" m. With aₓ = 0, vₓ is still "+n(f.vx)+" m/s.");
+ steps.push("Vertical position: y = y₀ + vᵧ₀t − ½gt² = "+n(f.h)+" + ("+n(f.vy)+")("+n(t)+") − ½("+n(g)+")("+n(t)+")² = "+n(f.yAt(t))+" m.");
+ steps.push("Vertical velocity: vᵧ = vᵧ₀ − gt = "+n(f.vy)+" − ("+n(g)+")("+n(t)+") = "+n(v)+" m/s.");
+ renderWork($("explore-work"),steps);
 }
 $("mode").addEventListener("click",()=>{
  quiz=!quiz;
@@ -193,6 +279,10 @@ $("mode").addEventListener("click",()=>{
 });
 $("level").addEventListener("change",()=>{
  const is4=$("level").value==="4U";
+ $("components").hidden=$("derived-formulas").hidden=!is4;
+ $("component-note").hidden=is4;
+ $("given-vx").hidden=$("given-vy").hidden=is4;
+ $("given-speed").hidden=$("given-angle").hidden=!is4;
  $("angle").min=is4?"-75":"0";if(!is4&&+$("angle").value<0)$("angle").value="0";
  $("catch-height").hidden=quiz||!is4;
  for(const option of $("setup").options){option.hidden=!is4&&advanced.includes(option.value);option.disabled=option.hidden}
@@ -204,7 +294,19 @@ $("sci").addEventListener("change",()=>{if(quiz)quizText();draw()});
 $("setup").addEventListener("change",()=>{if(quiz)regenerate()});
 $("focus").addEventListener("change",()=>{if(quiz)regenerate()});
 $("fresh").addEventListener("click",regenerate);
-for(const id of ["height","angle","speed","land"]) $(id).addEventListener("input",explore);
+for(const id of ["height","angle","speed","land","vx0","vy0"]) $(id).addEventListener("input",explore);
+function jump(next){stop();fraction=next;draw();}
+$("start").addEventListener("click",()=>jump(0));
+$("apex").addEventListener("click",()=>{if(flight.t>0)jump(clamp(flight.peakTime/flight.t,0,1));});
+$("end").addEventListener("click",()=>jump(1));
+$("graph-kind").addEventListener("change",()=>drawMotion(flight.t*fraction));
+$("explore-solution").addEventListener("toggle",()=>{if(!quiz&&$("explore-solution").open)exploreWork(flight.t*fraction);});
+$("enlarge").addEventListener("click",()=>{
+ stop();const copy=$("plot").cloneNode(true);copy.removeAttribute("id");
+ $("viewer-stage").replaceChildren(copy);$("kin-viewer").showModal();$("close-viewer").focus();
+});
+$("close-viewer").addEventListener("click",()=>$("kin-viewer").close());
+$("kin-viewer").addEventListener("close",()=>{$("viewer-stage").replaceChildren();$("enlarge").focus();});
 $("scrub").addEventListener("input",()=>{stop();fraction=Number($("scrub").value)/1000;draw()});
 $("play").addEventListener("click",()=>{
  if(frame){stop();return}
@@ -227,7 +329,7 @@ $("answer").addEventListener("submit",e=>{
  if(!Number.isFinite(val)){$("feedback").textContent=question.choice?"Choose an answer.":"Enter a number, without units.";return}
  const {ans}=question, correct=question.choice?val===ans:Math.abs(val-ans)<=Math.max(0.005,Math.abs(ans)*0.008);
  const choice=question.choice;
- globalThis.FPLTrackCheck?.("quiz",question,correct,{prompt:$("story").textContent+" "+question.text,answer:choice?choice[1][val]:$("entry").value,correctAnswer:choice?choice[1][ans]:format(ans)+" "+question.unit,solution:$("work").textContent,figure:["plot","figure",true]});
+ globalThis.FPLTrackCheck?.("quiz",question,correct,{prompt:$("story").textContent+" "+question.text,answer:choice?choice[1][val]:$("entry").value,correctAnswer:choice?choice[1][ans]:format(ans)+" "+question.unit,solution:question.work.join("\n"),figure:["plot","figure",true]});
  $("feedback").textContent=correct?"Correct.":choice?"Not quite. Try another answer.":"Not quite. Check your sign, units and rounding, then try again.";
 });
 $("setup-label").hidden=true;

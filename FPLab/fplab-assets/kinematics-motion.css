@@ -1,0 +1,28 @@
+/* Kinematics uses the standard FPLab shell, with its own motion workspace. */
+.kin-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem;margin:0 0 .6rem}
+.kin-heading :is(h2,h3){margin:0}
+.kin-heading label{display:flex;gap:.4rem;align-items:center}
+.kin-playback{margin:.85rem 0 .45rem;gap:.45rem}
+.kin-time{display:block;font-weight:650}
+#scrub{width:100%;margin:0;accent-color:var(--mint)}
+.kin-note{color:var(--muted);font-size:.92rem;margin:.4rem 0}
+.kin-legend{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.92rem;font-weight:650}
+.kin-x{color:#8cdcff}.kin-y{color:#a1f1aa}.kin-v{color:#ffe08f}.kin-g{color:#ffb0ba}
+.kin-graph-heading{margin-top:1.15rem}
+.kin-reference,.kin-worked{background:#0b1a2c;border:1px solid var(--edge);border-radius:.6rem;padding:.65rem .8rem;margin:0 0 .9rem}
+.kin-reference h3{margin:0 0 .3rem}
+.kin-equations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .65rem;margin:.65rem 0}
+.kin-equations>div{padding:.45rem .55rem;border-top:1px solid var(--edge)}
+.kin-equations span,.kin-equations strong{display:block}
+.kin-components,.kin-worked p{margin:.4rem 0}
+.kin-components span{display:inline-block;margin-inline-end:.65rem}
+.kin-worked summary{font-weight:700;color:var(--mint)}
+.kin-worked p:first-child{margin-top:.6rem}
+.kin-worked[open] summary{margin-bottom:.5rem}
+#kin-viewer{width:100dvw;height:100dvh;max-width:none;max-height:none;border:0;background:#0c192c;color:var(--ink);padding:.75rem;overflow:hidden}
+#kin-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#kin-viewer::backdrop{background:#0c192c}
+#viewer-stage{display:grid;place-items:center;min-height:0}
+#viewer-stage svg{width:100%;height:100%;display:block}
+html[data-fpl-view="mobile"] .layout{grid-template-columns:minmax(0,1fr)}
+@media(max-width:400px){.kin-equations>div{padding:.35rem .18rem}.fields label{min-width:0}}

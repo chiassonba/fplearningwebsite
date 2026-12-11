@@ -65,23 +65,33 @@ const practiceMix=topic=>{
   }
   const q = (graph,prompt,answer,unit,steps) => ({graph,prompt,answer,unit,steps});
   const f = (v,u) => fmt(v) + ' ' + u;
+  const elapsedStep = l => 'Δt = t₂ − t₁ = ' + f(l.to.t,'s') + ' − ' + f(l.from.t,'s') + ' = ' + f(l.timeSpan,'s') + '.';
+  const positionStep = l => 'Δx = x₂ − x₁ = ' + f(l.to.x,'m') + ' − (' + f(l.from.x,'m') + ') = ' + f(l.delta,'m') + '.';
+  const distanceStep = l => 'Δd = d₂ − d₁ = ' + f(l.to.d,'m') + ' − ' + f(l.from.d,'m') + ' = ' + f(Math.abs(l.delta),'m') + '.';
+  const divisionStep = (label, formula, num, denom, unit) => label + ' = ' + formula + ' = ' + f(num,'m') + ' ÷ ' + f(denom,'s') + ' = ' + f(num/denom,unit) + '.';
+  const areaStep = l => 'Δx = v × Δt = (' + f(l.v,'m/s') + ') × ' + f(l.timeSpan,'s') + ' = ' + f(l.delta,'m') + '.';
+  const legSteps = (l, kind) => [elapsedStep(l), ...(kind === 'position' ? [positionStep(l),divisionStep('Velocity','Δx ÷ Δt',l.delta,l.timeSpan,'m/s')] : kind === 'distance' ? [distanceStep(l),divisionStep('Speed','Δd ÷ Δt',Math.abs(l.delta),l.timeSpan,'m/s')] : [areaStep(l),'Distance for this leg = |Δx| = ' + f(Math.abs(l.delta),'m') + '.'])];
+  const setSteps = steps => byId('steps').replaceChildren(...steps.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
+  function exploreSteps() {
+    const signed = trip.legs.map(l=>'('+f(l.delta,'m')+')').join(' + '), distances = trip.legs.map(l=>f(Math.abs(l.delta),'m')).join(' + ');
+    const dx=trip.end.x-trip.start, D=trip.end.d, T=trip.end.t;
+    const first = trip.legs.find(l=>l.v!==0);
+    return [
+      'Use the moving interval from ' + f(first.from.t,'s') + ' to ' + f(first.to.t,'s') + ' to work through the selected graph.',
+      ...legSteps(first,graph),
+      graph==='velocity'?'Add the signed areas for the whole journey: '+signed+' = '+f(dx,'m')+'.':'Whole-journey displacement = x₂ − x₁ = '+f(trip.end.x,'m')+' − ('+f(trip.start,'m')+') = '+f(dx,'m')+'.',
+      'Total distance = Σ |Δx| = '+distances+' = '+f(D,'m')+'.',
+      'Average velocity = total Δx ÷ T = '+f(dx,'m')+' ÷ '+f(T,'s')+' ≈ '+f(dx/T,'m/s')+'.',
+      'Average speed = D ÷ T = '+f(D,'m')+' ÷ '+f(T,'s')+' ≈ '+f(D/T,'m/s')+'.'
+    ];
+  }
   function makeQuestion(t, topic) {
     const leg = pick(t.legs), A=leg.from, B=leg.to, seconds=t.end.t, dist=t.end.d, displacement=t.end.x-t.start;
     const interval = 'from ' + f(A.t,'s') + ' to ' + f(B.t,'s');
     const intervalQuestions = [
-      () => q('position','What is the velocity ' + interval + '?',leg.v,'m/s',[
-        'Read the positions at the endpoints: ' + f(A.x,'m') + ' and ' + f(B.x,'m') + '.',
-        'Subtract initial position from final position: ' + fmt(B.x) + ' − (' + fmt(A.x) + ') = ' + f(leg.delta,'m') + '.',
-        'Divide by ' + f(leg.timeSpan,'s') + ': velocity = ' + f(leg.v,'m/s') + '. The sign gives direction.'
-      ]),
-      () => q('distance','What is the speed ' + interval + '?',Math.abs(leg.v),'m/s',[
-        'Subtract the earlier distance reading from the later one: ' + fmt(B.d) + ' − ' + fmt(A.d) + ' = ' + f(Math.abs(leg.delta),'m') + '.',
-        'Divide the distance travelled by ' + f(leg.timeSpan,'s') + ': speed = ' + f(Math.abs(leg.v),'m/s') + '.'
-      ]),
-      () => q('velocity','What is the displacement ' + interval + '?',leg.delta,'m',[
-        'Read the height of the velocity segment: ' + f(leg.v,'m/s') + '.',
-        'Multiply the signed velocity by the interval duration: ' + fmt(leg.v) + ' × ' + fmt(leg.timeSpan) + ' = ' + f(leg.delta,'m') + '.'
-      ])
+      () => q('position','What is the velocity ' + interval + '?',leg.v,'m/s',legSteps(leg,'position')),
+      () => q('distance','What is the speed ' + interval + '?',Math.abs(leg.v),'m/s',legSteps(leg,'distance')),
+      () => q('velocity','What is the displacement ' + interval + '?',leg.delta,'m',legSteps(leg,'velocity').slice(0,2))
     ];
     const totalQuestions = [
       () => q('position','What is the displacement for the whole journey?',displacement,'m',[
@@ -89,7 +99,7 @@ const practiceMix=topic=>{
         'Displacement = final position − initial position = ' + fmt(t.end.x) + ' − (' + fmt(t.start) + ') = ' + f(displacement,'m') + '.'
       ]),
       () => q('position','What total distance is travelled over the whole journey?',dist,'m',[
-        'Take the magnitude of the change in position on each segment. Do not cancel motion in opposite directions.',
+        'Use |Δx| = |x₂ − x₁| for each leg: ' + t.legs.map(l=>'|'+f(l.to.x,'m')+' − ('+f(l.from.x,'m')+')| = '+f(Math.abs(l.delta),'m')).join('; ') + '.',
         'Add the segment distances: ' + t.legs.map(l=>fmt(Math.abs(l.delta))).join(' + ') + ' = ' + f(dist,'m') + '.'
       ]),
       () => q('position','What is the average velocity for the whole journey?',displacement/seconds,'m/s',[
@@ -101,7 +111,7 @@ const practiceMix=topic=>{
         'Divide that distance by the full elapsed time, including stops: ' + fmt(dist) + ' ÷ ' + fmt(seconds) + ' ≈ ' + f(dist/seconds,'m/s') + '.'
       ])
     ];
-    const [intro,pos,neg]=t.scenario;
+    const [,pos]=t.scenario, positiveLegs=t.legs.filter(l=>l.v>0), positiveTime=positiveLegs.reduce((sum,l)=>sum+l.timeSpan,0);
     const application = [
       () => ({...intervalQuestions[0](),prompt:'During the journey, what signed velocity would a motion sensor report '+interval+'?'}),
       () => ({...totalQuestions[1](),prompt:'If this object had a distance counter that began at zero, what reading would it show at the end?'}),
@@ -109,11 +119,14 @@ const practiceMix=topic=>{
       () => q('position','How far is the object from its own starting point at the end, without including a direction sign?',Math.abs(displacement),'m',[
         'Take the absolute value of final position minus initial position: |'+fmt(t.end.x)+' − ('+fmt(t.start)+')| = '+f(Math.abs(displacement),'m')+'.'
       ]),
-      () => q('position','For how many seconds altogether does the object travel '+pos+'?',t.legs.filter(l=>l.v>0).reduce((sum,l)=>sum+l.timeSpan,0),'s',[
-        'Keep the time intervals where position increases, and add those durations. A flat interval is a stop.'
+      () => q('position','For how many seconds altogether does the object travel '+pos+'?',positiveTime,'s',[
+        'Keep the time intervals where position increases. A flat interval is a stop.',
+        ...positiveLegs.map(elapsedStep),
+        'Add those durations: ' + positiveLegs.map(l=>f(l.timeSpan,'s')).join(' + ') + ' = ' + f(positiveTime,'s') + '.'
       ]),
       () => q('position','At what position is the object at the midpoint of the interval '+interval+'?',(A.x+B.x)/2,'m',[
-        'That segment is straight, so the midpoint in time is halfway between its two endpoint positions.'
+        'The segment is straight, so position changes at a constant rate.',
+        'x at the midpoint = (x₁ + x₂) ÷ 2 = (' + f(A.x,'m') + ' + ('+ f(B.x,'m') + ')) ÷ 2 = ' + f((A.x+B.x)/2,'m') + '.'
       ])
     ];
     const theory = [
@@ -216,7 +229,8 @@ const practiceMix=topic=>{
     byId('body').innerHTML=rows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
     putText('table-note',isVel?'Each velocity applies from the start of its interval up to, but not including, its end.':'Move between the plotted points along straight lines.');
     document.querySelectorAll('[data-mt-graph]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mtGraph===graph));
-    draw(); if(!quiz) updateTrack();
+    document.querySelectorAll('[data-mt-formula]').forEach(el=>el.toggleAttribute('data-selected',el.dataset.mtFormula===graph));
+    draw(); if(!quiz){updateTrack();setSteps(exploreSteps());}
   }
   function stop() {
     cancelAnimationFrame(frame); frame=0; stamp=undefined; putText('play','Play journey');
@@ -238,6 +252,7 @@ const practiceMix=topic=>{
     graph=question?question.graph:'position';
     const [intro,pos,neg]=trip.scenario;
     putText('context',intro+' Positive means '+pos+'; negative means '+neg+'.');
+    byId('worked').open=false;
     if(question){
     putText('question',question.prompt);
     byId('answer').hidden=!!question.choices;
@@ -246,9 +261,8 @@ const practiceMix=topic=>{
     putText('units',question.unit);
     putText('guidance',question.choices?'Choose the statement that best explains the graph.':question.unit==='s'?'Enter the total time in seconds.':question.unit==='m/s'?'Use a signed value when direction matters. Round to 3 significant digits if needed.':'For displacement, the sign specifies the direction.');
     byId('answer').value='';
-    byId('worked').open=false;
     putText('feedback','');
-    byId('steps').replaceChildren(...question.steps.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
+    setSteps(question.steps);
     }
     present();
   }
@@ -260,7 +274,7 @@ const practiceMix=topic=>{
     byId('scrub').hidden=quiz;
     byId('topic').hidden=!quiz;
     byId('topic-label').hidden=!quiz;
-    byId('worked').hidden=!quiz;
+    byId('worked').querySelector('summary').textContent=quiz?'Worked solution':'Worked journey example';
     reset();
   }
   byId('explore').addEventListener('click',()=>setMode(false));
@@ -274,7 +288,16 @@ const practiceMix=topic=>{
     const choices=question.choices, entry=choices?byId('answer-choice'):byId('answer');
     const answer=choices?(entry.value===""?NaN:Number(entry.value)):parseAnswer(entry.value), feedback=byId('feedback');
     const ok=Number.isFinite(answer)&&(choices?answer===question.answer:approximately(answer,question.answer));
-    if(Number.isFinite(answer))globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:f(question.answer,question.unit),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
+    if(Number.isFinite(answer)){
+      // Save the question's graph, even if the student opened a different graph to check their reasoning.
+      const activeGraph=graph;
+      try {
+        if(graph!==question.graph){graph=question.graph;present();}
+        globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:f(question.answer,question.unit),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
+      } finally {
+        if(graph!==activeGraph){graph=activeGraph;present();}
+      }
+    }
     feedback.className=ok?'mt-ok':'mt-error';
     feedback.textContent=ok?(choices?'Correct. '+question.steps[0]:'Correct. '+f(question.answer,question.unit)+'.'):choices?(Number.isFinite(answer)?'Not quite. Try another answer.':'Choose an answer.'):Number.isFinite(answer)?'Not quite. Check which graph you are reading and whether the answer needs a sign.':'Enter a number such as −3, 0.42 or 4.2e-3.';
   });
