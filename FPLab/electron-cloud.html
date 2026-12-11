@@ -16,9 +16,9 @@
 <div class="group">
 
 <div class="field"><label for="orbital">Orbital family</label><select id="orbital"><option value="s">Outermost occupied s</option><option value="px">Outermost p along x</option><option value="py">Outermost p along y</option><option value="pz">Outermost p along z</option><option value="dz">Outermost occupied d (z-axis)</option><option value="fz">Outermost occupied f (z-axis)</option></select></div>
-<div class="field"><label for="plane">Slice through nucleus</label><select id="plane"><option value="xz">xz plane</option><option value="xy">xy plane</option><option value="yz">yz plane</option></select></div>
+<div class="field"><label for="plane">View plane through the nucleus</label><select id="plane"><option value="xz">xz plane</option><option value="xy">xy plane</option><option value="yz">yz plane</option></select></div>
 </div></section>
-<section class="panel" aria-labelledby="sliceHead"><h2 id="sliceHead">Probability-density slices</h2><p id="scaleNote" class="muted"></p>
+<section class="panel" aria-labelledby="sliceHead"><h2 id="sliceHead">Electron probability in a slice</h2><p id="scaleNote" class="muted"></p>
 <p class="muted"><span class="swatch"></span>Nucleus marker, not drawn to scale. Brighter points indicate higher relative density <em>in that image</em>. The display boosts faint parts and normalises each slice independently. Brightness is not a measure of electron count and should not be compared between elements.</p><div class="paired">
 <article class="atom" id="first" aria-label="First element">
 <h3 id="nameA"></h3><p class="configuration" id="configA"></p><div class="shells" id="shellsA" aria-label="Electrons per principal shell"></div><p id="occupancyA"></p><div class="slice"><canvas id="canvasA" width="257" height="257" role="img" aria-describedby="noteA"></canvas><span class="axisH" id="horizontalA"></span><span class="axisV" id="verticalA"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeA" aria-hidden="true" hidden></span></div><p class="explain" id="noteA"></p>
@@ -36,7 +36,7 @@
 <section class="panel" aria-labelledby="modelHead"><h2 id="modelHead">What the model can show</h2><ul>
 <li><strong>Shells are not rings.</strong> Shell labels summarise electron counts by principal quantum number. The pictures are 2D slices through a 3D probability density, not paths or hard boundaries.</li>
 <li><strong>Shielding matters.</strong> Shells and subshells fill at different rates. Compare the same orbital family across the periodic table, and check which principal shell the model selected for each atom.</li>
-<li><strong>Nodes are places of zero density.</strong> An s orbital is symmetric. A p orbital has a nodal plane. The d and f pictures show one real, axially symmetric orientation each, not all the orbitals of those subshells.</li></ul>
+<li><strong>Nodes are places where the model predicts zero probability density.</strong> An s orbital is symmetric. A p orbital has a nodal plane. The d and f pictures show one real, axially symmetric orientation each, not all the orbitals of those subshells.</li></ul>
 <details><summary>Sources, model and limitations</summary><p>Neutral ground-state configurations follow the <a href="https://www.nist.gov/system/files/documents/2024/06/25/NIST_periodictable_June24_iupac.pdf">NIST periodic table, June 2024</a>. The entries for elements 104–118 are shown as predictions. For a single orbital the picture uses a normalised hydrogen-like radial function and a real spherical harmonic, substituting a simple Slater-style screened charge for the atomic number. In an s or p group, other s and p electrons in the same shell contribute 0.35 to screening (0.30 for 1s), electrons one shell inside contribute 0.85, and deeper electrons contribute 1. For d and f, other electrons in the same subshell contribute 0.35 and earlier groups contribute 1.</p><p>These sketches omit relativistic effects, electron correlation and orbital interactions. Limitations matter especially for heavy atoms. The pictures are not measured clouds, not full-atom electron-density maps, and not quantitative radii. Orientation examples indicate shapes, not which particular orbital orientations an atom occupies. Brightness of a thin slice is not probability of being exactly on the slice. Distances are illustrative model units.</p></details></section>
 </main><script>
 'use strict';
@@ -133,7 +133,7 @@ function drawAtom(atom,o,side,plane,radius){
  }else{
   const code=o.n+o.label+(o.l?' · '+o.mode[1]+'-axis example':'');
   $('occupancy'+side).textContent=o.occupancy?code+' · '+o.occupancy+' electron'+(o.occupancy===1?'':'s')+' in the '+o.n+o.label+' subshell.':code+' · Unoccupied in the ground state; schematic view only.';
-  note=nodePlane?'This entire slice is the nodal plane for '+code+'. Choose a plane containing the '+o.mode[1]+' axis to see the orbital pattern.':
+  note=nodePlane?'This entire slice is the nodal plane for '+code+'. To see the orbital pattern, choose a view plane that includes the '+o.mode[1]+' axis.':
    (o.l===0?'Spherically symmetric. ':o.l===1?'Two lobes separated by a nodal plane. ':o.l===2?'Axial d example: two lobes plus an equatorial torus. ':'Axial f example: lobes separated by a plane and two cones. ')+
    (o.radialNodes?o.radialNodes+' radial node'+(o.radialNodes===1?'':'s')+'.':'No radial nodes.');
  }
@@ -193,6 +193,6 @@ $('ptable').addEventListener('click',e=>{const button=e.target.closest('[data-z]
 $('primary').addEventListener('change',()=>{selection=Number($('primary').value);update();});
 for(const id of ['compare','orbital','plane'])$(id).addEventListener('change',update);
 update();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="electron-cloud"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="electron-cloud"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

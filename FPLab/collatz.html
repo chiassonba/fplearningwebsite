@@ -15,7 +15,7 @@
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><div class="brand">First Principles Learning · Number Theory</div><h1>Collatz Conjecture</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Pick a positive whole number, follow the same two rules, and see how far its sequence climbs before it reaches 1.</p></header>
+<header><div class="brand">First Principles Learning · Number Theory</div><h1>Collatz Conjecture</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Pick a positive whole number, then follow the two rules below. Use the step slider to see each result. How high does your sequence climb? Does it reach 1 within this run?</p></header>
 <div class="work">
 <section class="panel" aria-labelledby="inputHead">
 <h2 id="inputHead">Choose a starting value</h2>
@@ -49,7 +49,7 @@
 </section>
 </div>
 <section class="panel extra" aria-labelledby="stepHead"><h2 id="stepHead">Read the nearby steps</h2><div class="stepGrid"><div class="window" id="table"></div><div class="window" id="tableB" hidden></div></div></section>
-<section class="panel extra" aria-labelledby="proofHead"><h2 id="proofHead">Observation is not proof</h2><p>The conjecture says that <strong>every positive integer</strong> reaches 1. This applet stops at the first 1. If you continued, the rules would cycle <strong>1 → 4 → 2 → 1</strong>.</p><p>Testing particular starting numbers cannot rule out a different cycle or a sequence that never reaches 1. A calculation stopped by a safety limit is inconclusive.</p><details><summary>Calculation and graph limits</summary><p>Seeds may have up to 64 digits. Each run stops after at most 20,000 steps or before accepting a value over 256 digits. Integer arithmetic, peaks and displayed step values are exact; SVG plot positions are approximate. Long graphs retain local extremes but omit some intermediate points.</p></details></section>
+<section class="panel extra" aria-labelledby="proofHead"><h2 id="proofHead">Observation is not proof</h2><p>The conjecture says that <strong>every positive integer</strong> reaches 1. This applet stops at the first 1. If you continued, the rules would cycle <strong>1 → 4 → 2 → 1</strong>.</p><p>Testing particular starting numbers cannot rule out a different cycle or a sequence that never reaches 1. If the app reaches a calculation limit, it has not determined what happens next.</p><details><summary>Calculation and graph limits</summary><p>Starting numbers may have up to 64 digits. Each run stops after at most 20,000 steps or before accepting a value over 256 digits. Integer arithmetic, peaks and displayed step values are exact; SVG plot positions are approximate. Long graphs retain local extremes but omit some intermediate points.</p></details></section>
 </main><script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -274,6 +274,6 @@ for(const id of ['table','tableB'])$(id).addEventListener('click',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();showStep()}});
 prepare();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="collatz"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="collatz"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

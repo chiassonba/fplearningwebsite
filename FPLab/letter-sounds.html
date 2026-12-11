@@ -55,12 +55,12 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <section id="abc-games" aria-labelledby="abc-game-title" hidden></section>
 <div id="abc-letter-practice">
 <div class="controls">
-<label>Letter set <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
+<label>Letters to practise <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
-<p>Pick a letter pack for picture and listening practice. Quiz mode is a separate written check and can use letters outside your pack.</p>
+<p>Choose the letters you want to practise. Quiz mode is a separate reading activity and may use other letters.</p>
 <label>Activity <select id="mode"><option value="sounds">Beginning sounds</option><option value="names">Letter names</option><option value="ears">Fan or pan?</option></select></label>
 </div>
-<details class="teacher" id="explore"><summary>Explore sounds</summary><p>Try the sounds yourself. No right or wrong answers here.</p><div id="sound-tabs" class="actions"></div><p id="mouth" aria-live="polite"></p><div id="examples" class="actions"></div></details>
+<details class="teacher" id="explore"><summary>Explore sounds</summary><p>Tap a letter to hear its name. Then say its sound yourself and look at the pictures.</p><div id="sound-tabs" class="actions"></div><p id="mouth" aria-live="polite"></p><div id="examples" class="actions"></div></details>
 <section class="stage" aria-labelledby="question">
 <h2 id="question" tabindex="-1"></h2>
 <div class="prompt" id="picture"></div>
@@ -114,7 +114,7 @@ async function play(action=voice=>voice.play(round.text,Number(el('speed').value
  const current=round, voice=globalThis.FPLLiteracyVoice;
  el('audioStatus').textContent='';
  try{if(!voice)throw Error('Clip unavailable');await action(voice);}
- catch{if(round===current)el('audioStatus').textContent='Audio didn’t play. A grown-up can read the cue below.';}
+ catch{if(round===current)el('audioStatus').textContent='Audio didn’t play. Ask a grown-up to open Grown-up cue below.';}
 }
 function render(focus){
  cancel();
@@ -146,7 +146,7 @@ function render(focus){
   }else{
    el('question').textContent='What sound comes first?';
    el('picture').innerHTML=svg(word);
-   el('instruction').textContent='Say the picture’s word or listen to it. Pick the letter that makes the first sound.';
+   el('instruction').textContent='Name the picture or tap Hear the word. Then tap the letter for the first sound you hear.';
    el('cue').textContent='Say “'+word+'.” If needed, model only its first sound without adding “uh”.'+(pick==='A'?' Use the short a at the start of “apple”.':'');
   }
  }
@@ -171,7 +171,7 @@ function render(focus){
     else if(mode==='names')el('feedback').textContent='You found '+visibleLetter+'.';
     else el('feedback').textContent=visibleLetter+' is the first letter in '+round.text+'.';
     el('next').focus();
-   }else el('feedback').textContent='Not quite. Take another listen or try the other choice.';
+   }else el('feedback').textContent='Not quite. Tap the listen button again, then try the other choice.';
   });
   el('choices').append(b);
  }
@@ -215,7 +215,7 @@ window.addEventListener('pagehide',cancel);
 render(false);
 </script>
 <script defer src="./fplab-assets/abc-games.js?v=phonics-paused-1"></script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1&amp;deck=1" data-quiz="letter-sounds"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1&amp;deck=1&amp;clarity=1" data-quiz="letter-sounds"></script>
 </html>
 
 <script defer src="./fplab-assets/progress-number.js?v=letters-palette-1" data-endpoint="https://fplcalendar.onrender.com"></script>

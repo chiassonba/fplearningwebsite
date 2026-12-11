@@ -40,7 +40,7 @@
 <div class="controls">
 <div class="field"><label for="preset">Example</label><select id="preset"><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="study">Practice time and quiz score (paired)</option><option value="arc">Height over time (paired)</option><option value="custom">Custom data</option></select></div>
 <div class="field"><label for="kind">What do the values represent?</label><select id="kind"><option value="numbers">Measurements or scores</option><option value="ordered">Measurements in time/order</option><option value="labels">Categories (one entry per observation)</option><option value="pairs">Ordered pairs (x, y)</option></select></div>
-<div class="field"><label for="bins">Equal-width histogram bins</label><select id="bins"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
+<div class="field"><label for="bins">Number of equal-width intervals in the histogram</label><select id="bins"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
 </div>
 <form id="fpl-analysis-submit" style="display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.75rem 0" autocomplete="off"><button type="submit">Submit analysis</button><p id="analysis-status" role="status" style="flex-basis:100%;margin:0">You can explore without submitting. Use a dataset without personal information.</p></form><p class="muted" id="analysis-model-link" hidden><a href="#analysis-model-decision">Choose and explain a regression model in Section 4</a>, or submit without choosing one.</p><label for="data" class="dataLabel">Observations</label><textarea id="data" spellcheck="false" aria-describedby="inputHelp"></textarea><small id="inputHelp"></small>
 <div class="pair-tools" id="pairTools" hidden>
@@ -50,10 +50,10 @@
 </div><p id="error" class="err" role="status" hidden></p></section>
 <section class="panel" aria-labelledby="centreHead"><h2 id="centreHead">2. Mean, median and mode</h2><div id="centre"></div></section>
 <section class="panel" aria-labelledby="iqrHead"><h2 id="iqrHead">3. Find the fences <small>(lower and upper bounds for identifying outliers)</small></h2><div id="fences"></div></section>
-<section class="panel" aria-labelledby="compareHead"><h2 id="compareHead">4. Compare representations</h2><p class="muted">Try a different chart on the left. On the right, choose <strong>Suggested comparison</strong> or pick a chart yourself. Some choices use a labelled reinterpretation when the data do not naturally fit the chart.</p>
+<section class="panel" aria-labelledby="compareHead"><h2 id="compareHead">4. Compare two ways to show the data</h2><p class="muted">Try a different chart on the left. On the right, choose <strong>Suggested comparison</strong> or pick a chart yourself. Some choices use a labelled reinterpretation when the data do not naturally fit the chart.</p>
 <div class="compare">
-<article class="card"><div class="fpl-chart-head"><h3>Chart to try</h3><button id="fpl-chart-expand-a" type="button" aria-label="Full screen: chart to try" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="left">Choose a representation</label><select id="left"></select></div><div id="a"></div></article>
-<article class="card"><div class="fpl-chart-head"><h3>Comparison</h3><button id="fpl-chart-expand-b" type="button" aria-label="Full screen: comparison" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="right">Compare against</label><select id="right"></select></div><div id="b"></div></article>
+<article class="card"><div class="fpl-chart-head"><h3>Chart to try</h3><button id="fpl-chart-expand-a" type="button" aria-label="Full screen: chart to try" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="left">Choose the first graph or table</label><select id="left"></select></div><div id="a"></div></article>
+<article class="card"><div class="fpl-chart-head"><h3>Comparison</h3><button id="fpl-chart-expand-b" type="button" aria-label="Full screen: comparison" aria-controls="fpl-chart-dialog" aria-expanded="false">Full screen</button></div><div class="field"><label for="right">Choose a second graph or table</label><select id="right"></select></div><div id="b"></div></article>
 </div><p class="muted">Ask: Which graph preserves the information needed for your question? Which choices throw information away or suggest a pattern that is not really there?</p><fieldset id="analysis-model-decision" hidden style="margin:.75rem 0;min-inline-size:0;padding:.65rem;border:1px solid currentColor;border-radius:.45rem"><legend>Which model fits the problem?</legend><label for="analysis-model-choice">Model choice</label> <select id="analysis-model-choice" form="fpl-analysis-submit"><option value="">Choose a model (optional)</option><option value="linear">Linear regression</option><option value="quadratic">Quadratic regression</option></select><label for="analysis-model-reason" style="display:block;margin-top:.45rem">Why does it make sense for the problem?</label><textarea id="analysis-model-reason" form="fpl-analysis-submit" maxlength="750" rows="3" placeholder="Explain what the pattern means in context. Don’t include names or personal information." style="width:100%;min-height:4rem"></textarea></fieldset><div style="display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.75rem 0"><button type="submit" form="fpl-analysis-submit" aria-describedby="analysis-compare-status">Submit analysis</button><p id="analysis-compare-status" role="status" style="flex-basis:100%;margin:0"></p></div></section>
 </main><script>
 'use strict';
@@ -83,7 +83,7 @@ function decimalText(n,e){
 function parse(text,kind){
  const tokens=kind==='labels'?text.split(/[,;\n\t]+/):text.trim().replace(/−/g,'-').split(/[,;\s]+/);
  const values=tokens.map(s=>s.trim()).filter(Boolean);
- if(!values.length)throw Error('Enter at least one observation.');
+ if(!values.length)throw Error('Enter at least one value or category.');
  if(values.length>400)throw Error('Use up to 400 observations at a time.');
  if(kind==='labels'){if(values.some(x=>x.length>70))throw Error('Keep each category label under 71 characters.');return values}
  const exact=[];
@@ -115,7 +115,7 @@ function parsePairs(text){
   gap.exec(clean);
   i=gap.lastIndex;
  }
- if(!tokens.length)throw Error('Enter at least one pair, such as (1, 4).');
+ if(!tokens.length)throw Error('Enter at least one (x, y) pair, such as (1, 4).');
  return {tokens,columns:[0,1].map(c=>parse(tokens.map(p=>p[c]).join(' '),'numbers'))};
 }
 function pairedFit(xs,ys,degree=1){

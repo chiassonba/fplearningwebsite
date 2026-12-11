@@ -24,7 +24,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><p class="tag">FPLAB · CONJECTURES &amp; PUZZLES</p><h1>Monty Hall Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="note">One prize. Lots of goats. Is switching better, or does it depend on what the host knows? Make a prediction, then test it.</p></header>
+<header><p class="tag">FPLAB · CONJECTURES &amp; PUZZLES</p><h1>Monty Hall Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="note">One door hides a prize; the others hide goats. Predict whether staying with your first pick or switching wins more often. Play a few rounds, then run a larger trial under the same host rule.</p></header>
 <section class="panel" aria-labelledby="settings-title"><h2 id="settings-title">1. Set the rules</h2>
 <div class="settings"><label>Number of doors <select id="door-count" aria-describedby="reset-rule-note"></select></label><label>What does the host do?
 <select id="host-rule" aria-describedby="rule-note reset-rule-note"><option value="knowing">Knows where the prize is</option><option value="random">Opens doors at random</option><option value="selective">Offers a switch only if you picked the prize</option></select></label></div>
@@ -34,7 +34,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 <div class="controls"><select id="prediction"><option value="">Choose a prediction</option><option value="stay">Stay</option><option value="switch">Switch</option><option value="same">They tie</option></select><button id="check-prediction" type="button">Check prediction</button></div>
 <p id="prediction-result" class="note" role="status"></p>
 </section>
-<section class="panel" aria-labelledby="game"><h2 id="game">2. Play a round</h2><p class="note">Click one of the numbered doors first. Stay and Switch become available after the host opens a different door.</p><noscript><p>This game needs JavaScript enabled in your browser.</p></noscript>
+<section class="panel" aria-labelledby="game"><h2 id="game">2. Play a round</h2><p class="note">Click a numbered door. If the host offers a choice, Stay keeps your first door and Switch takes the other door still closed. If the prize is exposed or the host declines, there is no choice that round.</p><noscript><p>This game needs JavaScript enabled in your browser.</p></noscript>
 <div id="doors" class="doors" role="group" aria-label="Choose an initial door"></div>
 <p id="message" class="result" role="status"></p>
 <div class="controls"><button id="stay" type="button">Stay</button><button id="switch" type="button" class="primary">Switch</button><button id="first-only" type="button" disabled>Reveal my first pick only</button><button id="next" type="button">New round</button></div>
@@ -46,7 +46,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 <p class="result" id="audit-result" role="status">Choose a door and a number of draws. Each door has exactly a 1-in-3 chance on each draw.</p><p class="note" id="audit-placement"></p></section>
 <section class="panel" aria-labelledby="controlled-title"><h2 id="controlled-title">3. Walk through all three classic cases</h2><details id="classic-cases"><summary>Show all possible prize locations</summary><p class="note">This walkthrough fixes your first pick and gives the prize one turn behind each door. The host knows where it is and opens a different door with a goat. These are exact cases, not random play or simulation results.</p><label for="fixed-door">Keep your first pick at <select id="fixed-door"><option value="0">Door 1</option><option value="1">Door 2</option><option value="2">Door 3</option></select></label><div class="classic-table"><table><thead><tr><th scope="col">Prize behind</th><th scope="col">Host opens</th><th scope="col">If you stay</th><th scope="col">If you switch</th></tr></thead><tbody id="classic-body"></tbody></table></div><p id="classic-result" class="note"></p></details></section>
 <section class="panel" aria-labelledby="sim"><h2 id="sim">4. Run the same experiment many times</h2>
-<p class="note">Both strategies share the same initial door, prize and host action. The percentages below count only rounds where the host actually offers a switch.</p>
+<p class="note">Each simulated round tests staying and switching against the same first pick, prize location and host action. The win percentages divide by rounds with a switch offer, not by all rounds.</p>
 <div class="controls"><button type="button" data-batch="10">Run 10 rounds</button><button type="button" data-batch="1000">Run 1,000 rounds</button><button type="button" data-batch="10000">Run 10,000 rounds</button><button type="button" id="clear">Clear results</button></div>
 <div aria-live="polite"><div class="stat-grid">
 <p>Total rounds <strong id="rounds">0</strong></p><p>Switch offered <strong id="eligible">0</strong></p><p>Prize exposed <strong id="exposed">0</strong></p><p>Host declined <strong id="declined">0</strong></p>
@@ -268,6 +268,6 @@ function showClassicCases(){
 $('fixed-door').addEventListener('change',showClassicCases);
 showClassicCases();
 $('door-count').value='3';resetSettings();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="monty-hall"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="monty-hall"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

@@ -20,16 +20,16 @@
 <div class="row controls"><button id="play" class="primary" type="button">Play</button><button id="prev" type="button">Previous phase</button><button id="next" type="button">Next phase</button><button id="restart" type="button">Restart</button><label for="speed">Speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
 <label for="scrub">Timeline</label><input id="scrub" type="range" min="0" max="52" step=".05" value="0">
 <div class="phases row" id="phaseButtons" aria-label="Jump to a phase"></div>
-<p class="legend"><b>Key:</b> Bright coloured shapes = chromosomes. Dots where the sisters join = centromere regions. Thin blue lines = selected spindle fibres. Dashed midline = metaphase plate (a guide, not a structure).</p>
+<p class="legend"><b>Key:</b> Bright coloured shapes = chromosomes. Dots show where the copied chromosome halves join (centromeres). Thin blue lines show some of the fibres that move chromosomes. The dashed midline shows where chromosomes line up; it is a guide, not a cell structure.</p>
 <p class="dim muted-note">Accelerated classroom model, not actual cell timing or scale. Interphase is shown briefly. Real cells spend much longer preparing, and phase lengths vary.</p>
 </section></div>
 <div class="stack">
 <section class="panel" aria-labelledby="phaseName"><div id="phaseGroup"></div><h2 id="phaseName"></h2><p id="phaseText"></p><dl class="facts"><div><dt>Chromosome count</dt><dd id="count"></dd></div><div><dt>Look for</dt><dd id="watch"></dd></div></dl><p class="tip muted-note">The whole model animal cell starts with 2n = 4. Count joined sister chromatids as one chromosome until they separate.</p></section>
 <section class="panel" id="checkpointLab" aria-labelledby="checkpointHeading">
 <h2 id="checkpointHeading">Count the chromosomes and DNA</h2>
-<p>Predict the counts for one snapshot. A joined sister pair counts as <strong>one chromosome</strong> but contains <strong>two DNA molecules</strong>. Once sisters separate, each is counted as a chromosome.</p>
-<p class="dim">Each chromatid contains one DNA molecule. We use completed snapshots rather than asking you to count mid-replication.</p>
-<div class="checkpoint-control"><label for="cp-phase">Snapshot</label><select id="cp-phase"></select><button type="button" id="cp-jump">View snapshot in animation</button></div>
+<p>Choose a phase and a counting region, then enter two separate counts: chromosomes and DNA molecules. Two joined sister chromatids (copies of one chromosome) count as <strong>one chromosome</strong> but contains <strong>two DNA molecules</strong>. Once sisters separate, each is counted as a chromosome.</p>
+<p class="dim">Each chromatid contains one DNA molecule. The snapshots show before or after DNA copying, not partway through.</p>
+<div class="checkpoint-control"><label for="cp-phase">Phase to count</label><select id="cp-phase"></select><button type="button" id="cp-jump">View snapshot in animation</button></div>
 <div class="checkpoint-control"><label for="cp-scope">Count within this part of the snapshot</label><select id="cp-scope"></select></div>
 <form id="cp-form"><div class="checkpoint-fields"><label>Chromosomes<input type="number" min="0" step="1" required inputmode="numeric" id="cp-chrom"></label><label>DNA molecules<input type="number" min="0" step="1" required inputmode="numeric" id="cp-dna"></label></div><button type="submit" class="primary">Check counts</button></form>
 <p id="cp-feedback" role="status" aria-live="polite"></p>
@@ -230,11 +230,11 @@ const checkpoints=[
   const ca=chromInput.valueAsNumber,da=dnaInput.valueAsNumber,correct=ca===c&&da===d;
   const chosen=ca+" chromosomes; "+da+" DNA molecules", expected=c+" chromosomes; "+d+" DNA molecules";
   msg.className=correct?"ok":"retry";msg.textContent=(correct?"Correct. ":"Compare your counts again. Correct counts: " + expected + ". ")+cp.why;
-  globalThis.FPLTrackCheck?.("cell-division",cp.label+" / "+area,correct,{prompt:"Count chromosomes and DNA molecules. "+cp.label+" / "+area+".",formula:"A joined sister pair counts as one chromosome and contains two DNA molecules.",answer:chosen,correctAnswer:expected,solution:cp.why,diagram:reportStage(cp.t)});
+  globalThis.FPLTrackCheck?.("cell-division",cp.label+" / "+area,correct,{prompt:"Count chromosomes and DNA molecules. "+cp.label+" / "+area+".",formula:"Two joined sister chromatids (copies of one chromosome) count as one chromosome and contains two DNA molecules.",answer:chosen,correctAnswer:expected,solution:cp.why,diagram:reportStage(cp.t)});
  };
 }
 
 show(0);newQuiz();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1" data-quiz="mitosis-lab" data-quiz-label="Quiz mode: mitosis concepts"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1&amp;clarity=1" data-quiz="mitosis-lab" data-quiz-label="Quiz mode: mitosis concepts"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

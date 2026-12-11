@@ -58,6 +58,8 @@
 const $=id=>document.getElementById(id);
 const TH='\u03b8', DEG='\u00b0', NEAR='\u2248', MUL='\u00d7', R=Math.PI/180;
 const roles={O:'Opposite',A:'Adjacent',H:'Hypotenuse',T:'Reference angle'};
+const knownName={O:'Opposite side (O)',A:'Adjacent side (A)',H:'Hypotenuse (H)',T:'Reference angle (θ)'};
+const tasks={O:'Find the length of the side opposite the reference angle θ',A:'Find the length of the leg next to the reference angle θ',H:'Find the length of the hypotenuse (the side across from the right angle)',T:'Find the measure of the marked reference angle θ in degrees'};
 const ratios={sin:['O','H'],cos:['A','H'],tan:['O','A']};
 const inv={sin:Math.asin,cos:Math.acos,tan:Math.atan};
 const configs={
@@ -123,7 +125,7 @@ function render(){
  $('formula').textContent=target+(angleTask?' (degree mode)':'');
  const a=$('first').valueAsNumber,b=$('second').valueAsNumber;
  const giv={};if(Number.isFinite(a))giv[fkey]=a;if(Number.isFinite(b))giv[skey]=b;
- $('problem').textContent='Find '+(angleTask?TH:t)+'. '+Object.entries(giv).map(([k,v])=>(k==='T'?TH:k)+' = '+display(k,v)).join('; ')+(Object.keys(giv).length?'.':'');
+ $('problem').textContent=tasks[t]+'. '+Object.entries(giv).map(([k,v])=>knownName[k]+' = '+display(k,v)).join('; ')+(Object.keys(giv).length?'.':'');
  let error='';
  if(!Number.isFinite(a)||!Number.isFinite(b))error='Enter both given values.';
  else if(!angleTask&&(a<.01||a>89.99))error='Use an acute angle from 0.01'+DEG+' to 89.99'+DEG+'.';
@@ -131,7 +133,7 @@ function render(){
  else if(angleTask&&k.includes('H')&&!(a<b))error='The hypotenuse must be longer than the other given side.';
  $('status').textContent=error;$('status').hidden=!error;
  $('work').hidden=!!error;$('entry').hidden=!!error||!quiz;
- $('guess-label').textContent=angleTask?'Your angle (degrees)':'Your length (units)';
+ $('guess-label').textContent=angleTask?'Your angle (degrees)':'Length of the named side (same units as the given side)';
  if(error){expected=null;details([],'');draw(t,giv,null);return}
  let sides={...giv},substitute,written;
  if(angleTask){
@@ -211,11 +213,11 @@ $('guess').addEventListener('input',clearFeedback);
 $('entry').addEventListener('submit',e=>{
  e.preventDefault();if(expected===null||!quiz)return;
  const val=$('guess').valueAsNumber,msg=$('feedback');msg.classList.remove('good');
- if(!Number.isFinite(val)){msg.textContent='Enter a number to check.';return;}
+ if(!Number.isFinite(val)){msg.textContent=field.value==='T'?'Enter the measure of angle θ in degrees.':'Enter the length of the named side.';return;}
  if(val<0){msg.textContent='Enter a non-negative answer.';return;}
-globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'})[field.value],[$('plan').value,$('first').value,$('second').value],Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8,{prompt:field.selectedOptions[0].textContent+'. '+$('first-label').textContent+': '+$('first').value+'; '+$('second-label').textContent+': '+$('second').value+'.',formula:globalThis.FPLMathText?.('#formula')??$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['diagram','triangle']});
+globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'})[field.value],[$('plan').value,$('first').value,$('second').value],Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8,{prompt:$('problem').textContent,formula:globalThis.FPLMathText?.('#formula')??$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['diagram','triangle']});
  if(Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8){msg.textContent='Correct.';msg.classList.add('good');return;}
- msg.textContent=field.value==='T'?'Not quite. Check your ratio and make sure your calculator is in degree mode.':'Not quite. Check which side is opposite and whether your rearranged formula calls for multiplying or dividing.';
+ msg.textContent=field.value==='T'?'Not quite. Check your ratio and make sure your calculator is in degree mode.':'Not quite. Match the two sides to the reference angle, then check whether to multiply or divide by the trig ratio.';
 });
 newExample();
 })();

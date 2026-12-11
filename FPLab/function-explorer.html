@@ -56,16 +56,16 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 <section class="panel" aria-labelledby="graph-heading"><h2 id="graph-heading">Graph</h2>
 <form id="window-form">
 <div class="window"><label class="field"><span>x minimum</span><input type="number" step="any" id="xmin"></label><label class="field"><span>x maximum</span><input type="number" step="any" id="xmax"></label><label class="field"><span>y minimum</span><input type="number" step="any" id="ymin"></label><label class="field"><span>y maximum</span><input type="number" step="any" id="ymax"></label></div>
-<div class="row"><button type="submit">Set window</button><button type="button" id="fit">Fit key features</button><button type="button" id="zoom-in">Zoom in</button><button type="button" id="zoom-out">Zoom out</button><button type="button" id="reset">Reset view</button></div>
+<div class="row"><button type="submit">Set window</button><button type="button" id="fit">Fit important points</button><button type="button" id="zoom-in">Zoom in</button><button type="button" id="zoom-out">Zoom out</button><button type="button" id="reset">Reset view</button></div>
 <p class="error" id="window-error" role="status"></p></form>
 <figure class="plotbox"><svg id="plot" viewBox="0 0 720 440" role="img" aria-labelledby="svg-title svg-desc"></svg>
 <figcaption class="legend"><span class="root-key">● Polynomial zero</span><span class="turn-key">◆ Polynomial turning point</span><span class="probe-key">○ Inspected point</span><span class="tangent-key">┄ Tangent line</span></figcaption></figure>
 <p id="graph-note" class="hint">The graph is sampled. Zoom in to check narrow features or possible gaps.</p>
 <div class="tangent-box" aria-labelledby="tangent-heading">
-<h3 id="tangent-heading">Move the tangent</h3>
+<h3 id="tangent-heading">Explore the tangent at a point</h3>
 <div class="tangent-row">
-<label class="field" for="tangent-position"><span>Slide along x</span><input id="tangent-position" type="range" min="0" max="1000" step="1" value="500"></label>
-<label class="field" for="probe"><span>Exact x</span><input type="number" step="any" id="probe" value="0" aria-describedby="probe-result tangent-readout"></label>
+<label class="field" for="tangent-position"><span>Move the point left or right</span><input id="tangent-position" type="range" min="0" max="1000" step="1" value="500"></label>
+<label class="field" for="probe"><span>Type an x-value</span><input type="number" step="any" id="probe" value="0" aria-describedby="probe-result tangent-readout"></label>
 </div>
 <label class="tangent-toggle"><input id="show-tangent" type="checkbox" checked> Show tangent line</label>
 <p class="probe-output" id="probe-result"></p><button type="button" id="centre-probe" disabled>Centre graph on probe</button>
@@ -130,7 +130,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
       .replace(/π/g, ' pi ').replace(/∣/g, '|').replace(/\*\*/g, '^');
     const tokens = [];
     const push = (type, value) => {
-      if (tokens.length >= MAX_TOKENS) throw Error('This expression has too many parts. Try a shorter one.');
+      if (tokens.length >= MAX_TOKENS) throw Error('The lab cannot read an expression with this many parts. Try simplifying it before typing it again.');
       tokens.push({type, value});
     };
     for (let i = 0; i < s.length;) {
@@ -163,7 +163,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
     const next = () => tokens[i++];
     function require(t, err) { if (!at(t)) throw Error(err); return next(); }
     function guard(fn) {
-      if (++nesting > MAX_DEPTH) throw Error('There are too many nested operations. Try simplifying the expression.');
+      if (++nesting > MAX_DEPTH) throw Error('Too many parentheses or functions are nested inside one another. Try simplifying the expression first.');
       try { return fn(); } finally { nesting--; }
     }
     const node = (op, left, right) => ({kind: 'op', op, left, right});
@@ -703,7 +703,7 @@ function plot(){
  chunks.push('<g id="probe-layer"></g></g>');
  $('plot').innerHTML=chunks.join('');
  updateProbe();
- $('graph-note').textContent=!sample.valid?'No finite real samples in this x-window. Try another interval.':!sample.clipped?'The sampled curve is outside the visible y-range. Try Fit key features.':(exclusions.length?'Known excluded x-values: '+exclusions.map(h=>fmt(h.x)).join(', ')+'. An open circle marks a hole when polynomial division confirms the limit. Other gaps may be missed by sampling.':'The graph is sampled. Zoom in to check narrow features or possible gaps.');
+ $('graph-note').textContent=!sample.valid?'No finite real samples in this x-window. Try another interval.':!sample.clipped?'The sampled curve is outside the visible y-range. Try Fit important points.':(exclusions.length?'Known excluded x-values: '+exclusions.map(h=>fmt(h.x)).join(', ')+'. An open circle marks a hole when polynomial division confirms the limit. Other gaps may be missed by sampling.':'The graph is sampled. Zoom in to check narrow features or possible gaps.');
 }
 function tangentAt(compiled,x,y){
  if(!Number.isFinite(y))return {kind:'undefined'};
@@ -807,7 +807,7 @@ function updateProbe(syncSlider=true){
 function refresh(){renderTable();plot();}
 function setWindow(v){
  if(v.length!==4||v.some(x=>!Number.isFinite(x)||Math.abs(x)>1e9)||v[1]-v[0]<1e-9||v[3]-v[2]<1e-9){
-  $('window-error').textContent='Enter increasing x and y bounds, at least 0.000000001 apart and within ±1 billion.';return false;
+  $('window-error').textContent='Enter a minimum smaller than its maximum for both axes. Each pair must be at least 0.000000001 apart, with values from −1 billion to 1 billion.';return false;
  }
  view=v.slice();ids.forEach((id,i)=>{$(id).value=String(Number(view[i].toPrecision(13)));});
  $('window-error').textContent='';
@@ -893,7 +893,7 @@ globalThis.FPLCaptureExploreRestore=()=>{
 $('fresh-example').addEventListener('click',freshExample);freshExample();
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1&amp;explore=1" data-quiz="function-explorer"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1&amp;explore=1&amp;clarity=1" data-quiz="function-explorer"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

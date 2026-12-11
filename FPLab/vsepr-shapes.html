@@ -40,7 +40,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 </div>
 <header>
 <div class="brand">First Principles Learning · FPLaboratory</div><h1>VSEPR Shapes Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p>
-<p class="muted">Count the electron domains, then rotate the model and hide the lone pairs to see the molecular shape.</p></header>
+<p class="muted">An electron domain is a bond region or a lone pair around the central atom. Count both kinds to predict their arrangement, then hide the lone pairs to see the shape made by the bonded atoms.</p></header>
 <div class="layout">
 <section class="panel model" aria-labelledby="model-heading">
 <h2 id="model-heading">Rotate the model</h2>
@@ -49,7 +49,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 <label class="field" for="tilt"><span>Tilt <output id="tilt-label"></output></span><input id="tilt" type="range" min="-85" max="85" step="1" value="25"></label>
 <button type="button" id="reset-view">Reset view</button>
 </div>
-<div class="row"><label><input type="checkbox" id="lone" checked> Show lone pairs</label><label><input type="checkbox" id="guides" checked> Show axial / equatorial guides</label></div>
+<div class="row"><label><input type="checkbox" id="lone" checked> Show lone pairs</label><label><input type="checkbox" id="guides" checked> Show guides for axial and equatorial positions</label></div>
 <p class="hint">Use the Turn and Tilt sliders on touch screens. With a mouse you can drag the model; when focused, arrow keys rotate it.</p>
 <figure><svg id="plot" viewBox="0 0 600 430" role="img" tabindex="0" aria-labelledby="plot-title plot-description"></svg>
 <figcaption class="legend"><span class="bonded">━━ Bonded atom</span><span class="lone">•• Lone pair</span><span>Dashed bond: farther away</span></figcaption></figure>
@@ -64,7 +64,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 <option value="co2">CO₂ · carbon dioxide</option><option value="bf3">BF₃ · boron trifluoride</option><option value="ch4">CH₄ · methane</option><option value="nh3">NH₃ · ammonia</option><option value="h2o">H₂O · water</option>
 <option value="pcl5">PCl₅ · phosphorus pentachloride</option><option value="sf4">SF₄ · sulphur tetrafluoride</option><option value="clf3">ClF₃ · chlorine trifluoride</option><option value="xef2">XeF₂ · xenon difluoride</option>
 <option value="sf6">SF₆ · sulphur hexafluoride</option><option value="brf5">BrF₅ · bromine pentafluoride</option><option value="xef4">XeF₄ · xenon tetrafluoride</option><option value="custom" disabled>Custom model</option></select></label>
-<label class="field" for="total"><span>Total electron domains</span><select id="total"><option value="1">1 (diatomic)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+<label class="field" for="total"><span>Total electron domains</span><select id="total"><option value="1">1 (two-atom molecule)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
 <label class="field" for="pairs"><span>Lone-pair domains</span><select id="pairs"></select></label>
 </div>
 <p class="hint">Bonding domains = total minus lone pairs. A single, double, or triple bond each occupies <strong>one</strong> domain.</p>
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 <dt>Ideal bond angles</dt><dd id="angles"></dd>
 </dl>
 <p id="placement" class="hint hint-note"></p>
-<p class="hint">These are ideal angles between the bonded positions in the drawing, not measured angles for a real molecule. Lone pairs, multiple bonds and unequal ligands can change actual angles.</p>
+<p class="hint">These angles come from the model. They show the angles between bonds in an ideal arrangement, not measured angles for a real molecule. Lone pairs, multiple bonds and unequal ligands can change actual angles.</p>
 </div>
 </section>
 <section class="panel" aria-labelledby="slot-heading">
@@ -239,7 +239,7 @@ function draw(model=arrangement(current)){
  }
  plot.replaceChildren(...children);
  $('guide-note').textContent=showGuide?
-  (model.n===5?'The outlined plane holds three equatorial sites. Axial sites are above and below it.':'The outlined plane illustrates four equatorial positions in this orientation. In the full octahedral geometry all six sites are equivalent before ligands or lone pairs are assigned.'):
+  (model.n===5?'The outlined middle plane contains three equatorial positions. The two axial positions are directly above and below that plane.':'The outlined plane illustrates four equatorial positions in this orientation. In the full octahedral geometry all six sites are equivalent before ligands or lone pairs are assigned.'):
   'Bond lengths and atom sizes are schematic. Angles remain the same as you rotate the model.';
 }
 function setModel(model,preset='custom'){
@@ -302,7 +302,7 @@ loadHash();
 window.addEventListener('hashchange',loadHash);
 })();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="vsepr-shapes"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="vsepr-shapes"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

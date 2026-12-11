@@ -75,7 +75,7 @@
   const work = el('div', null, { class: 'work' });
   const given = el('div'), response = el('div');
   given.append(progress, prompt, formula); response.append(form, reveal); work.append(given, response);
-  const note = el('p', 'Use the lab tools, then check your answer here. Reference material is below or beside the quiz.', { class: 'quiet tools-note' });
+  const note = el('p', 'Read the question, use the diagram or lab tools if they help, then enter or choose your answer below.', { class: 'quiet tools-note' });
   panel.append(top, note, work, bottom); shadow.append(iroc?styleLink('iroc-quiz-panel.css'):style, panel);
   const header = document.querySelector('main header, body > header, main > .hero');
   const primary = document.querySelector('main');
@@ -375,10 +375,16 @@
       });
       fields.append(group);
     } else {
-      const label = el('label', 'Your answer', { for: 'fplq-answer' });
+      const numeric = typeof t.answer === 'number';
+      const label = el('label', numeric ? 'Enter your answer as a number' : 'Type your answer', { for: 'fplq-answer' });
       const input = el('input', null, { type: 'text', id: 'fplq-answer', name: 'answer', autocomplete: 'off' });
       input.value = s.value;
       fields.append(label, input);
+      if(numeric){
+        const help=el('p','Leave out units. A fraction such as 7/2 is fine. If rounding is needed, follow the question; otherwise round to the nearest hundredth.',{class:'quiet',id:'fplq-answer-help'});
+        input.setAttribute('aria-describedby',help.id);
+        fields.append(help);
+      }
     }
     prev.disabled = position === 0;
     next.disabled = position === tasks.length - 1;
@@ -397,7 +403,7 @@
     const value = raw.trim();
     s.value = raw;
     let correct = false, message;
-    if (!value) message = 'Enter or select an answer first.';
+    if (!value) message = Array.isArray(t.choices) ? 'Choose one answer before checking.' : 'Type an answer before checking.';
     else if (Array.isArray(t.choices)) correct = Number(value) === t.answer;
     else if (typeof t.answer === 'number') {
       const guess = numerical(value);

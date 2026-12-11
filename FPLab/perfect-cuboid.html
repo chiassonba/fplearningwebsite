@@ -42,7 +42,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.7rem}
 </div>
 <header>
 <div class="brand">First Principles Learning · FPLaboratory</div><h1>Perfect Cuboid</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p>
-<p class="muted">Can a rectangular box have whole-number edges, three whole-number face diagonals, and a whole-number space diagonal?</p></header>
+<p class="muted">Can all these lengths be whole numbers in one rectangular box: the edges, the corner-to-corner lines on the faces (face diagonals), and a corner-to-corner line through the box (space diagonal)?</p></header>
 <div class="layout">
 <section class="panel visual" aria-labelledby="visual-heading">
 <h2 id="visual-heading">Rotate the box</h2>
@@ -51,7 +51,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.7rem}
 <label class="field" for="elevation"><span>Tilt <output id="elevation-label">27°</output></span><input type="range" id="elevation" min="-80" max="80" step="1" value="27"></label>
 <button type="button" id="reset-view">Reset view</button>
 </div>
-<p class="hint">Drag the model, use the sliders, or focus the model and press the arrow keys.</p>
+<p class="hint">Drag the model, use the sliders, or focus it and press the arrow keys to rotate it. Select a diagonal in the results to see which right triangle gives its length.</p>
 <figure>
 <svg id="plot" viewBox="0 0 580 420" role="img" tabindex="0" aria-labelledby="plot-title plot-desc"></svg>
 <figcaption class="legend"><span class="diag-key">━━ Selected diagonal</span><span class="support-key">┄┄ Right-triangle legs</span><span>Dashed grey: hidden edge</span></figcaption>
@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.7rem}
 <p class="hint">Checks every edge combination a ≤ b ≤ c within the limit, including scaled copies. A finite search can find examples, but it cannot rule out larger ones.</p>
 <p class="result" id="search-result" role="status"></p><ul id="matches" class="matches"></ul>
 </section>
-<footer><p class="hint">A box with integer edges and all three face diagonals integral is an <strong>Euler brick</strong>. A perfect cuboid would also have an integer space diagonal. Whether one exists is an open question. <a href="https://abel.math.harvard.edu/archive/21a_fall_06/handouts/oliver/ice_distance_eulermirror.pdf">Read more in this Harvard mathematics handout</a>.</p></footer>
+<footer><p class="hint">A box with whole-number edges and three whole-number face diagonals is an <strong>Euler brick</strong>. A perfect cuboid would also have an integer space diagonal. Whether one exists is an open question. <a href="https://abel.math.harvard.edu/archive/21a_fall_06/handouts/oliver/ice_distance_eulermirror.pdf">Read more in this Harvard mathematics handout</a>.</p></footer>
 </main>
 <script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 (() => {
@@ -303,7 +303,7 @@ $('new-example').addEventListener('click',()=>newExample($('preset').value));
 newExample();
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="perfect-cuboid"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="perfect-cuboid"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

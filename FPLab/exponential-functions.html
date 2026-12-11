@@ -24,8 +24,8 @@
 <option value="parent">Parent growth</option><option value="decay">Parent decay</option><option value="shift">Shift right and up</option><option value="reflect">Reflect and stretch</option><option value="decayReflect">Reflected decay</option><option value="custom">Custom</option>
 </select><button type="button" id="fresh-example">New example</button><button type="button" id="reset">Reset</button></div>
 <div class="control"><label for="b">Base <i>b</i></label><input id="b" type="number" min=".05" max="20" step="any" value="2"><input id="bSlider" type="range" min="-432" max="431" step="1" value="99" aria-describedby="base-rule" aria-label="Base b slider (logarithmic)"><small id="base-rule">The parent decays for 0 &lt; <i>b</i> &lt; 1 and grows for <i>b</i> &gt; 1. The slider skips 1 because it gives a constant.</small></div>
-<div class="control"><label for="a">Vertical factor <i>a</i></label><input id="a" type="number" min="-20" max="20" step="any" value="1"><input id="aSlider" type="range" min="-80" max="79" step="1" value="3" aria-describedby="factor-rule" aria-label="Vertical factor a slider"><small id="factor-rule">A negative factor reflects the curve. The slider skips 0 because it gives a constant.</small></div>
-<div class="control"><label for="h">Horizontal shift <i>h</i></label><input id="h" type="number" min="-20" max="20" step="any" value="0"><input id="hSlider" type="range" min="-20" max="20" step=".25" value="0" aria-label="Horizontal shift h slider"><small>Positive moves right; negative moves left.</small></div>
+<div class="control"><label for="a">Vertical factor <i>a</i></label><input id="a" type="number" min="-20" max="20" step="any" value="1"><input id="aSlider" type="range" min="-80" max="79" step="1" value="3" aria-describedby="factor-rule" aria-label="Vertical factor a slider"><small id="factor-rule">A negative a flips the graph across its horizontal asymptote. The slider skips 0 because a = 0 would give a constant function.</small></div>
+<div class="control"><label for="h">Horizontal shift <i>h</i></label><input id="h" type="number" min="-20" max="20" step="any" value="0"><input id="hSlider" type="range" min="-20" max="20" step=".25" value="0" aria-label="Horizontal shift h slider"><small>A positive h moves the curve right; a negative h moves it left.</small></div>
 <div class="control"><label for="k">Vertical shift <i>k</i></label><input id="k" type="number" min="-20" max="20" step="any" value="0"><input id="kSlider" type="range" min="-20" max="20" step=".25" value="0" aria-label="Vertical shift k slider"><small>The dashed asymptote moves to <i>y</i> = <i>k</i>.</small></div>
 <p id="paramError" class="error" role="status" hidden></p>
 <form class="typed" id="typed"><label for="equation">Or type an equation</label><div class="group"><input id="equation" spellcheck="false" autocomplete="off" value="y = 2^x" aria-describedby="syntax"><button type="submit">Apply</button></div><small id="syntax">Examples: <code>y=2^x</code>, <code>y=-3(0.5)^(x+2)-1</code>, <code>2*3^(x-1)+4</code>. Use parentheses around x shifts.</small><p id="syntaxError" class="error" role="status" hidden></p></form>
@@ -38,7 +38,7 @@
 <div class="view"><small id="graphNote"></small><button type="button" id="zoomIn" aria-label="Zoom graph in">Zoom in</button><button type="button" id="zoomOut" aria-label="Zoom graph out">Zoom out</button><button type="button" id="fit">Fit view</button></div>
 </section></div>
 <section class="panel analysis" aria-labelledby="factsHeading">
-<h2 id="factsHeading">Read the transformed curve</h2>
+<h2 id="factsHeading">Read the graph after the changes</h2>
 <div class="facts">
 <div class="fact"><strong>Domain</strong><output id="domain">(−∞, ∞)</output></div>
 <div class="fact"><strong>Range</strong><output id="range"></output></div>
@@ -46,7 +46,7 @@
 <div class="fact"><strong><i>y</i>-intercept</strong><output id="intercept"></output></div>
 <div class="fact"><strong>Direction</strong><output id="direction"></output></div>
 </div>
-<div class="steps"><div><h3>Long-run behaviour</h3><p id="ends"></p><details><summary>Why it approaches the asymptote</summary><p>At one end, the exponential factor approaches 0 but never equals 0. Multiplying by <i>a</i> keeps it nonzero; adding <i>k</i> shifts its limiting value to <i>k</i>.</p></details></div>
+<div class="steps"><div><h3>What happens as x gets very large or very negative?</h3><p id="ends"></p><details><summary>Why it approaches the asymptote</summary><p>At one end, the exponential factor approaches 0 but never equals 0. Multiplying by <i>a</i> keeps it nonzero; adding <i>k</i> shifts its limiting value to <i>k</i>.</p></details></div>
 <div><table><caption>Transform three parent points</caption><thead><tr><th scope="col">Parent (<i>x</i>, <i>y</i>)</th><th scope="col">Transformed (<i>x</i>, <i>y</i>)</th></tr></thead><tbody id="points"></tbody></table><p class="muted">Add <i>h</i> to the parent <i>x</i>. Multiply the parent <i>y</i> by <i>a</i>, then add <i>k</i>.</p></div></div>
 </section>
 </main>
@@ -63,8 +63,8 @@ const exactLabel=x=>exact(x).replace(/-/g,'−');
 const types=['b','a','h','k'];
 const presets={parent:{a:1,b:2,h:0,k:0},decay:{a:1,b:.5,h:0,k:0},shift:{a:1,b:2,h:2,k:3},reflect:{a:-2,b:2,h:1,k:4},decayReflect:{a:-1.5,b:.5,h:-2,k:1}};
 function check(q) {
- if (!Number.isFinite(q.b)||q.b<.05||q.b>20||q.b===1) throw Error('Use a base from 0.05 to 20, excluding 1.');
- if (!Number.isFinite(q.a)||Math.abs(q.a)>20||q.a===0) throw Error('Use a nonzero vertical factor from −20 to 20.');
+ if (!Number.isFinite(q.b)||q.b<.05||q.b>20||q.b===1) throw Error('For the base b, enter a number from 0.05 to 20 other than 1.');
+ if (!Number.isFinite(q.a)||Math.abs(q.a)>20||q.a===0) throw Error('For a, enter a number from −20 to 20 other than 0.');
  if (!Number.isFinite(q.h)||Math.abs(q.h)>20||!Number.isFinite(q.k)||Math.abs(q.k)>20) throw Error('Use shifts from −20 to 20.');
  return q;
 }
@@ -229,6 +229,6 @@ globalThis.FPLCaptureExploreRestore=()=>{
  return ()=>{({state,zoom}=previous);fields();for(const key of ['a','b'])$(key+'Slider').setAttribute('aria-valuetext',exactLabel(state[key]));messages();render();};
 };
 $('fresh-example').addEventListener('click',freshExample);freshExample();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1&amp;explore=1" data-quiz="exponential-functions"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1&amp;explore=1&amp;clarity=1" data-quiz="exponential-functions"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

@@ -19,7 +19,7 @@
   <a class="fpl-lab-return fpl-applet-index" href="./index.html">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><div class="kicker">An interactive number theory lab</div><h1>Goldbach Prime Pyramid</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p>Primes run down both slopes. Follow one coral ray and one blue ray to a crossing: the number there is the sum of the two primes. Equal sums land on the same horizontal row.</p></header>
+<header><div class="kicker">An interactive number theory lab</div><h1>Goldbach Prime Pyramid</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p>Choose an even number and look for two primes that add to it. Trace one coral line and one blue line down the pyramid. At their crossing, the number is the sum of the two primes. Equal sums land on the same horizontal row.</p></header>
 <section class="box controls" aria-label="Explorer controls">
 <form class="formline" id="form"><label for="target">Even number</label><input id="target" type="text" inputmode="numeric" value="28" autocomplete="off" aria-describedby="status"><button class="primary" type="submit">Find crossings</button><button id="prev" type="button" aria-label="Previous even number">−2</button><button id="next" type="button" aria-label="Next even number">+2</button></form>
 <div class="examples">Try <button data-n="10">10</button><button data-n="100">100</button><button data-n="10000">10,000</button><button data-n="1000000">1,000,000</button><button data-n="20000000">20,000,000</button><button type="button" id="new-example">New example</button></div>
@@ -34,11 +34,11 @@
 <div class="graph" id="graph"></div><div id="exploreField" hidden><div class="exploreBar"><button id="minusZoom" aria-label="Zoom out">−</button><button id="plusZoom" aria-label="Zoom in">+</button><button id="resetExplore">Back to top</button><label class="depthControl">Depth <input id="depthRange" type="range" min="0" max="1000" value="0"></label><button id="fullScreen" aria-pressed="false">Fullscreen</button></div><canvas id="lattice" tabindex="0" aria-label="Explorable prime pyramid. Use arrow keys to pan, plus and minus to zoom, and F for fullscreen."></canvas><div class="exploreFoot"><span id="depth"></span><span id="pickRay" role="status">Click a crossing to add its two primes.</span><button id="listRow" hidden>List pairs on this row</button></div></div><p class="caption muted" id="caption"></p>
 </section>
 <section class="box side" aria-label="Goldbach pairs">
-<h2 id="pairTitle">Prime pairs</h2><div class="equation" id="equation"></div><p class="muted" id="pairNote">Choose a pair to trace both rays. Mirror pairs count once.</p>
+<h2 id="pairTitle">Prime pairs</h2><div class="equation" id="equation"></div><p class="muted" id="pairNote">Choose a pair to trace both lines. Changing the order does not make a new pair: 3 + 7 and 7 + 3 count once.</p>
 <div class="list" id="pairs"></div><div class="pagination" id="pagination"><button id="backPage">Previous pairs</button><span class="muted" id="pageLabel"></span><button id="nextPage">More pairs</button></div>
 </section>
 </div>
-<p class="footer"><strong>What this tests:</strong> Every pair shown is checked exactly up to the selected target. Finding pairs for individual numbers supports the conjecture, but it does not prove it for all even numbers. This app runs offline and sends nothing.</p>
+<p class="footer"><strong>What this tests:</strong> Each displayed pair is checked to make sure both numbers are prime and add to your target. Finding pairs for individual numbers supports the conjecture, but it does not prove it for all even numbers.</p>
 </main>
 <script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
@@ -408,7 +408,7 @@ function newExample(shown){return FPLConjectureExamples.next('goldbach',[16,24,2
 $('new-example').addEventListener('click',()=>submit(newExample(current)));
 mode='explore';apply(newExample());ready=true;
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="goldbach-conjecture"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="goldbach-conjecture"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

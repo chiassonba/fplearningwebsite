@@ -14,13 +14,13 @@
 </div>
 <header><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Cosine Law Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Put two vectors tail to tail. The cosine law connects the angle at their common tail to the distance between their tips.</p></header>
 <div class="row learn-mode" role="group" aria-label="Learning mode"><button id="explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quiz-mode" type="button" aria-pressed="false">Quiz mode</button><button id="new-problem" type="button">New example</button></div>
-<nav class="row mode" aria-label="Choose what you know"><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find a distance</button><button id="angle-mode" aria-pressed="false">Find an angle</button></nav>
+<nav class="row mode" aria-label="Choose what you know"><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find distance between tips</button><button id="angle-mode" aria-pressed="false">Find angle between arrows</button></nav>
 <div class="workspace">
 <section class="panel"><h2>Build the triangle</h2><p id="input-note" class="dim quiet"></p>
 <div id="components"><fieldset><legend>Vector a</legend><div class="fields"><label>x component<input id="ax" type="number" step="any" value="5"></label><label>y component<input id="ay" type="number" step="any" value="1"></label></div></fieldset><fieldset><legend>Vector b</legend><div class="fields"><label>x component<input id="bx" type="number" step="any" value="2"></label><label>y component<input id="by" type="number" step="any" value="4"></label></div></fieldset></div>
 <div id="lengths" hidden><label>Length |a|<input id="a" type="number" step="any" min="0" value="5"></label><label>Length |b|<input id="b" type="number" step="any" min="0" value="8"></label><label id="theta-label">Included angle (degrees)<input id="theta" type="number" step="any" min="0" max="180" value="60"></label><label id="d-label" hidden>Distance between the tips<input id="d" type="number" step="any" min="0" value="7"></label></div>
 <div class="example"><label for="example">Try a worked example</label><select id="example"><option value="">Choose an example</option><option value="acute">Components: acute angle</option><option value="right">Components: perpendicular</option><option value="zero">Components: zero vector</option><option value="d60">Distance: lengths 5 and 8 at 60&deg;</option><option value="d120">Distance: lengths 4 and 7 at 120&deg;</option><option value="d0">Distance: same direction</option><option value="a60">Angle: sides 5, 8 and 7</option><option value="a180">Angle: opposite directions</option><option value="invalid">Angle: impossible lengths</option></select></div>
-<details><summary>Quick prediction</summary><p>Both arrows have length 4. What is the tip distance when they point (a) in the same direction, (b) at right angles, (c) in opposite directions?</p><details><summary>Check your prediction</summary><p>(a) 0, (b) 4&radic;2 &asymp; 5.657, (c) 8. Try all three with Find a distance.</p></details></details></section>
+<details><summary>Quick prediction</summary><p>Both arrows have length 4. What is the tip distance when they point (a) in the same direction, (b) at right angles, (c) in opposite directions?</p><details><summary>Check your prediction</summary><p>(a) 0, (b) 4&radic;2 &asymp; 5.657, (c) 8. Try all three with Find distance between tips.</p></details></details></section>
 <div class="stack"><section class="panel"><h2>Tail-to-tail diagram</h2><p id="diagram-note" class="dim quiet"></p><p id="problem-change" class="dim quiet" role="status"></p>
 <svg id="chart" class="chart" viewBox="0 0 560 380" role="group" aria-label="Two vector arrows from a common tail, joined at their tips">
 <defs><marker id="A" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#8be9cf"/></marker><marker id="B" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#99caff"/></marker><marker id="D" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#ffd487"/></marker></defs>
@@ -41,7 +41,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),svg=$('chart'),g=$('graphics'),tips=[$('tip-a'),$('tip-b')],ns='http://www.w3.org/2000/svg',modes=['components','distance','angle'],componentIds=['ax','ay','bx','by'];
-const note={components:'Type x and y components to place each tip.',distance:'Use the two vector lengths and the angle at their common tail.',angle:'Use the two vector lengths and the distance between their tips.'};
+const note={components:'Enter x and y for each vector. Both arrows start at the same point.',distance:'Enter the lengths of both arrows and the angle between them at their shared starting point.',angle:'Enter the lengths of both arrows and the straight-line distance from one tip to the other.'};
 const examples={acute:['components',5,1,2,4],right:['components',3,0,0,4],zero:['components',0,0,3,4],d60:['distance',5,8,60],d120:['distance',4,7,120],d0:['distance',8,5,0],a60:['angle',5,8,7],a180:['angle',4,6,10],invalid:['angle',3,4,9]};
 const rad=Math.PI/180, cl=(v,a,b)=>Math.max(a,Math.min(b,v)), fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
 const f=v=>!v?'0':Math.abs(v)<.001||Math.abs(v)>1e8?v.toExponential(4):fmt.format(v), len=v=>Math.hypot(...v), vec=v=>'('+v.map(f).join(', ')+')', pt=(m,t)=>[m*Math.cos(t),m*Math.sin(t)];
@@ -77,7 +77,7 @@ function diagram(a,b,t,angleDefined){
 }
 function angleSteps(a,b,d,t,c){
  step('Substitute the three lengths','cos θ ≈ ('+f(a)+'² + '+f(b)+'² − '+f(d)+'²) / [2('+f(a)+')('+f(b)+')] ≈ '+f(c));
- step('Take the inverse cosine in degree mode','θ ≈ cos⁻¹('+f(c)+') ≈ '+f(t/rad)+'°');
+ step('Use inverse cosine (cos⁻¹) to find the angle in degrees','θ ≈ cos⁻¹('+f(c)+') ≈ '+f(t/rad)+'°');
 }
 
 function quizFields(entries){
@@ -113,7 +113,7 @@ $('practice').addEventListener('submit',e=>{
   const ok=v>=0&&(!name.includes('degrees')||v<=180)&&Math.abs(v-want)<=.005+2*Number.EPSILON*Math.abs(want);
   if(ok)box.removeAttribute('aria-invalid');else{box.setAttribute('aria-invalid','true');misses.push(name);}
  });
-globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find both magnitudes, the tip distance, and the included angle where defined. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find tip distance c. a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the included angle. a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+f(n)),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
+globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find the length of each vector and the distance between their tips. If both vectors have a direction, also find the angle between them in degrees. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find d, the straight-line distance between the arrow tips in the same units as the given vector lengths. Length of a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the angle between the arrows at their shared starting point. Give the angle in degrees. Length of a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+f(n)),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
  fb.className=misses.length?'wrong':'right';
  fb.textContent=misses.length?'Recheck: '+misses.join(', ')+'.':'Correct. Open the worked solution to compare your steps.';
 });
@@ -160,7 +160,7 @@ function draw(){
   step('Subtract corresponding tip coordinates','b − a = '+vec(b)+' − '+vec(a)+' = '+vec(delta));
   step('Find the tip distance','d = √[('+f(delta[0])+')² + ('+f(delta[1])+')²] ≈ '+f(d)+' units');
   if(valid)angleSteps(l,m,d,t,c);else warn('A zero vector has no direction. The tip distance still exists.');
-  quizFields([['Magnitude of a',l],['Magnitude of b',m],['Tip distance',d],...(valid?[['Angle (degrees)',t/rad]]:[])]);
+  quizFields([['Magnitude of a',l],['Magnitude of b',m],['Distance between tips (units)',d],...(valid?[['Angle (degrees)',t/rad]]:[])]);
  }else if(mode==='distance'){
   const v=values(['a','b','theta']);if(!v||v.some(x=>x<0)||v[2]>180){bad('Use non-negative lengths up to 2 000 000 and an angle from 0° through 180°.');return;}
   const [a,b,degrees]=v,t=degrees*rad,valid=a>0&&b>0,d=Math.hypot(a-b,2*Math.sqrt(a)*Math.sqrt(b)*Math.sin(t/2));
@@ -170,7 +170,7 @@ function draw(){
    step('Take the non-negative square root','d ≈ √('+f(d*d)+') ≈ '+f(d)+' units');
    if(degrees===0||degrees===180)warn('The two arrows form a flat triangle. The cosine law still gives the distance.');
   }else{warn('Zero has no direction, so the angle input does not affect the distance.');step('One tip is the shared tail','d = |a| + |b| = '+f(d)+' units');}
-  quizFields([['Tip distance',d]]);
+  quizFields([['Distance between tips (units)',d]]);
  }else{
   const v=values(['a','b','d']);if(!v||v.some(x=>x<0)){bad('Use non-negative lengths up to 2 000 000.');return;}
   const [a,b,d]=v,lo=Math.abs(a-b),hi=a+b,tol=8*Number.EPSILON*Math.max(a,b,d);

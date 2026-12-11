@@ -23,8 +23,8 @@
 <div id="verdict"><p id="name" class="answer"></p><p id="formula"></p></div><div class="bar" id="choices" aria-label="Select carbon by ID"></div></section>
 </div>
 <div><section class="panel"><h2>Build your molecule</h2><p id="selected" role="status"></p>
-<div class="bar"><button id="add" class="primary">Add carbon here</button><button id="remove">Remove selected leaf</button></div>
-<p class="muted">Choose a carbon to build from. Choose a second carbon to connect them or change their bond. Only leaf or loose carbons can be removed.</p>
+<div class="bar"><button id="add" class="primary">Add carbon here</button><button id="remove">Remove end or loose carbon</button></div>
+<p class="muted">Choose a carbon to build from. Choose a second carbon to connect them or change their bond. You can remove a carbon if it is unconnected or is bonded to only one other carbon.</p>
 <div class="bar"><button id="loose" aria-pressed="false">Place loose carbon</button><button id="arrange">Auto-arrange</button></div>
 <div class="bar"><button data-order="1">Single</button><button data-order="2">Double</button><button data-order="3">Triple</button><button id="disconnect">Disconnect bond</button></div>
 <h2>Functional groups</h2><div class="bar"><label for="group">Add to selected carbon</label><select id="group"><option value="OH">−OH · hydroxyl</option><option value="Cl">−Cl · chloro</option><option value="Br">−Br · bromo</option><option value="CHO">−CHO · formyl</option><option value="COOH">−COOH · carboxyl</option></select><button id="setGroup">Attach</button><button id="removeGroup">Remove group</button></div>
@@ -115,9 +115,9 @@ function naming(ids,edges,attached=new Map()){
    reasons.push('Number from the end that gives the hydroxyl group the lower position: '+locant+'. Use the suffix -ol.');
   }else if(type==='Cl'||type==='Br'){
    name=(longest===1?'':locant+'-')+groupNames[type]+stems[longest]+'ane';
-   reasons.push('Number from the end that gives the '+groupNames[type]+' substituent the lower position: '+locant+'. Cite it as a prefix.');
+   reasons.push('Number from the end that gives the '+groupNames[type]+' substituent the lower position: '+locant+'. Write that group’s name before the parent-chain name.');
   }else{
-   if(locant!==1)return no('To use the aldehyde or carboxylic acid suffix in this tool, attach the group to a terminal carbon.');
+   if(locant!==1)return no('To use the aldehyde or carboxylic acid suffix in this tool, attach the group to an end carbon.');
    if(carbon>limit)return no('The parent including the group’s carbon exceeds '+limit+' carbons.');
    name=stems[carbon]+(type==='CHO'?'anal':'anoic acid');
    reasons.push('The carbon in '+(type==='CHO'?'−CHO':'−COOH')+' is included in the parent: '+carbon+' carbons total. Its carbon is position 1; the first original carbon is position 2.');
@@ -328,6 +328,6 @@ function endDrag(){
 }
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 load('start');
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="organic-namer"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="organic-namer"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

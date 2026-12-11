@@ -59,7 +59,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
 <section class="panel" aria-labelledby="orbit-title"><div class="figure-tools"><h2 id="orbit-title">Earth around the Sun</h2><button type="button" data-zoom="orbit" aria-label="Enlarge orbit">⛶ Enlarge</button></div><figure data-image="orbit"><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
 <section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>
 
-<div class="control"><div class="labelrow"><label for="shell">Model atmosphere thickness</label><output id="shell-out" for="shell"></output></div><input id="shell" type="range" min="5" max="150" step="1" value="40"><small>The calculation uses this thickness. The drawn atmosphere is exaggerated separately so you can see the ray.</small></div>
+<div class="control"><div class="labelrow"><label for="shell">Model atmosphere thickness</label><output id="shell-out" for="shell"></output></div><input id="shell" type="range" min="5" max="150" step="1" value="40"><small>Choose the thickness of a simplified air layer for this model. It is not a measured edge of the atmosphere. The drawing exaggerates the layer so you can see the ray.</small></div>
 
 </section></div>
 <div class="dates"><div class="presets"><button type="button" id="solstices">Compare solstices</button><button type="button" id="equinox">Compare equinoxes</button><button type="button" id="swap">Swap dates</button></div>
@@ -74,7 +74,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   <figure class="b ray-globe" data-image="globe-b"><figcaption class="globe-date"><span class="tag">B</span><strong id="globe-b-date"></strong></figcaption><svg id="globe-b" viewBox="0 0 306 247" role="img"></svg><p id="globe-b-reading" class="globe-reading"></p></figure>
  </div>
  <div class="summary" id="summary" role="status"></div>
- <p class="location-note">Parallel rays come from the left. The crosshair marks your place at local solar noon, shown in a cross-section through its noon meridian. The highlighted segment is its path through the air, not its distance from the Sun.</p>
+ <p class="location-note">Parallel rays come from the left. The crosshair marks your place at local solar noon, shown at local solar noon, in a slice through the Earth and your location. The highlighted segment is its path through the air, not its distance from the Sun.</p>
  <p class="location-note">Both views face the Sun. Earth’s axis keeps pointing the same way in space, as shown in the orbit above.</p>
 </section>
 <section class="panel" aria-labelledby="map-title">
@@ -87,7 +87,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   <figcaption class="map-caption"><strong data-site-coords></strong><span>Approximate coordinates · Natural Earth map</span></figcaption>
  </figure>
 <div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4" data-lon="-75.7">Ottawa</button><button type="button" data-lat="0" data-lon="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
- <div class="map-entry"><label for="lon-entry">Longitude</label><input id="lon-entry" type="number" min="-180" max="180" step=".1" inputmode="decimal" aria-describedby="lon-help"><span id="lon-help">Negative is west.</span></div>
+ <div class="map-entry"><label for="lon-entry">Longitude</label><input id="lon-entry" type="number" min="-180" max="180" step=".1" inputmode="decimal" aria-describedby="lon-help"><span id="lon-help">Use a negative number for west longitude or a positive one for east.</span></div>
  <p class="location-note">Longitude locates your pin and changes when local solar noon occurs. At solar noon on the same date, places at the same latitude have the same angle and air-path length in this model.</p>
 </section>
 </div>
@@ -172,7 +172,7 @@ function render(){
   if(a.above&&b.above){
     const low=a.elevation<b.elevation?a:b,high=low===a?b:a,lab=low===a?"A":"B";
     msg=Math.abs(a.elevation-b.elevation)<.05?"At this latitude, the noon Sun is at nearly the same angle on both dates. The air paths and footprints are nearly equal.":"On "+date(low.day)+" ("+lab+"), the Sun is lower: "+round(low.length/high.length,2)+"× the air path and "+round(low.area/high.area,2)+"× the ground footprint.";
-  }else if(a.horizon||b.horizon)msg="At the geometric horizon, the curved-shell distance stays finite but the flat-ground footprint has no finite area.";
+  }else if(a.horizon||b.horizon)msg="At the horizon the ray just grazes the ground. It still travels a finite distance through the curved air layer, but the level-ground footprint formula has no finite result.";
   else if(a.above||b.above)msg="On date "+(a.above?"B":"A")+", the Sun is below the horizon even at noon. There is no direct beam to compare on that date.";
   else msg="The Sun is below the horizon at noon on both dates. Try moving the latitude toward the equator.";
   $("summary").textContent=msg;

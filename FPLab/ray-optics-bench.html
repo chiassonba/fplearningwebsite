@@ -63,9 +63,9 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <div class="slider-row"><label for="object">Object distance <strong>dₒ</strong></label><input id="object-range" type="range" min=".5" max="250" step="any" aria-label="Object distance slider in centimetres"><input id="object" type="number" min=".5" max="250" step="any" aria-label="Object distance in centimetres" value="36"></div>
 <div class="slider-row"><label for="height">Object height <strong>hₒ</strong></label><input id="height-range" type="range" min=".25" max="80" step="any" aria-label="Object height slider in centimetres"><input id="height" type="number" min=".25" max="80" step="any" aria-label="Object height in centimetres" value="4"></div>
 <div class="slider-row"><label for="focal">Focal length <strong>f</strong></label><input id="focal-range" type="range" min="-150" max="150" step="any" aria-label="Signed focal length slider in centimetres"><input id="focal" type="number" min="-150" max="150" step="any" aria-label="Signed focal length in centimetres" value="12"></div>
-<p class="hint">Dimensions are in centimetres. Positive f converges, negative f diverges; f cannot be zero.</p>
+<p class="hint">Dimensions are in centimetres. Use positive f for a converging lens or concave mirror, and negative f for a diverging lens or convex mirror. F marks a focal point on the diagram. Focal length f cannot be zero.</p>
 <p class="error" id="error" role="status"></p>
-<p class="hint callout"><strong>Predict first:</strong> Will the image flip or remain upright when the object crosses F? Try moving dₒ just above and below f.</p>
+<p class="hint callout"><strong>Predict first:</strong> With a converging lens or concave mirror, what happens to the image as you move the object across the focal point F? Try an object distance just greater than the focal length, then just less.</p>
 </section>
 <section class="panel" aria-labelledby="answer-heading">
 <h2 id="answer-heading">Image and calculation</h2>
@@ -85,9 +85,9 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <div id="optic-live" data-bench-content style="--bench-min:570px">
 <div class="row bench-controls">
 <label><input id="show-parallel" type="checkbox" checked> 1. Parallel</label>
-<label><input id="show-central" type="checkbox" checked> 2. Centre / vertex</label>
+<label><input id="show-central" type="checkbox" checked> 2. Through lens centre / to middle of mirror surface</label>
 <label><input id="show-focal" type="checkbox" checked> 3. Focus-aimed</label>
-<label><input id="extensions" type="checkbox" checked> Virtual extensions</label>
+<label><input id="extensions" type="checkbox" checked> Dashed guides for virtual images</label>
 </div>
 <div class="row bench-controls"><button id="fit" type="button">Fit image and object</button><button id="reset-view" type="button">Reset view</button></div>
 <figure class="chart"><div class="fpl-bench-graphic"><svg id="graph" viewBox="0 0 800 400" role="img" aria-labelledby="graph-title graph-description"></svg></div>
@@ -96,7 +96,7 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <div class="callout small" id="ray-guide"></div>
 <details><summary>Sign convention and model assumptions</summary>
 <p>Light comes from the left and the object is real, so dₒ is positive. Positive dᵢ means the image is in the direction light leaves the element: right of a lens, left of a mirror. Negative dᵢ means the rays only appear to come from that point: left of a lens, behind a mirror.</p>
-<p>A converging lens or concave mirror has positive f. A diverging lens or convex mirror has negative f. For a mirror, C is the centre of curvature at twice the focal distance. Thin-lens and spherical-mirror equations use the paraxial approximation. The device drawing changes height to show the traced rays. It is not a fixed physical aperture: the ideal model does not calculate aperture limits or aberrations, and steep rays are illustrative.</p>
+<p>A converging lens or concave mirror has positive f. A diverging lens or convex mirror has negative f. For a mirror, C is the centre of curvature at twice the focal distance. These equations approximate rays that travel close to the main horizontal axis and make small angles to it. This is called the paraxial approximation. The device drawing changes height to show the traced rays. It is not a fixed physical aperture: the ideal model does not calculate aperture limits or aberrations, and steep rays are illustrative.</p>
 </details>
 </section>
 </div>
@@ -167,7 +167,7 @@ function showAnswer(res){
   work([
    'Thin-element equation: 1/f = 1/dₒ + 1/dᵢ.',
    'Rearrange: 1/dᵢ = 1/f − 1/dₒ = 1/'+fmt(f)+' − 1/'+fmt(d)+' = 0 cm⁻¹.',
-   'No finite dᵢ has reciprocal zero. The ideal image is at infinity.'
+   'The outgoing rays are parallel, so they do not meet at a finite image distance. This is what “image at infinity” means.'
   ]);
   $('interpretation').textContent='At exact focus there is no finite image to classify as upright or inverted. Moving a little to either side of F gives very different finite image positions.';
   return;
@@ -310,7 +310,7 @@ $('reset-view').addEventListener('click',()=>{camera='object';draw(solve(...valu
 accept(values);
 })();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="ray-optics-bench"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="ray-optics-bench"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

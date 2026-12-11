@@ -21,9 +21,9 @@
 <div id="orgList" class="org-list" aria-label="Cell structures"></div>
 <p id="caption" class="quiet stage-caption"></p>
 
-<section class="panel" id="quizPanel" aria-label="Organelle quiz" hidden>
+<section class="panel" id="quizPanel" aria-label="Diagram quiz" hidden>
 <h2>Diagram quiz</h2><label for="mode">Question type</label>
-<select id="mode"><option value="mixed">Mix all question types</option><option value="job">Match a function to a structure</option><option value="find">Find the structure on the diagram</option><option value="name">Match a structure to its function</option><option value="apply">Apply cell biology</option></select>
+<select id="mode"><option value="mixed">Mix all question types</option><option value="job">Pick a cell part from what it does</option><option value="find">Find the structure on the diagram</option><option value="name">Pick what a named cell part does</option><option value="apply">Use cell parts to explain what happens</option></select>
 <div class="row tools"><p id="count" class="mono"></p><button id="restart" type="button">New round</button></div>
 <progress id="meter" class="meter" aria-label="Questions answered"></progress><h3 id="question" tabindex="-1"></h3><div id="answers" class="answers"></div><p id="result" class="result" role="status"></p>
 <button id="next" type="button" class="primary" hidden>Next question</button>
@@ -36,7 +36,7 @@
 <section class="panel cell-compare" aria-labelledby="compare-title"><h2 id="compare-title">Compare plant and animal cells</h2>
 <p class="quiet">Both models have a cell membrane and nucleus. The plant model also has a cell wall, chloroplasts and a large central vacuole. Choose a structure to compare the two cells. These are representative models, not a rule that every plant or animal cell looks the same.</p>
 <label for="compare-structure">Structure to compare</label> <select id="compare-structure"></select><div class="compare-cards" id="compare-cards" aria-live="polite"></div>
-<details><summary>Follow a protein made for export</summary><p class="quiet">Step through the route in order. Each step highlights the relevant structure on the model when you are exploring.</p>
+<details><summary>Follow a protein that will leave the cell</summary><p class="quiet">Step through the route in order. Each step highlights the relevant structure on the model when you are exploring.</p>
 <div class="row process-controls"><button id="process-prev" type="button">Previous step</button><button id="process-next" type="button">Next step</button></div><div class="process-view" id="process-view" aria-live="polite"></div></details>
 <details><summary>Compare how cells get and use energy</summary><p>Chloroplasts use light energy to make sugars in photosynthetic cells. Mitochondria use energy from nutrients to make ATP for cellular work. Both shown cells carry out cellular respiration, and photosynthetic plant cells do both.</p></details>
 </section><footer>Building Understanding. Developing Independence.</footer></main>
@@ -224,6 +224,6 @@ $('explore').onclick=()=>host('explore');$('quiz').onclick=()=>host('quiz');
 $('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true);
 $('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
 initExtension();renderModel();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1-label2&amp;deck=1" data-quiz="cellular-model" data-quiz-label="Quiz mode: cell concepts"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1-label2&amp;deck=1&amp;clarity=1" data-quiz="cellular-model" data-quiz-label="Quiz mode: cell concepts"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

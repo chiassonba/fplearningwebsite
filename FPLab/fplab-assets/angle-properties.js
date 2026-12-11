@@ -98,7 +98,7 @@ function problem(type){
  else {g.between(A,B,C,d(a),'a',36,84);g.between(B,C,A,iso?'x':d(b),'b',36,83);g.between(C,A,B,iso?'y':'x','c',31,64);}
  if(iso){g.tick(A,C);g.tick(B,C);}
  title=right?'Right triangle with algebra':iso?'Isosceles triangle':'Triangle angle sum';
- prompt=right?'Solve for x, then give the measure of the other acute angle, at C.':iso?'Find the measures of the angle at B (x°) and the angle at C (y°).':'Find the measure of the angle at C, labelled x°.';
+ prompt=right?'The angle at B is x°. Solve for x, then find the measure of the other acute angle, at C.':iso?'Find the measures of the angle at B (x°) and the angle at C (y°).':'Find the measure of the angle at C, labelled x°.';
  key=iso?'iso':'triangle';hint=iso?'Look for the angles opposite the matching side ticks.':'The three inside angles share 180°.';
  vals=right?[answer('x',b),answer('Other acute angle',c)]:iso?[answer('x',a),answer('y',c)]:[answer('x',c)];
  steps=right?[mk('90 + x + ('+term+') = 180 because the three interior angles add to 180°.',['b','c']),mk((m+1)+'x = '+((m+1)*b)+', so x = '+d(b)+'. Substituting into '+term+' gives '+d(c)+'.',['b','c'])]:iso?[mk('AC = BC, so the base angles are equal. x = '+d(a)+'.',['a','b']),mk('y = 180° − 2 × '+d(a)+' = '+d(c)+'.',['a','b','c'])]:[mk(d(a)+' + '+d(b)+' + x = 180°.',['a','b','c']),mk('x = 180° − '+d(a+b)+' = '+d(c)+'.',['c'])];break;
@@ -155,8 +155,8 @@ function problem(type){
  g.between(B,C,E,d(180-c),'ext',31,78);
  g.between(C,D,B,d(s),'add',26,76);g.angles.at(-1).label.callout=[95,-19];g.between(C,A,D,'x','x',37,68);
  g.between(D,C,A,'y','y',28,57);
- title='Composite challenge: isosceles and exterior';prompt='AC and CD have equal lengths. Find the measure of the angle between CA and CD (x°), and the measure of the angle between DC and DA (y°).';key='straight';hint='First turn the exterior angle at B into the interior angle at B.';
- vals=[answer('x (angle ACD)',x),answer('y (angle CDA)',b)];
+ title='Composite challenge: isosceles and exterior';prompt='AC and CD have equal lengths. Find the measures of ∠ACD (x°, at C) and ∠CDA (y°, at D).';key='straight';hint='First turn the exterior angle at B into the interior angle at B.';
+ vals=[answer('x (∠ACD)',x),answer('y (∠CDA)',b)];
  steps=[mk('At B, the inside angle is 180° − '+d(180-c)+' = '+d(c)+'.',['ext']),mk('At D, y is an exterior angle of triangle CDB. So y = '+d(c)+' + '+d(s)+' = '+d(b)+'.',['ext','add','y']),mk('AC = CD, so triangle ACD has equal base angles. x = 180° − 2 × '+d(b)+' = '+d(x)+'.',['y','x'])];break;
  }
  case 'parallel-chain':{
@@ -171,8 +171,8 @@ function problem(type){
  g.mark(D,360-half,half,'','bis2',45,84);
  g.mark(D,360-a,half,'','half2',45,84);
  g.between(E,D,C,'x','x',28,48);g.angles.at(-1).label.callout=[-80,39];
- title='Composite challenge: parallel lines and bisector';prompt='At D, ray DE splits the angle between the upper parallel line and ray DC into two equal angles. Find the measure of the smaller angle between DC and DE (y°), then the measure of the angle between ED and EC (x°).';key='alternate';hint='Use the two parallels and transversal DC before using the bisector or matching side ticks.';
- vals=[answer('y (angle CDE)',half),answer('x (angle DEC)',180-a)];
+ title='Composite challenge: parallel lines and bisector';prompt='At D, ray DE splits the marked angle into two equal parts. Let y represent the number of degrees in ∠CDE (at D) and x the number of degrees in ∠DEC (at E). Find both angle measures.';key='alternate';hint='Use the two parallels and transversal DC before using the bisector or matching side ticks.';
+ vals=[answer('y (∠CDE)',half),answer('x (∠DEC)',180-a)];
  steps=[mk('Alternate interior angles give '+d(a)+' for the entire angle at D between the top parallel and DC.',['given','half','bis']),mk('DE bisects it, so y = '+d(a)+' ÷ 2 = '+d(half)+'.',['half','bis']),mk('DE = EC, so the base angles at D and C are both '+d(half)+'. Then x = 180° − '+d(a)+' = '+d(180-a)+'.',['x'])];break;
  }
  case 'bisector':{

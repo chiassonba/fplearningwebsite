@@ -62,18 +62,18 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 <section class="picture" id="picture" aria-label="Picture clue"></section>
 <h2 id="board-title">Build the word</h2>
 <div class="tools word-voice-controls" role="group" aria-label="Listen to the word" style="margin-bottom:.55rem"><button type="button" id="hear" disabled>Hear the word</button>
-<button type="button" id="spell" disabled>Hear it spelled</button><button type="button" id="sound-word" hidden disabled>Hear the sounds</button></div>
+<button type="button" id="spell" disabled>Hear the spelling</button><button type="button" id="sound-word" hidden disabled>Hear the sounds</button></div>
 <div class="slots" role="group" aria-label="Your letters" id="slots"></div>
 <div class="tiles" role="group" aria-label="Letter choices" id="tiles"></div>
 <div class="tools"><button type="button" id="choose-letters" hidden>Choose letters</button></div>
 <p class="live" id="feedback" role="status" aria-atomic="true"></p>
 <div class="tools">
-<button type="button" id="undo">Undo</button><button type="button" id="reset">Start over</button><button type="button" id="hint">Sound hint</button><button type="button" id="clue">Picture clue</button><button type="button" id="next" class="primary">Skip to next</button>
+<button type="button" id="undo">Undo last letter</button><button type="button" id="reset">Start over</button><button type="button" id="hint">Sound hint</button><button type="button" id="clue">Picture clue</button><button type="button" id="next" class="primary">Skip to next</button>
 </div>
 <div class="audio">
 <label><input type="checkbox" id="allow" checked> Use the FPLab voice</label>
 <label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label>
-<p class="note" id="audio-note">Voice is optional. Have a grown-up read the cue if voice is off.</p>
+<p class="note" id="audio-note">If the voice is off, ask a grown-up to read the word from Grown-up controls and cue.</p>
 </div>
 <details class="grownup" id="grownup"><summary>Grown-up controls and cue</summary>
 <p id="teacher"></p>
@@ -224,13 +224,13 @@ function load(closeCue=true){
     button.addEventListener('click',()=>{playVoice(voice=>voice.playLetter(letter,voiceSpeed()));pick(letter);});return button;
   }));
   paintBoard(); updateVoice();
-  say(free?(pools[set].size?'Pick any letters.':'Choose letters to get started.'):word?'Listen to a grown-up, hear the word, or try the picture clue.':'No words fit this letter pool yet.');
+  say(free?(pools[set].size?'Tap three letters to make a word.':'Choose letters to get started.'):word?'Tap Hear the word. Then tap the first, middle and last letters in order. Tap a letter you placed to hear its name.':'No words use only these letters. Ask a grown-up to turn on more letters or switch sets.');
 }
 function pick(letter){
   if(free){
-    if(built.length===3){say('All three spots are full. Tap Undo to change a letter, or Start over.');return;}
+    if(built.length===3){say('All three spots are full. Tap Undo last letter to change it, or Start over to clear all three.');return;}
     built.push(letter);const made=built.join('');solved=built.length===3&&Object.hasOwn(wordbank,made);paintBoard();updateVoice();
-    say(solved?'You found '+made+'!':built.length===3?'Try saying it. Tap Undo to change a letter or start a new word.':'Keep trying letters.');return;
+    say(solved?'You found '+made+'!':built.length===3?'Try saying it. Tap Undo last letter to try a different ending, or Start over for a new word.':'Tap another letter to fill the next box.');return;
   }
   if(solved||!answer())return;
   const word=answer();
@@ -266,14 +266,14 @@ $('choose-letters').addEventListener('click',()=>{
 $('all-letters').addEventListener('click',()=>{pools[set]=new Set(defaults[set]);target='';teacherControls();load(false);});
 $('familiar-letters').addEventListener('click',()=>{pools[set]=new Set([...defaults[set]].filter(letter=>familiar.has(letter)));target='';teacherControls();load(false);});
 $('target').addEventListener('change',()=>{target=$('target').value;globalThis.FPLLiteracyDeck.note('builder-'+set+'-'+[...pools[set]].sort().join(''),eligible(),target);load(false);});
-$('undo').addEventListener('click',()=>{if(!built.length)return;globalThis.FPLLiteracyVoice?.stop();built.pop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(free?'Try another letter.':'Listen again for sound '+(built.length+1)+'.');});
+$('undo').addEventListener('click',()=>{if(!built.length)return;globalThis.FPLLiteracyVoice?.stop();built.pop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(free?'Try another letter.':'Listen for the '+['first','middle','last'][built.length]+' sound.');});
 $('reset').addEventListener('click',()=>{load();$('tiles').firstElementChild.focus();});
 $('hint').addEventListener('click',()=>{
   if(solved||!answer())return;
   const word=answer();
   hint++;
   if(built.length===0){say(hint%2?'Say '+wordbank[word][1]+'. This word starts with the same sound.':'The first letter is '+word[0]+'. Say its sound before tapping.');return;}
-  say(built.length===1?'Say '+vowelCue[word[1]]+'. Its first sound goes in the middle.':'Say the whole word slowly. What sound do you hear just before your voice stops?');
+  say(built.length===1?'Say '+vowelCue[word[1]]+'. Listen to its first sound. Find the letter for that sound and put it in the middle.':'Say the whole word slowly. Listen for its last sound. Which letter makes it?');
 });
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||e.target.matches('input,textarea,select,[contenteditable]'))return;
@@ -310,7 +310,7 @@ $('sound-word').addEventListener('click',()=>playVoice(voice=>voice.soundWord(au
 window.addEventListener('pagehide',()=>globalThis.FPLLiteracyVoice?.stop());
 teacherControls();load();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1&amp;deck=1" data-quiz="word-builder"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1&amp;deck=1&amp;clarity=1" data-quiz="word-builder"></script>
 <script defer src="./fplab-assets/progress-number.js?v=word-contrast-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

@@ -95,6 +95,7 @@ function setLearning(on){
 }
 let practiceKey;
 function fillPractice(data){
+ const descriptions={dot:'Find the dot product a · b. Enter one number.',component:'Find the signed length of the part of a along b. Enter one number; a negative result points opposite b.',projection:'Find the projection of a onto b. Enter the x, y and z components of the resulting vector.',cross:'Find a × b. Enter the x, y and z components of the cross product.',area:'Find the area of the parallelogram formed by a and b. Enter the area in square units.'};
  const {d,hasDir,comp,p,n,ln}=data,qs=mode==='dot'?[['dot','Dot product a &middot; b',[d]],...(hasDir?[['component','Signed scalar component',[comp]],['projection','Projection vector',p]]:[])]:[['cross','Cross product a &times; b',n],['area','Parallelogram area',[ln]]];
  const key=quiz?JSON.stringify([mode,vals]):null;
  if(key===practiceKey)return;
@@ -104,7 +105,7 @@ function fillPractice(data){
   const form=document.createElement('form'),labels=['x','y','z'],many=values.length>1,ids=values.map((_,i)=>'guess-'+key+'-'+i);
   const row=ids.map((id,i)=>'<label for="'+id+'">'+(many?labels[i]:title)+'<input '+(many?'':'class="scalar-answer" ')+'id="'+id+'" type="number" inputmode="decimal" step="any" required aria-describedby="roundHelp"></label>').join('');
   const help='feedback-'+key;
-  form.innerHTML=(many?'<strong id="label-'+key+'">'+title+'</strong><div class="components">'+row+'</div>':row)+'<div class="row check-row"><button type="submit">Check '+(key==='component'?'component':key==='projection'?'projection':key==='area'?'area':key+' product')+'</button></div><p id="'+help+'" class="feedback" role="status"></p>';
+  form.innerHTML='<p class="dim">'+descriptions[key]+'</p>'+(many?'<strong id="label-'+key+'">'+title+'</strong><div class="components">'+row+'</div>':row)+'<div class="row check-row"><button type="submit">Check '+(key==='component'?'component':key==='projection'?'projection':key==='area'?'area':key+' product')+'</button></div><p id="'+help+'" class="feedback" role="status"></p>';
   if(many)form.setAttribute('aria-labelledby','label-'+key);
   box.append(form);
   const feedback=$(help);
@@ -113,9 +114,9 @@ function fillPractice(data){
    e.preventDefault();
    if(!$('invalid').hidden)return;
    const correct=values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&Math.abs(x-v)<=Math.max(.005+1e-12,Math.abs(v)*Number.EPSILON*4)});
-globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:'Find '+title.replace(/&middot;/g,'·').replace(/&times;/g,'×')+'. a = ('+vals.slice(0,3).join(', ')+'); b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:ids.map(id=>$(id).value),correctAnswer:values.map(pretty),solution:globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
+globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:descriptions[key]+' Vector a = ('+vals.slice(0,3).join(', ')+'); vector b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:ids.map(id=>$(id).value),correctAnswer:values.map(pretty),solution:globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
    feedback.dataset.state=correct?'right':'wrong';
-   feedback.textContent=correct?'Correct.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Check your substitution and try again.';
+   feedback.textContent=correct?'Correct.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Compare each input component with the formula, then try again.';
   });
  }
  if(mode==='dot'&&!hasDir){

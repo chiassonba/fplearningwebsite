@@ -11,7 +11,7 @@
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><div class="hero"><div><p class="eyebrow">FPLaboratory · Reading &amp; word choice</p><h1>Power Words Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p></div><div id="illustration" aria-hidden="true"></div></div><p class="intro">Read the sentence. Swap one verb. See what changes.</p></header>
+<header><div class="hero"><div><p class="eyebrow">FPLaboratory · Reading &amp; word choice</p><h1>Power Words Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p></div><div id="illustration" aria-hidden="true"></div></div><p class="intro">Read the sentence. Swap one action word. See what changes.</p></header>
 <section class="shell" aria-label="Choose a reading theme">
 <fieldset class="filter"><legend class="eyebrow">Choose your themes</legend>
 <div id="themes" class="bar topic-list"></div>
@@ -29,7 +29,7 @@
 <label for="draft">Write your sentence</label>
 <textarea id="draft" rows="3" maxlength="550" autocomplete="off" aria-describedby="draftHelp"></textarea>
 <p id="draftHelp" class="fine">Use a verb that shows how the action happens. You can also say your sentence aloud. Typed drafts stay in this tab until you reload or close it.</p>
-<button id="reread" class="primary" type="button" disabled>Check my sentence</button>
+<button id="reread" class="primary" type="button" disabled>Check capitals and punctuation</button>
 <p id="draftPreview" class="sentence draft-preview" tabindex="-1" hidden></p>
 <div id="writingFeedback" class="feedback" hidden>
 <h3>Quick feedback</h3>
@@ -45,7 +45,7 @@
 </div>
 <p id="detail" class="detail" role="status"></p><div class="bar actions">
 <button id="submit" class="primary" type="button" hidden disabled>Check my choice</button>
-<button id="hint" type="button" hidden>Word help</button>
+<button id="hint" type="button" hidden>Show word meanings</button>
 <button id="next" type="button">Next sentence</button></div>
 <div id="tutorControls" class="notes" hidden>
 <details><summary>Tutor: log what you heard</summary><div class="controls">
@@ -56,7 +56,7 @@
 <section class="shell" aria-label="Tutor view">
 <details id="report"><summary>Tutor view · Session notes</summary>
 <p>Let the learner read before giving a cue, then ask which clue supports the choice. In <b>Your own sentence</b>, listen for whether the new verb actually adds meaning.</p>
-<p>Use different sentences next session. More first choices that fit without in-app help, clearer explanations and less reading support are stronger evidence than repeated clicks.</p>
+<p>Use different sentences next session. More submitted choices that fit without in-app help, clearer explanations and less reading support are stronger evidence than repeated clicks.</p>
 <p id="counts" role="status"></p><div id="records" class="record"></div>
 <p class="fine">No account, microphone or uploads. Notes stay in this browser, when local storage is available. Clear them at the start of a different learner’s session.</p>
 <button id="clear" type="button">Clear local notes</button><button id="confirmClear" type="button" hidden>Confirm clear</button>
@@ -213,13 +213,13 @@ function open(advance,moveFocus){
  const [title,template,base,...rest]=card.set,variants=rest.slice(0,3);
  $('stage').textContent=mode==='check'?'Choose what fits':mode==='transfer'?'Try it in your own words':title;
  $('phase').textContent=current().name+' · '+(mode==='explore'?'Explore':mode==='check'?'Read & check':'Transfer');
- $('instruction').textContent=mode==='explore'?'Read the whole sentence first. Then try each verb and read it again.':mode==='check'?(card.short?'Read the short line, or ask someone to read it with you. Pick the word that fits.':'Read the clue and the whole sentence. Pick the verb that fits the clue, then tell someone why.'):'Read the prompt. Type your own sentence or say it aloud without a word bank.';
+ $('instruction').textContent=mode==='explore'?'Read the sentence. Tap a different verb and read it again. What does the new verb help you picture?':mode==='check'?(card.short?'Read the clue and the sentence, or ask someone to read with you. Tap the verb that fits the clue, then tap Check my choice.':'Read the clue and sentence. Tap the verb that fits, then tap Check my choice. Point out which words in the clue helped you decide.'):'Read the prompt. Think of a verb that helps a reader picture the action. Type your own sentence or say it aloud.';
  $('clue').hidden=mode!=='check';$('clue').textContent=card.item?.[0]||'';
  $('choices').replaceChildren();$('choices').hidden=mode==='transfer';
  $('submit').hidden=mode!=='check';$('submit').disabled=true;$('hint').hidden=mode!=='check';$('hint').disabled=false;
  $('tutorControls').hidden=mode==='explore';
  $('next').textContent=mode==='check'?'Skip for now':mode==='transfer'?'Next prompt':'Next sentence';
- $('detail').textContent=mode==='explore'?'Tap a verb to see what it adds. More than one can make sense here.':mode==='check'?'Read first. Word help is there if you need it.':'What does your verb tell a reader that the ordinary verb did not?';
+ $('detail').textContent=mode==='explore'?'Tap a verb to see what it adds. More than one can make sense here.':mode==='check'?'Not sure what a verb means? Tap Show word meanings.':'What does your verb tell a reader that the ordinary verb did not?';
  $('writing').hidden=mode!=='transfer';
  if(mode==='transfer'){
   $('sentence').textContent=rest[4];
@@ -315,6 +315,6 @@ function renderLog(){
 $('clear').addEventListener('click',()=>{$('confirmClear').hidden=!$('confirmClear').hidden;});
 $('confirmClear').addEventListener('click',()=>{log=[];persist();renderLog();$('confirmClear').hidden=true;$('clear').focus();});
 resetQueue();open(false,false);renderLog();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="power-words"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="power-words"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

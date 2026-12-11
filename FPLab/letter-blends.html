@@ -20,11 +20,11 @@
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><p class="eyebrow">FPLAB · LITERACY</p><h1>Sound Blending</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Say the sounds. Slide them together. Find the picture.</p></header>
+<header><p class="eyebrow">FPLAB · LITERACY</p><h1>Sound Blending</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Say each letter sound in order. Then say the whole word and check the picture.</p></header>
 <section class="panel" aria-label="Blend a word">
 <div class="toolbar" role="group" aria-label="Play mode"><button type="button" id="stepMode" aria-pressed="true">Blend a word</button><button type="button" id="exploreMode" aria-pressed="false">Word playground</button></div>
-<div class="toolbar"><label>Word deck <select id="deck"></select></label></div>
-<div id="explore" hidden><p class="soft">Pick any word. Try its sounds in any order, or look for a word with the same ending.</p><div class="word-grid" id="wordChoices" role="group" aria-label="Words to explore"></div><button type="button" id="sameEnd">Try the same ending</button></div>
+<div class="toolbar"><label>Word set <select id="deck"></select></label></div>
+<div id="explore" hidden><p class="soft">Pick a word to read. Tap its letters in any order, or tap Try a rhyme to look for a word that ends with the same sounds.</p><div class="word-grid" id="wordChoices" role="group" aria-label="Words to explore"></div><button type="button" id="sameEnd">Try a rhyme</button></div>
 <div class="stage"><h2 id="cue">Tap the sounds, then try the whole word</h2>
 <p class="badge" id="deckHint"></p>
 <div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
@@ -119,7 +119,7 @@ function draw(){
  $('cue').textContent=exploring?'Try these sounds any way you like':'Tap the sounds, then try the whole word';
  $('deckHint').textContent=d===5?'Two consonants can sit together. Keep both sounds.':decks[d].title+' as in '+decks[d].example;
  $('adult').textContent='Today’s word: '+spelling.toLowerCase()+' ('+meaning+').';
- $('voiceNote').textContent='';note('Touch a tile to try its sound.');
+ $('voiceNote').textContent='';note(exploring?'Tap any letter and say its sound.':'Tap the first letter and say its sound. After you show the picture, you can hear the whole word.');
  if(exploring)paintWords();
 }
 function showPicture(){
@@ -144,9 +144,9 @@ $('step').onclick=()=>mark((active+1)%word()[0].length);
 $('blend').onclick=()=>{
  if(revealed)return;
  if(blended)return;
- if(!exploring&&seen.size<word()[0].length){note('Try each letter sound first. Then slide the sounds together.');return;}
+ if(!exploring&&seen.size<word()[0].length){note('Tap every letter and say its sound. Then tap Slide together again.');return;}
  blended=true;$('sounds').classList.add('together');$('pictureButton').hidden=false;
- $('blend').disabled=true;$('step').disabled=true;$('pictureButton').focus();note('Sweep across the letters and say them as one word. Then check the picture.');
+ $('blend').disabled=true;$('step').disabled=true;$('pictureButton').focus();note('Move your finger from left to right as you say the whole word. Then tap Show picture to check it.');
 };
 $('pictureButton').onclick=showPicture;
 $('next').onclick=()=>{nextWord();draw();};
@@ -161,10 +161,10 @@ $('hear').onclick=async()=>{
  const current=word()[0], voice=globalThis.FPLLiteracyVoice;
  $('voiceNote').textContent='';
  try{if(!voice)throw Error('Clip unavailable');await voice.play(current,Number($('speed').value));}
- catch{if(word()[0]===current)$('voiceNote').textContent='Audio didn’t play. Open the grown-up cue below.';}
+ catch{if(word()[0]===current)$('voiceNote').textContent='Audio didn’t play. Ask a grown-up to say the word.';}
 };
 window.addEventListener('pagehide',stopVoice);
 nextWord();draw();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="letter-blends"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="letter-blends"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

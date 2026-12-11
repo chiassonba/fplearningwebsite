@@ -43,7 +43,7 @@
 <div class="panel" id="net-quiz" hidden><h2>Folding Nets Quiz</h2>
 <p id="net-quiz-prompt"></p><p id="net-quiz-givens"></p>
 <form id="net-quiz-form" novalidate>
-<div id="net-number-field"><label for="net-number">Your surface area (cm&sup2;)</label><input id="net-number" type="number" step="any" min="0" inputmode="decimal" aria-describedby="net-answer-help"><small id="net-answer-help">Round to the nearest hundredth if needed. Use the &pi; key for circles.</small></div>
+<div id="net-number-field"><label for="net-number">Your surface area (cm&sup2;)</label><input id="net-number" type="number" step="any" min="0" inputmode="decimal" aria-describedby="net-answer-help"><small id="net-answer-help">For circles, use &pi; in your calculation, then enter a decimal. Round to the nearest hundredth if needed.</small></div>
 <div id="net-choice-field" hidden><label for="net-choice">Your prediction</label><select id="net-choice"><option value="">Choose yes or no</option><option value="yes">Yes, it folds into a closed cube</option><option value="no">No, it does not fold into a closed cube</option></select></div>
 <div class="row quiz-action"><button id="net-check" type="submit">Check answer</button><button id="net-next" type="button">New problem</button></div>
 </form>
@@ -126,7 +126,7 @@ function model(mode,q) {
    facesInfo.forEach(([key],i)=>{const [a,b]=formulas[i];add(key,a*b,fmt(a)+' × '+fmt(b),polys[i]);});
    terms=mode==='cube'?['6 × '+fmt(L*W)]:['2 × '+fmt(L*W),'2 × '+fmt(L*H),'2 × '+fmt(W*H)];
    total=2*(L*W+L*H+W*H);
-   method=mode==='cube'?'Six matching square faces. Fold the net and find the three opposite pairs.':'Three pairs of matching faces. Edges meet when folded; there is no overlap in a valid net.';
+   method=mode==='cube'?'Six matching square faces. Fold the net and find the three opposite pairs.':'Find the three pairs of equal opposite faces. In a valid net, the edges meet when folded and the faces do not overlap.';
    question='Predict: which face will be opposite the base when the solid closes?';
  }
  return {f,terms,method,question,total};
@@ -304,7 +304,7 @@ function loadQuestion(){
  get('net-fold-controls').hidden=prediction;
  get('net-number-field').hidden=prediction;get('net-choice-field').hidden=!prediction;
  get('net-number').value='';get('net-choice').value='';
- get('net-quiz-prompt').textContent=prediction?'Can these six squares fold into a closed cube without overlapping?':'Find the total surface area of the '+quadNames[problem.mode].toLowerCase()+' represented by this net.';
+ get('net-quiz-prompt').textContent=prediction?'Can these six squares fold into a closed cube without overlapping?':'Find the total surface area of the '+quadNames[problem.mode].toLowerCase()+'. Add the areas of all faces shown in the unfolded net.';
  get('net-quiz-givens').textContent=dimsData[problem.mode].map(([k,n])=>n+' '+problem.v[k]+' cm').join(' \u00b7 ');
  rebuildDims();render();
 }
@@ -361,7 +361,7 @@ get('net-quiz-form').onsubmit=e=>{
  e.preventDefault();if(!problem)return;
  const prediction=problem.prediction, out=get('net-feedback'), val=prediction?get('net-choice').value:get('net-number').valueAsNumber;
  if(prediction?!val:!Number.isFinite(val)||val<0){
-  out.dataset.result='retry';out.textContent=prediction?'Choose yes or no first.':'Enter a non-negative area first.';return;
+  out.dataset.result='retry';out.textContent=prediction?'Choose yes or no first.':'Enter the total surface area in square centimetres. Use zero or a positive number.';return;
  }
  const total=model(problem.mode,0).total;
  const correct=prediction?val===(problem.mode==='strip'?'no':'yes'):Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);

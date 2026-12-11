@@ -15,13 +15,13 @@ html.iroc-embed body{background:var(--base)}html.iroc-embed main{padding:.15rem;
 <h1>Rational Function Explorer</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lede">See where a rational function crosses, breaks, or approaches another graph. Then work out its quotient and remainder by hand.</p><p class="muted">Practice only. This unlisted lab is not connected to student reporting.</p></header>
 <section class="panel"><h2>1 · Enter a rational function</h2>
 <form id="entry" novalidate><div class="row"><div class="field"><label for="numerator">Numerator P(x)</label><input class="math" id="numerator" value="x^2 + 1" autocomplete="off" spellcheck="false"></div><div class="field"><label for="denominator">Denominator D(x)</label><input class="math" id="denominator" value="x - 2" autocomplete="off" spellcheck="false"></div><button class="primary" type="submit">Analyse and graph</button></div></form>
-<details><summary>Paste a single fraction instead</summary><form id="paste"><div class="row"><div class="field"><label for="fraction">Typed quotient</label><input id="fraction" placeholder="f(x) = (x^2 + 1)/(x - 2)" autocomplete="off" spellcheck="false"></div><button type="submit">Use this quotient</button></div></form></details>
+<details><summary>Enter the whole fraction instead</summary><form id="paste"><div class="row"><div class="field"><label for="fraction">Whole fraction</label><input id="fraction" placeholder="f(x) = (x^2 + 1)/(x - 2)" autocomplete="off" spellcheck="false"></div><button type="submit">Use this quotient</button></div></form></details>
 <div class="row presets" id="presets" aria-label="Example functions"></div>
 <div class="row" id="bridge-bar" hidden><button id="send-iroc" type="button">Use this function in IROC</button><output class="bridge-state" id="bridge-status" aria-live="polite"></output></div><p class="msg" id="error" role="alert"></p>
 <p class="muted">Use factored or expanded polynomials, including fractions such as <span class="math">(1/2)x</span>. Inputs support degree 6 or lower. Division arithmetic is exact for integer, decimal and fractional coefficients. Displayed real-root coordinates may be approximate.</p></section>
 <div class="grid"><section class="panel"><h2>2 · Read the graph</h2>
 <p id="graph-clipped" class="muted" role="status" hidden></p><canvas id="graph" role="img" aria-label="Graph of the rational function"></canvas><div class="key"><span><b style="--swatch:#a3ecd3">━━</b> f(x)</span><span><b style="--swatch:#ffc2d7">┄┄</b> vertical asymptote</span><span><b style="--swatch:#ffda94">┄┄</b> quotient / end behaviour</span><span><b>○</b> hole</span><span><b>●</b> real zero</span><span><b style="--swatch:#c7b2ff">◆</b> critical point</span><span><b style="--swatch:#a5d6ff">▲</b> inflection point</span></div><div class="row zoom"><button id="zoomIn" type="button">Zoom in</button><button id="zoomOut" type="button">Zoom out</button><button id="fit" type="button">Fit features</button></div></section>
-<section class="panel"><h2>3 · Check the features</h2><div class="facts">
+<section class="panel"><h2>3 · Find the zeros, holes and asymptotes</h2><div class="facts">
 <div class="fact"><span>Original expression</span><output class="math" id="original"></output></div><div class="fact"><span>Simplified rule</span><output class="math" id="simplified"></output></div><div class="fact"><span>Domain exclusions</span><output class="math" id="domain"></output></div><div class="fact"><span>All real zeros (x-intercepts)</span><output class="math" id="zeros"></output></div><div class="fact"><span>Holes</span><output class="math" id="holes"></output></div><div class="fact"><span>Vertical asymptotes</span><output class="math" id="poles"></output></div><div class="fact"><span>End behaviour</span><output class="math" id="end"></output></div><div class="fact"><span>Limits towards infinity</span><output class="math" id="inf-limits"></output></div><div class="fact"><span>One-sided limits at vertical asymptotes</span><output class="math" id="pole-limits"></output></div>
 </div><p class="muted">A canceled factor can leave a hole. A factor that remains in the denominator gives a pole. A hole is never an x-intercept, even when its missing y-coordinate is zero.</p></section></div>
 <section class="panel"><h2>4 · Critical points and concavity</h2>
@@ -35,7 +35,7 @@ html.iroc-embed body{background:var(--base)}html.iroc-embed main{padding:.15rem;
 'use strict';
 const R=(()=>{
 const A=(n)=>n<0n?-n:n,gcd=(a,b)=>{a=A(a);b=A(b);while(b)[a,b]=[b,a%b];return a};
-const q=(n,d=1n)=>{if(!d)throw Error('Division by zero.');if(d<0n){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(A(n).toString().length+d.toString().length>500)throw Error('Exact coefficients grew too large. Try smaller numbers.');return [n,d]};
+const q=(n,d=1n)=>{if(!d)throw Error('A denominator cannot be zero.');if(d<0n){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(A(n).toString().length+d.toString().length>500)throw Error('Exact coefficients grew too large. Try smaller numbers.');return [n,d]};
 const z=q(0n),o=q(1n),plus=(a,b)=>q(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),neg=a=>[-a[0],a[1]],sub=(a,b)=>plus(a,neg(b)),mul=(a,b)=>q(a[0]*b[0],a[1]*b[1]),div=(a,b)=>q(a[0]*b[1],a[1]*b[0]);
 const num=a=>{if(!a[0])return 0;const n=A(a[0]).toString(),d=a[1].toString(),nn=n.slice(0,16),dd=d.slice(0,16);return (a[0]<0n?-1:1)*(Number(nn)/Number(dd))*10**(n.length-nn.length-d.length+dd.length)},qs=([n,d])=>d===1n?String(n):n+'/'+d,iszero=a=>a[0]===0n;
 const trim=p=>{while(p.length>1&&iszero(p.at(-1)))p.pop();return p}, isZ=p=>p.length===1&&iszero(p[0]);
@@ -56,7 +56,7 @@ const s=normalize(raw.trim());if(!s||s.length>150)throw Error('Enter a polynomia
 let tokens=s.match(/\d+(?:\.\d*)?|\.\d+|[x()+*/^-]|[^\s]/g)||[], i=0;
 if(tokens.length>100)throw Error('Try a shorter polynomial.');
 function peek(){return tokens[i]}
-function atom(){const t=tokens[i++];if(t==='('){const p=expr();if(tokens[i++]!==')')throw Error('Check parentheses.');return p}
+function atom(){const t=tokens[i++];if(t==='('){const p=expr();if(tokens[i++]!==')')throw Error('Match every opening parenthesis with a closing parenthesis.');return p}
 if(t==='x')return [z,o];
 if(t&&/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(t)){const [a,b='']=t.split('.');if(a.length+b.length>14)throw Error('Use at most 14 digits per number.');return [q(BigInt((a||'0')+b),10n**BigInt(b.length))]}
 throw Error('Expected a number, x or parentheses near '+(t||'the end')+'.')}
@@ -361,6 +361,6 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='
  new ResizeObserver(()=>{const height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+8);if(height!==last&&height<15000){last=height;send('fpl-rational-resize',{height})}}).observe(document.querySelector('main'));
  send('fpl-rational-ready');
 }
-</script><script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1&amp;deck=1" data-quiz="rational-functions"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1&amp;deck=1" data-quiz="rational-functions"></script>
 <script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
 </body></html>

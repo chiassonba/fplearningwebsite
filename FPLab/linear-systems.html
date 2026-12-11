@@ -75,7 +75,7 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 <div class="layout">
 <div class="left">
 <section class="panel" aria-labelledby="controls-title">
-<h2 id="controls-title">Build two lines</h2>
+<h2 id="controls-title">Enter two line equations</h2>
 <div class="preset"><label for="preset">Classroom example</label><select id="preset">
 <option value="unique">One crossing</option><option value="shared">Same y-intercept</option><option value="parallel">Parallel lines</option><option value="same">The same line twice</option><option value="horizontal">One horizontal line</option><option value="fraction">Fractional intersection</option><option value="vertical">Vertical line</option><option value="custom" disabled>Custom</option>
 </select><button type="button" id="fresh-example">New example</button></div>
@@ -95,7 +95,7 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 <p class="note prompt"><strong>Try it:</strong> Keep <em>b</em> fixed and change <em>m</em>. The line pivots through (0, <em>b</em>). Keep <em>m</em> fixed and change <em>b</em>. The line shifts straight up or down without changing its tilt.</p>
 </section>
 <section class="panel" aria-labelledby="solution-title">
-<h2 id="solution-title">Solve by substitution</h2>
+<h2 id="solution-title">Solve by substitution: replace one expression with an equal one</h2>
 <div id="solution" aria-live="polite" aria-atomic="true"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div>
 </section>
 </div>
@@ -167,13 +167,13 @@ const scalar=String.raw`(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?`;
 const constantRE=new RegExp('^('+scalar+')(?:/('+scalar+'))?$');
 const variableRE=new RegExp('^(?:(?:('+scalar+')(?:/('+scalar+'))?|\\(('+scalar+')/('+scalar+')\\))\\*?)?([xy])(?:/('+scalar+'))?$');
 function parseSide(side){
-  if(!side)throw Error('Type an expression on each side of =.');
+  if(!side)throw Error('Both sides of the equals sign need an expression, for example 2x + y = 6.');
   const total={x:qzero(),y:qzero(),c:qzero()};
   const signed=side.match(/^[+-]/)?side:'+'+side;
   const tokens=signed.split(/(?<![eE])(?=[+-])/).filter(Boolean);
   for(const token of tokens){
     const term=token.slice(1), variable=variableRE.exec(term), constant=constantRE.exec(term);
-    if(!variable&&!constant)throw Error('Use linear terms such as 2x, −y, 1/2x, or 3.');
+    if(!variable&&!constant)throw Error('Use terms such as 2x, −y, (1/2)x, or 3. Leave out powers such as x² and products such as xy.');
     let key='c', value;
     if(variable){
       const [,num,div,pnum,pdiv,k,tail]=variable;
@@ -459,7 +459,7 @@ globalThis.FPLCaptureExploreRestore=()=>{
 $('fresh-example').addEventListener('click',freshExample);freshExample();
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;explore=1" data-quiz="linear-systems"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;explore=1&amp;clarity=1" data-quiz="linear-systems"></script>
 <script defer src="./fplab-assets/progress-number.js?v=clean-report-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

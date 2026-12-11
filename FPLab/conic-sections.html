@@ -18,18 +18,18 @@
 
 <section class="row tabs" aria-label="Explore conics"><button id="graphTab" type="button" aria-pressed="true">Equation explorer</button><button id="coneTab" type="button" aria-pressed="false">Slice a cone</button></section>
 <div id="graphMode" class="layout">
-<div class="stack"><section class="panel"><h2>Graph a conic</h2><div class="row"><label for="family">Family</label><select id="family"><option value="circle">Circle</option><option value="ellipse" selected>Ellipse</option><option value="parabola">Parabola</option><option value="hyperbola">Hyperbola</option></select><button id="reset" type="button">Reset</button></div>
+<div class="stack"><section class="panel"><h2>Graph a circle, ellipse, parabola or hyperbola</h2><div class="row"><label for="family">Curve type</label><select id="family"><option value="circle">Circle</option><option value="ellipse" selected>Ellipse</option><option value="parabola">Parabola</option><option value="hyperbola">Hyperbola</option></select><button id="reset" type="button">Reset</button></div>
 <svg id="graph" class="stage" viewBox="0 0 540 540" role="img" aria-label="Conic on a Cartesian grid"></svg>
 <div class="check-list"><label><input type="checkbox" id="features" checked> Vertices &amp; foci</label><label><input type="checkbox" id="guides" checked> Directrices &amp; asymptotes</label><label><input type="checkbox" id="distances" checked> Measure the point</label></div>
 <p class="dim plot-note">Mint: curve. Amber: focus. Pink dashed: directrix. Blue dashed: asymptote. White: point being measured.</p>
 <div id="probe" class="controls"></div></section>
 <section class="panel"><details class="exercise"><summary>Try an investigation</summary><ol><li>Set the two ellipse axes equal. What happens to its foci and eccentricity?</li><li>Rotate a parabola 90°. Does its focus stay the same distance from its vertex?</li><li>Move the point along a hyperbola. Which distance changes? Which difference stays fixed?</li><li>Compare the two asymptotes of a hyperbola before and after increasing its transverse semi-axis.</li></ol></details></section></div>
-<div class="stack"><section class="panel"><h2>Transform the curve</h2><div id="adjust" class="controls"></div><p class="dim small">Positive rotation is counterclockwise. For a parabola the local <i>u</i>-axis points in its opening direction.</p></section>
+<div class="stack"><section class="panel"><h2>Move, resize or rotate the curve</h2><div id="adjust" class="controls"></div><p class="dim small">Positive rotation is counterclockwise. For a parabola the local <i>u</i>-axis points in its opening direction.</p></section>
 <section class="panel"><h2>Read the geometry</h2><div id="equation" class="eq"></div><div id="coordinates" class="dim small"></div><dl id="facts" class="data"></dl></section></div>
 </div>
 <div id="coneMode" class="layout" hidden>
-<section class="panel"><h2>Make a cross-section</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone" aria-describedby="orbit-tip slice-crop"></svg>
-<div class="row"><p id="orbit-tip" class="dim small">Drag the diagram to turn or tilt the view. The cut stays fixed.</p><button id="resetView" type="button">Reset view</button></div>
+<section class="panel"><h2>See the curve where a plane cuts the cone</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone" aria-describedby="orbit-tip slice-crop"></svg>
+<div class="row"><p id="orbit-tip" class="dim small">Drag to look at the cone from a different angle. This moves your view, not the cutting plane.</p><button id="resetView" type="button">Reset view</button></div>
 <p class="dim">The amber plane cuts the blue double cone. The mint curve is their intersection, clipped to the visible portion of the cone.</p>
 <p class="dim" id="slice-crop" role="status" hidden></p>
 <div class="row preset" aria-label="Slice presets"><button data-slope="0">Circle</button><button data-slope=".55">Ellipse</button><button data-slope="1">Parabola</button><button data-slope="1.6">Hyperbola</button></div></section>
@@ -257,6 +257,6 @@ $("family").onchange=()=>initGraph();$("reset").onclick=()=>initGraph(true);
 for(const id of ["features","guides","distances"])$(id).onchange=graph;
 for(const button of document.querySelectorAll("[data-slope]"))button.onclick=()=>{S.m=+button.dataset.slope;initSlice()};
 initGraph();initSlice();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1" data-quiz="conic-sections"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;clarity=1" data-quiz="conic-sections"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

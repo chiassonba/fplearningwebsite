@@ -12,7 +12,7 @@
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><h1>The Seven Bridges</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Can you cross every bridge in Königsberg exactly once? Start anywhere. You do not need to return to your starting point.</p></header>
+<header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><h1>The Seven Bridges</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Pick a starting land area. Cross an available bridge, then keep going from where you land. Your goal is to use each bridge exactly once. You may finish somewhere else.</p></header>
 <section class="panel" aria-labelledby="walk-title"><h2 id="walk-title">Plan your walk</h2>
 <div class="controls" role="group" aria-label="Puzzle version"><button type="button" id="original" aria-pressed="true">Original: seven bridges</button><button type="button" id="variant" aria-pressed="false">Close one bridge</button><label id="closure" hidden>Bridge to close <select id="remove"></select></label></div>
 <div class="puzzle-layout">
@@ -25,7 +25,7 @@
 <div class="controls"><button type="button" id="undo">Undo crossing</button><button type="button" id="restart">Restart walk</button><button type="button" id="reveal" class="primary" aria-expanded="false" aria-controls="explanation">Reveal the explanation</button></div>
 <p id="feedback" role="status" aria-live="polite"></p><p id="route" class="note"></p>
 </section>
-<section class="panel" id="explanation" hidden aria-labelledby="why"><h2 id="why">Look at the number of bridges touching each land area</h2><p>Every time you enter a land area and then leave, you use two of its bridges. An odd number of bridges needs an unpaired crossing, so that area must be a start or an end.</p><ul class="degree-list" id="degrees"></ul><p id="verdict"></p><p class="note">These maps remain connected, so with two odd land areas an exact walk exists between them. Picking the right start still leaves you to discover the route.</p></section>
+<section class="panel" id="explanation" hidden aria-labelledby="why"><h2 id="why">Look at the number of bridges touching each land area</h2><p>Every time you enter a land area and then leave, you use two of its bridges. If an area has an odd number of bridges, one crossing can’t be paired with another. That crossing must be the start of your route or its end.</p><ul class="degree-list" id="degrees"></ul><p id="verdict"></p><p class="note">You can still reach every area on these maps. With two areas that have an odd number of bridges, a route using each bridge exactly once exists between those two areas. Picking the right start still leaves you to discover the route.</p></section>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
@@ -135,6 +135,6 @@ $('reveal').addEventListener('click',()=>{
  $('reveal').setAttribute('aria-expanded',String(show));
 });
 render();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="seven-bridges"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="seven-bridges"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

@@ -14,14 +14,14 @@
 <header><div class="eyebrow">FPLaboratory · Mathematics</div><h1>Pascal’s Triangle &amp; Binomial Expansion</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Pick a number in the triangle. Use that same number to expand a power, count paths, or find a probability.</p></header>
 <div class="layout"><div class="stack"><section class="panel"><h2>The triangle</h2>
 <div class="row"><label for="row">Row n (starts at 0)</label><input id="row" type="range" min="0" max="16" value="5"><output id="nOut" for="row"></output><label for="column">Position k (starts at 0)</label><select id="column"></select></div>
-<div class="row"><label for="view">View</label><select id="view"><option value="numbers">Numbers and parents</option><option value="parity">Odd and even</option><option value="fib">Fibonacci diagonals</option></select></div>
+<div class="row"><label for="view">What should the triangle show?</label><select id="view"><option value="numbers">Numbers and parents</option><option value="parity">Odd and even</option><option value="fib">Fibonacci diagonals</option></select></div>
 <div id="cellReadout" aria-live="polite"></div>
 <p id="triHelp" class="dim"></p>
 <div class="scroll" role="region" aria-label="Pascal’s triangle" tabindex="0"><div class="triangle" id="triangle"></div><div class="pattern" id="pattern" role="img" aria-label="Odd and even values in the first 32 rows of Pascal’s triangle" hidden></div></div>
 <p id="patternNote" class="dim" hidden>32-row preview: mint is odd, dark blue is even, amber marks your selected cell.</p></section></div>
-<div class="stack"><section class="panel"><h2>Put the triangle to work</h2><div class="row" role="group" aria-label="Choose an investigation"><button type="button" data-mode="expand" aria-pressed="true">Expansion</button><button type="button" data-mode="paths" aria-pressed="false">Counting paths</button><button type="button" data-mode="coins" aria-pressed="false">Coin flips</button></div>
+<div class="stack"><section class="panel"><h2>Use the triangle to solve a problem</h2><div class="row" role="group" aria-label="Choose an investigation"><button type="button" data-mode="expand" aria-pressed="true">Expansion</button><button type="button" data-mode="paths" aria-pressed="false">Counting paths</button><button type="button" data-mode="coins" aria-pressed="false">Coin flips</button></div>
 <div id="expand" class="investigation">
-<h3>Expand a binomial</h3><p class="dim">Change the integer coefficients in (ax + b)<sup>n</sup>. Select a term to find its triangle cell, including terms that vanish.</p>
+<h3>Expand a binomial</h3><p class="dim">Change the integer coefficients in (ax + b)<sup>n</sup>. Select a term to see which number in the triangle helps give its coefficient. You can also select terms with a zero coefficient.</p>
 <div class="row"><label for="a">a</label><input id="a" type="number" min="-99" max="99" step="1" value="2"><label for="b">b</label><input id="b" type="number" min="-99" max="99" step="1" value="-3"><button id="reset" type="button">Reset example</button><button type="button" id="fresh-example">New example</button></div>
 <p id="expandError" role="status" class="dim"></p><div class="equation result" id="polynomial"></div><div class="terms" id="terms" role="group" aria-label="Select an expansion term"></div><p class="work" id="termWork"></p></div>
 <div id="paths" class="investigation" hidden><h3>Count shortest paths</h3><p class="dim">Use the triangle selection for the grid size. Trace a route from the amber start to the pink destination. Every shortest path has n moves: k up and n − k right.</p><svg id="pathPlot" viewBox="0 0 400 260" role="img" aria-label="Grid of shortest paths"></svg><div class="result" id="pathWork"></div><p id="path-reset-note" class="dim" role="status"></p><div class="row" role="group" aria-label="Trace your own route"><button id="right" type="button">Right →</button><button id="up" type="button">Up ↑</button><button id="undo" type="button">Undo</button><button id="restart" type="button">Start over</button><button id="swap" type="button">Swap up and right</button></div><p id="pathStatus" role="status" class="dim"></p>
@@ -133,7 +133,7 @@ $('restart').addEventListener('click',()=>{moves=[];renderPaths();($('right').di
 $('blockForm').addEventListener('submit',e=>{
  e.preventDefault();const x=$('bx').valueAsNumber,y=$('by').valueAsNumber;
  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>n-k||y<0||y>k||(!x&&!y)||(x===n-k&&y===k)){
-  $('blockStatus').textContent='Choose a junction on the grid other than the start or destination.';return;
+  $('blockStatus').textContent='Choose a point on the grid by entering how many steps right and up from the start. Do not choose the start or finish.';return;
  }
  blocked=[x,y];moves=[];$('blockStatus').textContent='Blocked junction: '+x+' right, '+y+' up. Your trace restarted.';renderPaths();
 });
@@ -183,7 +183,7 @@ function freshExample(){
  $('a').value=example[2];$('b').value=example[3];select(example[0],example[1]);
 }
 $('fresh-example').addEventListener('click',freshExample);freshExample();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=report-followup-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=pascal-detail-1&amp;deck=1" data-quiz="pascal-binomial"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=report-followup-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=pascal-detail-1&amp;deck=1&amp;clarity=1" data-quiz="pascal-binomial"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
 

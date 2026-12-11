@@ -28,7 +28,7 @@
 <div class="buttons" aria-label="Example settings"><button class="preset" id="equal" type="button">Equal resistors</button><button class="preset" id="unequal" type="button">Unequal resistors</button><button class="preset" id="reset" type="button">Reset circuit</button></div>
 <p class="note">Ideal virtual battery, switch, wires and resistors. All values are simulated.</p></section>
 <section class="card" aria-labelledby="meter-title"><div class="fpl-bench-launch"><h2 id="meter-title">Circuit and meters</h2><button type="button" data-bench-view="basic-live" data-bench-title="Two-resistor circuit" aria-label="Enlarge two-resistor circuit" aria-haspopup="dialog" aria-expanded="false">⛶ Enlarge</button></div><div id="basic-live" data-bench-content><div class="fpl-bench-graphic"><svg class="diagram" id="diagram" viewBox="0 0 440 277" role="img" aria-labelledby="svgTitle svgDesc"></svg></div><p class="note" id="diagram-note"></p>
-<div class="metrics" aria-label="Circuit totals"><div class="metric"><small>Battery voltage</small><strong id="volts"></strong></div><div class="metric"><small>Total current</small><strong id="current"></strong></div><div class="metric"><small>Equivalent resistor load</small><strong id="equiv"></strong></div></div>
+<div class="metrics" aria-label="Circuit totals"><div class="metric"><small>Battery voltage</small><strong id="volts"></strong></div><div class="metric"><small>Total current</small><strong id="current"></strong></div><div class="metric"><small>Equivalent resistance</small><strong id="equiv"></strong></div></div>
 <table><caption>Across each component</caption><thead><tr><th scope="col">Component</th><th scope="col">Voltage drop</th><th scope="col">Current</th></tr></thead><tbody><tr><th scope="row">R₁</th><td id="v1"></td><td id="i1"></td></tr><tr><th scope="row">R₂</th><td id="v2"></td><td id="i2"></td></tr><tr><th scope="row">Switch</th><td id="vs"></td><td id="is"></td></tr></tbody></table></div>
 </section></div>
 <section class="card" aria-labelledby="predict-title"><h2 id="predict-title">Predict, then compare</h2><p>Close the switch. Keep the battery voltage and both resistor values fixed. Which layout draws more total current?</p>
@@ -40,7 +40,7 @@
 <p class="note">Use the original two-resistor circuit above for the basics. Here you can add branches or a bridge, change one component at a time, and track current, voltage, and power.</p>
 <div class="advanced-grid">
 <div>
-<label for="adv-layout">Network</label><select id="adv-layout"><option value="series">Three in series</option><option value="parallel">Three in parallel</option><option value="mixed" selected>R₁ in series with (R₂ ∥ R₃)</option><option value="branches">Two series branches in parallel</option><option value="bridge">Wheatstone bridge</option></select>
+<label for="adv-layout">Network</label><select id="adv-layout"><option value="series">Three in series</option><option value="parallel">Three in parallel</option><option value="mixed" selected>R₁ followed by parallel resistors R₂ and R₃</option><option value="branches">Two series branches in parallel</option><option value="bridge">Wheatstone bridge</option></select>
 <div class="buttons"><button type="button" id="adv-switch" aria-pressed="true">Switch closed</button><button type="button" id="adv-reset">Reset experiment</button></div>
 <div id="adv-controls"></div>
 <p class="note" id="adv-prompt"></p>
@@ -49,7 +49,7 @@
 <div>
 <div class="fpl-bench-launch"><h3>Network diagram</h3><button type="button" data-bench-view="advanced-live" data-bench-title="Advanced circuit" aria-label="Enlarge advanced circuit" aria-haspopup="dialog" aria-expanded="false">⛶ Enlarge</button></div>
 <div id="advanced-live" data-bench-content><div class="fpl-bench-graphic"><svg class="diagram" id="adv-svg" viewBox="0 0 440 330" role="img" aria-labelledby="adv-svg-title"></svg></div>
-<p class="note">P: battery + · S: after the switch · G: return (0 V). Lettered dots are circuit nodes.</p>
+<p class="note">P is the battery’s positive terminal, S is just after the switch, and G is the return point set to 0 V. A node is a labelled connection point on the diagram.</p>
 <p id="adv-probe-legend" class="note"></p></div>
 </div>
 </div>
@@ -167,10 +167,10 @@ render();
 const $=id=>document.getElementById(id);
 const config={
  series:{edges:[['S','A'],['A','B'],['B','G']],coords:{A:[240,126],B:[240,204]},loop:['S','A','B','G'],prompt:'Keep the resistors fixed and double the battery voltage. What happens to current and power?'},
- parallel:{edges:[['S','G'],['S','G'],['S','G']],lanes:[145,240,335],coords:{},loop:['S','G'],prompt:'Increase R₃ alone. What happens to source current and to the currents through R₁ and R₂?'},
+ parallel:{edges:[['S','G'],['S','G'],['S','G']],lanes:[145,240,335],coords:{},loop:['S','G'],prompt:'Increase R₃ alone. Does the total current supplied by the battery increase, decrease, or stay the same? Does the current through R₁ or R₂ change?'},
  mixed:{edges:[['S','A'],['A','G'],['A','G']],lanes:[null,150,330],coords:{A:[240,147]},loop:['S','A','G'],prompt:'Increase R₂. Predict what happens to the voltage across the parallel pair, then check it with the meter.'},
- branches:{edges:[['S','A'],['A','G'],['S','B'],['B','G']],coords:{A:[135,168],B:[345,168]},loop:['S','A','G'],prompt:'Keep both branch totals equal but make the individual resistors different. Compare midpoint voltages A and B.'},
- bridge:{edges:[['S','A'],['A','G'],['S','B'],['B','G'],['A','B']],coords:{A:[135,168],B:[345,168]},loop:['S','A','G'],prompt:'Measure A minus B. Can you make it zero without making all four side resistors the same? Then reverse the bridge current.'}
+ branches:{edges:[['S','A'],['A','G'],['S','B'],['B','G']],coords:{A:[135,168],B:[345,168]},loop:['S','A','G'],prompt:'Keep the sum of the two resistances in each branch equal, but give the individual resistors different values. Are the voltages at A and B equal?'},
+ bridge:{edges:[['S','A'],['A','G'],['S','B'],['B','G'],['A','B']],coords:{A:[135,168],B:[345,168]},loop:['S','A','G'],prompt:'Place the red probe at A and black probe at B to measure the voltage difference. Can you get 0 V without making all four side resistors equal? Then adjust a resistor so the current through the bridge changes direction.'}
 };
 const defaults=[100,200,150,300,180];
 let opened=true, enabled=true, layout='mixed', supply=12, values=defaults.slice();
@@ -294,6 +294,6 @@ if(location.hash==='#advanced-circuits')$('advanced-circuits').open=true;
 choices();controls();render();
 })();
 
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="circuit-lab"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="circuit-lab"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

@@ -40,12 +40,12 @@
 </section>
 <section class="panel" id="stoich-quiz" aria-labelledby="quiz-title" hidden>
 <div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
-<fieldset style="min-inline-size:0"><legend>Quiz givens (fixed)</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p class="note">Check answers uses this reaction and these starting amounts, even if you change the Explore tools above.</p></fieldset>
-<p class="note">Use the balanced coefficients. Round nonterminating answers to three decimal places.</p>
+<fieldset style="min-inline-size:0"><legend>Use these starting amounts for this question</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p class="note">Your answers are checked against this equation and these amounts, even if you change the lab tools above.</p></fieldset>
+<p class="note">Use the numbers in front of the formulas in the balanced equation. Round any answer with more than three decimal places to three places.</p>
 <form id="quiz-check" novalidate><div class="grid quiz-fields">
 <label>Limiting reactant <select id="quiz-limit" required></select></label>
 <label><span id="quiz-target"></span> <input id="quiz-yield" type="number" min="0" step="any" inputmode="decimal" required></label>
-<label>Excess left over (mol; 0 if neither) <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label>
+<label>Moles of the extra reactant remaining (enter 0 if both run out) <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label>
 </div><button class="primary" type="submit">Check answers</button><p id="quiz-feedback" role="status"></p></form>
 <details id="quiz-work" hidden><summary>Show worked solution</summary><ol id="quiz-steps" class="math"></ol></details></section>
 <section class="panel" aria-labelledby="predict-heading">
@@ -162,7 +162,7 @@ function render(){
  $('reveal').textContent=revealed?'Hide results':'Show results';
  $('reveal').setAttribute('aria-expanded',String(revealed));
  if(!revealed)return;
- const limited=r.kind==='tie'?'Both allow the same number of batches.':m.labels[r.kind==='a'?0:1]+(m.whole?' allow fewer complete batches.':' is the limiting reactant.');
+ const limited=r.kind==='tie'?(m.whole?'Both starting amounts allow the same number of complete batches.':'Both reactants run out at the same time.'):m.labels[r.kind==='a'?0:1]+(m.whole?' allow fewer complete batches.':' is the limiting reactant.');
  $('summary').textContent=(r.batch===0?'No product can form. ':'')+limited;
  $('predictionResult').textContent=predict?(predict===r.kind?'Your prediction matches.':'Compare the batches below, then try another setup.'):'';
  const q=[...values,r.product];
@@ -274,9 +274,9 @@ $('quiz-check').addEventListener('submit',event=>{
  const verdict=[limit.value===ans.kind,close(yieldField,ans.product),close(leftField,left)],correct=verdict.every(Boolean);
  $('quiz-feedback').textContent=correct?'All three are correct.':verdict.map((v,i)=>['Limiting reactant','Yield','Leftover'][i]+': '+(v?'correct':'try again')).join(' \u00b7 ');
  const [a,b,z]=m.coef,steps=[
-  m.labels[0]+': '+fmt(q[0])+' \u00f7 '+a+' = '+fmt(ans.caps[0])+' reaction units.',
-  m.labels[1]+': '+fmt(q[1])+' \u00f7 '+b+' = '+fmt(ans.caps[1])+' reaction units.',
-  ans.kind==='tie'?'Both reactants are used up.':limiting+' limits the reaction because it supports fewer reaction units.',
+  m.labels[0]+': '+fmt(q[0])+' \u00f7 '+a+' = '+fmt(ans.caps[0])+' batches of the balanced reaction.',
+  m.labels[1]+': '+fmt(q[1])+' \u00f7 '+b+' = '+fmt(ans.caps[1])+' batches of the balanced reaction.',
+  ans.kind==='tie'?'Both reactants are used up.':limiting+' limits the reaction because it supports fewer batches of the balanced reaction.',
   'Yield: '+fmt(ans.batch)+' \u00d7 '+z+' = '+fmt(ans.product)+' mol '+m.labels[2]+'.',
   'Left over: '+fmt(q[spare])+' \u2212 '+fmt(ans.used[spare])+' = '+fmt(left)+' mol '+m.labels[spare]+'.'
  ];

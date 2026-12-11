@@ -17,10 +17,10 @@
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><p class="eyebrow">FPLAB · MATHEMATICS</p><h1>The Missing Square</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Same four pieces. Same endpoints. Move them into a second arrangement and see what happens to the area.</p></header>
+<header><p class="eyebrow">FPLAB · MATHEMATICS</p><h1>The Missing Square</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Build both outlines with the same four pieces. Compare the long slanted edges and look for where the extra square comes from.</p></header>
 <section class="panel" aria-labelledby="challenge"><h2 id="challenge">Rearrange the pieces</h2>
 <div class="controls" role="group" aria-label="Target arrangement"><button type="button" id="target-a" aria-pressed="true">Target A</button><button type="button" id="target-b" aria-pressed="false">Target B</button><button type="button" id="guides" aria-pressed="true">Guides</button><button type="button" id="challenge-mode" aria-pressed="false">No-guides challenge</button></div>
-<p class="hint" id="move-help">Pick Target B and drag each piece to its matching outline. Pieces snap to the grid when you let go. With a keyboard, focus a piece and use the arrow keys.</p>
+<p class="hint" id="move-help">Start with Target A, then choose Target B and move each piece to its matching outline. Pieces snap to the grid when you let go. With a keyboard, focus a piece and use the arrow keys.</p>
 <svg id="board" class="board" viewBox="-.55 -.35 16.1 9.1" aria-label="Square grid with four movable pieces" aria-describedby="move-help">
 <defs><pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#36516c" stroke-width=".045"/></pattern></defs>
 <rect id="grid-bg" x="0" y="0" width="15" height="8" fill="url(#grid)"/><g id="plane" transform="translate(1 7) scale(1 -1)">
@@ -33,7 +33,7 @@
 <section class="panel" id="answer" hidden aria-labelledby="why"><h2 id="why">The long edge is not straight</h2>
 <p>The two triangle edges have different slopes. In A the slope goes from shallow to steep, so the edge dips below a true diagonal. In B it goes from steep to shallow, so it rises above it.</p>
 <div class="slope-grid"><div class="metric red"><strong>Red: 3/8 = 0.375</strong>Rise 3, run 8</div><div class="metric blue"><strong>Blue: 2/5 = 0.400</strong>Rise 2, run 5</div><div class="metric"><strong>Straight: 5/13 ≈ 0.385</strong>From (0, 0) to (13, 5)</div></div>
-<h3>Compare the two long edges</h3><p class="hint">This chart subtracts the straight diagonal and magnifies the vertical difference. The zero line means the edge follows the true diagonal.</p>
+<h3>Compare the two long edges</h3><p class="hint">The chart shows how far the bent edge is above or below the straight line between its endpoints. The difference is enlarged so you can see it. Zero means the two edges line up.</p>
 <svg class="comparison" viewBox="0 0 420 150" role="img" aria-label="Arrangement A dips 1 thirteenth of a square below the true diagonal at x 8; arrangement B rises 1 thirteenth above at x 5">
 <path d="M36 76H386" stroke="#ffe395" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
 <path d="M36 76L251.38 118L386 76" fill="none" stroke="#8fd3ff" stroke-width="3"/>
@@ -191,6 +191,6 @@ $('reveal').onclick=()=>{
  $('reveal').textContent=revealed?'Hide the explanation':'Reveal the explanation';status();
 };
 arrange();select('A');
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="missing-square"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="missing-square"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

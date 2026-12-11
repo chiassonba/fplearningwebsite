@@ -238,7 +238,7 @@ function worked() {
     return;
   }
   step('Find the first candidate','B\u2081 = sin\u207B\u00b9('+fmt(c.s)+') \u2248 '+dv(c.candidates[0]));
-  if (c.candidates.length===2) step('Find the supplementary candidate','B\u2082 = 180\u00b0 \u2212 '+dv(c.candidates[0])+' \u2248 '+dv(c.candidates[1]));
+  if (c.candidates.length===2) step('Try the other possible angle by subtracting the first from 180°','B\u2082 = 180\u00b0 \u2212 '+dv(c.candidates[0])+' \u2248 '+dv(c.candidates[1]));
   else step('Count the right angle once','The supplementary angle of 90\u00b0 is the same angle.');
   c.candidates.forEach((B,i) => {
     const C=180-k.A-B, accepted=C > 1e-12;
@@ -254,7 +254,7 @@ function guesses() {
   const count=$('count').value;
   $('guess-1-row').hidden=mode==='ssa'&&(count===''||count==='0');
   $('guess-2-row').hidden=mode!=='ssa'||count!=='2';
-  $('guess-label').textContent=mode==='ssa'?(count==='2'?'First angle B (\u00b0)':'Angle B (\u00b0)'):'Side b (units)';
+  $('guess-label').textContent=mode==='ssa'?(count==='2'?'First angle B (\u00b0)':'Angle B (\u00b0)'):'Length of side b (same units as the given side)';
 }
 function clearAnswer() {
   $('count').value=$('guess-1').value=$('guess-2').value='';
@@ -268,8 +268,8 @@ function refresh(reset=true) {
   $('worked').hidden=!!calculation.error;
   $('practice').hidden=!quiz||!!calculation.error;
   $('prompt').textContent=mode==='ssa'
-    ? 'Decide how many triangles fit, then enter all possible values of B. Use degree mode and round to the nearest hundredth.'
-    : 'Find the length of side b. Round to the nearest hundredth, or enter a more precise value.';
+    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of angle B for each triangle that fits. Use degrees and round to the nearest hundredth if needed.'
+    : 'Find the length of side b, across from angle B. Round to the nearest hundredth if needed.';
   $('count-row').hidden=mode!=='ssa';
   draw(); worked();
 }
@@ -352,7 +352,7 @@ $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if (!quiz||calculation.error) return;
   const sols=calculation.solutions, x=num('guess-1'), y=num('guess-2');
-  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit, and what are all possible angles B? A = '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find side b. A = '+$('A').value+' degrees; '+(mode==='asa'?'B = '+$('B').value+' degrees; c = '+$('c').value:'B = '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...(Number.isFinite(x)?['B: '+$('guess-1').value]:[]),...(Number.isFinite(y)?['Second B: '+$('guess-2').value]:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
+  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit the given measurements? For each, find the measure of angle B in degrees. Angle A = '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find the length of side b, across from angle B. Angle A = '+$('A').value+' degrees; '+(mode==='asa'?'B = '+$('B').value+' degrees; c = '+$('c').value:'B = '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...(Number.isFinite(x)?['B: '+$('guess-1').value]:[]),...(Number.isFinite(y)?['Second B: '+$('guess-2').value]:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
 return feedback(msg,correct?'good':'bad');};
   if (mode!=='ssa'){
     if (!Number.isFinite(x)) return feedback('Enter a length for side b.','bad');
@@ -362,7 +362,7 @@ return feedback(msg,correct?'good':'bad');};
   }
   if ($('count').value==='') return feedback('Choose how many triangles you found.','bad');
   const count=Number($('count').value);
-  if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter every angle B that you found.','bad');
+  if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter the measure of angle B for each triangle you selected.','bad');
   if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether A + B is less than 180\u00b0.');
   if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return grade(true,'Correct. Your answer matches.');
   return grade(false,'The number of triangles is right. Check your angle values and degree mode.');

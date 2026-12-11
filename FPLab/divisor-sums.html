@@ -13,7 +13,7 @@ header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:fle
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><div class="mast"><div class="brand"><p class="eyebrow">FPLaboratory · Number Theory</p></div></div>
-<h1>Divisor Sum Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lede">When does a number equal the sum of its own factors? When do two numbers send each other back? Follow the arithmetic and see where it leads.</p>
+<h1>Divisor Sum Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lede">Pick a number and add its factors, leaving out the number itself. Does the sum equal your starting number? If not, repeat with the sum and see where the chain goes.</p>
 <p class="principle"><strong>One rule:</strong> <span class="math">s(n)</span> adds the positive divisors of <span class="math">n</span> smaller than <span class="math">n</span>. For example: <span class="math">s(12) = 1 + 2 + 3 + 4 + 6 = 16</span>.</p></header>
 <section class="panel" aria-labelledby="choose"><h2 id="choose">1 · Choose a number</h2>
 <form id="inspect-form" class="row" novalidate><div class="field"><label for="number">Positive whole number</label><input id="number" type="text" inputmode="numeric" maxlength="16" autocomplete="off" value="220" aria-describedby="int-help int-error"></div><button class="primary">Explore</button></form>
@@ -25,10 +25,10 @@ header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:fle
 <div class="valuebox"><span id="classification" class="tag"></span><p id="reason"></p><div class="bars" aria-hidden="true"><div><span>n</span><span class="rail"><i id="number-bar"></i></span></div><div><span>s(n)</span><span class="rail"><i id="sum-bar"></i></span></div></div></div>
 <p class="math evidence" id="addition"></p>
 <details class="evidence"><summary>Show the factor pairs</summary><p class="muted small" id="pair-note"></p><table class="table"><thead><tr><th scope="col">Factor pair</th><th scope="col">Proper divisors used</th></tr></thead><tbody id="factors"></tbody></table></details></section>
-<section class="panel" aria-labelledby="follow"><p class="eyebrow">Aliquot sequence</p><h2 id="follow">3 · Follow the sums</h2>
+<section class="panel" aria-labelledby="follow"><p class="eyebrow">Proper-divisor sum chain (aliquot sequence)</p><h2 id="follow">3 · Follow the sums</h2>
 <p class="muted">Start at your number. Replace it with its proper-divisor sum, then do the same again. Select a term to inspect its factors.</p>
 <div class="valuebox" id="connection" aria-live="polite"></div>
-<label for="steps">Maximum transitions</label><select id="steps"><option value="10">10 steps</option><option value="25" selected>25 steps</option><option value="50">50 steps</option></select>
+<label for="steps">Maximum steps</label><select id="steps"><option value="10">10 steps</option><option value="25" selected>25 steps</option><option value="50">50 steps</option></select>
 <div id="chain" class="chain" aria-label="Terms in the aliquot sequence"></div><p id="chain-note" class="muted small"></p>
 <details class="evidence"><summary>What counts as a loop?</summary><p>A loop of length 1 is a <strong>perfect number</strong>. Two distinct numbers that send each other back are an <strong>amicable pair</strong>. A loop of length 3 or more is a <strong>sociable cycle</strong>. A starting number can lead into a loop without belonging to it.</p></details></section>
 </div>
@@ -38,7 +38,7 @@ header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:fle
 <p class="muted small" id="scan-help">Maximum 100,000. An amicable pair is listed only if both partners are in the range.</p><p class="feedback small" id="scan-error" role="alert" hidden></p>
 <div id="scan-result" hidden><p role="status" id="scan-summary"></p><div class="scan-tabs"><div class="scanbox"><h3>Perfect numbers</h3><div class="chips" id="perfects"></div></div><div class="scanbox"><h3>Amicable pairs</h3><div class="chips" id="amicables"></div></div></div></div></section>
 <section class="panel" aria-labelledby="patterns"><h2 id="patterns">Prediction vs. proof</h2>
-<p><strong>Try it:</strong> Predict what happens to 28, 30, 220 and 12,496 before clicking each preset. Does the first sum tell you the eventual stopping point?</p>
+<p><strong>Try it:</strong> Predict what happens to 28, 30, 220 and 12,496 before clicking each preset. Does the first sum tell you whether the chain will stop or enter a loop?</p>
 <details class="evidence"><summary>Why do 6, 28, 496 and 8,128 look alike?</summary><p>The Euclid–Euler theorem says an even perfect number has the form <span class="math">2<sup>p−1</sup>(2<sup>p</sup>−1)</span>, with <span class="math">2<sup>p</sup>−1</span> prime. Try <span class="math">p = 2, 3, 5, 7</span>. For <span class="math">p = 11</span>, the second factor is <span class="math">2047 = 23 × 89</span>, so the formula does not yield a perfect number.</p></details>
 <details class="evidence"><summary>Why doesn't the search settle odd perfect numbers?</summary><p>It only checks the integers you asked it to check. Even if every perfect number found is even, your result says nothing about odd numbers beyond that range. The existence of an odd perfect number remains an open problem. <a href="https://www.ams.org/journals/mcom/2012-81-279/S0025-5718-2012-02563-4/" rel="noopener">Research: a lower bound if one exists</a></p></details></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
@@ -164,6 +164,6 @@ function newExample(shown){learn(FPLConjectureExamples.next('divisor-sums',prese
 $('new-example').addEventListener('click',()=>newExample(current));
 newExample();
 })();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="divisor-sums"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="divisor-sums"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

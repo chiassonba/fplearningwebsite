@@ -127,7 +127,7 @@ function resetFeedback(){
 }
 function showQuiz(){
  $('quiz').hidden=!quiz||expected===null;
- $('answer-label').textContent=mode==='side'?'Your side length c':'Your angle C in degrees';
+ $('answer-label').textContent=mode==='side'?'Length of side c':'Measure of angle C (degrees)';
 }
 function invalid(message){
  issue(message);svgNode('text',{x:240,y:150,fill:'#c2d2e4','font-size':18,'text-anchor':'middle'},'Edit the givens to make a triangle.');
@@ -174,9 +174,9 @@ function newProblem(){
 function switchMode(next,recalculate=true){
  mode=next;$('side-mode').setAttribute('aria-pressed',String(mode==='side'));$('angle-mode').setAttribute('aria-pressed',String(mode==='angle'));
  $('given-angle').hidden=$('side-formula').hidden=mode==='angle';$('given-side').hidden=$('angle-formula').hidden=mode==='side';
- $('input-note').textContent=mode==='side'?'The angle C is between sides a and b. Find the opposite side c.':'Enter all three side lengths. Find angle C, which is opposite side c.';
+ $('input-note').textContent=mode==='side'?'Angle C is measured in degrees and sits between sides a and b. Find c, the length of the side across from angle C, in the same units as a and b.':'Enter all three side lengths in the same units. Find the measure of angle C in degrees. It sits across from side c.';
  $('diagram-note').textContent=mode==='side'?'Look for side c opposite the included angle C.':'Look for angle C opposite the given side c.';
- $('calculation-note').textContent=mode==='side'?'Use degree mode for cosine and take the positive square root.':'Use degree mode for inverse cosine.';
+ $('calculation-note').textContent=mode==='side'?'Use degree mode for cosine and take the positive square root.':'Set your calculator to degrees, then use inverse cosine (cos⁻¹) to find the angle.';
  if(recalculate){if(quiz)newProblem();else update();}
 }
 let exploreSnapshot;
@@ -209,9 +209,9 @@ $('quiz').addEventListener('submit',e=>{
   out.dataset.level='error';out.textContent=mode==='side'?'Enter a non-negative side length.':'Enter an angle from 0 to 180 degrees.';return;
  }
  const correct=Math.abs(val-expected)<=.005+Number.EPSILON*Math.max(1,expected);
-globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:mode==='side'?'Find c. a = '+$('a').value+', b = '+$('b').value+', C = '+$('C').value+' degrees.':'Find angle C. a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos C':'C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
+globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:mode==='side'?'Find the length of side c, opposite the given angle C. Side a = '+$('a').value+', b = '+$('b').value+', C = '+$('C').value+' degrees.':'Find the measure of angle C in degrees. This angle is opposite side c. Side a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos C':'C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
  out.dataset.level=correct?'success':'error';
- out.textContent=correct?'Correct. Nice work.':'Not quite. Check the substitution and make sure your calculator is in degree mode.';
+ out.textContent=correct?'Correct. Nice work.':'Not quite. Check that you matched side c with its opposite angle C, and that your calculator is in degree mode.';
 });
 switchMode('side');newProblem();
 })();

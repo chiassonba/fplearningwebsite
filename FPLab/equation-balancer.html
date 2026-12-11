@@ -19,7 +19,7 @@
 <section class="panel" aria-labelledby="coeffHead"><h2 id="coeffHead">Adjust the coefficients</h2><p id="equation" class="equation"></p><div class="sides" id="coefficients"></div><h3>Current atom totals</h3><div id="counts" class="tableWrap"></div><p id="countStatus" class="muted counts"></p>
 
 <div class="group actions"><button type="button" class="primary" id="check">Check my balance</button><button type="button" id="hint">Give me a hint</button></div>
-<p id="feedback" class="notice" role="status">Try changing a coefficient, then check your balance.</p><p id="hintText" class="muted" hidden></p>
+<p id="feedback" class="notice" role="status">Change the whole number in front of a formula (its coefficient), then select Check my balance.</p><p id="hintText" class="muted" hidden></p>
 <details><summary>Reveal or reset</summary><div class="group actions"><button type="button" id="smallest">Show smallest balance</button><button type="button" id="reduce" disabled>Reduce common factor</button><button type="button" id="reset">Reset coefficients</button></div></details></section>
 <section class="panel" aria-labelledby="countHead"><h2 id="countHead">How to count atoms</h2><p class="muted">Multiply each formula’s atom count by its coefficient, then add across that side.</p>
 <details><summary>Where do the counts come from?</summary><p>For example, 2 Ca(OH)₂ contains 2 Ca atoms, 4 O atoms and 4 H atoms. The subscript outside the parentheses multiplies both O and H before the outside coefficient multiplies the whole formula.</p></details>
@@ -53,7 +53,7 @@ function parseCoefficient(value){
 }
 function parseSpecies(raw){
  const s=raw.trim().replace(/[₀-₉]/g,d=>String(digits.indexOf(d)));
- if(!s||s.length>80)throw Error('Enter a formula of up to 80 characters for every term.');
+ if(!s||s.length>80)throw Error('Enter a chemical formula for every substance. Each formula can have up to 80 characters.');
  const m=/^(\d+)\s*/.exec(s);
  const initial=m?parseCoefficient(m[1]):1n;
  if(initial===null)throw Error('Coefficients must be positive whole numbers (up to 30 digits).');
@@ -100,14 +100,14 @@ function parseSpecies(raw){
 function parseEquation(source){
  if(typeof source!=='string'||source.length>240)throw Error('Keep the equation under 241 characters.');
  const separators=[...source.matchAll(/→|⟶|⇌|->|=>|=/g)];
- if(separators.length!==1)throw Error('Use one arrow between the reactants and products.');
+ if(separators.length!==1)throw Error('Write the starting substances on the left and the products on the right, separated by one arrow (→ or ->).');
  const [separator]=separators;
  const halves=[source.slice(0,separator.index).trim(), source.slice(separator.index+separator[0].length).trim()];
- if(!halves.every(Boolean))throw Error('Use one arrow between the reactants and products.');
+ if(!halves.every(Boolean))throw Error('Write the starting substances on the left and the products on the right, separated by one arrow (→ or ->).');
  if(halves.some(h=>/[⁺⁻^−-]|\+\s*\+|\+$/.test(h)))throw Error('Ion charge notation is not supported. Use neutral formulas; put + only between separate substances.');
  const pieces=halves.map(h=>h.split('+'));
  const arrow=separator[0]==='⇌'?'⇌':'→';
- if(pieces[0].length+pieces[1].length>MAX_TERMS)throw Error('Use at most 12 terms altogether.');
+ if(pieces[0].length+pieces[1].length>MAX_TERMS)throw Error('Use at most 12 chemical formulas in the equation, counting both sides.');
  const left=pieces[0].map(parseSpecies),right=pieces[1].map(parseSpecies);
  const elementList=[...new Set([...left,...right].flatMap(s=>[...s.counts.keys()]))];
  if(elementList.length>32)throw Error('Use at most 32 distinct elements.');
@@ -201,7 +201,7 @@ function load(){
  try{e=parseEquation($('equationInput').value);}
  catch(error){message('parseError',error.message+' The previous equation remains available.');return false;}
  loaded=e;message('parseError','');message('hintText','');editor();update();
- feedback('Try changing a coefficient, then check your balance.');
+ feedback('Change the whole number in front of a formula (its coefficient), then select Check my balance.');
  return true;
 }
 function setValues(values){
@@ -277,6 +277,6 @@ $('smallest').addEventListener('click',solve);
 $('reduce').addEventListener('click',()=>{if(update()&&common>1n){setValues(current.map(n=>n/common));check();}});
 $('reset').addEventListener('click',()=>{message('hintText','');setValues(loaded.all.map(()=>1n));feedback('Every coefficient is back to 1.');});
 example(0);
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="equation-balancer"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="equation-balancer"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

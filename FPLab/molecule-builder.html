@@ -25,7 +25,7 @@
 <p id="pickHint" class="muted">Select atom names below the diagram; choose two to set a bond or one to edit lone pairs. Drag an atom or use arrow keys to move it; drag the gold + handle to connect atoms.</p><p id="canvasStatus" class="muted" role="status"></p>
 <svg id="diagram" viewBox="0 0 600 420" role="group" aria-label="Lewis structure; choose an atom to edit"></svg>
 <div id="atomList" class="bar" aria-label="Atom selectors"></div>
-<p class="legend">A line is one shared electron pair. Two dots are one lone pair. Positions show connectivity in 2D, not the molecule’s actual 3D shape.</p>
+<p class="legend">Each line is one pair of electrons shared in a bond. Two dots show a lone pair: two electrons on one atom that are not shared in a bond. Positions show connectivity in 2D, not the molecule’s actual 3D shape.</p>
 </div>
 <div id="bohr" hidden>
 <label for="bohrElement">Element</label> <select id="bohrElement"></select>
@@ -246,7 +246,7 @@ function audit(){
   if(available!==used)issues.push(used>available?'Too many electrons are drawn.':'Some valence electrons are not drawn.');
   if(connected.size!==atoms.length)issues.push('The drawing has disconnected pieces.');
   if(rows.some(r=>r.around!==r.target))issues.push('Not every atom meets its duet or octet.');
-  if(rows.some(r=>r.charge!==0))issues.push('One or more atoms have nonzero formal charge, outside this model’s neutral-atom scope.');
+  if(rows.some(r=>r.charge!==0))issues.push('One or more atoms have a nonzero formal charge (the charge assigned using the electrons in the drawing). This lab accepts only drawings with formal charge zero on every atom.');
  }
  return {available,used,rows,issues};
 }
@@ -255,10 +255,10 @@ function shapeModel(){
  const edges=id=>bonds.filter(b=>b.a===id||b.b===id);
  const diatomic=atoms.length===2&&bonds.length===1;
  const central=selection.length===1?atoms.find(a=>a.id===selection[0]):diatomic?atoms[0]:atoms.find(a=>a.symbol!=='H'&&edges(a.id).length>=2);
- if(!central)throw Error('Choose a centre atom with at least two bonded neighbours, or use two bonded atoms for a diatomic model.');
+ if(!central)throw Error('Choose an atom bonded to at least two other atoms, or build a molecule with just two atoms bonded to each other.');
  const neighbors=edges(central.id);
  const count=neighbors.length+central.pairs;
- if(neighbors.length<(diatomic?1:2)||count<1||count>6)throw Error('Choose a connected centre with at most six electron domains. Only diatomics can use a single bonded neighbour.');
+ if(neighbors.length<(diatomic?1:2)||count<1||count>6)throw Error('Choose a connected centre with at most six electron domains. Only a two-atom molecule can use a centre with just one bonded neighbour.');
  if(audit().issues.length)throw Error('Use Check structure and resolve the electron-count issues before opening a shape.');
  return {center:central.symbol,groups:neighbors.map(b=>({symbol:atoms.find(a=>a.id===(b.a===central.id?b.b:b.a)).symbol,order:b.order})),lonePairs:central.pairs};
 }
@@ -358,6 +358,6 @@ for(const event of ['pointerup','pointercancel','lostpointercapture','pointerlea
  dragEnd(e);
 });
 loadPreset();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1" data-quiz="molecule-builder"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1" data-quiz="molecule-builder"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
