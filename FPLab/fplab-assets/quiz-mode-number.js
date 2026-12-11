@@ -455,6 +455,7 @@
       return key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t)??supplementalDiagram(t);
     }catch{return undefined;}
   }
+  let restoreExplore=null;
   function useQuizGraph() {
     const graph = tasks[position]?.graph;
     if (!Array.isArray(graph)) return;
@@ -469,10 +470,15 @@
   launch.addEventListener('click',()=>{
     if (!panel.hidden) { prompt.focus(); return; }
     if (!tasks.length && !addTask()) return;
+    restoreExplore=globalThis.FPLCaptureExploreRestore?.()||null;
     mountNumber(); render(false); host.hidden=false; panel.hidden=false; updateCoordinateVisibility(); launch.setAttribute('aria-expanded','true');
     useQuizGraph(); placeQuiz(); prompt.focus();
   });
-  hideQuiz.addEventListener('click',()=>{panel.hidden=true; host.hidden=true; updateCoordinateVisibility(); restoreReferences(); launch.setAttribute('aria-expanded','false'); launch.focus();});
+  hideQuiz.addEventListener('click',()=>{
+    panel.hidden=true; host.hidden=true; updateCoordinateVisibility(); restoreReferences();
+    const restore=restoreExplore;restoreExplore=null;restore?.();
+    launch.setAttribute('aria-expanded','false'); launch.focus();
+  });
   close.addEventListener('click',()=>tools.focus({preventScroll:true}));
   // Quiz content becomes visible only when selected; Explore is never blocked.
 })();

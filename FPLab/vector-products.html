@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA"><head>
+<html lang="en-CA"><head><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Vector Products Lab | FPLaboratory</title>
 <style>
 :root{color-scheme:dark;--page:#0b1423;--panel:#152437;--grid:#334961;--line:#49647f;--ink:#f4f8ff;--dim:#bcd0e6;--a:#8be9cf;--b:#85baff;--p:#ffd279;--n:#ffa5df}
@@ -79,11 +79,19 @@ function newProblem(){
  setVectors(pair,'custom');
  $('problemStatus').textContent='New '+dims+'D problem: a = '+vec(pair.slice(0,3))+' and b = '+vec(pair.slice(3))+'.';
 }
+let exploreSnapshot;
 function setLearning(on){
  if(quiz===on)return;
+ if(on)exploreSnapshot={mode,vals:vals.slice(),az,el,open:$('worked').open,
+  fields:FPLExploreState.controls(['preset','quizDimensions',...fields.map(f=>f.id)]),
+  messages:FPLExploreState.text(['invalid','problemStatus'])};
  quiz=on;$('fresh-example').hidden=on;
  if(on)newProblem();
- else{$('problemStatus').textContent='';render()}
+ else{
+  const saved=exploreSnapshot;exploreSnapshot=null;mode=saved.mode;vals=saved.vals;gesture=null;
+  saved.fields();saved.messages();render();setCamera(saved.az,saved.el);
+  $('worked').open=saved.open&&!$('worked').hidden;
+ }
 }
 function fillPractice(data){
  const {d,hasDir,comp,p,n,ln}=data,qs=mode==='dot'?[['dot','Dot product a &middot; b',[d]],...(hasDir?[['component','Signed scalar component',[comp]],['projection','Projection vector',p]]:[])]:[['cross','Cross product a &times; b',n],['area','Parallelogram area',[ln]]];

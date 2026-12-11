@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en"><head><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg">
 <meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FPLaboratory · Algebra</title><meta name="description" content="Explore three quadratic forms or compare two equations on one graph."><style>
 :root{color-scheme:dark;--bg:#081421;--panel:#102238;--edge:#29435d;--ink:#edf8ff;--muted:#a8bed2;--blue:#6de6fc;--mint:#a5f0be;--gold:#ffce8d;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 5%,#123148,var(--bg) 58%);color:var(--ink)}main{max-width:1420px;margin:auto;padding:clamp(15px,3vw,42px)}h1{margin:.2rem 0 .4rem;font-size:clamp(2.25rem,5vw,4rem);letter-spacing:-.055em;line-height:1.05}h2{font-size:1.15rem;margin:0}p{margin:.45rem 0;line-height:1.45}.eyebrow{color:var(--blue);font-weight:800;font-size:.81rem;letter-spacing:.14em;text-transform:uppercase}.muted,small{color:var(--muted)}header{margin-bottom:1.35rem}header .eyebrow{text-transform:none}.work{display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,2.05fr);gap:1rem;align-items:stretch}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:clamp(13px,2vw,22px)}.control h2{margin-bottom:.65rem}.row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}button,input,select{font:inherit}button{background:#17334c;color:var(--ink);border:1px solid #41617a;border-radius:9px;padding:.49rem .69rem;cursor:pointer;min-height:42px}button:hover{background:#214b65}button[aria-pressed=true],button.primary{background:var(--blue);color:#092436;border-color:var(--blue);font-weight:750}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input[type=text],input[type=number]{color:var(--ink);background:#081725;border:1px solid #42627d;border-radius:8px;padding:.55rem .6rem;min-width:0}#expr{width:100%;font-family:Cambria,Georgia,serif;font-size:1.24rem;margin:.4rem 0}.split{margin:1.25rem 0;border-top:1px solid var(--edge)}.slider{display:grid;grid-template-columns:2rem 1fr 6rem;gap:.5rem;align-items:center;margin:.65rem 0}.slider input{width:100%}.slider input[type=range]{accent-color:var(--blue);min-width:0;cursor:ew-resize}.slider label{font:1.35rem Cambria,Georgia,serif}.caption{font-size:.88rem}.error{min-height:1.2em;color:var(--gold);font-size:.92rem}.graph-panel{display:flex;flex-direction:column;gap:.65rem;min-width:0}.graphbar{justify-content:space-between}.viewport{position:relative;background:#09192b;border:1px solid var(--edge);border-radius:12px;overflow:hidden;flex:1;min-height:360px}.viewport canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}.viewport canvas:active{cursor:grabbing}.graph-panel:fullscreen{background:var(--bg);border-radius:0}.facts{display:flex;flex-wrap:wrap;gap:.45rem .9rem;color:var(--muted);font-size:.96rem}.facts span{white-space:nowrap}.b{color:var(--blue)}.m{color:var(--mint)}.g{color:var(--gold)}.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}.forms article{min-width:0;border-top:3px solid var(--blue)}.forms article:nth-child(2){border-top-color:var(--mint)}.forms article:nth-child(3){border-top-color:var(--gold)}.math{font:clamp(1.18rem,2.1vw,1.65rem)/1.25 Cambria,Georgia,serif;margin:.7rem 0;overflow-wrap:anywhere;font-variant-numeric:lining-nums}.calculation{padding-top:.7rem;border-top:1px solid var(--edge)}.calculation .math{font-size:clamp(1.13rem,1.55vw,1.4rem);margin:.34rem 0}.report{font-weight:650;color:var(--mint);margin-top:.65rem}button[hidden],div[hidden]{display:none!important}.presets{margin-top:1rem}.presets button{font-size:.9rem}@media(max-width:840px){.work{grid-template-columns:minmax(0,1fr)}.forms{grid-template-columns:1fr}.viewport{min-height:340px}}@media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
@@ -489,9 +489,19 @@ function freshExample(){
  },$('expr').value);
  $('expr').value=s;setEquation(s);
 }
+globalThis.FPLCaptureExploreRestore=()=>{
+ const saved={p,M,mode,camera:{...camera},manual,editRoots:editRoots?.slice()??null,compareCurve,compareModel,bDraft};
+ const fields=FPLExploreState.controls(['expr','expr2','compare','n0','n1','n2','b-value-0','b-value-1','b-value-2']);
+ const messages=FPLExploreState.text(['err','err2']);
+ return ()=>{
+  ({p,M,mode,camera,manual,editRoots,compareCurve,compareModel,bDraft}=saved);
+  [...$('tabs').children].forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode)));
+  buildSliders();buildBSliders();fields();messages();renderComparison();renderAnswers();draw();
+ };
+};
 $('fresh-example').addEventListener('click',freshExample);
 buildBSliders();freshExample();
 
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1" data-quiz="quadratics"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1&amp;explore=1" data-quiz="quadratics"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

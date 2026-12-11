@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-CA">
-<head>
+<head><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg">
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
@@ -288,9 +288,15 @@ function freshExample(){
  const {int:r,next}=globalThis.FPLMathExample;
  setState(next('absolute-value',()=>[[-2,-1,.5,1,2][r(0,4)],r(-5,5),r(-5,5)],state),{reframe:true});
 }
+globalThis.FPLCaptureExploreRestore=()=>{
+ const saved={state:state.slice(),view,normalization};
+ const fields=FPLExploreState.controls(['entry','preset','parentLine','axisLine',...keys]);
+ const messages=FPLExploreState.text(['error','number-error']);
+ return ()=>{({state,view,normalization}=saved);syncInputs(false);fields();messages();render();};
+};
 $('fresh-example').addEventListener('click',freshExample);freshExample();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1" data-quiz="absolute-value"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1&amp;explore=1" data-quiz="absolute-value"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

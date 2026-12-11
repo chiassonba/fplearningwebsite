@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-CA">
-<head>
+<head><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg">
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
@@ -437,10 +437,22 @@ function freshExample(){
  configure(1,false);configure(2,false);keys.forEach((id,i)=>$(id).value=v[i]);syncText(1);syncText(2);
  $('preset').value='custom';mode='default';render();
 }
+// Save the committed model as well as any unsubmitted or invalid draft.
+globalThis.FPLCaptureExploreRestore=()=>{
+  const saved={mode,vertical:[...vertical],exactLines:[...exactLines],graph:$('graph').innerHTML};
+  const fields=FPLExploreState.controls([...keys,'eq1','eq2','rise','preset']);
+  const messages=FPLExploreState.text(['eq-error1','eq-error2']);
+  return ()=>{
+    mode=saved.mode;fields();
+    saved.vertical.forEach((on,i)=>configure(i+1,on));
+    exactLines.splice(0,2,...saved.exactLines);
+    $('graph').innerHTML=saved.graph;render();messages();
+  };
+};
 $('fresh-example').addEventListener('click',freshExample);freshExample();
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1" data-quiz="linear-systems"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;explore=1" data-quiz="linear-systems"></script>
 <script defer src="./fplab-assets/progress-number.js?v=clean-report-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

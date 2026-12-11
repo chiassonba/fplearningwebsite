@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head>
+<!doctype html><html lang="en-CA"><head><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Sine Law Lab | FPLaboratory</title><style>
 :root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
@@ -273,7 +273,7 @@ function refresh(reset=true) {
   $('count-row').hidden=mode!=='ssa';
   draw(); worked();
 }
-function selectMode() {
+function configureMode() {
   mode=$('problem').value;
   $('problem-note').textContent=advice[mode];
   $('given-B').hidden=mode==='ssa';
@@ -284,8 +284,8 @@ function selectMode() {
   $('formula-angle').hidden=mode!=='ssa';
   $('side-rearranged').textContent=mode==='asa'?'b = c sin B / sin C':'b = a sin B / sin A';
   $('example').replaceChildren(option('Choose a set of givens',''),...presets[mode].map((p,i)=>option(p[0],String(i))));
-  freshProblem();
 }
+function selectMode(){configureMode();freshProblem();}
 function loadExample(i) {
   if (!presets[mode][i]) return;
   const [_,A,v,w]=presets[mode][i]; $('A').value=A;
@@ -322,12 +322,21 @@ function freshProblem() {
   relevant.forEach((id,i)=>$(id).value=vals[i]);
   $('example').value=''; refresh();
 }
+let exploreSnapshot;
 function setQuiz(value) {
+  if(quiz===value)return;
+  if(value)exploreSnapshot={problem:$('problem').value,variant,open:$('worked').open,
+    fields:FPLExploreState.controls(['example','A','B','a','b','c'])};
   quiz=value;
   $('explore').setAttribute('aria-pressed',String(!value));
   $('quiz').setAttribute('aria-pressed',String(value));
   $('generate').textContent=value?'New problem':'New example';
-  if (value) freshProblem(); else refresh();
+  if(value)freshProblem();
+  else{
+    const saved=exploreSnapshot;exploreSnapshot=null;
+    $('problem').value=saved.problem;configureMode();saved.fields();clearAnswer();variant=saved.variant;
+    refresh(false);$('worked').open=saved.open&&!$('worked').hidden;
+  }
 }
 $('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});
 $('quiz').addEventListener('click',()=>{if(!quiz)setQuiz(true);});

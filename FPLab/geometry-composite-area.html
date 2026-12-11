@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA"><head>
+<html lang="en-CA"><head><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Composite Area | FPLaboratory</title>
 <style>
 :root{color-scheme:dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
@@ -100,14 +100,19 @@ function newArea(){
 let exploreArea=null;
 function areaMode(on){
  if(quiz===on)return;
- if(on)exploreArea={shape:$('shape').value,dimensions:[...$('sizes').querySelectorAll('input')].map(x=>x.valueAsNumber),method:$('method').value};
+ if(on)exploreArea={shape:$('shape').value,dimensions:[...$('sizes').querySelectorAll('input')].map(x=>x.valueAsNumber),active,
+  fields:FPLExploreState.controls(['method','grid','unit','work','answer']),
+  feedback:FPLExploreState.text(['feedback'],['class'])};
  quiz=on;revealed=false;document.querySelector('main').classList.toggle('area-quiz',on);
  $('exploreMode').setAttribute('aria-pressed',String(!on));$('quizMode').setAttribute('aria-pressed',String(on));
  for(const x of ['quizToolbar','quizStatus','quizMeasure','areaReference'])$(x).hidden=!on;
  for(const x of ['exploreShapeLabel','shape','unitLabel','unit','sizes','reset','exploreWork','investigation'])$(x).hidden=on;
  $('answerHelp').textContent=on?'Use the given dimensions. Enter the exact decimal or round to two decimal places; Check shows the worked solution.':'Hide the worked solution first. Round to two decimal places when needed.';
  if(on)newArea();
- else{$('shape').value=exploreArea.shape;$('figureTitle').textContent='Build the figure';mount(exploreArea.dimensions);$('method').value=exploreArea.method;render()}
+ else{
+  const saved=exploreArea;exploreArea=null;$('shape').value=saved.shape;$('figureTitle').textContent='Build the figure';
+  mount(saved.dimensions);saved.fields();active=saved.active;render();saved.feedback();
+ }
 }
 function mount(values){
  const def=selected();active=-1;options($('method'),def.methods.map((n,i)=>[i,n]));
