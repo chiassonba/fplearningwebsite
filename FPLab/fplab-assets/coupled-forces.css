@@ -34,7 +34,7 @@ header h1{margin:.2rem 0;font-size:clamp(1.75rem,4vw,2.75rem);line-height:1.17}
 #force-feedback{min-height:1.6rem;margin:.4rem 0}
 #force-feedback[data-state=right]{color:#b6f2d4}
 #force-feedback[data-state=wrong]{color:#ffd6bb}
-@media(max-width:740px){.force-grid{grid-template-columns:1fr}.force-grid figure{grid-row:1}.force-controls{gap:.65rem}}
+@media(max-width:740px){.force-grid{grid-template-columns:minmax(0,1fr)}.force-grid figure{grid-row:1}.force-controls{gap:.65rem}}
 @media(max-width:380px){main{width:calc(100% - 1.2rem)}.force-panel{padding:.8rem}}
 
 @media(max-width:490px){#force-diagram text{font-size:20px}#force-diagram{min-height:0}}
@@ -49,3 +49,5 @@ header h1{margin:.2rem 0;font-size:clamp(1.75rem,4vw,2.75rem);line-height:1.17}
 
 .force-controls>label{min-width:0;max-width:100%}
 .force-controls select{width:max-content;max-width:100%;text-overflow:ellipsis}
+
+.force-grid > *, .force-answer > *, #force-choice { min-width:0; max-width:100%; }

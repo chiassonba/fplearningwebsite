@@ -2,6 +2,7 @@
 (() => {
  'use strict';
  const storageKey='fpl-progress-number';
+ const codeLabel=document.currentScript?.dataset.codeLabel==='true';
  const nativeButton=document.currentScript?.dataset.numberButton, numberHost=document.currentScript?.dataset.numberHost;
  const indexHost=document.getElementById(document.currentScript?.dataset.indexNumber||'');
  const local=['127.0.0.1','localhost'].includes(location.hostname);
@@ -55,9 +56,9 @@
  });
  window.addEventListener('storage',event=>{if(event.key===viewKey||event.key===null)applyView(event.newValue);});
  }
- const confirmation=el('button',indexHost?'Set code':'Set number'), clear=el('button','Clear');
+ const confirmation=el('button',indexHost||codeLabel?'Set code':'Set number'), clear=el('button','Clear');
  for(const button of [confirmation,clear]){button.style.backgroundColor='#8be5cf';button.style.color='#10251f';}
- clear.type='button';clear.setAttribute('aria-label','Clear student number');
+ clear.type='button';clear.setAttribute('aria-label',codeLabel?'Clear student code':'Clear student number');
  confirmation.type='button';
  status.role='status';status.id='fpl-number-status';status.style.display='block';
  input.autocomplete='off';input.inputMode='numeric';input.enterKeyHint='done';input.maxLength=12;input.spellcheck=false;
@@ -67,7 +68,7 @@
   const proposed=input.value.trim();
   status.textContent=proposed!==active
     ? 'Press Enter or '+confirmation.textContent+' to confirm.'
-    : active ? 'Using student number '+active+' in this browser.' : '';
+    : active ? 'Using student '+(codeLabel?'code ':'number ')+active+' in this browser.' : '';
   confirmation.hidden=proposed===active;clear.hidden=!active;
  }
  function confirmNumber(){
@@ -111,13 +112,15 @@
  }
  if(!analysisField){
   box.setAttribute('style','margin:0;max-width:100%;color:inherit;padding:.2rem 0;font:.92rem/1.4 system-ui');
-  const label=el('label','Student number (optional) ');
+  const label=el('label',codeLabel?'Student code ':'Student number (optional) ');
+  if(codeLabel){input.type='text';input.id='fpl-student-code';label.htmlFor=input.id;}
   input.style.width='8ch';
   label.append(input);box.append(label,mobile,confirmation,clear,status);
   const toolbar=nativeButton&&document.getElementById(nativeButton);
   const dedicated=numberHost&&document.getElementById(numberHost);
   if(toolbar){
    const slot=el('span');
+   if(codeLabel)slot.className='fpl-student-code-slot';
    slot.style.cssText='display:inline-flex;max-width:100%;vertical-align:top;margin:0 0 .45rem .65rem;align-items:flex-start;flex-wrap:wrap;';
    label.style.cssText='display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap;';
    clear.style.marginLeft=confirmation.style.marginLeft='.35rem';

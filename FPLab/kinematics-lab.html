@@ -20,7 +20,7 @@
 </div>
 <header class="fpl-header-stack fpl-header-single"><h1>Kinematics Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <p class="intro">Follow a ball through the air. Compare constant horizontal velocity with changing vertical velocity. In 3U practice the starting components are given; in 4U, calculate them from the launch speed and angle.</p>
-<div class="tools"><button type="button" id="mode" aria-pressed="false">Quiz mode</button><label>Course level <select id="level"><option value="3U">3U</option><option value="4U">4U</option></select></label><label><input id="sci" type="checkbox"> Scientific notation</label></div>
+<div class="tools"><button type="button" id="mode" class="fpl-native-quiz" data-fpl-quiz-toggle aria-pressed="false">Quiz mode</button><label>Course level <select id="level"><option value="3U">3U</option><option value="4U">4U</option></select></label><label><input id="sci" type="checkbox"> Scientific notation</label></div>
 <div class="layout">
 <section class="panel" aria-labelledby="plot-title">
 <h2 id="plot-title">Flight diagram</h2>
@@ -44,11 +44,11 @@
 <details><summary>The two motion equations</summary><p>x = vₓt<br>y = y₀ + vᵧ₀t − ½gt²</p><p class="note">Gravity changes only the vertical component in this model. Here g = 9.81 m/s².</p></details>
 </div>
 <div id="quiz" hidden>
-<button type="button" id="fresh">New problem</button>
+<label>Problem mix <select id="focus"><option value="mixed">Mixed practice</option><option value="application">Applications</option><option value="algebra">Algebra</option><option value="theory">Theory</option></select></label><button type="button" id="fresh">New problem</button>
 <p id="story"></p><p id="question"></p>
 <form id="answer">
 <label for="entry">Your answer (<span id="unit"></span>)</label>
-<div class="answerrow"><input id="entry" type="text" inputmode="decimal" autocomplete="off" required><button type="submit">Check answer</button></div>
+<div class="answerrow"><input id="entry" type="text" inputmode="decimal" autocomplete="off" aria-label="Your numeric answer" required><select id="entry-choice" aria-label="Your answer" hidden></select><button type="submit">Check answer</button></div>
 </form>
 <output id="feedback" role="status"></output>
 <details id="solution"><summary>Show worked solution</summary><p id="work"></p></details>
@@ -57,6 +57,7 @@
 </section>
 </div>
 </main>
-<script src="./fplab-assets/kinematics-lab.js?v=2"></script>
+<script src="./fplab-assets/kinematics-lab.js?v=3"></script>
+<script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="mode" data-code-label="true"></script>
 </body>
 </html>

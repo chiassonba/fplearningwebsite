@@ -8,7 +8,7 @@
 <link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
 <link rel="stylesheet" href="./fplab-assets/net-force.css?v=1">
-<script defer src="./fplab-assets/net-force.js?v=2"></script>
+<script defer src="./fplab-assets/net-force.js?v=3"></script>
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 </head>
 <body><main class="nf-main">
@@ -32,14 +32,14 @@
 <p id="nf-explore-explain"></p>
 </div>
 <div id="nf-quiz" hidden>
-<div class="nf-row"><label for="nf-topic">Problem type</label><select id="nf-topic"><option value="mixed" selected>Mixed practice</option><option value="force">Find net force from mass and acceleration</option><option value="mass">Find mass</option><option value="accel">Find acceleration</option><option value="sum">Add two horizontal forces</option><option value="balance">Find a balancing force</option><option value="vector" hidden disabled>Add two angled forces</option></select><button id="nf-next" type="button">New problem</button></div>
+<div class="nf-row"><label for="nf-topic">Problem type</label><select id="nf-topic"><option value="mixed" selected>Mixed practice</option></select><button id="nf-next" type="button">New problem</button></div>
 <p id="nf-prompt" aria-live="polite"></p><p class="nf-direction" id="nf-direction">Use a positive sign for right and a negative sign for left. Round to at least 3 significant figures if needed.</p>
 <form id="nf-form">
 <label id="nf-answer-label" for="nf-answer">Answer</label>
-<div class="nf-row"><input id="nf-answer" type="text" inputmode="text" autocomplete="off" required placeholder="e.g., −10 or −1e1"><button type="submit">Check answer</button></div>
+<div class="nf-row"><span id="nf-answer-number"><input id="nf-answer" type="text" inputmode="text" autocomplete="off" placeholder="e.g., −10 or −1e1"></span><select id="nf-answer-choice" hidden disabled><option value="">Choose one</option></select><button type="submit">Check answer</button></div>
 <p class="nf-feedback" id="nf-feedback" role="status"></p>
 </form>
-<details id="nf-worked"><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
+<details id="nf-worked" hidden><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
 </div>
 </section>
 <section class="nf-card nf-visual" aria-labelledby="nf-visual-title">
@@ -52,4 +52,5 @@
 <div><dt>Newton’s second law</dt><dd>F<sub>net</sub> = ma. Acceleration points in the direction of the net force.</dd></div>
 <div><dt>Balanced forces</dt><dd>When F<sub>net</sub> = 0, the velocity stays constant. An object already at rest stays at rest.</dd></div>
 </dl></section>
-</main></body></html>
+</main><script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="nf-quiz-mode" data-code-label="true"></script>
+</body></html>

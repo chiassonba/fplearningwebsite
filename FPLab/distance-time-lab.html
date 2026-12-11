@@ -51,12 +51,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <body><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="kicker">FPLaboratory · Physics</p><h1>Distance and Time Graph Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
-<div class="mt-row" role="group" aria-label="Learning mode"><button class="fpl-native-quiz" id="mt-explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="mt-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
+<div class="mt-row" role="group" aria-label="Learning mode"><button class="fpl-native-quiz" id="mt-explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="mt-quiz" data-fpl-quiz-toggle type="button" aria-pressed="false">Quiz mode</button></div>
 <section class="mt-panel" aria-labelledby="mt-trip-heading">
 <h2 id="mt-trip-heading">One journey, three graphs</h2>
 <div class="mt-row">
 <label id="mt-topic-label" for="mt-topic">Practice topic</label>
-<select id="mt-topic"><option value="mixed">Mixed practice</option><option value="interval">Read a time interval</option><option value="total">Compare the whole journey</option></select>
+<select id="mt-topic"><option value="mixed">Mixed practice</option><option value="application">Applications</option><option value="algebra">Algebra</option><option value="theory">Theory</option><option value="interval">Read a time interval</option><option value="total">Compare the whole journey</option></select>
 <button id="mt-new" type="button" class="mt-main">New journey</button>
 <label><input id="mt-sci" type="checkbox"> Scientific notation</label>
 </div>
@@ -65,7 +65,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <h3 id="mt-question"></h3>
 <p id="mt-guidance" class="mt-muted"></p>
 <form id="mt-form" novalidate>
-<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><span id="mt-units"></span><button type="submit">Check answer</button></div>
+<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><select id="mt-answer-choice" aria-label="Your answer" hidden></select><span id="mt-units"></span><button type="submit">Check answer</button></div>
 <p role="status" id="mt-feedback"></p>
 </form>
 </section>
@@ -101,6 +101,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <li><strong>Velocity:</strong> height tells you velocity, including sign. Multiply by the time interval to find the change in position. Add the signed areas for displacement or the magnitudes of those areas for total distance.</li>
 </ul><p><strong>Displacement = final position − initial position.</strong> Average velocity uses displacement; average speed uses total distance. Divide either one by the full elapsed time, including stops.</p></section>
 </main>
-<script src="./fplab-assets/distance-time-lab.js?v=2"></script>
+<script src="./fplab-assets/distance-time-lab.js?v=3"></script>
+<script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="mt-quiz" data-code-label="true"></script>
 </body>
 </html>

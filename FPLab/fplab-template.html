@@ -1,0 +1,34 @@
+<!doctype html>
+<html class="fpl-preview" lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Template Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=6">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=1">
+</head>
+<body class="fpl-template-page"><main class="template-main">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p>FPLaboratory · Under Construction</p><h1>Template Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
+<div class="template-row" role="group" aria-label="Learning mode"><button id="lab-explore-mode" type="button" aria-pressed="true">Explore</button><button id="lab-quiz-mode" class="fpl-native-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
+<section id="lab-explore-panel" class="panel" aria-labelledby="lab-explore-heading">
+<h2 id="lab-explore-heading">A worked example: constant speed</h2>
+<div class="template-grid"><div><p>A student walks 60 m in 40 s at a steady pace.</p><p><strong>Speed = distance ÷ time = 60 ÷ 40 = 1.5 m/s.</strong></p><p class="muted">In Quiz mode, the givens appear with the task, and the worked answer stays hidden until you make a valid attempt.</p></div><div><p><strong>Purpose of this preview</strong></p><p>Try the standard header, student-code field, practice menu, answer check and worked solution. The constant-speed questions are sample content for checking the template.</p></div></div>
+</section>
+<section id="lab-quiz-panel" class="panel" aria-labelledby="lab-practice-heading" hidden>
+<h2 id="lab-practice-heading">Practice</h2>
+<div class="template-row"><label for="lab-focus">Problem type</label><select id="lab-focus"><option value="mixed" selected>Mixed practice</option></select><button id="lab-next" type="button">New problem</button></div>
+<div class="template-grid"><div><ul id="lab-givens" aria-label="Given information"></ul><h3 id="lab-question"></h3>
+<form id="lab-form" novalidate><div class="template-row"><label id="lab-answer-label" for="lab-response">Your answer</label><input type="text" id="lab-response" inputmode="decimal" autocomplete="off" maxlength="32"><select id="lab-choices" hidden></select><span id="lab-unit"></span><button type="submit">Check answer</button></div><p id="lab-result" role="status"></p></form>
+<details id="lab-solution" hidden><summary>Worked solution</summary><ol id="lab-work"></ol></details></div>
+<figure><svg id="lab-figure" viewBox="0 0 460 275" role="img" aria-label="Chalkboard diagram for the current question"></svg><figcaption class="muted">Distance and time diagram. Blank values are the ones you need to find.</figcaption></figure></div>
+</section>
+</main>
+<script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="lab-quiz-mode" data-code-label="true"></script>
+<script defer src="./fplab-assets/lab-template.js?v=1"></script>
+<script defer src="./fplab-assets/lab-template-demo.js?v=1"></script>
+</body>
+</html>

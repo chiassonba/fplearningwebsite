@@ -24,31 +24,43 @@
     velocity: 'Each segment has constant velocity. Open circles mark the side of a sudden speed change that excludes that instant; filled circles mark where the next interval begins.'
   };
   const names = {position:'Position',distance:'Distance travelled',velocity:'Velocity'};
+// Each shuffled mixed block has five applications, three calculations and two concepts.
+let mixBag=[];
+const practiceMix=topic=>{
+ if(topic!=="mixed")return topic;
+ if(!mixBag.length){
+  mixBag=["application","application","application","application","application","algebra","algebra","algebra","theory","theory"];
+  for(let i=mixBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mixBag[i],mixBag[j]]=[mixBag[j],mixBag[i]];}
+ }
+ return mixBag.pop();
+};
   const scenarios = [
-    ['A student walks along an east–west track.','east','west'],
-    ['A robot moves along a straight aisle.','towards the loading door','away from the loading door'],
-    ['A jogger moves along a north–south trail.','north','south'],
-    ['A cyclist travels along a straight training path.','towards the finish','away from the finish'],
-    ['A skater moves along a straight lane.','towards the far end','away from the far end']
+    ['A student walks along an east–west track.','east','west',.5,1],
+    ['A runner shuttles along a marked court.','towards the far line','back towards the start line',1,4],
+    ['A robot moves along a straight aisle.','towards the loading door','away from the loading door',.4,1],
+    ['A jogger moves along a north–south trail.','north','south',1.5,3],
+    ['A cyclist travels along a straight training path.','towards the finish','away from the finish',2,6],
+    ['A skater moves along a straight lane.','towards the far end','away from the far end',1,4]
   ];
   const signedPatterns = [[1,0,-1],[-1,0,1],[1,-1,1],[-1,1,-1],[0,1,-1],[0,-1,1],[1,-1,0],[-1,1,0],[1,0,-1,1],[-1,0,1,-1],[-1,1,0,1],[1,-1,0,-1]];
   let graph = 'position', quiz = false, trip, question, time=0, frame=0, stamp,lastKey='';
   function makeTrip(scientific) {
-    const types = pick(signedPatterns);
-    const timeScale = scientific ? pick([.01,.1,1,10,100]) : pick([1,1,2,.5]);
-    const factors = scientific ? [timeScale*pick([.01,.1,1]),timeScale] : [pick([1,1,.5]),timeScale];
+    const types = pick(signedPatterns), scenario=pick(scenarios);
+    const timeScale = pick([1,1,2,.5]);
+    const factors = [.25,timeScale];
     const [dx,dt] = factors;
     const start = rand(-5,5)*dx, points = [{t:0,x:start,d:0}], legs=[];
     types.forEach(direction => {
       const from = points.at(-1);
-      const units = rand(2,8), timeSpan = units*dt, delta = direction*rand(1,6)*units*dx;
+      const units = rand(2,8), timeSpan = units*dt;
+      const velocity=rand(Math.ceil(scenario[3]*4),Math.floor(scenario[4]*4))/4;
+      const delta = direction*velocity*timeSpan;
       const to = {t:from.t+timeSpan,x:from.x+delta,d:from.d+Math.abs(delta)};
       const v = direction ? delta/timeSpan : 0;
       legs.push({from,to,v,delta,timeSpan});
       points.push(to);
     });
     const end = points.at(-1);
-    const scenario=scientific ? ['A test cart moves along a straight path.','towards the end marker','away from the end marker'] : pick(scenarios);
     return {start,end,points,legs,scenario};
   }
   const q = (graph,prompt,answer,unit,steps) => ({graph,prompt,answer,unit,steps});
@@ -89,7 +101,35 @@
         'Divide that distance by the full elapsed time, including stops: ' + fmt(dist) + ' ÷ ' + fmt(seconds) + ' ≈ ' + f(dist/seconds,'m/s') + '.'
       ])
     ];
-    return pick(topic === 'interval' ? intervalQuestions : topic === 'total' ? totalQuestions : [...intervalQuestions,...totalQuestions])();
+    const [intro,pos,neg]=t.scenario;
+    const application = [
+      () => ({...intervalQuestions[0](),prompt:'During the journey, what signed velocity would a motion sensor report '+interval+'?'}),
+      () => ({...totalQuestions[1](),prompt:'If this object had a distance counter that began at zero, what reading would it show at the end?'}),
+      () => ({...totalQuestions[3](),prompt:'A coach compares trips by distance travelled per second, counting any stops. What average speed should be recorded?'}),
+      () => q('position','How far is the object from its own starting point at the end, without including a direction sign?',Math.abs(displacement),'m',[
+        'Take the absolute value of final position minus initial position: |'+fmt(t.end.x)+' − ('+fmt(t.start)+')| = '+f(Math.abs(displacement),'m')+'.'
+      ]),
+      () => q('position','For how many seconds altogether does the object travel '+pos+'?',t.legs.filter(l=>l.v>0).reduce((sum,l)=>sum+l.timeSpan,0),'s',[
+        'Keep the time intervals where position increases, and add those durations. A flat interval is a stop.'
+      ]),
+      () => q('position','At what position is the object at the midpoint of the interval '+interval+'?',(A.x+B.x)/2,'m',[
+        'That segment is straight, so the midpoint in time is halfway between its two endpoint positions.'
+      ])
+    ];
+    const theory = [
+      ['position','If a position graph is horizontal for several seconds, what is true?',['The object is stopped.','The object is moving backwards.','The object must be at position zero.'],0,'A horizontal position graph has zero slope, so velocity is zero. The position can be nonzero.'],
+      ['distance','Why does a distance-travelled graph never go down?',['The object cannot turn around.','Previously travelled distance is not subtracted when direction changes.','Velocity can never be negative.'],1,'Distance adds segment lengths regardless of direction.'],
+      ['velocity','What does the signed area under a velocity-versus-time graph represent?',['Average speed','Position without a reference point','Displacement'],2,'Multiply each signed velocity by its duration and add the changes in position.'],
+      ['position','What does the steepness of a position-versus-time line tell you?',['How fast it moves, regardless of which way the line slopes.','How far it is from the origin.','How long it has been moving.'],0,'The magnitude of slope is speed; slope sign tells direction.'],
+      ['position','If an object ends where it started after moving, which statement is true?',['Both quantities are zero.','Its displacement is zero, but its distance travelled is positive.','Its distance travelled is zero, but its displacement is positive.'],1,'Displacement compares endpoints; distance counts the whole path.']
+    ];
+    const category=practiceMix(topic);
+    if(category==='theory'){
+      const [view,prompt,choices,answer,reason]=pick(theory);
+      return {...q(view,prompt,answer,'',[reason]),choices,category};
+    }
+    const generator=pick(category==='application'?application:topic==='interval'?intervalQuestions:topic==='total'?totalQuestions:[...intervalQuestions,...totalQuestions]);
+    return {...generator(),category:category==='application'?'application':'algebra'};
   }
   const specs = key => key === 'position' ? ['x','m','#214d91'] : key === 'distance' ? ['d','m','#13784e'] : ['v','m/s','#763aa5'];
   const putText = (id,value) => {byId(id).textContent=value;};
@@ -194,17 +234,22 @@
     slider.max=trip.end.t;
     slider.step=trip.end.t/200;
     slider.value='0';
-    question=makeQuestion(trip,byId('topic').value);
-    graph=quiz?question.graph:'position';
+    question=quiz?makeQuestion(trip,byId('topic').value):null;
+    graph=question?question.graph:'position';
     const [intro,pos,neg]=trip.scenario;
     putText('context',intro+' Positive means '+pos+'; negative means '+neg+'.');
+    if(question){
     putText('question',question.prompt);
+    byId('answer').hidden=!!question.choices;
+    byId('answer-choice').hidden=!question.choices;
+    byId('answer-choice').replaceChildren(new Option("Choose an answer",""),...(question.choices||[]).map((value,i)=>new Option(value,String(i))));
     putText('units',question.unit);
-    putText('guidance',question.unit==='m/s'?'Use a signed value when direction matters. Round to 3 significant digits if needed.':'For displacement, the sign specifies the direction.');
+    putText('guidance',question.choices?'Choose the statement that best explains the graph.':question.unit==='s'?'Enter the total time in seconds.':question.unit==='m/s'?'Use a signed value when direction matters. Round to 3 significant digits if needed.':'For displacement, the sign specifies the direction.');
     byId('answer').value='';
     byId('worked').open=false;
     putText('feedback','');
     byId('steps').replaceChildren(...question.steps.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
+    }
     present();
   }
   function setMode(next) {
@@ -225,10 +270,13 @@
   byId('topic').addEventListener('change',reset);
   byId('form').addEventListener('submit',event=>{
     event.preventDefault();
-    const answer=parseAnswer(byId('answer').value), feedback=byId('feedback');
-    const ok=Number.isFinite(answer)&&approximately(answer,question.answer);
+    if(!quiz||!question)return;
+    const choices=question.choices, entry=choices?byId('answer-choice'):byId('answer');
+    const answer=choices?(entry.value===""?NaN:Number(entry.value)):parseAnswer(entry.value), feedback=byId('feedback');
+    const ok=Number.isFinite(answer)&&(choices?answer===question.answer:approximately(answer,question.answer));
+    if(Number.isFinite(answer))globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:f(question.answer,question.unit),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
     feedback.className=ok?'mt-ok':'mt-error';
-    feedback.textContent=ok?'Correct. '+f(question.answer,question.unit)+'.':Number.isFinite(answer)?'Not quite. Check which graph you are reading and whether the answer needs a sign.':'Enter a number such as −3, 0.42 or 4.2e-3.';
+    feedback.textContent=ok?(choices?'Correct. '+question.steps[0]:'Correct. '+f(question.answer,question.unit)+'.'):choices?(Number.isFinite(answer)?'Not quite. Try another answer.':'Choose an answer.'):Number.isFinite(answer)?'Not quite. Check which graph you are reading and whether the answer needs a sign.':'Enter a number such as −3, 0.42 or 4.2e-3.';
   });
   document.querySelectorAll('[data-mt-graph]').forEach(el=>el.addEventListener('click',()=>{graph=el.dataset.mtGraph;present();}));
   byId('time').addEventListener('input',()=>{stop();time=Number(byId('time').value);draw();updateTrack();});

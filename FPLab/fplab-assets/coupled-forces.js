@@ -15,7 +15,8 @@ function solve(p){
  return {normal,parallel,source,drive,threshold,moves,f,acceleration,contact:(p.extra||0)*acceleration,tension:p.h*(G-acceleration),net:drive+f};
 }
 function produce(kind,sci){
- const scale=sci?pick([.001,.01,10,100]):1;
+ // Scientific notation changes the presentation, not the physical scale.
+ const scale=1;
  const base={kind,m:between(3,22)*scale,h:0,angle:0,pull:0,ms:0,mk:0};
  if(kind==='two-blocks')base.extra=between(2,12)*scale;
  if(isAtwoodKind(kind)){
@@ -183,12 +184,90 @@ const names={
  contact:['horizontal force that block A exerts on block B','N'],
  mass:['unknown block’s mass','kg'],
  speed:['speed of block B at the stated time','m/s'],
- displacement:['signed displacement of block B from its starting point','m']
+ displacement:['signed displacement of block B from its starting point','m'],
+ 'kinetic-coeff':['coefficient of kinetic friction on block A','']
 };
 const setting=by('force-level'), pulleyOption=by('force-pulley'), focus=by('force-focus'), sci=by('force-sci');
+const quizButton=by('force-quiz-toggle'), categoryControl=by('force-category'), choice=by('force-choice');
+const categoryLabels={application:'Application',algebra:'Algebra',theory:'Theory'};
+const propertyNames={application:'A concrete setting with physically sensible quantities',algebra:'Calculate or rearrange an equation',theory:'Reason about the forces before calculating'};
+function shuffled(items){
+ const a=[...items];
+ for(let i=a.length-1;i>0;i--){const j=between(0,i);[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+let inQuiz=false, category, card=null, categoryBag=[], questionIds=new Set(), graded=false;
+function chooseCategory(){
+ if(categoryControl.value!=='mixed')return categoryControl.value;
+ if(!categoryBag.length) categoryBag=shuffled(['application','application','application','application','application','algebra','algebra','algebra','theory','theory']);
+ return categoryBag.pop();
+}
+function story(p){
+ if(p.kind==='ramp-pulley')return pick([
+   'In a workshop test, a crate sits on a loading ramp and a hanging counterweight is clipped to its rope.',
+   'A stage crew tests a ramp and counterweight for rolling scenery into position.',
+   'A classroom ramp has a rough surface; a hanging load helps pull the test block up the incline.'
+ ]);
+ if(p.kind==='table-pulley')return pick([
+   'A class tests a block on a lab bench by suspending a second mass over an edge pulley.',
+   'During a bench test, a hanging counterweight pulls a load across a horizontal track.'
+ ]);
+ if(p.kind==='two-blocks')return pick([
+   'A warehouse worker pushes two cartons along the floor; the leading carton sits on a low-friction pad.',
+   'A technician pushes a test block into a second block on a straight track. The second block slides on a low-friction pad.'
+ ]);
+ if(p.kind==='incline')return pick([
+   'A worker tests a crate on a dry loading ramp.',
+   'A heavy stage prop is released on a rough rehearsal ramp.',
+   'A lab group measures how a weighted block behaves on an inclined board.'
+ ]);
+ if(isAtwoodKind(p.kind))return pick([
+   'A stage technician compares two suspended loads on an ideal counterweight rig.',
+   'A physics class tests two hanging loads on an ideal pulley stand.',
+   'A workshop tests a vertical counterweight with two loads on the same rope.'
+ ]);
+ return pick([
+   'A worker pulls a supply crate along a level floor.',
+   'A custodian pushes an equipment box across a level corridor.',
+   'A lab group drags a weighted block along a level test board.'
+ ]);
+}
+function theoryCard(p,r){
+ const direction=dir=>({label:dir[0],value:dir[1]});
+ const make=(q,opts,answer,reason)=>({prompt:q,options:shuffled(opts.map(direction)),value:answer,reason});
+ if(isAtwoodKind(p.kind)){
+   if(p.kind==='atwood-unknown')return make('What can you infer about the masses from the measured direction of B’s acceleration?',[['A has greater mass','a'],['B has greater mass','b'],['The masses are equal','same']],r.acceleration>0?'b':'a','For an ideal Atwood machine, the heavier block accelerates downward. Here B accelerates '+(r.acceleration>0?'downward, so B is heavier.':'upward, so A is heavier.'));
+   if(p.kind==='atwood-tension'){
+    const a=p.unknown==='B';
+    return make('Which equation uses the measured tension and the known mass to find the signed acceleration a?',[['T − mᴬg = mᴬa','a'],['mᴮg − T = mᴮa','b'],['T + mg = ma','sum']],a?'a':'b',a?'Block A’s positive direction is upward. The known mᴬ gives T − mᴬg = mᴬa.':'Block B’s positive direction is downward. The known mᴮ gives mᴮg − T = mᴮa.');
+   }
+   if(p.kind==='atwood-motion')return make('Before either block reaches a stop, what best describes their motion?',[['The speeds increase at the same constant rate','rise'],['Both speeds stay constant after release','constant'],['The heavier block gains speed more quickly','heavy']],'rise','The net driving force and total mass are constant. Both blocks have the same acceleration magnitude because the rope stays taut.');
+   const pickType=pick(['motion','tension','interaction']);
+   if(pickType==='motion')return make('Just after release, what does block B do?',[['Starts moving downward','down'],['Starts moving upward','up'],['Remains at rest','fixed']],r.acceleration>0?'down':r.acceleration<0?'up':'fixed',r.acceleration===0?'The weights give equal and opposite driving contributions. The system starts from rest and remains at rest.':(r.acceleration>0?'Block B is heavier, so it starts downward.':'Block A is heavier, so B starts upward.' ));
+   if(pickType==='tension')return make('Which statement about the ideal rope is correct?',[['The tension has the same magnitude on both sides','same'],['The heavier block’s side has greater tension','heavy'],['The lighter block’s side has greater tension','light']],'same','For a massless rope over a frictionless pulley, the tension has the same magnitude throughout.');
+   return make('What happens to the two tension forces when you write one equation for the system along the rope?',[['They cancel as internal forces','cancel'],['They add to one net downward force','add'],['Only the heavier block’s tension remains','heavy']],'cancel','Tension contributes with opposite signs on the two block axes. Adding the equations cancels it.');
+ }
+ const t=pick(p.extra?['friction','direction','contact']:p.h?['friction','direction','rope']:['friction','direction','normal']);
+ if(t==='friction')return make('Which friction model applies just after release?',[['Static friction','static'],['Kinetic friction','kinetic']],r.moves?'kinetic':'static',r.moves?'The force that would have to be balanced by static friction exceeds μₛN, so the block starts to slide.':'Static friction can oppose the candidate motion without exceeding μₛN, so there is no sliding.');
+ if(t==='direction'){
+   const along=p.angle?'up the incline':'to the right', against=p.angle?'down the incline':'to the left';
+   return make('Which way does block A first move?',[['It starts moving '+along,'positive'],['It starts moving '+against,'negative'],['It remains at rest','rest']],r.acceleration>0?'positive':r.acceleration<0?'negative':'rest',r.moves?'Once static friction is exceeded, the sign of the net force determines the direction.':'Static friction balances the driving force, so the block remains at rest.');
+ }
+ if(t==='contact')return make('How do the two contact forces between A and B compare?',[['Equal magnitudes, opposite directions','pair'],['A pushes harder because it is pushed from behind','a'],['B pushes harder because it is in front','b']],'pair','The two contact forces are a Newton’s third-law pair: equal magnitudes, opposite directions, different objects. They may both be zero.');
+ if(t==='rope')return make('Which force exerted by the rope acts on block B?',[['Tension upward','up'],['Tension downward','down'],['No force from the rope','none']],'up','A taut rope pulls along its length. The rope segment supporting B extends upward from B to the pulley.');
+ return make('If the surface gets rougher but the mass, angle and parallel pull stay the same, how does the normal force on A change?',[['It stays the same','same'],['It increases','increase'],['It decreases','decrease']],'same','With no other perpendicular force, N = mg cos θ (or mg on a horizontal surface). Changing the coefficient of friction changes the parallel force, not N.');
+}
+function targetsFor(p,r,style){
+ if(p.unknown)return ['mass'];
+ if(p.elapsed)return ['speed','displacement'];
+ if(isAtwoodKind(p.kind))return style==='algebra'?['acceleration','net','tension']:['acceleration','tension'];
+ if(style==='algebra')return ['normal','threshold','net',...(p.extra&&r.moves?['contact']:[]),...(p.h?['tension']:[]),...(r.moves?['kinetic-coeff']:[])];
+ return ['acceleration','friction',...(p.h?['tension']:[]),...(p.extra?['contact']:[])];
+}
 function typeOptions(){
  if(mode==='atwood')return atwoodKinds;
  if(setting.value==='3u')return mode==='advanced'?['two-blocks']:['horizontal'];
+ if(mode==='friction'&&pulleyOption.checked)return ['ramp-pulley'];
  const options=mode==='advanced'?['two-blocks','incline']:['horizontal','incline'];
  if(pulleyOption.checked)options.push(...(mode==='advanced'?['table-pulley','ramp-pulley','atwood']:['ramp-pulley']));
  return options;
@@ -232,6 +311,7 @@ function explanation(p,r){
   text.push('Before friction, the signed driving force is '+(rope?'mᴮg':'F applied')+(p.angle?' − mᴬg sin θ':'')+' = '+roundValue(r.drive,'N')+'.');
   text.push('Maximum static friction is μₛN = '+roundValue(r.threshold,'N')+'. '+(!r.moves?'The block stays at rest. Static friction exactly balances the driving force.':'The system moves. Kinetic friction opposes that motion with magnitude μₖN.'));
   text.push('Signed friction force on A: '+roundValue(r.f,'N')+'.');
+  if(target==='kinetic-coeff')text.push('Using the stated friction magnitude and N, rearrange |fₖ| = μₖN to give μₖ = |fₖ|/N = '+fmt(p.mk)+'.');
  }
  text.push('Signed net force: '+roundValue(r.net,'N')+'. Divide this by the total mass '+roundValue(p.m+p.h+(p.extra||0),'kg')+' to get a = '+roundValue(r.acceleration,'m/s²')+'.');
  if(rope)text.push('For B, mᴮg − T = mᴮa, so T = mᴮ(g − a) = '+roundValue(r.tension,'N')+'.');
@@ -244,14 +324,21 @@ function explanation(p,r){
 function render(){
  const p=problem,r=results,k=p.kind;
  by('force-kind').textContent=kinds[k];
+ by('force-category-tag').textContent=categoryLabels[category];
+ by('force-category-tag').title=propertyNames[category];
+ by('force-story').textContent=category==='application'?p.story:'';
+ by('force-story').hidden=category!=='application';
  const pieces=['Block A: '+(p.unknown==='A'?'unknown mass':fmt(p.m)+' kg')];
  if(p.h||p.extra)pieces.push('Block B: '+(p.unknown==='B'?'unknown mass':fmt(p.h||p.extra)+' kg'));
- if(k==='atwood-unknown')pieces.push('Measured acceleration of B: '+fmt(Math.abs(r.acceleration))+' m/s² '+(r.acceleration>0?'downward':'upward')+'.');
- if(k==='atwood-tension')pieces.push('Measured rope tension: '+fmt(r.tension)+' N.');
+ if(p.unknown&&k==='atwood-unknown')pieces.push('Measured acceleration of B: '+fmt(Math.abs(r.acceleration))+' m/s² '+(r.acceleration>0?'downward':'upward')+'.');
+ if(p.unknown&&k==='atwood-tension')pieces.push('Measured rope tension: '+fmt(r.tension)+' N.');
  if(p.elapsed)pieces.push('Time since release: '+fmt(p.elapsed)+' s. Assume neither block has reached a stop.');
  if(p.angle&&!isAtwoodKind(k))pieces.push('Incline: '+fmt(p.angle)+'°');
  if(!p.h)pieces.push(p.pull?'Applied force on A: '+fmt(p.pull)+' N'+(p.angle?' up the incline':' to the right'):'No applied push or pull on A.');
- if(!isAtwoodKind(k))pieces.push('Static friction coefficient μₛ = '+fmt(p.ms),'Kinetic friction coefficient μₖ = '+fmt(p.mk));
+ if(!isAtwoodKind(k)){
+  pieces.push('Static friction coefficient μₛ = '+fmt(p.ms));
+  pieces.push(target==='kinetic-coeff'?'Block A is sliding. Its measured kinetic friction magnitude is '+fmt(Math.abs(r.f))+' N.':'Kinetic friction coefficient μₖ = '+fmt(p.mk));
+ }
  if(p.extra)pieces.push('A pushes B by contact. B has negligible friction.');
  if(p.h){
   if(k==='ramp-pulley')pieces.push('Block A rests on the incline. Block B hangs from the other end of the rope.');
@@ -263,15 +350,34 @@ function render(){
  const direction=isAtwoodKind(k)?'Take downward for B and upward for A as positive.': p.angle?'Take up the incline for A as positive.':'Take rightward for A as positive.';
  const positive=direction+(p.h&&!isAtwoodKind(k)?' This is downward for B.':'');
  by('force-direction').textContent=positive;
- by('force-question').textContent='Find the '+(target==='mass'?'mass of block '+p.unknown:names[target][0])+'.';
- by('force-unit').textContent=names[target][1];
+ const prompt=card?.prompt||'Find the '+(target==='mass'?'mass of block '+p.unknown:names[target][0])+'.';
+ by('force-task').textContent=prompt;
+ by('force-unit').textContent=card?'':names[target][1];
+ by('force-response').hidden=Boolean(card);
+ choice.hidden=!card;
+ choice.replaceChildren();
+ if(card){
+  const placeholder=new Option('Choose an answer','');placeholder.disabled=true;choice.add(placeholder);
+  for(const option of card.options)choice.add(new Option(option.label,option.value));
+  choice.value='';
+ }
  setup(by('force-diagram'),p,fmt);
  drawFreeBodies(by('force-bodies'),p,r);
  const ol=by('force-work');ol.replaceChildren();
- for(const text of explanation(p,r)){const li=document.createElement('li');li.textContent=text;ol.appendChild(li);}
- by('force-answer-display').textContent='Answer: '+fmt(expectedAnswer())+' '+names[target][1]+'.';
+ const steps=card?[card.reason]:explanation(p,r);
+ for(const text of steps){const li=document.createElement('li');li.textContent=text;ol.appendChild(li);}
+ by('force-answer-display').textContent='Answer: '+answerDisplay()+'.';
+ by('force-form').hidden=!inQuiz;
+ by('force-fbd').hidden=inQuiz&&Boolean(card)&&!graded;
+ by('force-solution').hidden=inQuiz&&!graded;
+ by('force-solution').open=!inQuiz;
+}
+function answerDisplay(){
+ if(card)return card.options.find(o=>o.value===card.value).label;
+ const unit=names[target][1];return fmt(expectedAnswer())+(unit?' '+unit:'');
 }
 function expectedAnswer(){
+ if(target==='kinetic-coeff')return problem.mk;
  if(target==='mass')return problem.unknown==='A'?problem.m:problem.h;
  if(target==='speed')return Math.abs(results.acceleration*problem.elapsed);
  if(target==='displacement')return .5*results.acceleration*problem.elapsed**2;
@@ -281,11 +387,25 @@ function fresh(){
  const types=typeOptions();
  const priorType=problem?.kind;
  const pool=types.length>1&&priorType?types.filter(t=>t!==priorType):types;
+ category=chooseCategory();
  const kind=focus.value==='mixed'?pick(pool):focus.value;
- for(let i=0;i<20;i++){problem=produce(kind,sci.checked);if(JSON.stringify(problem)!==previous)break;}
- previous=JSON.stringify(problem);results=solve(problem);
- const targets=problem.unknown?['mass']:problem.elapsed?['speed','displacement']:isAtwoodKind(kind)?['acceleration','tension','net']:['acceleration','normal','friction','net','threshold',...(problem.h?['tension']:[]),...(problem.extra?['contact']:[])];
- target=pick(targets);
+ for(let i=0;i<40;i++){
+  problem=produce(kind,sci.checked);
+  if(category==='application'&&kind==='horizontal'&&!problem.pull)continue;
+  const stamp=JSON.stringify(problem);
+  if(!questionIds.has(stamp)&&stamp!==previous){
+   previous=stamp;questionIds.add(stamp);
+   if(questionIds.size>60)questionIds.delete(questionIds.values().next().value);
+   break;
+  }
+ }
+ problem.story=story(problem);
+ results=solve(problem);
+ card=category==='theory'?theoryCard(problem,results):null;
+ target=card?'theory':pick(targetsFor(problem,results,category));
+ problem.category=category;
+ problem.target=target;
+ graded=false;
  by('force-response').value='';
  by('force-feedback').textContent='';
  by('force-solution').open=false;
@@ -297,15 +417,27 @@ function parseAnswer(raw){
 }
 by('force-form').addEventListener('submit',ev=>{
  ev.preventDefault();
- const ans=parseAnswer(by('force-response').value);
+ if(!inQuiz)return;
+ const ans=card?choice.value:parseAnswer(by('force-response').value);
  const feedback=by('force-feedback');
- if(!Number.isFinite(ans)){feedback.textContent='Enter a number. Scientific notation like 4.2e-3 also works.';feedback.dataset.state='wrong';return;}
- const expected=expectedAnswer();
- const tolerance=Math.max(Math.abs(expected)*.012, Math.abs(expected)<.005?.000001:.004);
- const okay=Math.abs(ans-expected)<=tolerance;
- feedback.textContent=okay?'Correct. The worked solution is below.':'Not quite. Check the direction, your units and whether static friction can hold the system.';
+ if(card?!ans:!Number.isFinite(ans)){feedback.textContent=card?'Choose an answer before checking.':'Enter a number. Scientific notation like 4.2e-3 also works.';feedback.dataset.state='wrong';return;}
+ const expected=card?card.value:expectedAnswer();
+ const tolerance=card?0:Math.max(Math.abs(expected)*.012, Math.abs(expected)<.005?.000001:.004);
+ const okay=card?ans===expected:Math.abs(ans-expected)<=tolerance;
+ graded=true;
+ feedback.textContent=okay?'Correct. The worked solution is below.':card?'Not quite. Try again, or compare with the explanation.':'Not quite. Check your signs, givens and units; then try again.';
  feedback.dataset.state=okay?'right':'wrong';
+ by('force-fbd').hidden=false;
+ by('force-solution').hidden=false;
  if(okay)by('force-solution').open=true;
+ const prompt=[by('force-story').textContent,...[...by('force-facts').children].map(li=>li.textContent),by('force-direction').textContent,by('force-task').textContent].filter(Boolean).join(' ');
+ globalThis.FPLTrackCheck?.('quiz',problem,okay,{
+  prompt,
+  answer:card?card.options.find(o=>o.value===ans).label:String(ans),
+  correctAnswer:answerDisplay(),
+  solution:[...by('force-work').children].map(li=>li.textContent).join('\n'),
+  figure:['force-diagram','figure',true]
+ });
 });
 setting.addEventListener('change',()=>{if(setting.value==='3u')pulleyOption.checked=false;refreshOptions();fresh();});
 pulleyOption.addEventListener('change',()=>{
@@ -313,6 +445,18 @@ pulleyOption.addEventListener('change',()=>{
  if(mode==='friction'&&pulleyOption.checked)focus.value='ramp-pulley';
  fresh();
 });
+quizButton.addEventListener('click',()=>{
+ inQuiz=!inQuiz;
+ quizButton.setAttribute('aria-pressed',String(inQuiz));
+ quizButton.textContent=inQuiz?'Exit quiz mode':'Quiz mode';
+ by('force-new').textContent=inQuiz?'New problem':'New example';
+ categoryBag=[];
+ focus.value='mixed';categoryControl.value='mixed';
+ // Do not drop the user's explicitly enabled pulley arrangement on entering quiz mode.
+ if(mode==='friction'&&pulleyOption.checked)focus.value='ramp-pulley';
+ fresh();
+});
+categoryControl.addEventListener('change',()=>{categoryBag=[];fresh();});
 focus.addEventListener('change',fresh);sci.addEventListener('change',fresh);
 by('force-new').addEventListener('click',fresh);
 refreshOptions();fresh();
