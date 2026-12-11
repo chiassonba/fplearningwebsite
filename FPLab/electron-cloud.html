@@ -89,7 +89,7 @@
 <p class="muted"><span class="key-phase now-pos"></span> Positive phase &nbsp; <span class="key-phase now-neg"></span> Negative phase. Colour shows the sign of the wave, <strong>not</strong> electric charge or the number of electrons.</p>
 <p class="muted" id="current-phase-key" hidden>Earlier orbitals keep their <span class="key-phase"></span> faded blue (+) and <span class="key-phase neg"></span> faded orange (−).</p><div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span> <label for="size3d">3D scale</label><select id="size3d"><option value="auto">Fit each build step (automatic)</option><option value="shared">One fixed model scale</option><option value="fit">Fit the current view</option><option value="equal">Equal drawn size (not to scale)</option></select></div>
 </div>
-<p class="muted" id="density-key" hidden><span class="swatch"></span>Nucleus marker, not drawn to scale. Brighter points show higher relative density <em>in that image</em>. Each slice is scaled independently; brightness is not a measure of electron count.</p>
+<p class="muted" id="density-key" hidden><span class="swatch"></span>Nucleus marker, not drawn to scale. Brighter points show higher relative density <em>in that image</em>. Both slices use the same palette, but contrast is adjusted separately to reveal faint details. Don’t use brightness to compare electron counts or density between atoms.</p>
 <div class="paired">
 <article class="atom" id="first" aria-label="First element">
 <h3 id="nameA"></h3><p class="configuration" id="configA"></p><div class="shells" id="shellsA" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkA"> Build one electron at a time</label><div id="walkBodyA" hidden>
@@ -232,17 +232,30 @@ function pixelData(o,plane,radius,size){
  }
  return {values,peak};
 }
-function paint(canvas,o,plane,radius,compare){
+function sliceExposure(values,peak){
+ if(!peak)return 1;
+ // An s orbital can have a very bright central pixel. Base exposure on
+ // the bright parts of the whole slice so that pixel cannot hide the bands.
+ const sample=[];
+ for(let i=0;i<values.length;i+=13)sample.push(values[i]);
+ sample.sort((a,b)=>a-b);
+ return Math.max(peak*1e-8,sample[Math.floor(.99*(sample.length-1))]);
+}
+function paint(canvas,o,plane,radius){
  const ctx=canvas.getContext('2d');if(!ctx)return;
- const w=canvas.width,h=canvas.height, img=ctx.createImageData(w,h);
- const {values,peak}=pixelData(o,plane,radius,w);
- const rgb=compare?[175,151,255]:[116,243,217];
+ const w=canvas.width,h=canvas.height,img=ctx.createImageData(w,h);
+ const {values,peak}=pixelData(o,plane,radius,w),exposure=sliceExposure(values,peak);
+ const dark=[8,17,30],bright=[194,172,255],log=1/Math.log(201);
  for(let i=0;i<values.length;i++){
-  const ratio=peak?values[i]/peak:0,t=Math.log1p(1200*ratio)/Math.log(1201),a=4*i;
-  img.data[a]=8+(rgb[0]-8)*t;img.data[a+1]=17+(rgb[1]-17)*t;img.data[a+2]=30+(rgb[2]-30)*t;img.data[a+3]=255;
+  const u=Math.log1p(200*values[i]/exposure)*log;
+  // Roll bright highlights off gradually; zero density stays exactly dark.
+  const t=u<=1 ? .83*u:.83+.17*(1-Math.exp(-3*(u-1))),a=4*i;
+  for(let k=0;k<3;k++)img.data[a+k]=dark[k]+(bright[k]-dark[k])*t;
+  img.data[a+3]=255;
  }
  ctx.putImageData(img,0,0);
 }
+
 const meshCache=new Map();
 function shapeMesh(mode,coarse=false){
  const key=mode+(coarse?'-coarse':'');
@@ -554,7 +567,7 @@ function drawAtom(atom,o,side,plane,radius,shape,build,scaleMode,shared){
  $('note'+side).textContent=note;
  const node=$('node'+side);node.hidden=!nodePlane;node.textContent=nodePlane?'Nodal plane · zero density in this slice':'';
  canvas.setAttribute('aria-label',atom.name+(shape?' 3D orbital shape. ':' orbital density in the '+(slice==='diag'?'vertical x = y':slice)+' plane. ')+note);
- if(shape)paintShape(side);else paint(canvas,o,slice,radius,side==='B');
+ if(shape)paintShape(side);else paint(canvas,o,slice,radius);
 }
 const W=685,H=234,L=52,R=18,T=18,B=47,PW=W-L-R,PH=H-T-B;
 function radialPlot(a,b,radius){
