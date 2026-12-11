@@ -20,7 +20,7 @@ const roll=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
 function nested(i,iso=false){
  const {a,b,c}=i,x=a*c/b;
  const A=[iso?270:176,37],B=[69,289],C=[471,289],D=between(A,B,.48),E=between(A,C,.48);
- const prompt=iso?'In isosceles △ABC, AB = AC. Draw DE ∥ BC with D on AB and E on AC. AD = '+a+' cm, DE = '+b+' cm, and BC = '+c+' cm. Find AC.':'In △ABC, D lies on AB and E on AC. DE ∥ BC. AD = '+a+' cm, DE = '+b+' cm, and BC = '+c+' cm. Find AB.';
+ const prompt=iso?'In isosceles △ABC, AB = AC. Draw DE ∥ BC with D on AB and E on AC. AD = '+a+' cm, DE = '+b+' cm, and BC = '+c+' cm. Find the length of AC, labelled x.':'In △ABC, D lies on AB and E on AC. DE ∥ BC. AD = '+a+' cm, DE = '+b+' cm, and BC = '+c+' cm. Find the length of AB, labelled x.';
  return numeric(x,iso?'AD/AB = DE/BC; AB = AC':'AD/AB = DE/BC',[
  ['Prove the triangles similar','∠A is shared. DE ∥ BC gives equal corresponding angles, so △ADE ~ △ABC by AA.'],
  ['Match the side pairs','AD ↔ AB and DE ↔ BC. Use small ÷ large in both ratios: '+a+'/AB = '+b+'/'+c+'.'],
@@ -38,7 +38,7 @@ function hourglass(i){
  ['Prove the triangles similar','∠AOB = ∠COD (vertical angles). AB ∥ CD gives another matching angle, so △AOB ~ △COD by AA.'],
  ['Match the scales','AB ↔ CD and AO ↔ CO. '+b+'/'+c+' = '+a+'/CO.'],
  ['Solve for CO','CO = '+a+' × '+c+' ÷ '+b+' ≈ '+f(x)+' cm.']
- ],'AB ∥ CD, and diagonals AC and BD intersect at O. AB = '+b+' cm, CD = '+c+' cm, and AO = '+a+' cm. Find CO.',()=>{
+ ],'AB ∥ CD, and diagonals AC and BD intersect at O. AB = '+b+' cm, CD = '+c+' cm, and AO = '+a+' cm. Find the length of CO, labelled x.',()=>{
  tri([A,O,B]);tri([C,O,D],true);parallel(A,B);parallel(D,C);angle(O,A,B,18);angle(O,C,D,18);
  for(const [p,s,dx,dy] of [[A,'A',-14,-6],[B,'B',16,-6],[O,'O',-27,8],[C,'C',17,18],[D,'D',-16,18]])text([p[0]+dx,p[1]+dy],s);
  side(String(b),A,B,-12,-12);side(String(c),D,C,-12,24);side(String(a),A,O,-15,18);side('x',O,C,15,-9);
@@ -50,7 +50,7 @@ function rotated(i){
  ['Use the marked angles','∠A and ∠D are right angles; ∠B and ∠E are marked equal. Therefore △ABC ~ △DEF by AA.'],
  ['Match the flipped layout','A ↔ D, B ↔ E, C ↔ F. The bottom side AB corresponds to upright DE; upright CA corresponds to bottom FD.'],
  ['Solve for FD','FD = CA × DE ÷ AB = '+a+' × '+c+' ÷ '+b+' ≈ '+f(x)+' cm.']
- ],'∠A = ∠D = 90° and ∠B = ∠E. AB = '+b+' cm, CA = '+a+' cm, and DE = '+c+' cm. Find FD.',()=>{
+ ],'∠A = ∠D = 90° and ∠B = ∠E. AB = '+b+' cm, CA = '+a+' cm, and DE = '+c+' cm. Find the length of FD, labelled x.',()=>{
   tri([A,B,C]);tri([D,E,F],true);square(A,B,C);square(D,E,F);angle(B,A,C);angle(E,D,F);
   for(const [p,s,dx,dy] of [[A,'A',-14,22],[B,'B',13,22],[C,'C',-15,-5],[D,'D',-14,22],[E,'E',-14,-5],[F,'F',13,22]])text([p[0]+dx,p[1]+dy],s);
   side(String(b),A,B,0,23);side(String(a),A,C,-18,1);side(String(c),D,E,-17,1);side('x',D,F,0,23);
@@ -62,7 +62,7 @@ function altitude(i){
  ['Prove the small triangles similar','Each small triangle has a right angle at D. Because ∠ACB is 90°, ∠CAD = ∠DCB (both are complementary to ∠ABC). Thus △ADC ~ △CDB by AA.'],
  ['Use the geometric mean','AD ↔ CD and CD ↔ DB. So AD/CD = CD/DB, or CD² = AD × DB.'],
  ['Take the positive length','CD = √('+a+' × '+b+') = '+f(x)+' cm.']
- ],'△ABC has a right angle at C. The altitude CD meets hypotenuse AB at D. AD = '+a+' cm and DB = '+b+' cm. Find CD.',()=>{
+ ],'△ABC has a right angle at C. The altitude CD meets hypotenuse AB at D. AD = '+a+' cm and DB = '+b+' cm. Find the length of CD, labelled x.',()=>{
  tri([A,B,C]);line(C,D,'edge inner');square(C,A,B);square(D,C,B);angle(A,D,C,32);angle(C,D,B,32);
  for(const [p,s,dx,dy] of [[A,'A',-13,22],[B,'B',13,22],[C,'C',0,-13],[D,'D',0,25]])text([p[0]+dx,p[1]+dy],s);
  side(String(a),A,D,-3,23);side(String(b),D,B,0,23);side('x',C,D,-17,-1);
@@ -74,7 +74,7 @@ function shadows(i){
  ['Prove the triangles similar','The post and tree are vertical on level ground. Parallel sunlight gives the same angle where each light ray meets the ground. AA establishes similarity.'],
  ['Match post to tree','Post height ↔ tree height. Post shadow ↔ tree shadow. '+f(a)+'/'+f(b)+' = x/'+c+'.'],
  ['Solve for the tree height','x = '+f(a)+' × '+c+' ÷ '+f(b)+' ≈ '+f(x)+' m.']
- ],'A '+f(a)+' m post casts a '+f(b)+' m shadow on level ground. At the same time a tree casts a '+c+' m shadow. The sun’s rays are parallel. Find the tree height.',()=>{
+ ],'A '+f(a)+' m post casts a '+f(b)+' m shadow on level ground. At the same time a tree casts a '+c+' m shadow. The sun’s rays are parallel. Find the height of the tree, labelled x.',()=>{
   tri([L,M,N]);tri([P,Q,R],true);square(L,M,N);square(P,Q,R);angle(N,M,L,24);angle(R,Q,P,24);
   side(f(a)+' m',L,M,33,-6);side(f(b)+' m',L,N,0,26);side('x',P,Q,-16,0);side(c+' m',P,R,0,26);
   text([L[0]+17,184],'Post');text([Q[0],110],'Tree');line(M,N,'edge inner');line(Q,R,'edge inner');

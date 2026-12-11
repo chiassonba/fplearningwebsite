@@ -27,6 +27,7 @@ function drawData(){
  const poly=(points,cls='mark')=>strokes.push({points,cls});
  const tag=(p,text,cls='vertex')=>labels.push({p,text,cls});
  const mark=(o,start,sweep,text,id,r=33,labelR=68)=>{
+  if(/^[xyz]$/.test(text))text+='°';
   const points=Array.from({length:Math.ceil(Math.abs(sweep)/8)+1},(_,i,seq)=>point(o,r,start+sweep*i/Math.ceil(Math.abs(sweep)/8)));
   angles.push({points,id,anchor:point(o,r,start+sweep/2),label:{p:point(o,labelR,start+sweep/2),text,cls:'angle-label'+(/^[0-9]+°$/.test(text)?'':' target')}});
  };
@@ -61,7 +62,7 @@ function problem(type){
  switch(type){
  case 'vertical':{
  const a=rand(30,80);
- title='Four angles at a crossing';prompt='Find x, y and z.';key='vertical';hint='Start with the angle directly across from the given angle.';
+ title='Four angles at a crossing';prompt='Find the measures of the three angles labelled x°, y° and z°.';key='vertical';hint='Start with the angle directly across from the given angle.';
  for(const t of [0,a])g.line(point(O,205,t),point(O,197,t+180));
  g.mark(O,0,a,d(a),'given',35,100);g.mark(O,180,a,'x','x',35,100);
  g.mark(O,a,180-a,'y','y',36,90);g.mark(O,180+a,180-a,'z','z',36,90);
@@ -70,7 +71,7 @@ function problem(type){
  }
  case 'straight':{
  const n=rand(3,5),a=180/n;
- title='Equal sectors on a straight line';prompt='Every marked angle is x. Find x.';key='straight';hint='Add only the sectors on the marked half turn.';
+ title='Equal sectors on a straight line';prompt='The marked angles are equal. How many degrees is each one?';key='straight';hint='Add only the sectors on the marked half turn.';
  g.line(point(O,230,0),point(O,230,180));
  for(let i=1;i<n;i++)g.line(O,point(O,146,i*a));
  for(let i=0;i<n;i++)g.mark(O,i*a,a,'x','x'+i,39,96);
@@ -78,14 +79,14 @@ function problem(type){
  }
  case 'right':{
  const a=rand(24,66),t=rand(-34,10);
- title='Split right angle';prompt='Find x inside the marked right angle.';key='right';hint='The square tells you the total, even if the diagram is turned.';
+ title='Split right angle';prompt='Find the measure of the angle labelled x° inside the right angle.';key='right';hint='The square tells you the total, even if the diagram is turned.';
  for(const v of [t,t+a,t+90])g.line(O,point(O,150,v));
  g.square(O,t,20);g.mark(O,t,a,d(a),'given',43,101);g.mark(O,t+a,90-a,'x','x',43,101);
  vals=[answer('x',90-a)];steps=[mk('The square marks 90°. The two smaller angles give x + '+d(a)+' = 90°.',['x','given']),mk('x = 90° − '+d(a)+' = '+d(90-a)+'.',['x'])];break;
  }
  case 'point':{
  const a=rand(90,124),b=rand(65,96),c=rand(65,89),x=360-a-b-c;
- title='Full turn';prompt='Find x. Do not assume any two rays lie on one straight line.';key='point';hint='All four marked sectors go around the same point.';
+ title='Full turn';prompt='Find the measure of the angle labelled x°. Do not assume any two rays form a straight line.';key='point';hint='All four marked sectors go around the same point.';
  for(const t of [0,a,a+b,a+b+c])g.line(O,point(O,148,t));
  [a,b,c,x].reduce((t,v,i)=>{g.mark(O,t,v,i===3?'x':d(v),'p'+i,36,86);return t+v;},0);
  vals=[answer('x',x)];steps=[mk(d(a)+' + '+d(b)+' + '+d(c)+' + x = 360°.',['p0','p1','p2','p3']),mk('x = 360° − '+d(a+b+c)+' = '+d(x)+'.',['p3'])];break;
@@ -93,11 +94,11 @@ function problem(type){
  case 'triangle':case 'right-algebra':case 'iso':{
  const right=type==='right-algebra',iso=type==='iso', m=right?rand(2,5):0, a=right?90:iso?rand(42,69):rand(43,70), b=right?rand(21,35):iso?a:rand(42,68),c=180-a-b, term=algebra(m,c-m*b);
  const [A,B,C]=triangle(g,a,b);
- if(right){g.square(A,0);g.between(B,C,A,'x','b',28,93);g.between(C,A,B,c===m*b?term:'('+term+')°','c',29,84);}
+ if(right){g.square(A,0);g.between(B,C,A,'x','b',28,93);g.between(C,A,B,'('+term+')°','c',29,84);}
  else {g.between(A,B,C,d(a),'a',36,84);g.between(B,C,A,iso?'x':d(b),'b',36,83);g.between(C,A,B,iso?'y':'x','c',31,64);}
  if(iso){g.tick(A,C);g.tick(B,C);}
  title=right?'Right triangle with algebra':iso?'Isosceles triangle':'Triangle angle sum';
- prompt=right?'Find x and the other acute angle.':iso?'Find x and y.':'Find x at the top of the triangle.';
+ prompt=right?'Solve for x, then give the measure of the other acute angle, at C.':iso?'Find the measures of the angle at B (x°) and the angle at C (y°).':'Find the measure of the angle at C, labelled x°.';
  key=iso?'iso':'triangle';hint=iso?'Look for the angles opposite the matching side ticks.':'The three inside angles share 180°.';
  vals=right?[answer('x',b),answer('Other acute angle',c)]:iso?[answer('x',a),answer('y',c)]:[answer('x',c)];
  steps=right?[mk('90 + x + ('+term+') = 180 because the three interior angles add to 180°.',['b','c']),mk((m+1)+'x = '+((m+1)*b)+', so x = '+d(b)+'. Substituting into '+term+' gives '+d(c)+'.',['b','c'])]:iso?[mk('AC = BC, so the base angles are equal. x = '+d(a)+'.',['a','b']),mk('y = 180° − 2 × '+d(a)+' = '+d(c)+'.',['a','b','c'])]:[mk(d(a)+' + '+d(b)+' + x = 180°.',['a','b','c']),mk('x = 180° − '+d(a+b)+' = '+d(c)+'.',['c'])];break;
@@ -114,11 +115,11 @@ function problem(type){
   const ax=mix(C,A,1.38),cx=mix(B,C,1.42);
   g.line(A,ax);g.line(C,cx);
   g.between(A,ax,B,wrap(algebra(mm,ta)),'a',31,94);g.between(B,C,D,wrap(algebra(nn,tb)),'b',31,81);g.between(C,cx,A,wrap(algebra(pp,tc)),'c',31,112);
-  title='Three exterior angles';prompt='Find x. One exterior angle is marked at each vertex.';key='outside';hint='Follow a turn around the triangle. Use exactly one exterior angle at each vertex.';
+  title='Three exterior angles';prompt='Use the three labelled exterior angles to solve for x. Enter x as a number.';key='outside';hint='Follow a turn around the triangle. Use exactly one exterior angle at each vertex.';
   vals=[answer('x',x,false)];steps=[mk('The three exterior angles sum to 360°: ('+algebra(mm,ta)+') + ('+algebra(nn,tb)+') + ('+algebra(pp,tc)+') = 360.',['a','b','c']),mk('Combine like terms: '+algebra(mm+nn+pp,ta+tb+tc)+' = 360.',['a','b','c']),mk((mm+nn+pp)+'x = '+((mm+nn+pp)*x)+', so x = '+x+'. The exterior angles are '+d(ea)+', '+d(e)+' and '+d(ec)+'.',['a','b','c'])];
  }else{
   g.between(A,B,C,alg?wrap(aa):'x','a',34,102);g.between(C,A,B,alg?wrap(bb):d(c),'c',31,71);g.between(B,C,D,alg?wrap(ee):d(e),'e',35,82);
-  title=alg?'Algebra with a triangle exterior angle':'Interior and exterior angles';prompt=alg?'Find x and the exterior angle at B.':'Find angle x and the interior angle at B.';key='exterior';hint='The marked angle outside B equals the two inside angles that are not at B.';
+  title=alg?'Algebra with a triangle exterior angle':'Interior and exterior angles';prompt=alg?'Solve for x, then give the measure of the exterior angle at B.':'Find the interior angle at A (x°) and the interior angle at B.';key='exterior';hint='The marked angle outside B equals the two inside angles that are not at B.';
   vals=alg?[answer('x',x,false),answer('Exterior B',e)]:[answer('x',a),answer('Interior B',b)];
   steps=alg?[mk(ee+' = ('+aa+') + ('+bb+') because the exterior angle equals the two non-adjacent interior angles.',['a','c','e']),mk((me-ma-mb)+'x = '+((me-ma-mb)*x)+', so x = '+x+'.',['a','c','e']),mk('Substitute x = '+x+' into '+ee+' to get '+d(e)+'.',['e'])]:[mk('The exterior angle equals the two far interior angles: '+d(e)+' = x + '+d(c)+'.',['a','c','e']),mk('x = '+d(e)+' − '+d(c)+' = '+d(a)+'.',['a']),mk('Interior B = 180° − '+d(e)+' = '+d(b)+'.',['e'])];
  }break;
@@ -134,7 +135,7 @@ function problem(type){
  else if(same)g.mark(top,180+a,180-a,'x','target',36,79);
  else g.mark(top,180,a,alg?'('+algebra(5,b2)+')°':'x','target',36,94);
  key=co?'corresponding':same?'same':'alternate';
- title=alg?'Parallel lines with algebra':rules[key][0];prompt=alg?'Find x and the measure of the two marked angles.':'Find x. The lines with matching arrows are parallel.';
+ title=alg?'Parallel lines with algebra':rules[key][0];prompt=alg?'Solve for x, then give the common measure of the two marked angles.':'Find the measure of the angle labelled x°. The lines with matching arrows are parallel.';
  hint=co?'Compare matching corners of the two crossings.':same?'These angles are inside the parallel lines on the same side of the transversal.':'These angles sit inside the parallel lines on opposite sides of the transversal.';
  vals=alg?[answer('x',v,false),answer('Marked angle',a)]:[answer('x',answerAngle)];
  steps=alg?[mk('The alternate interior angles are equal: '+algebra(3,b1)+' = '+algebra(5,b2)+'.',['given','target']),mk('2x = '+(2*v)+', so x = '+v+'. Then substitute into either angle to get '+d(a)+'.',['given','target'])]:[mk(same?'Same-side interior angles add to 180°: x + '+d(a)+' = 180°.':rules[key][0]+' are equal when the lines are parallel.',['given','target']),mk('x = '+(same?'180° − '+d(a)+' = ':'')+d(answerAngle)+'.',['target'])];break;
@@ -143,7 +144,7 @@ function problem(type){
  const m=rand(2,4),n=rand(3,5),x=rand(13,32),a=rand(38,73),b=180-a, c1=a-m*x,c2=b-n*x;
  g.line(point(O,220,0),point(O,220,180));g.line(point(O,175,a),point(O,175,a+180));
  g.mark(O,0,a,'('+algebra(m,c1)+')°','a',38,118);g.mark(O,a,180-a,'('+algebra(n,c2)+')°','b',39,104);
- title='Algebra at a crossing';prompt='Find x and the acute marked angle.';key='straight';hint='The marked angles share one ray. Their other rays point along one straight line.';
+ title='Algebra at a crossing';prompt='Solve for x, then give the measure of the smaller marked angle.';key='straight';hint='The marked angles share one ray. Their other rays point along one straight line.';
  vals=[answer('x',x,false),answer('Acute angle',a)];
  steps=[mk('The marked angles make a linear pair: ('+algebra(m,c1)+') + ('+algebra(n,c2)+') = 180.',['a','b']),mk('Combine like terms: '+algebra(m+n,c1+c2)+' = 180.',['a','b']),mk((m+n)+'x = '+((m+n)*x)+', so x = '+x+'. The acute angle is '+d(a)+'.',['a'])];break;
  }
@@ -154,8 +155,8 @@ function problem(type){
  g.between(B,C,E,d(180-c),'ext',31,78);
  g.between(C,D,B,d(s),'add',26,76);g.angles.at(-1).label.callout=[95,-19];g.between(C,A,D,'x','x',37,68);
  g.between(D,C,A,'y','y',28,57);
- title='Composite challenge: isosceles and exterior';prompt='Find x and y. AC and CD are equal.';key='straight';hint='First turn the exterior angle at B into the interior angle at B.';
- vals=[answer('x',x),answer('y',b)];
+ title='Composite challenge: isosceles and exterior';prompt='AC and CD have equal lengths. Find the measure of the angle between CA and CD (x°), and the measure of the angle between DC and DA (y°).';key='straight';hint='First turn the exterior angle at B into the interior angle at B.';
+ vals=[answer('x (angle ACD)',x),answer('y (angle CDA)',b)];
  steps=[mk('At B, the inside angle is 180° − '+d(180-c)+' = '+d(c)+'.',['ext']),mk('At D, y is an exterior angle of triangle CDB. So y = '+d(c)+' + '+d(s)+' = '+d(b)+'.',['ext','add','y']),mk('AC = CD, so triangle ACD has equal base angles. x = 180° − 2 × '+d(b)+' = '+d(x)+'.',['y','x'])];break;
  }
  case 'parallel-chain':{
@@ -165,18 +166,18 @@ function problem(type){
  g.line(D,C);g.line(D,E);g.line(E,C);g.tick(D,E);g.tick(E,C);
  g.tag([D[0]-9,D[1]-22],'D');g.tag([C[0]+16,C[1]+24],'C');g.tag([E[0]+13,E[1]-23],'E');
  g.mark(C,180-a, a,d(a),'given',32,86);
- g.mark(D,360-a,half,'y','half',38,110);
+ g.mark(D,360-a,half,'y','half',38,110);g.angles.at(-1).label.callout=[36,79];
  g.mark(D,360-half,half,'','bis',38,84);
  g.mark(D,360-half,half,'','bis2',45,84);
  g.mark(D,360-a,half,'','half2',45,84);
- g.between(E,D,C,'x','x',28,48);
- title='Composite challenge: parallel lines and bisector';prompt='DE bisects the angle between the upper parallel and DC. Find y at D and x at E.';key='alternate';hint='Use the two parallels and transversal DC before using the bisector or matching side ticks.';
- vals=[answer('y',half),answer('x',180-a)];
+ g.between(E,D,C,'x','x',28,48);g.angles.at(-1).label.callout=[-80,39];
+ title='Composite challenge: parallel lines and bisector';prompt='At D, ray DE splits the angle between the upper parallel line and ray DC into two equal angles. Find the measure of the smaller angle between DC and DE (y°), then the measure of the angle between ED and EC (x°).';key='alternate';hint='Use the two parallels and transversal DC before using the bisector or matching side ticks.';
+ vals=[answer('y (angle CDE)',half),answer('x (angle DEC)',180-a)];
  steps=[mk('Alternate interior angles give '+d(a)+' for the entire angle at D between the top parallel and DC.',['given','half','bis']),mk('DE bisects it, so y = '+d(a)+' ÷ 2 = '+d(half)+'.',['half','bis']),mk('DE = EC, so the base angles at D and C are both '+d(half)+'. Then x = 180° − '+d(a)+' = '+d(180-a)+'.',['x'])];break;
  }
  case 'bisector':{
  const a=rand(25,65);
- title='Angle bisector';prompt='The centre ray bisects the full angle marked x. Find x.';key='bisect';hint='The two small arcs indicate equal halves.';
+ title='Angle bisector';prompt='The centre ray splits the whole angle into two equal parts. Find the measure of the whole angle, labelled x°.';key='bisect';hint='The two small arcs indicate equal halves.';
  for(const t of [0,a,2*a])g.line(O,point(O,182,t));
  g.mark(O,0,a,d(a),'half',37,81);g.mark(O,a,a,'','half2',37,80);g.mark(O,0,2*a,'x','all',112,155);g.angles.at(-1).label.p=point(O,136,a+13);
  vals=[answer('x',2*a)];steps=[mk('The bisector makes both small angles '+d(a)+'.',['half','half2']),mk('The whole angle is x = 2 × '+d(a)+' = '+d(2*a)+'.',['all'])];break;
