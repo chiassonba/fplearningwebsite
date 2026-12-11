@@ -37,6 +37,9 @@
   return buffers.get(track.file);
  }
  function phonics(){return {file:'literacy-phonics.mp3?v=2',cues:globalThis.FPLPhonicsCues||{}};}
+ // Isolated human /n/ excerpt: ipapronunciations, Freesound 640412 (CC0); trimmed and slowed without looping.
+ // https://freesound.org/people/ipapronunciations/sounds/640412/
+ const nasalTrack={file:'literacy-phoneme-n.mp3?v=1',cues:{'ph-n':[0,0.504250]}};
  function atTime(when,callback){
   const timer=setTimeout(()=>{timers.delete(timer);callback();},Math.max(0,(when-context.currentTime)*1000));
   timers.add(timer);
@@ -46,7 +49,7 @@
   if(!Context)throw Error('Audio is unavailable');
   const pace=rate<.79?'slower':rate<.95?'slow':'steady';
   const sounds=parts.map(([text,kind])=>{
-   const track=kind==='phonics'?phonics():(kind?spelling:tracks)[pace];
+   const track=kind==='phonics'?(text==='ph-n'?nasalTrack:phonics()):(kind?spelling:tracks)[pace];
    if(!Object.hasOwn(track.cues,text))throw Error('No literacy voice clip');
    return {track,cue:track.cues[text],gap:kind==='phonics'&&text.startsWith('ph-')?(pace==='slower'?.32:pace==='slow'?.22:.13):0};
   });
