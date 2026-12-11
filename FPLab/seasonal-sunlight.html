@@ -30,6 +30,19 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 </style>
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
 <style>
+.location-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin-top:.95rem;align-items:start}
+.ray-globe-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.63rem}
+.globe-date{display:flex;align-items:center;gap:.25rem;margin:0 0 .4rem;color:var(--ink);font-size:.88rem}
+.globe-reading{font-size:.83rem;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:.38rem}
+.location-note{margin-top:.65rem;font-size:.84rem;color:var(--muted)}
+[data-location-map]{cursor:crosshair;touch-action:manipulation;outline-offset:3px;aspect-ratio:2/1;background:#b5d3e6}
+.map-caption{display:flex;justify-content:space-between;gap:.15rem .6rem;flex-wrap:wrap;align-items:baseline}
+.map-caption strong{color:var(--mint);font-size:1.04rem;font-variant-numeric:tabular-nums}
+.map-entry{margin-top:.65rem;display:flex;gap:.35rem .55rem;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.84rem}
+.map-entry input{font:inherit;color:var(--ink);background:#0e1c2e;border:1px solid #66819f;border-radius:.4rem;padding:.28rem .38rem;width:6.3rem;min-height:42px}
+.viewer-art.globe-view svg{max-height:65dvh}.viewer-art.map-view svg{max-height:none}
+@media(max-width:820px){.location-row{grid-template-columns:1fr}.location-row section:nth-child(2){grid-row:1}}
+@media(max-width:470px){.ray-globe-pair{grid-template-columns:1fr}.ray-globe svg{max-height:320px}.ray-globe+.ray-globe{margin-top:.3rem}}
 header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px solid var(--mint); border-radius: 0; padding: .85rem 0 0; }
 </style>
 </head>
@@ -40,17 +53,40 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   <a href="./index.html#physics" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header class="fpl-header-stack fpl-header-single fpl-sunlight-open"><div><div class="eyebrow">Physics · Sunlight Geometry</div><h1>Seasonal Sunlight Geometry</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Same Sun, same latitude, two dates. Watch the distance through the air and the patch of ground lit by an identical beam change at local solar noon.</p></div></header><div id="sunlightStudentNumber"></div>
+<header class="fpl-header-stack fpl-header-single fpl-sunlight-open"><div><div class="eyebrow">Physics · Sunlight Geometry</div><h1>Seasonal Sunlight Geometry</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Pick a place on Earth and compare two dates. See how tilt changes the distance sunlight travels through the air and the patch of ground lit by the same beam at local solar noon.</p></div></header><div id="sunlightStudentNumber"></div>
 <div class="orbit-row">
 <section class="panel" aria-labelledby="orbit-title"><div class="figure-tools"><h2 id="orbit-title">Earth around the Sun</h2><button type="button" data-zoom="orbit" aria-label="Enlarge orbit">⛶ Enlarge</button></div><figure data-image="orbit"><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
 <section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>
-<div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4">Ottawa</button><button type="button" data-lat="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
+<div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4" data-lon="-75.7">Ottawa</button><button type="button" data-lat="0" data-lon="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
 <div class="control"><div class="labelrow"><label for="shell">Model atmosphere thickness</label><output id="shell-out" for="shell"></output></div><input id="shell" type="range" min="5" max="150" step="1" value="40"><small>The calculation uses this thickness. The drawn atmosphere is exaggerated separately so you can see the ray.</small></div>
 <div class="presets"><button type="button" id="solstices">Compare solstices</button><button type="button" id="equinox">Compare equinoxes</button><button type="button" id="swap">Swap dates</button></div>
 </section></div>
 <div class="dates">
 <section class="panel date-control a"><div class="labelrow"><label for="a"><span class="tag">A</span>First date</label><output id="a-out" for="a"></output></div><input id="a" type="range" min="0" max="364" value="171" aria-label="Date A"></section>
 <section class="panel date-control b"><div class="labelrow"><label for="b"><span class="tag">B</span>Second date</label><output id="b-out" for="b"></output></div><input id="b" type="range" min="0" max="364" value="354" aria-label="Date B"></section>
+</div>
+<div class="location-row">
+<section class="panel" aria-labelledby="tilt-title">
+ <div class="figure-tools"><h2 id="tilt-title">Tilt &amp; sunlight at your pin</h2><button type="button" data-zoom="globe-pair" aria-label="Enlarge the tilted Earth diagrams">⛶ Enlarge</button></div>
+ <div class="ray-globe-pair">
+  <figure class="a ray-globe" data-image="globe-a"><figcaption class="globe-date"><span class="tag">A</span><strong id="globe-a-date"></strong></figcaption><svg id="globe-a" viewBox="0 0 306 247" role="img"></svg><p id="globe-a-reading" class="globe-reading"></p></figure>
+  <figure class="b ray-globe" data-image="globe-b"><figcaption class="globe-date"><span class="tag">B</span><strong id="globe-b-date"></strong></figcaption><svg id="globe-b" viewBox="0 0 306 247" role="img"></svg><p id="globe-b-reading" class="globe-reading"></p></figure>
+ </div>
+ <p class="location-note">Parallel rays come from the left. The crosshair marks your place at local solar noon, shown in a cross-section through its noon meridian. The thick segment is its path through the air, not its distance from the Sun. The air shell is exaggerated.</p>
+ <p class="location-note">Both views face the Sun. Earth’s axis keeps pointing the same way in space, as shown in the orbit above.</p>
+</section>
+<section class="panel" aria-labelledby="map-title">
+ <div class="figure-tools"><h2 id="map-title">Pick a place on Earth</h2><button type="button" data-zoom="site-map" aria-label="Enlarge the world map">⛶ Enlarge</button></div>
+ <figure data-image="site-map">
+  <svg id="world-map" viewBox="0 0 720 360" role="group" data-location-map tabindex="0" aria-label="World map. Click or tap a place. Arrow keys move the pin one degree; Shift moves ten.">
+   <image width="720" height="360" href="./fplab-assets/sunlight-world.svg?v=1" />
+   <g data-map-pin pointer-events="none" aria-hidden="true"><circle r="8" fill="none" stroke="#102638" stroke-width="4"/><circle r="8" fill="none" stroke="#fff2b6" stroke-width="2"/><path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" fill="none" stroke="#102638" stroke-width="4"/><path d="M-14 0h8M6 0h8M0 -14v8M0 6v8" fill="none" stroke="#fff2b6" stroke-width="2"/><circle r="2.3" fill="#fff2b6" stroke="#102638" stroke-width="1"/></g>
+  </svg>
+  <figcaption class="map-caption"><strong data-site-coords></strong><span>Approximate coordinates · Natural Earth map</span></figcaption>
+ </figure>
+ <div class="map-entry"><label for="lon-entry">Longitude</label><input id="lon-entry" type="number" min="-180" max="180" step=".1" inputmode="decimal" aria-describedby="lon-help"><span id="lon-help">Negative is west.</span></div>
+ <p class="location-note">Longitude locates your pin and changes when local solar noon occurs. At solar noon on the same date, places at the same latitude have the same angle and air-path length in this model.</p>
+</section>
 </div>
 <div class="summary" id="summary"></div>
 <div class="large-compare"><button type="button" data-zoom="air-pair">⛶ Enlarge both air paths</button><button type="button" data-zoom="ground-pair">⛶ Enlarge both footprints</button></div>
@@ -69,11 +105,15 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
 <p class="viewer-readout" id="viewer-readout"></p><p class="viewer-readout" id="viewer-notice" role="status" hidden></p>
 </div><div id="viewer-art" class="viewer-art"></div></div>
 </dialog>
+<script src="./fplab-assets/sunlight-coastlines.js?v=1"></script>
+<script src="./fplab-assets/sunlight-location.js?v=1"></script>
 <script>
 "use strict";
 const D=Math.PI/180,R=6371,EPS=23.44, N=365;
 const $=id=>document.getElementById(id);
 const controls=["lat","shell","a","b"].map($);
+let longitude=-75.7;
+const site=globalThis.FPLSunlightLocation;
 const formatDate=new Intl.DateTimeFormat("en-CA",{month:"long",day:"numeric",timeZone:"UTC"});
 const date=d=>formatDate.format(new Date(Date.UTC(2025,0,d+1)));
 const round=(x,n=1)=>x.toLocaleString("en-CA",{minimumFractionDigits:n,maximumFractionDigits:n});
@@ -122,6 +162,7 @@ function render(){
   $("lat").setAttribute("aria-valuetext",$("lat-out").textContent);$("shell").setAttribute("aria-valuetext",h+" kilometres");
   $("a").setAttribute("aria-valuetext",date(ad));$("b").setAttribute("aria-valuetext",date(bd));
   markOrbit(a,b);
+  site.draw({latitude:lat,longitude,thickness:h,dates:[a,b],formatDate:date,formatNumber:round});
   const max=Math.max(a.area||1,b.area||1);
   const scale=Math.max(13,Math.min(22,92/max));
   $("comparison").innerHTML=card(a,"A",h,scale)+card(b,"B",h,scale);
@@ -136,20 +177,25 @@ function render(){
   if(viewer.open) updateViewer();
 }
 const viewer=$("diagram-viewer"),screen=$("viewer-screen"),art=$("viewer-art");
-const views={orbit:["Earth around the Sun",["orbit"]],"a-air":["Date A · Air path",["a-air"]],"b-air":["Date B · Air path",["b-air"]],"a-ground":["Date A · Ground footprint",["a-ground"]],"b-ground":["Date B · Ground footprint",["b-ground"]],"air-pair":["Compare the air paths",["a-air","b-air"]],"ground-pair":["Compare the ground footprints",["a-ground","b-ground"]]};
+const views={"globe-pair":["Tilt & sunlight at your pin",["globe-a","globe-b"]],"site-map":["Pick a place on Earth",["site-map"]],orbit:["Earth around the Sun",["orbit"]],"a-air":["Date A · Air path",["a-air"]],"b-air":["Date B · Air path",["b-air"]],"a-ground":["Date A · Ground footprint",["a-ground"]],"b-ground":["Date B · Ground footprint",["b-ground"]],"air-pair":["Compare the air paths",["a-air","b-air"]],"ground-pair":["Compare the ground footprints",["a-ground","b-ground"]]};
 const mirrored=Array.from(viewer.querySelectorAll("[data-mirror]"));
 let openView="";
 function updateViewer(){
   const [title,keys]=views[openView];
+  const mapHadFocus=art.contains(document.activeElement)&&document.activeElement.matches("[data-location-map]");
   $("viewer-title").textContent=title; art.classList.toggle("pair",keys.length>1);
+  art.classList.toggle("globe-view",openView==="globe-pair");
+  art.classList.toggle("map-view",openView==="site-map");
   $("viewer-readout").textContent=$("summary").textContent;
   mirrored.forEach(el=>{const source=$(el.dataset.mirror);el.value=source.value;el.setAttribute("aria-valuetext",source.getAttribute("aria-valuetext"));$(el.id+"-out").textContent=$(source.id+"-out").textContent;});
   art.replaceChildren(...keys.map(key=>{
     const source=document.querySelector('figure[data-image="'+key+'"]');const fig=source.cloneNode(true);
     fig.querySelector("svg").removeAttribute("id");fig.removeAttribute("data-image");
     if(source.dataset.label){const h=document.createElement("h3");h.textContent=source.dataset.label;fig.prepend(h);}
+    const duplicateIds=fig.querySelectorAll("[id]");duplicateIds.forEach(el=>el.removeAttribute("id"));
     return fig;
   }));
+  if(mapHadFocus)art.querySelector("[data-location-map]")?.focus({preventScroll:true});
 }
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("[data-zoom]");
@@ -180,7 +226,14 @@ viewer.addEventListener("close",()=>{
   const opener=document.querySelector('[data-zoom="'+last+'"]'); if(opener)opener.focus({preventScroll:true});
 });
 controls.forEach(el=>el.addEventListener("input",render));
-document.querySelectorAll("[data-lat]").forEach(b=>b.addEventListener("click",()=>{$("lat").value=b.dataset.lat;render()}));
+function setLocation(lat,lon){
+  const result=site.coordinates(lat,lon);
+  $("lat").value=result.latitude;
+  longitude=result.longitude;
+  render();
+}
+site.connect({getCurrent:()=>({latitude:Number($("lat").value),longitude}),setLocation});
+document.querySelectorAll("[data-lat]").forEach(b=>b.addEventListener("click",()=>setLocation(Number(b.dataset.lat),b.hasAttribute("data-lon")?Number(b.dataset.lon):longitude)));
 $("solstices").addEventListener("click",()=>{$("a").value=171;$("b").value=354;render()});
 $("equinox").addEventListener("click",()=>{$("a").value=78;$("b").value=262;render()});
 $("swap").addEventListener("click",()=>{const t=$("a").value;$("a").value=$("b").value;$("b").value=t;render()});
