@@ -25,13 +25,14 @@
 </div>
 <p class="dim">Opposite faces the reference angle. Adjacent touches it and is not the hypotenuse. The hypotenuse always faces the right angle.</p>
 <button type="button" id="next">Try another example</button>
-<p id="problem" aria-live="polite"></p><p id="status" class="status" role="status" hidden></p>
+<p id="problem" aria-live="polite"></p><p id="scenario" class="dim" hidden></p><p id="status" class="status" role="status" hidden></p>
 </section>
 <div class="stack">
 <section class="panel"><h2>Right triangle</h2>
 <svg id="diagram" viewBox="0 0 520 300" role="img" aria-labelledby="svg-title">
 <title id="svg-title">Right triangle with opposite, adjacent, and hypotenuse</title>
 <path id="triangle" fill="#23435a" stroke="#d0e0f2" stroke-width="3"/>
+<path id="depression-horizontal" stroke="#d0e0f2" stroke-width="2" stroke-dasharray="5 5" fill="none" hidden/><text id="depression-label" font-size="14" text-anchor="middle" hidden>Horizontal</text>
 <path id="right-mark" fill="none" stroke="#d0e0f2" stroke-width="2"/>
 <path id="angle-mark" fill="none" stroke="#ffb4cf" stroke-width="3"/>
 <text id="vertex-p" text-anchor="middle" font-size="20">P</text><text id="vertex-q" text-anchor="middle" font-size="20">Q</text><text id="vertex-r" text-anchor="middle" font-size="20">R</text>
@@ -40,11 +41,12 @@
 <text id="leg-hyp" text-anchor="middle" font-size="22"></text>
 <text id="angle" text-anchor="middle" font-size="22" style="fill:#ffb4cf"></text>
 </svg>
-<ul class="roles"><li><strong>O:</strong> <span id="opposite-name">Opposite</span></li><li><strong>A:</strong> <span id="adjacent-name">Adjacent</span></li><li><strong>H:</strong> <span id="hypotenuse-name">Hypotenuse</span></li><li><strong>&theta;:</strong> Reference angle</li></ul>
+<ul class="roles" id="side-roles"><li><strong>O:</strong> <span id="opposite-name">Opposite</span></li><li><strong>A:</strong> <span id="adjacent-name">Adjacent</span></li><li><strong>H:</strong> <span id="hypotenuse-name">Hypotenuse</span></li><li><strong>&theta;:</strong> Reference angle</li></ul>
 <p id="angle-notation" class="dim"></p>
 <p id="scale-note" class="dim"></p>
 </section>
 <section class="panel" aria-label="Quiz"><form id="entry" class="entry" hidden>
+<div id="role-check" class="row" hidden><label>Opposite leg <select id="label-opposite"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label><label>Adjacent leg <select id="label-adjacent"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label></div>
 <div class="row"><label><span id="guess-label">Your answer</span><input id="guess" type="number" step="any" inputmode="decimal" autocomplete="off" aria-describedby="round-note"></label><button id="check" type="submit">Check answer</button></div>
 <p class="dim" id="round-note">Use degrees for angles. Round to two decimal places if needed.</p><p id="feedback" class="feedback" role="status"></p>
 </form></section>
@@ -76,7 +78,7 @@ const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:fal
 const f=x=>x!==0&&Math.abs(x)<.0001?x.toExponential(3):fmt.format(x);
 const display=(k,v)=>f(v)+(k==='T'?DEG:'');
 const ordered=['O','A','H','T'];
-let quiz=false,expected=null,exploreChoice=null;
+let quiz=false,expected=null,exploreChoice=null, identification=false, mirror=false;
 const exploreGivens=new Map();
 let defaults={O:'H',A:'H',H:'O',T:'OH'};
 const field=$('task');ordered.forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k==='T'?'Find the reference angle':'Find the '+roles[k].toLowerCase();field.append(o)});
@@ -86,7 +88,7 @@ function plans(preferred){
  el.value=preferred||defaults[t];$('plan-label').hidden=false;
 }
 function clearFeedback(){ $('feedback').textContent='';$('feedback').classList.remove('good') }
-function resetQuiz(){ $('guess').value='';clearFeedback();$('work').open=false }
+function resetQuiz(){ $('guess').value=$('label-opposite').value=$('label-adjacent').value='';clearFeedback();$('work').open=false }
 function details(lines,result){
  const ol=$('steps');ol.replaceChildren();
  for(const line of lines){const li=document.createElement('li');li.textContent=line;ol.append(li);}
@@ -106,17 +108,35 @@ function draw(t,given,sides){
  const a1=left?-phi:Math.PI-phi,a2=left?0:Math.PI/2;
  const q1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)],q2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
  $('angle-mark').setAttribute('d','M'+q1.join(',')+' A'+r+','+r+' 0 0 '+(left?1:0)+' '+q2.join(','));
- const part=k=>k+(k===t?' = ?':Object.hasOwn(given,k)?' = '+f(given[k]):'');
+ const depression=quiz&&!left&&t==='T';
+ for(const id of ['depression-horizontal','depression-label'])$(id).toggleAttribute('hidden',!depression);
+ if(depression){
+  $('depression-horizontal').setAttribute('d','M'+X+','+Y+' h-118');
+  locate('depression-label',X-105,Y-26,'Horizontal');
+ }
+ const part=k=>(identification?sideName(k):k)+(k===t?' = ?':Object.hasOwn(given,k)?' = '+f(given[k]):'');
  locate('leg-floor',(x+X)/2,y+34,part(left?'A':'O'));
  locate('leg-wall',X+48,(Y+y)/2+6,part(left?'O':'A'));
  const hyp=part('H'),nn=Math.hypot(w,h);
  locate('leg-hyp',(x+X)/2-h/nn*30,(Y+y)/2-w/nn*24,hyp);
  locate('vertex-p',x-13,y+20,'P');locate('vertex-q',X+14,y+20,'Q');locate('vertex-r',X+8,Y-11,'R');
  $('opposite-name').textContent='Opposite side '+sideName('O');$('adjacent-name').textContent='Adjacent leg '+sideName('A');$('hypotenuse-name').textContent='Hypotenuse PR';
- const theta=angleName()+(t==='T'?' = ?':Object.hasOwn(given,'T')?' = '+display('T',given.T):'');
+ if(mirror){
+  const diagram=$('diagram');
+  diagram.querySelectorAll('path').forEach(el=>el.setAttribute('transform','translate(520 0) scale(-1 1)'));
+  for(const id of ['leg-floor','leg-wall','leg-hyp','vertex-p','vertex-q','vertex-r','depression-label']){
+   const el=$(id);el.setAttribute('x',520-Number(el.getAttribute('x')));
+  }
+ }else $('diagram').querySelectorAll('path').forEach(el=>el.removeAttribute('transform'));
+ const theta=angleName()+(depression?'':t==='T'?' = ?':Object.hasOwn(given,'T')?' = '+display('T',given.T):'');
  if(left){ const tx=x-4;locate('angle',tx,y-55,theta); }
  else{ locate('angle',X-65,Y-20,theta); }
- $('svg-title').textContent='Right triangle PQR. The right angle is ∠PQR. The marked reference angle is '+angleName()+'. Side '+sideName('A')+' is adjacent; side '+sideName('O')+' is opposite. PR is the hypotenuse.';
+ if(mirror)$('angle').setAttribute('x',520-Number($('angle').getAttribute('x')));
+ $('svg-title').textContent='Right triangle PQR. The right angle is ∠PQR. The marked reference angle is '+angleName()+'. '+(identification?'The two legs are PQ and QR.':'Side '+sideName('A')+' is adjacent; side '+sideName('O')+' is opposite.')+' PR is the hypotenuse.';
+ $('side-roles').hidden=identification;
+ $('role-check').hidden=!identification;
+ const scenario=$('scenario');scenario.hidden=!quiz;
+ scenario.textContent=left?'The level ground is PQ and QR is a vertical flagpole. From P, looking up to R gives the angle of elevation ∠QPR.':'R is the top of a lookout tower; Q is its foot. From R, look down to P. The angle of depression is measured from a horizontal through R, so it is 90° minus the marked angle ∠PRQ.';
  $('angle-notation').textContent='The middle letter names the corner: '+angleName()+' is at '+(left?'P':'R')+'. In the formulas, θ is the measure of '+angleName()+'.';
  const clipped=scaled&&Math.abs(ratio-(left?sides.O/sides.A:sides.A/sides.O))>1e-10;
  $('scale-note').textContent=quiz?'Quiz diagram is not to scale.':!sides||clipped?'Schematic, not to scale.':'Proportional diagram. Measure from the highlighted corner.';
@@ -124,18 +144,20 @@ function draw(t,given,sides){
 function render(){
  const t=field.value,k=$('plan').value,r=configs[t][k],pair=ratios[r],angleTask=t==='T';
  const fkey=angleTask?k[0]:'T',skey=angleTask?k[1]:k;
- const named=k=>k==='T'?'Measure of '+angleName()+' (degrees)':knownName[k]+' · side '+sideName(k)+' length';
+ const named=k=>k==='T'?'Measure of '+angleName()+' (degrees)':(identification?'':knownName[k]+' · ')+'Side '+sideName(k)+' length';
  $('first-label').textContent=named(fkey);
  $('second-label').textContent=named(skey);
  $('first').max=fkey==='T'?89.99:10000;$('second').max=10000;
- for(const n of Object.keys(ratios))$('ratio-'+n).classList.toggle('active',n===r);
+ for(const n of Object.keys(ratios))$('ratio-'+n).classList.toggle('active',!identification&&n===r);
  const expression=angleTask?r+'\u207b\u00b9('+pair.join('/')+')':TFORM[t][k];
  const target=(angleTask?TH:t)+' = '+expression;
+ $('formula').hidden=identification;
  $('formula').textContent=target+(angleTask?' (degree mode)':'');
  const a=$('first').valueAsNumber,b=$('second').valueAsNumber;
  const giv={};if(Number.isFinite(a))giv[fkey]=a;if(Number.isFinite(b))giv[skey]=b;
- const ask=angleTask?'Find the measure of '+angleName()+' in degrees.':tasks[t]+'; this is side '+sideName(t)+'.';
- $('problem').textContent='In right triangle PQR, ∠PQR is 90°. '+ask+' '+Object.entries(giv).map(([k,v])=>(k==='T'?angleName():'Side '+sideName(k)+' ('+knownName[k]+')')+' = '+display(k,v)).join('; ')+(Object.keys(giv).length?'.':'');
+ const depression=quiz&&angleTask&&$('reference').value==='top';
+ const ask=depression?'Find the angle of depression from R towards P in degrees, measured down from the horizontal.':angleTask?'Find the measure of '+angleName()+' in degrees.':identification?'Find the length of side '+sideName(t)+'.':tasks[t]+'; this is side '+sideName(t)+'.';
+ $('problem').textContent='In right triangle PQR, ∠PQR is 90°. '+ask+' '+Object.entries(giv).map(([k,v])=>(k==='T'?angleName():'Side '+sideName(k)+(identification?'':' ('+knownName[k]+')'))+' = '+display(k,v)+(quiz&&k!=='T'?' m':'')).join('; ')+(Object.keys(giv).length?'.':'');
  let error='';
  if(!Number.isFinite(a)||!Number.isFinite(b))error='Enter both given values.';
  else if(!angleTask&&(a<.01||a>89.99))error='Use an acute angle from 0.01'+DEG+' to 89.99'+DEG+'.';
@@ -143,7 +165,7 @@ function render(){
  else if(angleTask&&k.includes('H')&&!(a<b))error='The hypotenuse must be longer than the other given side.';
  $('status').textContent=error;$('status').hidden=!error;
  $('work').hidden=!!error;$('entry').hidden=!!error||!quiz;
- $('guess-label').textContent=angleTask?'Measure of '+angleName()+' (degrees)':'Length of side '+sideName(t)+' (same units as the given side)';
+ $('guess-label').textContent=depression?'Angle of depression (degrees)':angleTask?'Measure of '+angleName()+' (degrees)':'Length of side '+sideName(t)+(quiz?' (metres)':' (same units as the given side)');
  if(error){expected=null;details([],'');draw(t,giv,null);return}
  let sides={...giv},substitute,written;
  if(angleTask){
@@ -168,9 +190,10 @@ function render(){
    }
    written='Length of '+sideName(t)+' '+NEAR+' '+f(sides[t])+' units';
  }
- expected=sides[t];
+ expected=depression?90-sides.T:sides[t];
+ if(depression)written='Angle of depression ≈ '+display('T',expected);
 
- details(['θ is the measure of '+angleName()+'. '+knownName[pair[0]]+' is side '+sideName(pair[0])+', and '+knownName[pair[1]]+' is side '+sideName(pair[1])+'.',r+' '+TH+' = '+pair.join('/'),target,substitute],written);
+ details(['θ is the measure of '+angleName()+'. '+knownName[pair[0]]+' is side '+sideName(pair[0])+', and '+knownName[pair[1]]+' is side '+sideName(pair[1])+'.',r+' '+TH+' = '+pair.join('/'),target,substitute,...(depression?['The horizontal through R is perpendicular to RQ, so the angle of depression = 90° − '+display('T',sides.T)+'.']:[])],written);
  draw(t,giv,sides);
 }
 let exploreSnapshot;
@@ -185,7 +208,7 @@ function setMode(yes){
  if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;defaults=saved.defaults;field.value=saved.task;plans(saved.plan);
-  saved.fields();resetQuiz();render();$('work').open=saved.open&&!$('work').hidden;
+  saved.fields();identification=mirror=false;resetQuiz();render();$('work').open=saved.open&&!$('work').hidden;
  }
 }
 const examples=globalThis.FPLMathExample;
@@ -214,6 +237,10 @@ function newExample(){
  field.value=t;plans(k);defaults[t]=k;exploreChoice=t+':'+k;randomProblem();
 }
 function nextQuizProblem(){
+ const chooseIdentification=examples.int(0,2)!==0;
+ identification=chooseIdentification;
+ mirror=Boolean(examples.int(0,1));
+ $('reference').value=examples.int(0,1)?'left':'top';
  if($('mix-quiz').checked){
   const t=examples.pick('sohcahtoa-quiz-type',ordered,field.value),k=examples.pick('sohcahtoa-quiz-plan:'+t,Object.keys(configs[t]));
   field.value=t;plans(k);
@@ -229,13 +256,20 @@ $('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;i
 for(const id of ['first','second'])$(id).addEventListener('input',()=>{resetQuiz();render()});
 $('reference').addEventListener('change',render);
 $('guess').addEventListener('input',clearFeedback);
+for(const id of ['label-opposite','label-adjacent'])$(id).addEventListener('change',clearFeedback);
 $('entry').addEventListener('submit',e=>{
  e.preventDefault();if(expected===null||!quiz)return;
  const val=$('guess').valueAsNumber,msg=$('feedback');msg.classList.remove('good');
+ const o=$('label-opposite').value,a=$('label-adjacent').value;
+ if(identification&&(!o||!a)){msg.textContent='Choose the opposite and adjacent legs before checking.';return;}
+ const rolesCorrect=!identification||(o===sideName('O')&&a===sideName('A'));
  if(!Number.isFinite(val)){msg.textContent=field.value==='T'?'Enter the measure of '+angleName()+' in degrees.':'Enter the length of side '+sideName(field.value)+'.';return;}
  if(val<0){msg.textContent='Enter a non-negative answer.';return;}
-globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'})[field.value],[$('reference').value,$('plan').value,$('first').value,$('second').value],Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8,{prompt:$('problem').textContent,formula:globalThis.FPLMathText?.('#formula')??$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['diagram','triangle']});
- if(Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8){msg.textContent='Correct.';msg.classList.add('good');return;}
+ const numericCorrect=Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8;
+ const correct=rolesCorrect&&numericCorrect;
+ globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'})[field.value],[$('reference').value,$('plan').value,$('first').value,$('second').value,identification],correct,{prompt:$('problem').textContent+(identification?' Identify the opposite and adjacent legs.':''),formula:identification?'sin θ = O/H; cos θ = A/H; tan θ = O/A.':globalThis.FPLMathText?.('#formula')??$('formula').textContent,answer:identification?['Opposite: '+o,'Adjacent: '+a,$('guess').value]:$('guess').value,correctAnswer:$('answer').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['diagram','triangle']});
+ if(correct){msg.textContent='Correct.';msg.classList.add('good');return;}
+ if(!rolesCorrect){msg.textContent='Recheck your side labels. The opposite leg does not touch the reference angle.';return;}
  msg.textContent=field.value==='T'?'Not quite. Check your ratio and make sure your calculator is in degree mode.':'Not quite. Match the two sides to the reference angle, then check whether to multiply or divide by the trig ratio.';
 });
 newExample();

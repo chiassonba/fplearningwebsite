@@ -235,6 +235,44 @@ const checkpoints=[
 }
 
 show(0);newQuiz();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1&amp;clarity=1" data-quiz="mitosis-lab" data-quiz-label="Quiz mode: mitosis concepts"></script>
+const evidence=[
+ [3,'Compact chromosomes are scattered; the two poles form before the chromosomes line up.','Condensed chromosomes are visible but not yet aligned.'],
+ [4,'Joined chromosomes are aligned in one central line. Spindle fibres extend to opposite poles.','Duplicated chromosomes line up centrally, with sisters still joined.'],
+ [5,'Two groups of separated single chromosomes move toward opposite poles; no new nuclei enclose them.','Separated sister chromatids head toward opposite poles.'],
+ [6,'Two distinct nuclear outlines form in the still-dividing original cell.','Two nuclear envelopes are re-forming in a still-dividing cell.'],
+ [7,'The membrane narrows to a pinch between the two chromosome groups.','The animal-cell membrane pinches as the cytoplasm divides.']
+];
+function phaseSnapshot(t,degrees,description){
+ let copy;
+ try{render(t);copy=$('scene').cloneNode(true);}finally{render(time);}
+ copy.removeAttribute('id');copy.removeAttribute('aria-describedby');copy.setAttribute('viewBox','-45 -148 650 650');copy.setAttribute('aria-label',description);copy.style.cssText='display:block;width:100%;height:auto;max-width:28rem;background:#102033;border:1px solid #526780;border-radius:.5rem';
+ for(const text of copy.querySelectorAll('text'))text.remove();
+ const suffix='-quiz-'+Math.random().toString(36).slice(2,8);
+ for(const node of copy.querySelectorAll('[id]')){
+  const before=node.id;node.id=before+suffix;
+  for(const shape of copy.querySelectorAll('[fill],[stroke]'))for(const attr of ['fill','stroke'])if(shape.getAttribute(attr)==='url(#'+before+')')shape.setAttribute(attr,'url(#'+node.id+')');
+ }
+ const group=copy.querySelector('g');
+ if(group)group.setAttribute('transform','rotate('+degrees+' 280 177)');
+ return copy;
+}
+function mitosisDiagramQuestion(){
+ const [phase,description,why]=evidence[Math.floor(Math.random()*evidence.length)];
+ const times={3:[19.6,20.05],4:[26,28.2],5:[33,35.2],6:[37.8,38.85],7:[46,49]};
+ const [lo,hi]=times[phase],t=lo+Math.random()*(hi-lo),angle=[-90,-35,35,90][Math.floor(Math.random()*4)];
+ const truth=why, choices=shuffle([truth,...shuffle(evidence.filter(e=>e[0]!==phase)).slice(0,3).map(e=>e[2])]);
+ const figure=phaseSnapshot(t,angle,description);
+ // Telophase and cytokinesis overlap. Ask about the distinguishing process, not a unique timestamp.
+ const question={
+  3:'Which feature distinguishes this view from metaphase?',
+  4:'Which feature shows alignment without separation of the chromosome copies?',
+  5:'Which feature shows the chromosome copies have begun to separate?',
+  6:'Which feature shows nuclear division is wrapping up?',
+  7:'Which feature shows that the cytoplasm is dividing?'
+ }[phase];
+ return {prompt:'Study this cell snapshot (rotated '+angle+'°). '+question,
+ choices,answer:choices.indexOf(truth),explanation:'This is '+phases[phase].name.toLowerCase()+'. '+why,renderFigure:()=>figure.cloneNode(true),diagram:reportStage(t)};
+}
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/mitosis-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="mitosis-lab" data-quiz-label="Quiz mode: mitosis concepts"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

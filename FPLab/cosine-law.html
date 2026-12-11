@@ -43,7 +43,7 @@
 <label id="given-angle"><span>Included angle ∠ACB (degrees)</span><input id="C" type="number" min="0" max="180" step="any" value="60"></label>
 <label id="given-side" hidden><span>Opposite side length <i>c</i></span><input id="c" type="number" min="0" step="any" value="7"></label>
 <label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute ∠C (60&deg;)</option><option value="right">Right ∠C (90&deg;)</option><option value="obtuse">Obtuse ∠C (&gt; 90&deg;)</option></select></label><button id="fresh-example" type="button">New example</button>
-<p id="warning" class="cos-warn" role="status" hidden></p></section>
+<p id="warning" class="cos-warn" role="status" hidden></p><p id="case-context" class="dim" hidden></p></section>
 <div class="stack">
 <section class="panel"><h2>Triangle diagram</h2><p id="diagram-note" class="dim"></p>
 <svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c. The highlighted angle is ∠ACB at vertex C."></svg>
@@ -79,30 +79,59 @@ const presets={
  side:{acute:[5,8,60],right:[3,4,90],obtuse:[4,7,120]},
  angle:{acute:[5,8,7],right:[3,4,5],obtuse:[5,6,10]}
 };
-let mode='side', quiz=false, expected=null;
+let mode='side', quiz=false, expected=null, context='triangle';
+const unit=()=>context==='bearing'?'km':context==='diagonal'?'m':'units';
 function svgNode(tag,attrs={},text=''){
  const n=document.createElementNS(ns,tag);
  Object.entries(attrs).forEach(([key,val])=>n.setAttribute(key,val));if(text)n.textContent=text;svg.append(n);return n;
 }
 function draw(a,b,theta){
  const x=a*Math.cos(theta), y=a*Math.sin(theta);
- const xmin=Math.min(0,b,x), xmax=Math.max(0,b,x);
+ const xmin=Math.min(0,b,x), xmax=Math.max(0,b,x,context==='diagonal'?b+x:0);
  const scale=Math.min(320/(xmax-xmin),176/y), left=240-(xmin+xmax)*scale/2, base=155+y*scale/2;
  const pts={A:[left+b*scale,base],B:[left+x*scale,base-y*scale],C:[left,base]};
  const colour={a:'#8be9cf',b:'#99caff',c:'#ffd487',C:'#f0b5ff'};
- const text=(xy,t,col)=>svgNode('text',{x:xy[0],y:xy[1],fill:col,'font-size':19,'font-weight':750,'text-anchor':'middle','dominant-baseline':'central','paint-order':'stroke',stroke:'#0d1b2e','stroke-width':5,'stroke-linejoin':'round'},t);
+ const occupied=[];
+ const text=(xy,t,col)=>{
+  const item=svgNode('text',{x:xy[0],y:xy[1],fill:col,'font-size':19,'font-weight':750,'text-anchor':'middle','dominant-baseline':'central','paint-order':'stroke',stroke:'#0d1b2e','stroke-width':5,'stroke-linejoin':'round'},t);
+  const measure=item.getBBox(), half=measure.width/2+5;
+  const fits=r=>r.x>4&&r.y>4&&r.x+r.width<476&&r.y+r.height<296&&occupied.every(a=>r.x>=a.x+a.width+4||r.x+r.width+4<=a.x||r.y>=a.y+a.height+3||r.y+r.height+3<=a.y);
+  const steps=[[0,0],[-14,0],[14,0],[0,25],[0,-25],[-25,21],[25,21],[-25,-21],[25,-21],[0,44],[0,-44],[-43,0],[43,0]];
+  for(const [dx,dy] of steps){
+   item.setAttribute('x',Math.max(half,Math.min(480-half,xy[0]+dx)));item.setAttribute('y',Math.min(280,Math.max(19,xy[1]+dy)));
+   const r=item.getBBox();if(fits(r)){occupied.push(r);return;}
+  }
+  item.textContent=t.split(' ')[0];occupied.push(item.getBBox());
+ };
  const avg=[(pts.A[0]+pts.B[0]+pts.C[0])/3,(pts.A[1]+pts.B[1]+pts.C[1])/3];
  const label=t=>{
   const dx=t[0]-avg[0],dy=t[1]-avg[1],m=Math.hypot(dx,dy)||1;
-  return [Math.min(454,Math.max(26,t[0]+21*dx/m)),Math.min(277,Math.max(23,t[1]+21*dy/m))];
+  return [Math.min(423,Math.max(57,t[0]+21*dx/m)),Math.min(277,Math.max(23,t[1]+21*dy/m))];
  };
  svgNode('polygon',{points:Object.values(pts).map(e=>e.join(',')).join(' '),fill:'#2d4963','fill-opacity':'.55'});
  for(const [first,second,side] of [['B','C','a'],['A','C','b'],['A','B','c']]){
   const i=pts[first],j=pts[second];
   svgNode('line',{x1:i[0],y1:i[1],x2:j[0],y2:j[1],stroke:colour[side],'stroke-width':3});
-  text(label([(i[0]+j[0])/2,(i[1]+j[1])/2]),side,colour[side]);
+  const value=side==='a'?a:side==='b'?b:mode==='angle'?$('c').valueAsNumber:null;
+  const mid=[(i[0]+j[0])/2,(i[1]+j[1])/2], dx=j[0]-i[0],dy=j[1]-i[1],len=Math.hypot(dx,dy)||1;
+  const normal=[dy/len,-dx/len],sign=normal[0]*(mid[0]-avg[0])+normal[1]*(mid[1]-avg[1])<0?-1:1;
+  const xy=mid.map((p,h)=>p+24*sign*normal[h]);
+  text(xy,side+(value===null?' = ?':' = '+f(value)+(unit()==='units'?'':' '+unit())),colour[side]);
  }
+ $('diagram-note').textContent=mode==='side'?'The arc at C marks the included angle ∠ACB = '+f(theta/rad)+'° between CA and CB. Side c is across from it.':'Find the marked angle ∠ACB at C, across from side c.';
  const r=Math.min(39,a*scale*.26,b*scale*.26), c=pts.C;
+ if(context==='bearing'){
+  svgNode('line',{x1:c[0],x2:c[0],y1:c[1],y2:c[1]-58,stroke:'#f4f8ff','stroke-dasharray':'4 4',opacity:'.65'});
+  text([c[0],c[1]-69],'N','#f4f8ff');
+ }
+ if(context==='diagonal'&&mode==='angle'){
+  const d=[pts.A[0]+pts.B[0]-pts.C[0],pts.A[1]+pts.B[1]-pts.C[1]];
+  // Dashed extensions show that AB is one diagonal of a parallelogram.
+  const maxX=Math.max(pts.A[0],pts.B[0],d[0]);
+  if(maxX<457 && d[0]>23)for(const pt of [pts.A,pts.B]){
+   svgNode('line',{x1:pt[0],y1:pt[1],x2:d[0],y2:d[1],stroke:'#c2d2e4','stroke-width':2,'stroke-dasharray':'5 4'});
+  }
+ }
  if(r>6){
   if(Math.abs(theta-Math.PI/2)<1e-9&&!(quiz&&mode==='angle')){
    svgNode('path',{d:'M '+(c[0]+r)+' '+c[1]+' v -'+r+' h -'+r,fill:'none',stroke:colour.C,'stroke-width':2});
@@ -128,7 +157,7 @@ function resetFeedback(){
 }
 function showQuiz(){
  $('quiz').hidden=!quiz||expected===null;
- $('answer-label').textContent=mode==='side'?'Length of side c':'Measure of ∠ACB (degrees)';
+ $('answer-label').textContent=mode==='side'?'Length of side c ('+unit()+')':'Measure of ∠ACB (degrees)';
 }
 function invalid(message){
  issue(message);svgNode('text',{x:240,y:150,fill:'#c2d2e4','font-size':18,'text-anchor':'middle'},'Edit the givens to make a triangle.');
@@ -137,15 +166,18 @@ function invalid(message){
 function update(){
  expected=null;resetFeedback();svg.replaceChildren();$('solution').open=false;$('work').replaceChildren();$('result').textContent='';issue('');
  const a=$('a').valueAsNumber,b=$('b').valueAsNumber,n=$(mode==='side'?'C':'c').valueAsNumber, length=x=>Number.isFinite(x)&&x>=0.0001&&x<=1000000;
+ const note=$('case-context');note.hidden=context==='triangle';
+ note.textContent=context==='bearing'?'Two hikers leave C. One walks '+f(b)+' km on bearing 090° to A. The other walks '+f(a)+' km on bearing '+String(((90-n+360)%360)).padStart(3,'0')+'° to B. Find the straight-line distance AB in kilometres.':context==='diagonal'?'A parallelogram garden has sides CA and CB of '+f(b)+' m and '+f(a)+' m. Its diagonal AB is '+f(n)+' m. Find the angle ∠ACB between those sides, in degrees.':'';
  if(!length(a)||!length(b)||(mode==='angle'&&!length(n))){invalid('Enter side lengths from 0.0001 through 1,000,000.');return;}
  if(mode==='side'){
   if(!Number.isFinite(n)||n<=0||n>=180){invalid('The included angle ∠ACB must be strictly between 0\u00b0 and 180\u00b0.');return;}
   const theta=n*rad,d=Math.hypot(a-b,2*Math.sqrt(a*b)*Math.sin(theta/2));
   draw(a,b,theta);expected=d;
+  if(context==='bearing')step('Find the included angle from the bearings','Take the smaller angle between the two headings. Here ∠ACB = '+f(n)+'°.');
   step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos(∠C)');
   step('Substitute the lengths of sides a and b and the measure of ∠ACB','c\u00b2 = ('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 2('+f(a)+')('+f(b)+') cos('+f(n)+'\u00b0)');
   step('Take the positive square root','c \u2248 \u221a('+f(d*d)+') \u2248 '+f(d));
-  $('result').textContent='Side c \u2248 '+f(d)+' units';
+  $('result').textContent='Side c \u2248 '+f(d)+' '+unit();
  }else{
   const lo=Math.abs(a-b),hi=a+b;
   if(n<=lo||n>=hi){
@@ -165,6 +197,7 @@ function update(){
 function newProblem(){
  const {int:r,next}=globalThis.FPLMathExample;
  const ids=['a','b',mode==='side'?'C':'c'],old=ids.map(x=>$(x).valueAsNumber);
+ context=quiz&&r(0,1)===1?(mode==='side'?'bearing':'diagonal'):'triangle';
  const vals=next('cosine-law:'+mode,()=>{
   const a=r(3,18),b=r(3,18);
   return [a,b,mode==='side'?r(20,160):r(Math.abs(a-b)+1,a+b-1)];
@@ -193,7 +226,7 @@ function switchQuiz(next){
  if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;switchMode(saved.mode,false);
-  saved.fields();update();$('solution').open=saved.open&&!$('solution').hidden;
+  context='triangle';saved.fields();update();$('solution').open=saved.open&&!$('solution').hidden;
  }
  $('fresh-example').hidden=quiz;
  $('quiz-mode').setAttribute('aria-pressed',String(quiz));$('explore-mode').setAttribute('aria-pressed',String(!quiz));
@@ -216,7 +249,7 @@ $('quiz').addEventListener('submit',e=>{
   out.dataset.level='error';out.textContent=mode==='side'?'Enter a non-negative side length.':'Enter an angle from 0 to 180 degrees.';return;
  }
  const correct=Math.abs(val-expected)<=.005+Number.EPSILON*Math.max(1,expected);
-globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:mode==='side'?'Find the length of side c, across from the given angle ∠ACB at vertex C. Side a = '+$('a').value+', b = '+$('b').value+', ∠ACB = '+$('C').value+' degrees.':'Find the measure of ∠ACB in degrees. Vertex C is the middle letter, and side c is across from the angle. Side a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos(∠C)':'∠C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
+globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:context!=='triangle'?$('case-context').textContent:mode==='side'?'Find the length of side c, across from the given angle ∠ACB at vertex C. Side a = '+$('a').value+', b = '+$('b').value+', ∠ACB = '+$('C').value+' degrees.':'Find the measure of ∠ACB in degrees. Vertex C is the middle letter, and side c is across from the angle. Side a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos(∠C)':'∠C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
  out.dataset.level=correct?'success':'error';
  out.textContent=correct?'Correct. Nice work.':'Not quite. Check that you paired side c with the angle across from it, ∠ACB, and that your calculator is in degree mode.';
 });

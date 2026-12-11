@@ -18,10 +18,10 @@
 
 <section class="row tabs" aria-label="Explore conics"><button id="graphTab" type="button" aria-pressed="true">Equation explorer</button><button id="coneTab" type="button" aria-pressed="false">Slice a cone</button></section>
 <div id="graphMode" class="layout">
-<div class="stack"><section class="panel"><h2>Graph a circle, ellipse, parabola or hyperbola</h2><div class="row"><label for="family">Curve type</label><select id="family"><option value="circle">Circle</option><option value="ellipse" selected>Ellipse</option><option value="parabola">Parabola</option><option value="hyperbola">Hyperbola</option></select><button id="reset" type="button">Reset</button></div>
+<div class="stack"><section class="panel"><h2>Graph a circle, ellipse, parabola or hyperbola</h2><div class="row"><label for="family">Curve type</label><select id="family"><option value="circle">Circle</option><option value="ellipse" selected>Ellipse</option><option value="parabola">Parabola</option><option value="hyperbola">Hyperbola</option></select><button id="reset" type="button">Reset</button><button id="fitConic" type="button">Fit conic</button></div>
 <svg id="graph" class="stage" viewBox="0 0 540 540" role="img" aria-label="Conic on a Cartesian grid"></svg>
 <div class="check-list"><label><input type="checkbox" id="features" checked> Vertices &amp; foci</label><label><input type="checkbox" id="guides" checked> Directrices &amp; asymptotes</label><label><input type="checkbox" id="distances" checked> Measure the point</label></div>
-<p class="dim plot-note">Mint: curve. Amber: focus. Pink dashed: directrix. Blue dashed: asymptote. White: point being measured.</p>
+<p class="dim plot-note">F marks a focus. Pink dashed lines are directrices and blue dashed lines are asymptotes, where applicable. P is the point being measured. Fit conic centres the view without changing the curve.</p>
 <div id="probe" class="controls"></div></section>
 <section class="panel"><details class="exercise"><summary>Try an investigation</summary><ol><li>Set the two ellipse axes equal. What happens to its foci and eccentricity?</li><li>Rotate a parabola 90°. Does its focus stay the same distance from its vertex?</li><li>Move the point along a hyperbola. Which distance changes? Which difference stays fixed?</li><li>Compare the two asymptotes of a hyperbola before and after increasing its transverse semi-axis.</li></ol></details></section></div>
 <div class="stack"><section class="panel"><h2>Move, resize or rotate the curve</h2><div id="adjust" class="controls"></div><p class="dim small">Positive rotation is counterclockwise. For a parabola the local <i>u</i>-axis points in its opening direction.</p></section>
@@ -42,6 +42,7 @@ const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg", TAU=Math.PI*2;
 const defaults={h:0,k:0,angle:0,a:5,b:3,r:4,p:1.5,span:10,t:40,branch:1};
 const S={...defaults, m:.55,d:1.45,view:28,elev:34};
+let centredView=false;
 const minmax=(n,a,b)=>Math.min(b,Math.max(a,n));
 const f=n=>Math.abs(n)<.0005?"0":String(+n.toFixed(3)).replace("-","−");
 const exact=n=>String(+n.toFixed(8)).replace("-","−");
@@ -67,7 +68,7 @@ function controls(where,fields,draw) {
  }
 }
 function initGraph(reset=false){
- if(reset)Object.assign(S,defaults);
+ if(reset){Object.assign(S,defaults);centredView=false;}
  const type=$("family").value;
  const shape=type==="circle"?[["r","Radius r",.5,9,.25]]:type==="parabola"?[["p","Focal distance p",.25,6,.25]]:
  [["a",type==="ellipse"?"Semi-axis a (local u)":"Transverse semi-axis a",.5,9,.25],["b",type==="ellipse"?"Semi-axis b (local v)":"Conjugate semi-axis b",.5,9,.25]];
@@ -88,8 +89,8 @@ function addFacts(id,rows){
 }
 function graph(){
  const type=$("family").value, {h,k,a,b,r,p,span}=S, ang=type==="circle"?0:S.angle*Math.PI/180;
- const co=Math.cos(ang),si=Math.sin(ang), W=540,q=250/span,t=S.t*Math.PI/180;
- const world=([u,v])=>[h+co*u-si*v,k+si*u+co*v], xy=([x,y])=>[270+q*x,270-q*y], to=P=>xy(world(P));
+ const co=Math.cos(ang),si=Math.sin(ang),q=250/span,t=S.t*Math.PI/180, cx=centredView?h:0,cy=centredView?k:0;
+ const world=([u,v])=>[h+co*u-si*v,k+si*u+co*v], xy=([x,y])=>[270+q*(x-cx),270-q*(y-cy)], to=P=>xy(world(P));
  const svg=$("graph");svg.replaceChildren();
  const def=el(svg,"defs",{}), clip=el(def,"clipPath",{id:"gridClip"});el(clip,"rect",{x:20,y:20,width:500,height:500});
  const layer=el(svg,"g",{"clip-path":"url(#gridClip)"});
@@ -98,11 +99,19 @@ function graph(){
  const dot=(P,c,r=4.5)=>{const [cx,cy]=to(P);el(layer,"circle",{cx,cy,r,fill:c,stroke:"#0d1b2e","stroke-width":"1.5"})};
  const seg=(A,B,c,dash="",opacity=1)=>line(layer,to(A),to(B),c,dash,opacity);
  const step=span<8?1:span<16?2:4;
- for(let i=-Math.floor(span/step)*step;i<=span;i+=step){
-  const [x,y]=xy([i,i]);line(layer,[x,20],[x,520],i?"#253b53":"#b2c7df");line(layer,[20,y],[520,y],i?"#253b53":"#b2c7df");
-  if(i&&Math.abs(i)<span){text(x-5,286,String(i));text(275,y-3,String(i))}
+ const [ox,oy]=xy([0,0]), inside=(x,y)=>x>=27&&x<=510&&y>=34&&y<=512;
+ for(let i=Math.ceil((cx-span)/step)*step;i<=cx+span;i+=step){
+  const [x]=xy([i,0]);line(layer,[x,20],[x,520],i?"#253b53":"#b2c7df");
+  if(i&&x>30&&x<502)text(x-5,minmax(oy+16,35,511),String(i));
  }
- text(509,262,"x");text(278,32,"y");
+ for(let i=Math.ceil((cy-span)/step)*step;i<=cy+span;i+=step){
+  const [,y]=xy([0,i]);line(layer,[20,y],[520,y],i?"#253b53":"#b2c7df");
+  if(i&&y>35&&y<508)text(minmax(ox+5,27,495),y-3,String(i));
+ }
+ // Label the real axes only when visible. At the edge, coordinate ticks still identify the grid.
+ if(oy>=20&&oy<=520)text(505,minmax(oy-7,35,510),"x");
+ if(ox>=20&&ox<=520)text(minmax(ox+9,29,505),34,"y");
+ const tag=(P,name,dx=7,dy=-8,ink="#fbd279")=>{const [x,y]=to(P);if(inside(x+dx,y+dy))text(x+dx,y+dy,name,ink,13);};
  let fs=[],vs=[],ds=[],probe,paths=[],rows=[],ecc,eq;
  const curve=(fn,from,to,n=260)=>Array.from({length:n+1},(_,i)=>fn(from+i*(to-from)/n));
  const where=pts=>pts.map(P=>point(...world(P))).join(" and ");
@@ -150,9 +159,14 @@ function graph(){
    const L=200;seg(along?[d,-L]:[-L,d],along?[d,L]:[L,d],"#ffb4cf","7 5");
   }
   if(type==="hyperbola")for(const sign of [-1,1])seg([-200,-200*sign*b/a],[200,200*sign*b/a],"#8ebfff","5 5");
+  if(type!=="circle"&&ang!==0){
+   const g=span*.52;
+   seg([-g,0],[g,0],"#bdd0e4","3 6",.7);seg([0,-g],[0,g],"#bdd0e4","3 6",.7);
+   tag([g,0],"u",5,-6,"#bdd0e4");tag([0,g],"v",5,-6,"#bdd0e4");
+  }
  }
  for(const ps of paths)el(layer,"path",{d:poly(ps),fill:"none",stroke:"#8be9cf","stroke-width":"2.7"});
- if($("features").checked){for(const P of vs)dot(P,"#8ebfff");for(const P of fs)dot(P,"#fbd279",5);}
+ if($("features").checked){for(const P of vs)dot(P,"#8ebfff");for(const [i,P] of fs.entries()){dot(P,"#fbd279",5);if(type!=="circle")tag(P,fs.length===1?"F":"F"+(i===0?"₁":"₂"),7,-9-i*9);}}
  if($("distances").checked){
   for(const F of fs)seg(F,probe,"#fbd279","",.9);
   const measure=F=>Math.hypot(probe[0]-F[0],probe[1]-F[1]);const measured=fs.map(measure);
@@ -254,9 +268,10 @@ function show(cone){
 }
 $("graphTab").onclick=()=>show(false);$("coneTab").onclick=()=>show(true);
 $("family").onchange=()=>initGraph();$("reset").onclick=()=>initGraph(true);
+$("fitConic").onclick=()=>{const type=$("family").value;centredView=true;S.span=Math.min(24,Math.max(5,Math.ceil(1.24*(type==="circle"?S.r:type==="parabola"?Math.max(2*S.p,8):type==="hyperbola"?2*Math.max(S.a,S.b):Math.max(S.a,S.b)))));initGraph();};
 for(const id of ["features","guides","distances"])$(id).onchange=graph;
 for(const button of document.querySelectorAll("[data-slope]"))button.onclick=()=>{S.m=+button.dataset.slope;initSlice()};
 initGraph();initSlice();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;clarity=1" data-quiz="conic-sections"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1" data-lab="conic-sections"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="conic-sections"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

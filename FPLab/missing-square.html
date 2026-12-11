@@ -29,6 +29,10 @@
 </g></svg>
 <p id="status" role="status" aria-live="polite"></p><p id="challenge-tip" class="hint" role="status" hidden></p>
 <div class="controls"><button type="button" id="assemble">Arrange target for me</button><button type="button" id="check-puzzle" hidden>Check arrangement</button><button type="button" id="hint-puzzle" hidden>Get a hint</button><button type="button" id="reset">Reset to A</button><button type="button" id="reveal" class="primary" aria-expanded="false" aria-controls="answer">Reveal the explanation</button></div>
+<fieldset style="border:0;padding:0;margin:.75rem 0 0"><legend><strong>Predict before measuring</strong></legend>
+<p class="hint">What could make Target B show a gap if both arrangements use the same pieces?</p>
+<div class="controls"><button type="button" data-gap-predict="bend" aria-pressed="false">The long edge bends</button><button type="button" data-gap-predict="area" aria-pressed="false">The pieces change area</button><button type="button" data-gap-predict="none" aria-pressed="false">There is no gap</button></div>
+<p id="gap-prediction" class="hint" role="status"></p></fieldset>
 </section>
 <section class="panel" id="answer" hidden aria-labelledby="why"><h2 id="why">The long edge is not straight</h2>
 <p>The two triangle edges have different slopes. In A the slope goes from shallow to steep, so the edge dips below a true diagonal. In B it goes from steep to shallow, so it rises above it.</p>
@@ -56,6 +60,7 @@ const shape={
 };
 const solutions={A:{red:[0,0],blue:[8,3],orange:[8,1],green:[8,0]},B:{red:[5,2],blue:[0,0],orange:[5,0],green:[8,0]}};
 const tray={red:[0,-4],blue:[8,-4],orange:[1,-7],green:[8,-7]};
+let gapPrediction=null;
 let target='A',guides=true,revealed=false,drag=null,challenge=false,checked=false,hintIndex=0;
 const usualHelp='Pick Target B and drag each piece to its matching outline. Pieces snap to the grid when you let go. With a keyboard, focus a piece and use the arrow keys.';
 const challengeHelp='Move the pieces from the tray into the outline without overlapping. Pieces snap to the grid. With a keyboard, focus a piece and use the arrow keys. Check when you think you have it.';
@@ -103,6 +108,9 @@ function status(){
  const explainNow=revealed&&solved&&(!challenge||checked);
  $('overlay').toggleAttribute('hidden',!explainNow);
  $('answer').hidden=!explainNow;
+ $('gap-prediction').textContent=!gapPrediction?'':!explainNow?'Prediction saved. Reveal the explanation when the target is assembled.':gapPrediction==='bend'?
+ 'Your prediction fits the measurement: the pieces keep their area, but the long edge bends.':
+ 'Compare the two slopes below. The pieces keep their area, but the long edge bends.';
  $('reveal').setAttribute('aria-expanded',String(explainNow));
  if(revealed&&!explainNow)$('status').textContent+=' Assemble this outline to see the explanation and its bend marker.';
  $('bend').setAttribute('cx',target==='A'?8:5);
@@ -186,11 +194,16 @@ $('hint-puzzle').onclick=()=>{
  $('challenge-tip').textContent=hints[hintIndex++%hints.length];
 };
 $('reset').onclick=()=>{if(challenge)restartChallenge();else if(!drag){select('A');arrange();}};
+document.querySelectorAll('[data-gap-predict]').forEach(button=>button.addEventListener('click',()=>{
+ gapPrediction=button.dataset.gapPredict;
+ document.querySelectorAll('[data-gap-predict]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ status();
+}));
 $('reveal').onclick=()=>{
  revealed=!revealed;$('answer').hidden=!revealed;$('reveal').setAttribute('aria-expanded',String(revealed));
  $('reveal').textContent=revealed?'Hide the explanation':'Reveal the explanation';status();
 };
 arrange();select('A');
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="missing-square"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/puzzle-audit-quiz.js?v=1" data-lab="missing-square"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=assigned-diagrams-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="missing-square"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

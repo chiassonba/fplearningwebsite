@@ -32,7 +32,7 @@
 <div class="work">
 <section class="panel">
 
-<div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option></select>
+<div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option><option value="near">Challenge: six squares with a 2 × 2 block</option></select>
 <div id="dims"></div><button type="button" id="fresh-example">New example</button></div>
 <div class="sub" id="net-fold-controls"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
 <div class="sub"><h2>Change the view</h2><div class="row"><button id="overhead" type="button" aria-pressed="true">Top view</button><button id="angled" type="button" aria-pressed="false">Angled view</button></div><div class="setting"><label for="azimuth">Turn</label><output id="azv">0°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="0"></div><div class="setting"><label for="tilt">Tilt</label><output id="tiv">0°</output><input type="range" id="tilt" min="0" max="78" value="0"></div></div>
@@ -41,10 +41,10 @@
 <div class="viewport"><svg id="view" viewBox="0 0 740 460" role="img" aria-labelledby="shape-label"><title id="shape-label">Interactive net. Use the face buttons to identify faces.</title><g id="scene"></g></svg></div><p class="muted caption">Choose a face below to track it from the flat pattern to the folded solid. Use Turn and Tilt to look around the solid.</p>
 <div class="card-row" id="cards" aria-label="Select a face"></div><p class="answer" id="face-info" role="status"></p></section>
 <div class="panel" id="net-quiz" hidden><h2>Folding Nets Quiz</h2>
-<p id="net-quiz-prompt"></p><p id="net-quiz-givens"></p>
+<p id="net-quiz-prompt"></p><p id="net-quiz-givens"></p><p id="net-reference" class="muted"></p>
 <form id="net-quiz-form" novalidate>
 <div id="net-number-field"><label for="net-number">Your surface area (cm&sup2;)</label><input id="net-number" type="number" step="any" min="0" inputmode="decimal" aria-describedby="net-answer-help"><small id="net-answer-help">For circles, use &pi; in your calculation, then enter a decimal. Round to the nearest hundredth if needed.</small></div>
-<div id="net-choice-field" hidden><label for="net-choice">Your prediction</label><select id="net-choice"><option value="">Choose yes or no</option><option value="yes">Yes, it folds into a closed cube</option><option value="no">No, it does not fold into a closed cube</option></select></div>
+<div id="net-choice-field" hidden><label for="net-choice">Your prediction</label><select id="net-choice"></select></div>
 <div class="row quiz-action"><button id="net-check" type="submit">Check answer</button><button id="net-next" type="button">New problem</button></div>
 </form>
 <p id="net-feedback" role="status" aria-live="polite"></p>
@@ -59,8 +59,8 @@
 const get=id=>document.getElementById(id);
 const solid=get('solid'), dims=get('dims'), fold=get('fold'), az=get('azimuth'), tilt=get('tilt'), scene=get('scene'), cards=get('cards'), view=get('view');
 const colours=['#51d8ed','#ef90c2','#7ce5aa','#ffc479','#91aaf7','#bca0f2'];
-const values={box:{L:6,W:4,H:3},cube:{S:4},pyramid:{S:6,H:4},cylinder:{R:3,H:6},strip:{S:4}};
-const dimsData={box:[['L','Length'],['W','Width'],['H','Height']],cube:[['S','Edge']],pyramid:[['S','Base edge'],['H','Vertical height']],cylinder:[['R','Radius'],['H','Height']],strip:[['S','Edge']]};
+const values={box:{L:6,W:4,H:3},cube:{S:4},pyramid:{S:6,H:4},cylinder:{R:3,H:6},strip:{S:4},near:{S:4}};
+const dimsData={box:[['L','Length'],['W','Width'],['H','Height']],cube:[['S','Edge']],pyramid:[['S','Base edge'],['H','Vertical height']],cylinder:[['R','Radius'],['H','Height']],strip:[['S','Edge']],near:[['S','Edge']]};
 const fmt=n=>new Intl.NumberFormat('en-CA',{maximumFractionDigits:2}).format(n);
 const round=n=>Math.abs(n-Math.round(n))<1e-9;
 const ns='http://www.w3.org/2000/svg';
@@ -104,6 +104,23 @@ function model(mode,q) {
    terms=[fmt(A*A),'4 × '+fmt(A*slant/2)]; total=A*A+2*A*slant;
    method='One square and four triangles. The triangle height is the slant height (the altitude along a face), not the pyramid’s vertical height.';
    question='Predict: what happens to the surface area if you make the pyramid taller without changing its base?';
+ } else if(mode==='near'){
+   // The six squares follow this hinge chain. A 2 × 2 cycle cannot close around a cube vertex.
+   const flat=[[0,0],[1,0],[1,1],[0,1],[0,2],[-1,2]],a=v.S;
+   const addV=(...vectors)=>vectors[0].map((_,j)=>vectors.reduce((sum,p)=>sum+p[j],0)),vscale=(v,k)=>v.map(x=>x*k);
+   let X=[1,0,0],Y=[0,1,0],N=[0,0,1],center=[0,0,0];
+   flat.forEach(([cx,cy],i)=>{
+     if(i){
+       const [px,py]=flat[i-1],dx=cx-px,dy=cy-py,old=dx?X:Y,sgn=dx||dy;
+       const next=addV(vscale(old,c),vscale(N,sgn*s));
+       center=addV(center,vscale(old,sgn*a/2),vscale(next,sgn*a/2));
+       N=addV(vscale(N,c),vscale(old,-sgn*s));if(dx)X=next;else Y=next;
+     }
+     add('Square '+(i+1),a*a,a+' × '+a,rect(a,a,(u,w)=>addV(center,vscale(X,u-a/2),vscale(Y,w-a/2))));
+   });
+   terms=['6 × '+fmt(a*a)];total=6*a*a;
+   method='A 2 × 2 block sends four faces toward one cube corner. Only three can meet at a cube corner.';
+   question=q>=.999?'Square 4 overlaps square 1. Count occupied positions, not pieces of paper.':'Predict: can the four squares around the middle corner occupy separate cube faces?';
  } else if(mode==='strip'){
    const a=v.S; let start=[0,0];
    for(let i=0;i<6;i++){
@@ -173,13 +190,13 @@ function render(){
  const raw=([x,y,z])=>{const p=sa*x+ca*y;return [ca*x-sa*y,p*ct-z*st,p*st+z*ct]};
  const ps=f.map(({p})=>p.map(raw));
  // Fit a fixed camera frame for the whole sweep, rather than zooming as each face folds.
- const fitKey=JSON.stringify([m,v,aa,tt]);
+ const fitKey=JSON.stringify([m,v,aa,tt,problem?.lid]);
  if(fitCache?.key!==fitKey){
   const fit=Array.from({length:17},(_,i)=>model(m,i/16).f.flatMap(({p})=>p.map(raw))).flat();
   fitCache={key:fitKey,bounds:[Math.min(...fit.map(p=>p[0])),Math.min(...fit.map(p=>p[1])),Math.max(...fit.map(p=>p[0])),Math.max(...fit.map(p=>p[1]))]};
  }
  const [xmin,ymin,xmax,ymax]=fitCache.bounds;
- const reference= m==='cylinder'?Math.max(v.H+2*v.R,Math.PI*v.R*1.7):m==='strip'?4*v.S:m==='pyramid'?v.S+Math.hypot(v.S/2,v.H):(v.L??v.S)+2*(v.H??v.S);
+ const reference= m==='cylinder'?Math.max(v.H+2*v.R,Math.PI*v.R*1.7):m==='strip'||m==='near'?4*v.S:m==='pyramid'?v.S+Math.hypot(v.S/2,v.H):(v.L??v.S)+2*(v.H??v.S);
  const scale=Math.min(650/Math.max(1,xmax-xmin),375/Math.max(1,ymax-ymin),490/Math.max(1,reference));
  const project=([x,y])=>[(x-(xmin+xmax)/2)*scale+370,(y-(ymin+ymax)/2)*scale+230];
  const order=ps.map((p,i)=>[i,p.reduce((sum,w)=>sum+w[2],0)/p.length]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
@@ -215,8 +232,8 @@ function render(){
    const area=Math.abs(pp.reduce((sum,p,j)=>{const n=pp[(j+1)%pp.length];return sum+p[0]*n[1]-n[0]*p[1]},0))/2;
    if(get('labels').checked&&area>2000)node('text',{x:xx,y:yy,fill:'#071826','font-family':'system-ui','font-weight':'750','font-size':area<4000?17:22,'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none'},group).textContent=m==='strip'||problem?.prediction?String(i+1):f[i].name.split(' ')[0];
  }
- if(m==='strip'&&q>=.999){
-    for(const i of [4,5])node('polygon',{points:ps[i].map(project).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#fff1a6','stroke-width':3,'stroke-dasharray':'7 5','pointer-events':'none'},scene);
+ if((m==='strip'||m==='near')&&q>=.999){
+    for(const i of (m==='near'?[0,3]:[4,5]))node('polygon',{points:ps[i].map(project).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#fff1a6','stroke-width':3,'stroke-dasharray':'7 5','pointer-events':'none'},scene);
  }
  f.forEach(({units},i)=>{
   const b=cards.children[i];b.setAttribute('aria-pressed',i===selected);
@@ -236,7 +253,7 @@ function render(){
   get('area').textContent=fmt(v.S*v.S)+' + 4 × (½ × '+v.S+' × '+slant+') ≈ '+fmt(total)+' cm²';
  }else get('area').textContent=terms.join(' + ')+' = '+fmt(total)+' cm²';
  get('prompt').textContent=question;
- get('prompt').className=m==='strip'&&q>=.999?'warn':'muted';
+ get('prompt').className=(m==='strip'||m==='near')&&q>=.999?'warn':'muted';
 }
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;get('animate').textContent=solid.value==='cylinder'?'Play roll':'Play fold';}
 function foldTo(value,autoView=true){
@@ -284,31 +301,45 @@ view.addEventListener('click',e=>{
 });
 
 const choose=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
-const quadNames={box:'Rectangular prism',cube:'Cube',pyramid:'Square pyramid',cylinder:'Cylinder',strip:'Six-square strip'};
+const quadNames={box:'Rectangular prism',cube:'Cube',pyramid:'Square pyramid',cylinder:'Cylinder',strip:'Six-square strip',near:'Six squares with a 2 × 2 block'};
+const opposite=[2,3,0,1,5,4];
+const quizKinds=['box','cube','pyramid','cylinder','valid','strip','near','opposite','adjacent'];
 function selectQuestion(){
- if(!drawnModes.length)drawnModes=Object.keys(quadNames);
+ if(!drawnModes.length)drawnModes=quizKinds.slice();
  const pool=drawnModes.filter(x=>x!==previousMode), pick=pool.length?pool:drawnModes;
- const mode=pick[choose(0,pick.length-1)];drawnModes.splice(drawnModes.indexOf(mode),1);
+ const kind=pick[choose(0,pick.length-1)];drawnModes.splice(drawnModes.indexOf(kind),1);
+ const mode=['valid','opposite','adjacent'].includes(kind)?'cube':kind;
  const v=Object.fromEntries(dimsData[mode].map(([k])=>[k,choose(2,12)]));
  if(mode==='box'&&v.L===v.W&&v.W===v.H)v.H=v.H===12?11:v.H+1;
  const lid=['east','west','front','back'][choose(0,3)];
- return {mode,v,lid,checked:false,prediction:mode==='strip'||(mode==='cube'&&choose(0,1)===0)};
+ const prediction=['valid','strip','near','opposite','adjacent'].includes(kind),target=choose(0,5);
+ const pair=(target+(choose(0,1)?opposite[target]-target:choose(1,5)))%6;
+ const answer=kind==='opposite'?String(opposite[target]+1):kind==='adjacent'?(pair===opposite[target]?'no':'yes'):kind==='valid'?'yes':prediction?'no':null;
+ return {kind,mode,v,lid,target,pair,answer,turn:90*choose(-1,2),checked:false,prediction};
 }
 function loadQuestion(){
- problem=selectQuestion();previousMode=problem.mode;
+ problem=selectQuestion();previousMode=problem.kind;
  Object.assign(values[problem.mode],problem.v);
- solid.value=problem.mode;stop();fold.value=0;setAngle(0,0);
+ solid.value=problem.mode;stop();fold.value=0;setAngle(problem.turn,0);
  get('labels').checked=true;get('net-quiz-work').open=false;get('net-quiz-work').hidden=true;
  get('net-work-steps').replaceChildren();get('net-feedback').textContent='';delete get('net-feedback').dataset.result;
  const prediction=problem.prediction;
  get('net-fold-controls').hidden=prediction;
  get('net-number-field').hidden=prediction;get('net-choice-field').hidden=!prediction;
- get('net-number').value='';get('net-choice').value='';
- get('net-quiz-prompt').textContent=prediction?'Can these six squares fold into a closed cube without overlapping?':'Find the total surface area of the '+quadNames[problem.mode].toLowerCase()+'. Add the areas of all faces shown in the unfolded net.';
+ get('net-number').value='';
+ const ordinal=n=>'Square '+(n+1);
+ const spatial=problem.kind==='opposite'||problem.kind==='adjacent';
+ const opts=problem.kind==='opposite'?Array.from({length:6},(_,j)=>j).filter(j=>j!==problem.target).map(j=>[String(j+1),ordinal(j)]):[['yes','Yes'],['no','No']];
+ get('net-choice').replaceChildren(new Option('Choose an answer',''),...opts.map(([v,t])=>new Option(t,v)));
+ get('net-quiz-prompt').textContent=problem.kind==='opposite'?'Predict which square will be opposite '+ordinal(problem.target)+' after folding.':problem.kind==='adjacent'?'Will '+ordinal(problem.target)+' and '+ordinal(problem.pair)+' share an edge after folding the cube?':prediction?'Can these six squares fold into a closed cube without overlapping?':'Find the total surface area of the '+quadNames[problem.mode].toLowerCase()+'. Add the areas of all faces shown in the unfolded net.';
+ get('net-reference').textContent=spatial?'A cube has three opposite face pairs. Two different faces either share an edge or are opposite.':prediction?'A cube net must give six distinct face positions. At each cube corner, exactly three faces meet.':'Surface area = sum of the areas of all faces.';
  get('net-quiz-givens').textContent=dimsData[problem.mode].map(([k,n])=>n+' '+problem.v[k]+' cm').join(' \u00b7 ');
  rebuildDims();render();
 }
-function workSteps({mode,v,prediction}){
+function workSteps({mode,v,prediction,kind,target,pair,answer}){
+ if(kind==='opposite')return ['Trace the hinges from Square '+(target+1)+' using the flat net.','After folding, the face across from it is parallel and shares no edge with it.','Square '+answer+' is opposite Square '+(target+1)+'.'];
+ if(kind==='adjacent')return ['Track Square '+(target+1)+' and Square '+(pair+1)+' as the hinges fold.','Square '+(opposite[target]+1)+' is opposite Square '+(target+1)+'.','The selected faces '+(answer==='yes'?'are not an opposite pair, so they share a cube edge.':'are opposite, so they do not share an edge.')];
+ if(mode==='near')return ['Find the 2 × 2 block. Four different squares surround its central corner.','Only three faces can share any cube corner. Folding along the hinge chain puts Square 4 on Square 1.','No: this is not a valid cube net.'];
  const {L,W,H,S,R}=v,total=fmt(model(mode,0).total);
  if(mode==='strip')return [
   'Count all six squares, then check where they go when they fold.',
@@ -361,15 +392,20 @@ get('net-quiz-form').onsubmit=e=>{
  e.preventDefault();if(!problem)return;
  const prediction=problem.prediction, out=get('net-feedback'), val=prediction?get('net-choice').value:get('net-number').valueAsNumber;
  if(prediction?!val:!Number.isFinite(val)||val<0){
-  out.dataset.result='retry';out.textContent=prediction?'Choose yes or no first.':'Enter the total surface area in square centimetres. Use zero or a positive number.';return;
+  out.dataset.result='retry';out.textContent=prediction?'Choose a prediction first.':'Enter the total surface area in square centimetres. Use zero or a positive number.';return;
  }
  const total=model(problem.mode,0).total;
- const correct=prediction?val===(problem.mode==='strip'?'no':'yes'):Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);
+ const correct=prediction?val===problem.answer:Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);
  out.dataset.result=correct?'correct':'retry';out.textContent=correct?'Correct. Compare your work with the solution below.':'Not quite. Use the worked solution below to see where your calculation differs.';
-globalThis.FPLTrackCheck?.(prediction?'net-prediction':'surface-area',[problem.mode,problem.v,problem.lid],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:prediction?'Check whether the six faces fold without overlap.':'Total surface area = sum of the areas of all faces.',answer:String(val),correctAnswer:prediction?(problem.mode==='strip'?'No':'Yes'):String(total)+' cm²',solution:workSteps(problem),figure:['view','net']});
+const state=[fold.value,az.value,tilt.value,get('labels').checked];
+ if(globalThis.FPLCaptureReportFigure){fold.value=0;setAngle(problem.turn,0);get('labels').checked=true;render();}
+ const snapshot=globalThis.FPLCaptureReportFigure?.('view','net');
+ if(globalThis.FPLCaptureReportFigure){const [p,a,t,l]=state;fold.value=p;setAngle(a,t);get('labels').checked=l;render();}
+ const named=x=>problem.kind==='opposite'?'Square '+x:x==='yes'?'Yes':'No';
+ globalThis.FPLTrackCheck?.(prediction?'net-'+problem.kind:'surface-area',[problem.kind,problem.v,problem.lid,problem.turn,problem.target,problem.pair],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:get('net-reference').textContent,answer:prediction?named(val):String(val)+' cm²',correctAnswer:prediction?named(problem.answer):String(total)+' cm²',solution:workSteps(problem),diagram:snapshot,figure:['view','net']});
  const ol=get('net-work-steps');ol.replaceChildren();
  for(const line of workSteps(problem)){const li=document.createElement('li');li.textContent=line;ol.append(li);}
- get('net-quiz-work').hidden=false;get('net-quiz-work').open=true;
+ get('net-quiz-work').hidden=false;
  if(prediction&&!problem.checked){get('net-fold-controls').hidden=false;foldTo(100);}
  problem.checked=true;
 };

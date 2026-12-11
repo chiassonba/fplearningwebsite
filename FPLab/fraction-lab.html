@@ -39,7 +39,7 @@
 </section>
 <section class="panel" aria-labelledby="operation-title"><h2 id="operation-title">2. Compare, add or subtract the fractions</h2>
 <div class="controls"><label for="op">Operation</label><select id="op"><option value="compare">Compare A and B</option><option value="add">Add A + B</option><option value="subtract">Subtract A − B</option></select><button type="button" id="fresh-example">New example</button><button type="button" id="units" aria-expanded="false" aria-controls="common">Show equal-sized pieces</button><button class="primary" type="button" id="reveal" aria-expanded="false" aria-controls="answer">Reveal the result</button></div>
-<p id="prompt" class="note"></p>
+<p id="prompt" class="note"></p><p class="note">Start with <strong>Same amount</strong> above. The two bars can cover the same length even when divided into different numbers of pieces. Then use <strong>Show equal-sized pieces</strong> before trying addition or subtraction.</p>
 <section id="common" class="visual" hidden aria-labelledby="common-title"><h3 id="common-title">Same sized pieces</h3><p id="common-copy"></p><div class="board" id="common-bars"></div></section>
 <section class="answer" id="answer" hidden aria-labelledby="result-title"><h3 id="result-title">Check the result</h3><div id="expression" class="math equation"></div><p id="why"></p><div id="result-bars"></div></section>
 <details><summary>Why not add the denominators?</summary><p>The denominator tells you the size of a piece, not how many pieces you have. Two fifths plus one fifth makes three fifths: three pieces, all still fifths. If the pieces start out different sizes, rename both fractions using a common denominator first.</p></details>
@@ -140,6 +140,6 @@ function freshExample(){
  ids.forEach((id,i)=>$(id).value=values[i]);hide();render();
 }
 $('fresh-example').addEventListener('click',freshExample);freshExample();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="fraction-lab"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/core-math-quiz-bank.js?v=core-audit-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="fraction-lab"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

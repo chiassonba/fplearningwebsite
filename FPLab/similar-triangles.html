@@ -32,10 +32,10 @@ summary{color:var(--mint);font-weight:800;padding:.65rem 0;cursor:pointer}#steps
 <section id="practice" aria-labelledby="quiz-title" hidden><h3 id="quiz-title">Quiz</h3><form id="submit" class="row" novalidate>
 <label id="numeric-label" for="answer">Your answer</label><input id="answer" type="number" step="any" inputmode="decimal" aria-describedby="rounding"><span id="units"></span>
 <label id="proof-label" for="proof" hidden>Choose the criterion</label><select id="proof" hidden><option value="">Choose one</option><option>AA</option><option>SAS</option><option>SSS</option><option>Not enough information</option></select>
-<button type="submit" class="primary">Check answer</button></form><p class="dim" id="rounding">Round to the nearest hundredth if needed.</p><p id="feedback" role="status"></p></section>
+<div id="scale-fields" hidden><label for="vertex-match">Which ordered triangle matches △ABC?</label> <select id="vertex-match"></select><div class="row" id="scale-answers"></div></div><button type="submit" class="primary">Check answer</button></form><p class="dim" id="rounding">Round to the nearest hundredth if needed.</p><p id="feedback" role="status"></p></section>
 <details id="worked"><summary>Worked solution</summary><ol id="steps"></ol></details>
 </section>
 <section class="panel"><h2>Before you set up a ratio</h2><ul><li>Read the middle letter first: ∠BAC is at A. You can call it ∠A if there is only one interior angle at A. At a crossing or a split corner, use three letters.</li><li>Match the angles in order. The sides opposite those angles correspond even if a triangle is turned or flipped.</li><li>AA uses two matching angles. SAS uses two proportional sides and their equal included angle. SSS uses all three proportional side pairs.</li><li>Use either small ÷ large or large ÷ small, but keep the same order on both sides of the equation.</li></ul></section>
 </main>
-<script src="./fplab-assets/similar-triangles.js?v=mixed-practice-1"></script><script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
+<script src="./fplab-assets/similar-triangles.js?v=correspondence-scales-1"></script><script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
 </body></html>

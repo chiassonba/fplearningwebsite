@@ -26,7 +26,6 @@ select{white-space:normal}
 .feedback.good{color:var(--mint)}.feedback.bad,.input-error{color:var(--amber)}
 .problem-select+.problem-select{margin-top:.7rem}
 #diagram-label{font-size:.875rem}
-#variant button{min-height:42px}
 @media(max-width:760px){.lab-grid{grid-template-columns:minmax(0,1fr)}.lab-grid>.stack{display:contents}.lab-grid [aria-labelledby=givens-title]{order:1}.lab-grid [aria-labelledby=triangle-title]{order:2}.lab-grid #practice{order:3}.lab-grid [aria-labelledby=formulas-title]{order:4}}
 @media(max-width:350px){.inputs{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
@@ -80,6 +79,14 @@ select{white-space:normal}
         <label for="guess-1" id="guess-1-row"><span id="guess-label">Side b</span><input id="guess-1" type="number" step="any" inputmode="decimal"></label>
         <label for="guess-2" id="guess-2-row" hidden>Second possible measure of ∠B (&deg;)<input id="guess-2" type="number" step="any" inputmode="decimal"></label>
       </div>
+      <label id="second-reason-row" class="problem-select" hidden>How can you find the second possible angle?
+        <select id="second-reason">
+          <option value="">Choose an explanation</option>
+          <option value="same">Use the supplementary angle because it has the same sine</option>
+          <option value="reverse">Take the reciprocal of the first angle</option>
+          <option value="difference">Subtract the first angle from 90°</option>
+        </select>
+      </label>
       <button class="primary" type="submit">Check answer</button>
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     </form>
@@ -92,10 +99,7 @@ select{white-space:normal}
     <p class="dim">The middle letter names the corner: ∠ABC is at B, so ∠ABC and ∠B name the same angle here. Side b is AC, opposite ∠B.</p>
     <svg id="triangle" viewBox="0 0 520 302" role="img" aria-label="Triangle showing which sides are opposite which angles"></svg>
     <p id="diagram-label" class="dim" aria-live="polite"></p>
-    <div id="variant" class="row" hidden>
-      <button type="button" id="one" aria-pressed="true">Triangle 1</button>
-      <button type="button" id="two" aria-pressed="false">Triangle 2</button>
-    </div>
+
   </section>
 
 
@@ -145,12 +149,24 @@ const presets = {
   ssa: [['A = 30\u00b0, a = 8, b = 12',30,8,12],['A = 30\u00b0, a = 6, b = 12',30,6,12],['A = 30\u00b0, a = 5, b = 12',30,5,12],['A = 35\u00b0, a = 13, b = 8',35,13,8],['A = 120\u00b0, a = 8, b = 9',120,8,9]]
 };
 const svg = $('triangle'), ns = 'http://www.w3.org/2000/svg';
-let mode = 'aas', quiz = false, variant = 0, calculation = null;
-function add(tag, props, value) {
+let mode = 'aas', quiz = false, calculation = null;
+const quizSSADeck = [];
+function ssaCount(){
+ if(!quiz)return globalThis.FPLMathExample.int(0,2);
+ if(!quizSSADeck.length){
+  quizSSADeck.push(0,1,2);
+  for(let i=2;i>0;i--){
+   const j=globalThis.FPLMathExample.int(0,i);
+   [quizSSADeck[i],quizSSADeck[j]]=[quizSSADeck[j],quizSSADeck[i]];
+  }
+ }
+ return quizSSADeck.pop();
+}
+function add(tag, props, value, target=svg) {
   const el = document.createElementNS(ns,tag);
   Object.entries(props).forEach(([k,v]) => el.setAttribute(k,v));
   if (value != null) el.textContent = value;
-  svg.append(el);
+  target.append(el);
 }
 function shape(t) {
   const radA = t.A * E;
@@ -160,34 +176,66 @@ function shape(t) {
 function draw() {
   const solutions = calculation?.solutions || [];
   const scaled = (!quiz || $('worked').open) && solutions.length > 0, input = calculation?.known || {};
-  const points = scaled ? shape(solutions[variant] || solutions[0]) : [[0,0],[.95,0],[.32,.62]];
-  const lx = Math.min(...points.map(x=>x[0])), rx = Math.max(...points.map(x=>x[0])), top = Math.max(...points.map(x=>x[1]));
-  const k = Math.min(325 / Math.max(rx-lx, .0001), 167 / Math.max(top, .0001));
-  const mapped = points.map(([x,y]) => [260 + (x-(lx+rx)/2)*k, 150 - (y-top/2)*k]);
   svg.replaceChildren();
-  add('polygon',{points:mapped.map(x=>x.join(',')).join(' '),fill:'#203650',stroke:'#627c9c','stroke-width':1});
-  const colours = ['#8be9cf','#b2d4ff','#fbd279'];
-  const centre = mapped.reduce((z,x)=>[z[0]+x[0]/3,z[1]+x[1]/3],[0,0]);
-  const offset = (p,amount) => {
-    const d = Math.hypot(p[0]-centre[0],p[1]-centre[1]) || 1;
+  if (mode==='ssa' && scaled && solutions.length===2){
+    // Both share the same angle at A, the same ray AB, and the same side b = AC.
+    const pairs=solutions.map(t=>[[0,0],[t.c,0],[t.b*Math.cos(t.A*E),t.b*sin(t.A)]]);
+    const width=Math.max(...pairs.flatMap(p=>p.map(v=>v[0]))), top=pairs[0][2][1];
+    const k=Math.min(153/width,135/top);
+    add('line',{x1:260,y1:49,x2:260,y2:252,stroke:'#465e7c','stroke-dasharray':'5 5'});
+    pairs.forEach((points,i)=>{
+      const ox=56+260*i, oy=148+top*k/2, map=points.map(([x,y])=>[ox+x*k,oy-y*k]);
+      drawTriangle(map,input,true);
+      add('text',{x:130+260*i,y:43,'text-anchor':'middle',fill:'#f4f8ff','font-size':18},'Triangle '+(i+1));
+      add('text',{x:130+260*i,y:272,'text-anchor':'middle',fill:'#b2d4ff','font-size':17},'∠B ≈ '+dv(trim(solutions[i].B)));
+    });
+    $('diagram-label').textContent='Same scale in both panels. Vertex B can sit in two places along the same ray from A, while side a (BC) stays '+fmt(input.a)+' units long and side b (AC) is '+fmt(input.b)+' units.';
+    svg.setAttribute('aria-label','Two triangles drawn to the same scale. Vertex B has two placements.');
+    return;
+  }
+  let points;
+  if (scaled) points=shape(solutions[0]);
+  else if(mode==='ssa'&&Number.isFinite(input.A)) {
+    // Show the two given rays and fixed side AC, but not where B lands.
+    const t=input.A*E,x=Math.cos(t),y=Math.sin(t),
+          k=Math.min(127/Math.max(.001,y),110);
+    const A=[189,215], C=[189+k*x,215-k*y];
+    add('line',{x1:A[0],y1:A[1],x2:432,y2:A[1],stroke:'#b2d4ff','stroke-dasharray':'8 5','stroke-width':3});
+    add('line',{x1:A[0],y1:A[1],x2:C[0],y2:C[1],stroke:'#b2d4ff','stroke-width':4});
+    for(const [p,name] of [[A,'A'],[C,'C']]){
+      add('circle',{cx:p[0],cy:p[1],r:4,fill:'#f4f8ff'});
+      add('text',{x:p[0]-15,y:p[1]+21,'text-anchor':'middle',fill:'#f4f8ff','font-size':18},name);
+    }
+    add('text',{x:(A[0]+C[0])/2-29,y:(A[1]+C[1])/2-11,'text-anchor':'middle',fill:'#b2d4ff','font-size':16},'b = '+fmt(input.b));
+    add('text',{x:284,y:248,'text-anchor':'middle',fill:'#b2d4ff','font-size':16},'∠A = '+dv(input.A));
+    add('text',{x:318,y:198,'text-anchor':'middle',fill:'#c2d2e4','font-size':16},'Ray AB');
+    $('diagram-label').textContent=!quiz&&calculation?.kind==='no-fit'?'No triangle fits: no point B on the ray is '+fmt(input.a)+' units from C.':'The givens fix A, C and the ray AB. Where can you place B so that BC is '+fmt(input.a)+' units long?';
+    svg.setAttribute('aria-label','Given side AC and the ray AB. Vertex B is not marked.');
+    return;
+  } else points=[[0,0],[.95,0],[.32,.62]];
+  const lx=Math.min(...points.map(x=>x[0])),rx=Math.max(...points.map(x=>x[0])),top=Math.max(...points.map(x=>x[1]));
+  const k=Math.min(325/Math.max(rx-lx,.0001),167/Math.max(top,.0001));
+  const mapped=points.map(([x,y])=>[260+(x-(lx+rx)/2)*k,150-(y-top/2)*k]);
+  drawTriangle(mapped,input,false);
+  svg.setAttribute('aria-label','Triangle showing which sides are opposite which angles.');
+  $('diagram-label').textContent=scaled?'Drawn to scale using the given measurements.':'Reference sketch only. Not to scale.';
+}
+function drawTriangle(mapped,input,compact){
+  const colours=['#8be9cf','#b2d4ff','#fbd279'];
+  const centre=mapped.reduce((z,p)=>[z[0]+p[0]/3,z[1]+p[1]/3],[0,0]);
+  const offset=(p,amount)=>{
+    const d=Math.hypot(p[0]-centre[0],p[1]-centre[1])||1;
     return [p[0]+amount*(p[0]-centre[0])/d,p[1]+amount*(p[1]-centre[1])/d];
   };
-  mapped.forEach((p,i) => {
-    const u = mapped[(i+1)%3], v = mapped[(i+2)%3];
-    const mid = [(u[0]+v[0])/2,(u[1]+v[1])/2];
-    const [x,y] = offset(mid,15), [ax,ay] = offset(p,18);
-    const side = 'abc'[i], angle = 'ABC'[i], colour = colours[i];
+  add('polygon',{points:mapped.map(x=>x.join(',')).join(' '),fill:'#203650',stroke:'#627c9c','stroke-width':1});
+  mapped.forEach((p,i)=>{
+    const u=mapped[(i+1)%3],v=mapped[(i+2)%3],side='abc'[i],angle='ABC'[i],colour=colours[i];
+    const [x,y]=offset([(u[0]+v[0])/2,(u[1]+v[1])/2],compact?10:15),[ax,ay]=offset(p,compact?12:18);
     add('line',{x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:colour,'stroke-width':3});
     add('circle',{cx:p[0],cy:p[1],r:4,fill:colour});
-    add('text',{x,y:y+5,'text-anchor':'middle','font-size':17,fill:colour},side+(Number.isFinite(input[side])?' = '+fmt(input[side]):''));
-    add('text',{x:ax,y:ay+5,'text-anchor':'middle','font-size':17,fill:colour},(Number.isFinite(input[angle])?'∠'+angle+' = '+dv(input[angle]):angle));
+    add('text',{x,y:y+5,'text-anchor':'middle','font-size':compact?14:17,fill:colour},side+(Number.isFinite(input[side])&&!compact?' = '+fmt(input[side]):side==='b'&&mode!=='ssa'?' = ?':''));
+    add('text',{x:ax,y:ay+5,'text-anchor':'middle','font-size':compact?14:17,fill:colour},(!compact&&Number.isFinite(input[angle])?'∠'+angle+' = '+dv(input[angle]):angle));
   });
-  if (!scaled) $('diagram-label').textContent = quiz ? 'Reference sketch only. Not to scale.' : calculation?.kind === 'no-fit' ? 'Reference sketch only. No triangle fits these givens.' : 'Reference sketch only. Not to scale.';
-  else if (solutions.length === 2) $('diagram-label').textContent = 'Triangle '+(variant+1)+' of 2. Try the other triangle to compare.';
-  else $('diagram-label').textContent = 'Drawn to scale using the given measurements.';
-  $('variant').hidden = !scaled || solutions.length < 2;
-  $('one').setAttribute('aria-pressed', String(variant===0));
-  $('two').setAttribute('aria-pressed', String(variant===1));
 }
 function sidesAndAngles(A,B,known) {
   const C = 180-A-B;
@@ -254,12 +302,12 @@ function feedback(message,klass='') {
 function guesses() {
   const count=$('count').value;
   $('guess-1-row').hidden=mode==='ssa'&&(count===''||count==='0');
-  $('guess-2-row').hidden=mode!=='ssa'||count!=='2';
+  $('guess-2-row').hidden=$('second-reason-row').hidden=mode!=='ssa'||count!=='2';
   $('guess-label').textContent=mode==='ssa'?(count==='2'?'First possible measure of ∠B (\u00b0)':'Measure of ∠B (\u00b0)'):'Length of side b (same units as the given side)';
 }
 function clearAnswer() {
-  $('count').value=$('guess-1').value=$('guess-2').value='';
-  $('worked').open=false; feedback(''); guesses(); variant=0;
+  $('count').value=$('guess-1').value=$('guess-2').value=$('second-reason').value='';
+  $('worked').open=false; feedback(''); guesses();
 }
 function refresh(reset=true) {
   if (reset) clearAnswer();
@@ -269,7 +317,7 @@ function refresh(reset=true) {
   $('worked').hidden=!!calculation.error;
   $('practice').hidden=!quiz||!!calculation.error;
   $('prompt').textContent=mode==='ssa'
-    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of ∠ABC (∠B) for each triangle that fits. Use degrees and round to the nearest hundredth if needed.'
+    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of ∠ABC (∠B) for each triangle that fits. If there are two, explain how you found the second angle. Use degrees and round to the nearest hundredth if needed.'
     : 'Find the length of side b (AC), across from ∠ABC (∠B). Round to the nearest hundredth if needed.';
   $('count-row').hidden=mode!=='ssa';
   draw(); worked();
@@ -297,14 +345,13 @@ function loadExample(i) {
 function freshProblem() {
   const {int:integer,next}=globalThis.FPLMathExample;
   const relevant=mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a'];
-  const prior=relevant.map(id=>num(id));
+  const prior=relevant.map(id=>num(id)), count=mode==='ssa'?ssaCount():null;
   const vals=next('sine-law:'+mode,()=>{
     let vals;
     if (mode!=='ssa'){
       const A=integer(20,114), B=integer(15,Math.min(130,160-A));
       vals=[A,B,integer(4,30)];
     }else{
-      const count=integer(0,2);
       if (count===0){
         const A=integer(23,60),a=integer(4,20);
         vals=[A,a,Math.ceil(a/sin(A))+integer(2,7)];
@@ -333,7 +380,7 @@ function nextQuizProblem(){
 let exploreSnapshot;
 function setQuiz(value) {
   if(quiz===value)return;
-  if(value)exploreSnapshot={problem:$('problem').value,variant,open:$('worked').open,
+  if(value)exploreSnapshot={problem:$('problem').value,open:$('worked').open,
     fields:FPLExploreState.controls(['example','A','B','a','b','c'])};
   quiz=value;
   $('explore').setAttribute('aria-pressed',String(!value));
@@ -343,7 +390,7 @@ function setQuiz(value) {
   if(value){$('mix-quiz').checked=true;nextQuizProblem();}
   else{
     const saved=exploreSnapshot;exploreSnapshot=null;
-    $('problem').value=saved.problem;configureMode();saved.fields();clearAnswer();variant=saved.variant;
+    $('problem').value=saved.problem;configureMode();saved.fields();clearAnswer();
     refresh(false);$('worked').open=saved.open&&!$('worked').hidden;
   }
 }
@@ -354,15 +401,14 @@ $('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizPr
 $('problem').addEventListener('change',()=>{if(quiz)$('mix-quiz').checked=false;selectMode();});
 $('example').addEventListener('change',e=>{if(e.target.value!=='')loadExample(Number(e.target.value));});
 ['A','B','a','b','c'].forEach(id=>$(id).addEventListener('input',()=>{$('example').value='';refresh();}));
-$('count').addEventListener('change',()=>{$('guess-1').value=$('guess-2').value='';feedback('');guesses();});
-['guess-1','guess-2'].forEach(id=>$(id).addEventListener('input',()=>feedback('')));
-['one','two'].forEach((id,i)=>$(id).addEventListener('click',()=>{variant=i;draw();}));
+$('count').addEventListener('change',()=>{$('guess-1').value=$('guess-2').value=$('second-reason').value='';feedback('');guesses();});
+['guess-1','guess-2','second-reason'].forEach(id=>$(id).addEventListener('input',()=>feedback('')));
 $('worked').addEventListener('toggle',draw);
 $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if (!quiz||calculation.error) return;
   const sols=calculation.solutions, x=num('guess-1'), y=num('guess-2');
-  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit the given measurements? For each, find the measure of ∠ABC (∠B) in degrees. ∠A measures '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find the length of side b (AC), across from ∠ABC (∠B). ∠A measures '+$('A').value+' degrees; '+(mode==='asa'?'∠B measures '+$('B').value+' degrees; c = '+$('c').value:'∠B measures '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...(Number.isFinite(x)?['First measure of ∠B: '+$('guess-1').value+'°']:[]),...(Number.isFinite(y)?['Second measure of ∠B: '+$('guess-2').value+'°']:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
+  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit the given measurements? For each, find ∠ABC (∠B) in degrees. For two, explain how to find the second. ∠A measures '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find the length of side b (AC), across from ∠ABC (∠B). ∠A measures '+$('A').value+' degrees; '+(mode==='asa'?'∠B measures '+$('B').value+' degrees; c = '+$('c').value:'∠B measures '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...($('count').value==='2'&&$('second-reason').value?[$('second-reason').selectedOptions[0].textContent]:[]),...(Number.isFinite(x)?['First measure of ∠B: '+$('guess-1').value+'°']:[]),...(Number.isFinite(y)?['Second measure of ∠B: '+$('guess-2').value+'°']:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
 return feedback(msg,correct?'good':'bad');};
   if (mode!=='ssa'){
     if (!Number.isFinite(x)) return feedback('Enter a length for side b.','bad');
@@ -374,6 +420,8 @@ return feedback(msg,correct?'good':'bad');};
   const count=Number($('count').value);
   if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter the measure of ∠B for each triangle you selected.','bad');
   if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether the measures of ∠A and ∠B add to less than 180\u00b0.');
+  if(count===2&&!$('second-reason').value)return feedback('Choose how you found the second possible angle.','bad');
+  if(count===2&&$('second-reason').value!=='same')return grade(false,'Not quite. Check how the two angles can have the same sine.');
   if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return grade(true,'Correct. Your answer matches.');
   return grade(false,'The number of triangles is right. Check your angle values and degree mode.');
 });

@@ -153,6 +153,17 @@
   const line=(U,V,stroke='#99caff',width=2.3,dash)=>{const [x1,y1]=plot(U),[x2,y2]=plot(V);return element(g,'line',{x1,y1,x2,y2,stroke,'stroke-width':width,...(dash?{'stroke-dasharray':dash}:{})});};
   const note=(x,y,t,cls='')=>element(g,'text',{x,y,'text-anchor':'middle','dominant-baseline':'central',class:cls},t);
   const tick=E>14?4:2;
+  const ticks=[];
+  for(let v=-Math.floor(E/tick)*tick;v<=E;v+=tick){
+   if(!v||Math.abs(v)===E)continue;
+   const [x,y]=plot([v,v]);ticks.push([x,237,signed(v)],[213,y,signed(v)]);
+  }
+  ticks.push([213,237,'0']);
+  // Reserve the actual tick-label rectangles, not the entire horizontal and vertical bands.
+  const inset=(x,y,w,h)=>({l:x-w,r:x+w,t:y-h,b:y+h});
+  const intersect=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
+  const bounds=(n,pad=3)=>{const b=n.getBBox();return {l:b.x-pad,r:b.x+b.width+pad,t:b.y-pad,b:b.y+b.height+pad};};
+  const axes=ticks.map(([x,y,s])=>bounds(note(x,y,s,'tick-label'),2));
   for(let v=-E;v<=E;v++){
    if(!v)continue;
    line([v,-E],[v,E],'#263a53',v%tick?0.6:1).classList.add('grid');
@@ -170,17 +181,21 @@
   }
   function labels(points){
    for(const {x,y,label} of points){
+    const tag=note(0,0,label), measured=bounds(tag);
+    const move=(X,Y)=>({l:X+measured.l,r:X+measured.r,t:Y+measured.t,b:Y+measured.b});
     const shifts=[[14,-15],[14,15],[-14,-15],[-14,15],[0,-23],[0,23],[23,0],[-23,0],[25,-24],[-25,-24],[25,24],[-25,24]];
     // Avoid neighbouring point markers, previous labels and the numbered axis bands.
     const rate=([dx,dy])=>{
      const X=x+dx,Y=y+dy;
      if(X<low-10||X>high+10||Y<low-10||Y>high+10)return 1000;
-     return boxes.reduce((a,[u,v])=>a+(Math.abs(X-u)<16&&Math.abs(Y-v)<18?100:0),0)
-      +markers.reduce((a,[u,v])=>a+(Math.abs(X-u)<12&&Math.abs(Y-v)<14?60:0),0)
-      +(Math.abs(X-216)<12||Math.abs(Y-236)<11?14:0)+Math.hypot(dx,dy)*.08;
+     const labelBox=move(X,Y);
+     return boxes.reduce((a,b)=>a+(intersect(labelBox,b)?100:0),0)
+      +markers.reduce((a,[u,v])=>a+(intersect(labelBox,inset(u,v,6,6))?60:0),0)
+      +axes.reduce((a,b)=>a+(intersect(labelBox,b)?50:0),0)+Math.hypot(dx,dy)*.08;
     };
+    for(const r of [31,38,45])for(let a=0;a<8;a++)shifts.push([r*Math.cos(a*Math.PI/4),r*Math.sin(a*Math.PI/4)]);
     shifts.sort((a,b)=>rate(a)-rate(b));
-    const [dx,dy]=shifts[0];boxes.push([x+dx,y+dy]);note(x+dx,y+dy,label);
+    const [dx,dy]=shifts[0];boxes.push(move(x+dx,y+dy));tag.setAttribute('x',x+dx);tag.setAttribute('y',y+dy);
    }
   }
   let caption;
@@ -191,8 +206,8 @@
     line(O,[O[0]+r,O[1]],'#98edd0',2.5);
     const cx=x+r*S*.61;
     // Leave breathing room around the numbered x-axis and reserve the radius label before placing O.
-    const labelY=[y-17,y+17,y-28,y+28].find(yy=>yy>28&&yy<419&&Math.abs(yy-237)>17)??y-24;
-    boxes.push([cx-12,labelY],[cx+12,labelY]);
+    const labelY=[y-17,y+17,y-28,y+28].find(yy=>yy>28&&yy<419&&!axes.some(b=>intersect(inset(cx,yy,22,10),b)))??y-24;
+    boxes.push(inset(cx,labelY,22,10));
     labels([point(O,'O','#98edd0')]);
     note(cx,labelY,'r = '+r,'construction-text');
    }
@@ -222,12 +237,6 @@
     p.leg?(reveal?'Dashed guides show the horizontal and vertical changes.':'Use the coordinates to calculate the horizontal and vertical changes.'):
     reveal?'M marks the halfway point of AB.':'A and B are the endpoints of the segment.';
   }
-  for(let v=-Math.floor(E/tick)*tick;v<=E;v+=tick){
-   if(!v||Math.abs(v)===E)continue;
-   const [x,y]=plot([v,v]);
-   note(x,237,signed(v),'tick-label');note(213,y,signed(v),'tick-label');
-  }
-  note(213,237,'0','tick-label');
   if(descriptions){$('caption').textContent=caption;$('svg-desc').textContent=p.ask+' '+caption;}
  }
  function adjust(){
@@ -256,7 +265,8 @@
  }
  function clear(){const f=$('feedback');f.textContent='';delete f.dataset.state;}
  function paint(reset=true,open=!quiz){
-  $('prompt').textContent=problem.ask;$('practice').hidden=!quiz;
+  $('prompt').textContent=problem.ask;
+  $('answer-shape').textContent=problem.bisect?'Give an equation of a line.':problem.circle?(data.kind==='circle-read'?'Give a centre point and a radius.':'Give the values in an equation of a circle.'):problem.median?'Give a point (x, y) and a distance.':problem.mid?'Give a point (x, y).':'Give one distance.';$('practice').hidden=!quiz;
   const list=$('steps');list.replaceChildren();
   problem.solution.forEach(s=>{const li=document.createElement('li');li.textContent=s;list.append(li);});
   if(reset){

@@ -19,7 +19,7 @@
 <div class="row choices" aria-label="Choose a vector operation"><button type="button" data-mode="add" aria-pressed="true">Add</button><button type="button" data-mode="subtract" aria-pressed="false">Subtract</button><button type="button" data-mode="scale" aria-pressed="false">Scale</button><button type="button" data-mode="unit" aria-pressed="false">Unit vector</button></div>
 <p id="comparison-scale-note" class="quiet dim" hidden>When you change the scale factor k, the axes stay fixed so you can compare the new arrow length with the original.</p>
 <div class="grid-shell"><svg class="graph" id="graph" viewBox="0 0 560 440" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Coordinate grid with interactive vector arrows</title><desc id="graph-desc">Use Vector controls for exact or keyboard input.</desc><defs id="defs"></defs><g id="drawing"></g><g id="handles"></g></svg></div>
-<div class="row quiet"><strong class="u">u &middot; first arrow</strong><strong class="v" id="v-legend">v &middot; second arrow</strong><strong class="result" id="result-legend">u + v &middot; result</strong></div>
+<div class="row quiet"><strong class="u">u &middot; first arrow</strong><strong class="v" id="v-legend" title="Vector v uses a dashed arrow">v &middot; second arrow</strong><strong class="result" id="result-legend">u + v &middot; result</strong></div>
 <div id="construction" class="row toggles"><label><input id="show-step" type="checkbox" checked> Show head-to-tail step</label><label><input id="show-parallel" type="checkbox"> Show parallelogram</label></div>
 <div class="readout"><p class="opread result" id="formula"></p><p id="explain"></p></div>
 </section>
@@ -106,10 +106,11 @@ function render(){
  if(two&&$("show-step").checked)arrow(u,final,"step",true,3,false);
  if(sub&&len(final))arrow(v,u,"step",true,2.4,false);
  arrow(zero,u,"u",false,5);
- if(two)arrow(zero,v,"v",false,4);
+ if(two)arrow(zero,v,"v",true,3.2);
  if(final)arrow(zero,final,"r",false,3);
  const pairs=two?[["u",u],["v",v]]:[["u",u]];
- for(const [label,p] of pairs){const [x,y]=px(p);handleNodes[label].setAttribute("transform","translate("+x+" "+y+")");const o=label==="u"?[11,-10]:[11,19];text(x+o[0],y+o[1],label,{fill:colors[label],class:"graflabel","font-size":18})}
+ const close=two&&Math.hypot(...add(u,scale(v,-1)))*currentView.factor<52;
+ for(const [label,p] of pairs){const [x,y]=px(p);handleNodes[label].setAttribute("transform","translate("+x+" "+y+")");const o=label==="u"?[11,close?-19:-10]:[11,close?29:19];const anchor=x>475?"end":"start";text(x+(anchor==="end"?-o[0]:o[0]),Math.max(24,Math.min(412,y+o[1])),label,{fill:colors[label],class:"graflabel","font-size":18,"text-anchor":anchor})}
  handleNodes.v.style.display=two?"":"none";
  if(final){const [x,y]=px(final);const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];const label=same(final,u)?"result overlaps u":two&&same(final,v)?"result overlaps v":"result";text(x>380?x-12:x+12,y+32,label,{fill:colors.r,class:"graflabel","font-size":15,"text-anchor":x>380?"end":"start"})}
  if(sub&&($("show-step").checked||$("show-parallel").checked)&&len(v)){const [x,y]=px(tail);text(x-12,y-10,"−v",{fill:colors.step,class:"graflabel","font-size":15,"text-anchor":"end"})}
@@ -168,6 +169,6 @@ function freshExample(){
  setState(model.mode,v.slice(0,2),v.slice(2,4),v[4]);
 }
 $('fresh-example').addEventListener('click',freshExample);freshExample();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1" data-quiz="vector-basics"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1" data-lab="vector-basics"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="vector-basics"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

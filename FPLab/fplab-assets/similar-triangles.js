@@ -80,6 +80,31 @@ function shadows(i){
   text([L[0]+17,184],'Post');text([Q[0],110],'Tree');line(M,N,'edge inner');line(Q,R,'edge inner');
  },'Two right triangles represent post and tree heights against level ground. Equal ray angles and right-angle marks are shown.','m');
 }
+function scales(i){
+ const {a,k,op,turn,order}=i, sideRatio=k/2, from=['A','B','C'],to=turn?['F','D','E']:['E','F','D'];
+ const map=to.join(''),theta=turn?.76:1.0;
+ const template=[[0,0],[152,0],[54,-136]],small=template.map(([x,y])=>[68+x,247+y]);
+ const large=template.map(([x,y])=>{
+  const c=Math.cos(theta),s=Math.sin(theta),u=-x*1.18,v=y*1.18;
+  return [441+c*u-s*v,260+s*u+c*v];
+ });
+ const inputs=op==='area'?['Length scale factor','Area scale factor']:op==='perimeter'?['Length scale factor','Perimeter scale factor']:['Perimeter scale factor','Area scale factor'];
+ const ans=inputs.map(x=>x.startsWith('Area')?sideRatio**2:sideRatio);
+ const choices=order.map(name=>name.replace(/[ABC]/g,ch=>to[from.indexOf(ch)]));
+ const entry=output(ans[0],'Length and perimeter scale by k. Area scales by k².',[
+  ['Read the correspondence','Match the one-arc vertices and the two-arc vertices before reading the sides: △ABC ~ △'+map+'.'],
+  ['Find the length scale','From △ABC to the turned triangle, k = '+f(a*sideRatio)+' ÷ '+a+' = '+f(sideRatio)+'.'],
+  ['Compare the scales','Every side is multiplied by '+f(sideRatio)+', so the perimeter is too. Area uses two independent length directions; its scale factor is '+f(sideRatio)+'² = '+f(sideRatio**2)+'.']
+ ],'Use the angle marks to match the vertices of △ABC to the turned triangle. Then find '+inputs.map(x=>x.toLowerCase()).join(' and ')+' from △ABC to the turned triangle.',()=>{
+  tri(small);tri(large,true);
+  for(const [p,labels,offsets] of [[small,from,[[-16,14],[16,14],[0,-12]]],[large,to,[[15,16],[-15,-8],[0,-12]]]]){
+   p.forEach((pt,j)=>text(pt.map((x,n)=>x+offsets[j][n]),labels[j]));
+   angle(p[0],p[1],p[2],24);angle(p[1],p[0],p[2],18);angle(p[1],p[0],p[2],25);
+  }
+  side(a+' cm',small[0],small[1],0,25);side(f(a*sideRatio)+' cm',large[0],large[1],-6,31);
+ },'Two triangles, one turned or reflected. Each has a one-arc vertex and a two-arc vertex. A side between the marked angles gives the lengths '+a+' cm and '+f(a*sideRatio)+' cm.','');
+ return {...entry,answers:ans,inputs,choices,map};
+}
 function criteria(i){
  const {a,b,c,k,mode,u,v}=i,correct=['AA','SAS','SSS','Not enough information'][mode];
  const A=[52,241],B=[230,241],C=[105,94],D=[310,241],E=[490,241],F=[364,91];
@@ -112,11 +137,17 @@ const decks={
  rotated:['Turned and reflected triangles',rotated],
  altitude:['Right triangle and its altitude',altitude],
  shadows:['Post and tree shadows',shadows],
+ scales:['Match vertices and compare scale factors',scales],
  criteria:['Which criterion: AA, SAS, SSS or not enough?',criteria]
 };
 const names=Object.keys(decks);let mode=false,id='parallel',idx,problem,attemptKey,explore=null,familyChoice='mixed',familyBag=[];
 const recent=new Map();let previousCriterion=-1;
 function randomValues(family){
+ if(family==='scales'){
+  const order=['ABC','ACB','BAC','BCA','CAB','CBA'];
+  for(let i=order.length-1;i>0;i--){const j=roll(0,i);[order[i],order[j]]=[order[j],order[i]];}
+  return {a:roll(3,14),k:roll(3,10),op:['length','perimeter','area'][roll(0,2)],turn:!!roll(0,1),order};
+ }
  if(family==='criteria'){
   const a=roll(3,14),b=roll(3,14),c=roll(Math.abs(a-b)+1,a+b-1),k=roll(2,6);
   const mode=(previousCriterion+roll(1,3)+4)%4,u=roll(28,76),v=roll(30,82);return {a,b,c,k,mode,u,v};
@@ -142,6 +173,17 @@ function render(open=!mode){
  const numeric=typeof problem.answer==='number';
  $('practice').hidden=!mode;$('answer').hidden=$('numeric-label').hidden=$('units').hidden=!numeric;$('proof').hidden=$('proof-label').hidden=numeric;
  $('units').textContent=problem.unit;$('rounding').hidden=!numeric;$('answer').value=$('proof').value='';
+ const scale=!!problem.inputs;
+ $('scale-fields').hidden=!scale;
+ $('answer').hidden=$('numeric-label').hidden=!numeric||scale;
+ $('numeric-label').textContent='Your answer';
+ if(scale){
+  $('vertex-match').replaceChildren(new Option('Choose the matching order',''),...problem.choices.map(order=>new Option('△'+order,order)));
+  $('scale-answers').replaceChildren(...problem.inputs.map(name=>{
+   const label=document.createElement('label'),field=document.createElement('input');
+   field.type='number';field.step='any';field.inputMode='decimal';label.append(name+' ',field);return label;
+  }));
+ }
  $('worked').open=open;$('steps').replaceChildren();
  for(const [title,step] of problem.steps){
   const li=document.createElement('li'),heading=document.createElement('strong');heading.textContent=title+': ';li.append(heading,step);$('steps').append(li)
@@ -167,7 +209,20 @@ $('family').addEventListener('change',()=>{familyChoice=$('family').value;fresh(
 $('answer').addEventListener('input',clear);$('proof').addEventListener('change',clear);
 $('submit').addEventListener('submit',e=>{
  e.preventDefault();if(!mode)return;
- const m=$('feedback'),numeric=typeof problem.answer==='number',field=$(numeric?'answer':'proof'),raw=field.value;
+ const m=$('feedback');
+ if(problem.inputs){
+  const map=$('vertex-match').value,fields=[...$('scale-answers').querySelectorAll('input')], vals=fields.map(f=>f.valueAsNumber);
+  if(!map||vals.some(n=>!Number.isFinite(n)||n<=0)){
+   m.dataset.state='wrong';m.textContent='Match the vertices and enter both positive scale factors.';
+   (!map?$('vertex-match'):fields[vals.findIndex(n=>!Number.isFinite(n)||n<=0)]).focus();return;
+  }
+  const correct=map===problem.map&&vals.every((n,i)=>Math.abs(n-problem.answers[i])<1e-8);
+  const label=(order,nums)=>['△ABC ~ △'+order,...nums.map((n,i)=>problem.inputs[i]+': '+n)];
+  globalThis.FPLTrackCheck?.(id,[idx,attemptKey],correct,{prompt:problem.prompt,formula:problem.formula,answer:label(map,vals),correctAnswer:label(problem.map,problem.answers),solution:problem.steps.map(a=>a.join(': ')),figure:['triangle-diagram','triangle']});
+  m.dataset.state=correct?'right':'wrong';m.textContent=correct?'Correct. Try explaining why only the area scale is squared.':map!==problem.map?'Match the vertex with one arc, then the vertex with two.':'Use the same factor for lengths and perimeter, and square it for area.';
+  return;
+ }
+ const numeric=typeof problem.answer==='number',field=$(numeric?'answer':'proof'),raw=field.value;
  const answer=numeric?field.valueAsNumber:raw;
  if(numeric?(!Number.isFinite(answer)||answer<=0):!answer){m.dataset.state='wrong';m.textContent=numeric?'Enter a positive length.':'Choose a criterion before checking.';field.focus();return;}
  const correct=numeric?Math.abs(answer-problem.answer)<=.0050000001:answer===problem.answer;

@@ -122,9 +122,9 @@ function initPlot(){
  const base=$('base');
  base.append(el('circle',{cx:C,cy:C,r:R,fill:'#101f32',stroke:'#8aa6bf','stroke-width':1.7}));
  for(const k of [38,76,114])base.append(el('circle',{cx:C,cy:C,r:k,fill:'none',stroke:'#29425b','stroke-width':1}));
- base.append(line(26,C,434,C,{stroke:'#8095af'}),line(C,26,C,434,{stroke:'#8095af'}));
+ base.append(line(26,C,434,C,{stroke:'#a5bbd1','stroke-width':1.5}),line(C,26,C,434,{stroke:'#a5bbd1','stroke-width':1.5}),svgText('x',440,C-12,{fill:'#f4f8ff','font-weight':750}),svgText('y',C+12,22,{fill:'#f4f8ff','font-weight':750}));
  [0,90,180,270].forEach((a,i)=>{const [x,y]=pt(a,198);base.append(svgText(['0°','90°','180°','270°'][i],x,y+5,{'font-weight':700}));});
- [45,135,225,315].forEach((d,i)=>{const [x,y]=pt(d,111);base.append(svgText(['I','II','III','IV'][i],x,y+5,{fill:'#627e9a','font-size':17}));});
+ [45,135,225,315].forEach((d,i)=>{const [x,y]=pt(d,111);base.append(svgText(['I','II','III','IV'][i],x,y+5,{fill:'#b2c7dc','font-size':17}));});
  angles.slice(0,-1).forEach(a=>{const [x,y]=pt(a,160),[u,v]=pt(a,170);base.append(line(x,y,u,v,{stroke:'#a1b7cc','stroke-width':1.5}));});
 }
 function related(d,info){
@@ -236,6 +236,6 @@ $('circle').addEventListener('pointermove',e=>{if(drag===e.pointerId)move(e)});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])$('circle').addEventListener(type,e=>{if(drag===e.pointerId)drag=null});
 initPlot();render();
 })();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=report-followup-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1&amp;deck=1&amp;clarity=1" data-quiz="trigonometry-unit-circle"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=report-followup-1&amp;clarity=1"></script><script defer src="./fplab-assets/precalculus-audit-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="trigonometry-unit-circle"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

@@ -165,16 +165,41 @@ function draw(){
    return {...f,pp,area,depth:pp.reduce((n,p)=>n+p[2],0)/pp.length};
  });
  const pts=projected.flatMap(f=>f.pp), xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]), l=min(...xs), rt=max(...xs), t=min(...ys), b=max(...ys);
- const scale=min(552/max(1,rt-l),278/max(1,b-t)), ux=x=>320+(x-(l+rt)/2)*scale, uy=y=>173+(y-(t+b)/2)*scale;
+ const scale=min(440/max(1,rt-l),238/max(1,b-t)), ux=x=>320+(x-(l+rt)/2)*scale, uy=y=>160+(y-(t+b)/2)*scale;
+ const screen=pt=>{const [x,y]=proj(pt);return [ux(x),uy(y)];};
+ // Guides use world-space endpoints, so they remain attached as the solid rotates.
+ const dim=(a,b,label,side,hidden=false)=>{
+  const A=screen(a),B=screen(b);
+  return '<g><line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" stroke="#fff1b2" stroke-width="2.2" '+(hidden?'stroke-dasharray="6 4"':'')+'/>'+
+   [A,B].map(P=>'<circle cx="'+P[0]+'" cy="'+P[1]+'" r="2.7" fill="#fff1b2"/>').join('')+
+   '<text x="'+(side===1?507:19)+'" y="'+(side===1?320:296)+'" fill="#fff1b2" font-size="15" font-weight="700">'+label+'</text>'+
+   '<path d="M'+((A[0]+B[0])/2)+' '+((A[1]+B[1])/2)+' L'+(side===1?502:126)+' '+(side===1?315:290)+'" stroke="#fff1b2" stroke-width="1.4" stroke-dasharray="6 4" fill="none"/></g>';
+ };
  let markup='<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#20364b" stroke-width="1"/></pattern></defs><rect width="640" height="370" fill="url(#grid)"/>';
  // The concave top cap of the L remains a single filled polygon.
  projected.filter(f=>f.area>1e-7).sort((a,b)=>a.depth-b.depth).forEach(({pp,c,tone,edge})=>{
   const fill=palettes[c][tone];markup+='<polygon points="'+pp.map(([x,y])=>ux(x).toFixed(2)+','+uy(y).toFixed(2)).join(' ')+'" fill="'+fill+'" stroke="'+(edge?palettes[c][3]:fill)+'" stroke-width="'+(edge?'1.45':'.38')+'" />';
  });
  const labels=presets[kind].fields.map(([k])=>k+' = '+fmt(dims[k])).join('   ·   ');
- if(kind==='drill'&&!drill||kind==='step'&&isSub&&!drill)markup+='<text x="320" y="325" fill="#ffce8d" text-anchor="middle" font-size="14">Slide Separate the parts to reveal the removed piece</text>';
+ if(kind==='drill'){
+   const centreX=drill?W/2+r+gap*.75:0;
+   markup+=dim([centreX,0,H],[centreX+r,0,H],'Hole r = '+fmt(r)+' cm',0,true);
+   markup+=dim([centreX,0,0],[centreX,0,H],'Hole h = '+fmt(H)+' cm',1,true);
+ }else if(kind==='tower'){
+   markup+=dim([0,0,H+gap],[r,0,H+gap],'Shared r = '+fmt(r)+' cm',0,true);
+   markup+=dim([0,0,H+gap],[0,0,H+h+gap],'Cone h = '+fmt(h)+' cm',1,true);
+ }else if(kind==='step'&&isSub){
+   const dx=drill?gap:0;
+   markup+=dim([W/2-w+dx,D/2-d+dx,H],[W/2+dx,D/2-d+dx,H],'Notch w = '+fmt(w)+' cm',0,!drill);
+   markup+=dim([W/2+dx,D/2-d+dx,H],[W/2+dx,D/2+dx,H],'Notch d = '+fmt(d)+' cm',1,!drill);
+ }else if(kind==='stack'){
+   markup+=dim([-W/2,D/2,H],[W/2,D/2,H],'Lower W = '+fmt(W)+' cm',0);
+   markup+=dim([w/2,d/2,H+gap],[w/2,d/2,H+h+gap],'Upper h = '+fmt(h)+' cm',1);
+ }
+ const note=kind==='drill'?'Cavity: hole height equals block height.':kind==='tower'?'Attached solids: the cylinder and cone use the same radius.':kind==='step'&&isSub?'The cutout and the L-shaped solid share height H.':kind==='stack'?'Addition: neither block is removed.':'';
+ if(note)markup+='<text x="320" y="340" fill="#d0e3f2" text-anchor="middle" font-size="14">'+note+'</text>';
  markup+='<text x="320" y="352" fill="#edf8ff" text-anchor="middle" font-size="15" font-weight="700">'+labels+' cm</text>';
- $('model').innerHTML=markup;$('model').setAttribute('aria-label',presets[kind].prompt+' Dimensions in centimetres: '+labels);
+ $('model').innerHTML=markup;$('model').setAttribute('aria-label',presets[kind].prompt+' '+note+' Dimensions in centimetres: '+labels);
 }
 $('fresh-example').addEventListener('click',newVolume);newVolume();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>

@@ -73,10 +73,39 @@
   const bottom = el('nav', null, { class: 'row', 'aria-label': 'Quiz questions' });
   bottom.append(generate, prev, next, restart);
   const work = el('div', null, { class: 'work' });
+  const figureSlot = el('div', null, { class: 'fplq-figure', hidden: '' });
+  const figureStyle = el('style', '.fplq-figure{min-width:0;margin:.75rem 0}.fplq-figure[hidden]{display:none}.fplq-figure figure{margin:0;min-width:0}.fplq-figure svg{display:block;width:100%;height:auto;max-height:32rem}.fplq-figure img,.fplq-figure canvas{display:block;max-width:100%;height:auto}.fplq-figure figcaption{font-size:.91em;margin-top:.45rem}.fplq-figure>button{margin-top:.45rem}.fplq-figure-dialog{width:min(96vw,1320px);max-width:96vw;max-height:94vh;padding:clamp(.5rem,2vw,1rem);color:#f4f8ff;background:#0d1b2e;border:1px solid #6683a5;border-radius:.8rem}.fplq-figure-dialog::backdrop{background:#07101bea}.fplq-figure-dialog svg{max-height:78vh;max-width:100%!important}.fplq-figure-dialog>button{margin-bottom:.5rem}');
+  const figureDialog = el('dialog', null, { class: 'fplq-figure-dialog', 'aria-label': 'Enlarged quiz diagram' });
+  const closeFigure = btn('Close enlarged diagram');
+  const largeFigure = el('div', null, { class:'fplq-figure' });
+  figureDialog.append(closeFigure,largeFigure);
+  closeFigure.addEventListener('click',()=>figureDialog.close());
+  figureDialog.addEventListener('close',()=>largeFigure.replaceChildren());
+  let renderedFigureTask=null, renderedWorkedState=null;
+  function drawAssignedFigure(t, workedOpen){
+    if(t===renderedFigureTask&&workedOpen===renderedWorkedState)return;
+    renderedFigureTask=t; renderedWorkedState=workedOpen;
+    figureSlot.replaceChildren(); figureSlot.hidden=true;
+    if(typeof t?.renderFigure!=='function')return;
+    try{
+      const node=t.renderFigure(workedOpen);
+      if(node instanceof Element){
+        figureSlot.append(node);figureSlot.hidden=false;
+        if (typeof figureDialog.showModal==='function'&&!(node.matches('button,input,select,form,canvas,video')||node.querySelector('button,input,select,form,canvas,video'))){
+          const enlarge=btn('Enlarge quiz diagram');
+          enlarge.addEventListener('click',()=>{
+            largeFigure.replaceChildren(node.cloneNode(true));
+            figureDialog.showModal();
+          });
+          figureSlot.append(enlarge);
+        }
+      }
+    }catch(error){console.error('Unable to draw the assigned quiz figure.',error);}
+  }
   const given = el('div'), response = el('div');
-  given.append(progress, prompt, formula); response.append(form, reveal); work.append(given, response);
+  given.append(progress, prompt, formula, figureSlot); response.append(form, reveal); work.append(given, response);
   const note = el('p', 'Read the question, use the diagram or lab tools if they help, then enter or choose your answer below.', { class: 'quiet tools-note' });
-  panel.append(top, note, work, bottom); shadow.append(iroc?styleLink('iroc-quiz-panel.css'):style, panel);
+  panel.append(top, note, work, bottom); shadow.append(iroc?styleLink('iroc-quiz-panel.css'):style, figureStyle, panel, figureDialog);
   const header = document.querySelector('main header, body > header, main > .hero');
   const primary = document.querySelector('main');
   const navHost = el('div');
@@ -359,6 +388,7 @@
     updateCoordinateVisibility();
     explanation.textContent = '';
     prompt.textContent = t.prompt;
+    drawAssignedFigure(t,false);
     formula.hidden = !t.formula;
     formula.replaceChildren();
     if (t.formula) formula.append(el('strong', 'Formula: '), document.createTextNode(t.formula));
@@ -418,7 +448,7 @@
     s.message = message || (correct ? 'Correct.' : (t.formula ? 'Not quite. Try again using the formula above.' : 'Not quite. Try again.'));
     updateFeedback();
   });
-  reveal.addEventListener('toggle',()=>{showWork();updateCoordinateVisibility();});
+  reveal.addEventListener('toggle',()=>{showWork();drawAssignedFigure(tasks[position],reveal.open);updateCoordinateVisibility();});
   prev.addEventListener('click', () => { if (position > 0) { position--; render(); useQuizGraph(); } });
   next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); useQuizGraph(); } });
   generate.addEventListener('click', () => { if (addTask()) { render(); useQuizGraph(); } });
@@ -458,7 +488,7 @@
 
   function reportDiagram(t){
     try{
-      return key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t)??supplementalDiagram(t);
+      return t.diagram??(key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t)??supplementalDiagram(t));
     }catch{return undefined;}
   }
   let restoreExplore=null;

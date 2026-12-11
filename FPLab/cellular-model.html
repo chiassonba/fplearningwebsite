@@ -23,7 +23,7 @@
 
 <section class="panel" id="quizPanel" aria-label="Diagram quiz" hidden>
 <h2>Diagram quiz</h2><label for="mode">Question type</label>
-<select id="mode"><option value="mixed">Mix all question types</option><option value="job">Pick a cell part from what it does</option><option value="find">Find the structure on the diagram</option><option value="name">Pick what a named cell part does</option><option value="apply">Use cell parts to explain what happens</option></select>
+<select id="mode"><option value="mixed">Mix all question types</option><option value="job">Pick a cell part from what it does</option><option value="find">Find the structure on the diagram</option><option value="name">Pick what a named cell part does</option><option value="compare">Compare plant and animal</option><option value="apply">Use cell parts to explain what happens</option></select>
 <div class="row tools"><p id="count" class="mono"></p><button id="restart" type="button">New round</button></div>
 <progress id="meter" class="meter" aria-label="Questions answered"></progress><h3 id="question" tabindex="-1"></h3><div id="answers" class="answers"></div><p id="result" class="result" role="status"></p>
 <button id="next" type="button" class="primary" hidden>Next question</button>
@@ -87,20 +87,20 @@ function ribosomes(g){for(const [x,y] of [[-17,-13],[-5,10],[13,-12],[19,5],[27,
 function vesicles(g){for(const [x,y,r] of [[-10,-8,6],[7,9,8],[18,-12,5]])ellipse(g,x,y,r,r,'#245a6e','#a9e9ed',2)}
 function nucleus(g){ellipse(g,1,22,58,62,'#483d70','#bcaaff',4);ellipse(g,1,22,51,55,'none','#7667a6',2);line(g,'M-25 -1q13 -12 19 2m19 10q12 2 17 12m-52 19q10 13 23 9','#8f7ebd',3)}
 function nucleolus(g){ellipse(g,0,-3,16,13,'#b976a5','#f7bbda',2)}
-function renderSvg(){
- const d=$('diagram');d.replaceChildren();const isP=cell==='plant', boundary='M86 134C147 67 266 53 395 74C499 89 550 143 550 225C554 327 492 391 403 415C297 440 164 417 97 361C42 314 34 200 86 134Z';
+function renderSvg(d=$('diagram'),kind=cell){
+ d.replaceChildren();const isP=kind==='plant', boundary='M86 134C147 67 266 53 395 74C499 89 550 143 550 225C554 327 492 391 403 415C297 440 164 417 97 361C42 314 34 200 86 134Z';
  if(isP){
    el('rect',{x:35,y:37,width:530,height:396,rx:31,fill:'#182e31',stroke:U.wall[1],'stroke-width':7},d);
    el('rect',{x:52,y:54,width:496,height:363,rx:25,fill:'#1a3750',stroke:U.mem[1],'stroke-width':4},d);
    for(const [x,y,a] of [[324,364,16],[102,88,-10],[457,309,-25]])organ(d,'chl',x,y,g=>{g.setAttribute('transform','translate('+x+' '+y+') rotate('+a+')');chloroplast(g)});
    organ(d,'vac',353,242,g=>el('path',{d:'M-99 -61 Q-56 -111 40 -75 Q106 -56 81 22 Q72 103 3 105 Q-86 102 -106 44 Q-124 -25 -99 -61Z',fill:'#185954',stroke:'#87ceb6','stroke-width':4},g));
  }else el('path',{d:boundary,fill:'#1a3750',stroke:U.mem[1],'stroke-width':5},d);
- const p=Object.fromEntries(site[cell].map(([id,x,y])=>[id,[x,y]]));
+ const p=Object.fromEntries(site[kind].map(([id,x,y])=>[id,[x,y]]));
  for(const [id,fx] of Object.entries({nuc:nucleus,nucleo:nucleolus,mito:mitochondrion,golgi:golgi,ser:smooth,rer:rough,rib:ribosomes,vesi:vesicles})){
   organ(d,id,...p[id],fx);
  }
  if(!isP){organ(d,'mito',458,242,g=>{g.setAttribute('transform','translate(458 242) rotate(24) scale(.84)');mitochondrion(g)});organ(d,'lyso',...p.lyso,g=>{ellipse(g,0,0,17,16,'#713e62','#ffc2ce',3);dot(g,4,4,4,'#e895b9');dot(g,-6,-4,3,'#e895b9')})}
- for(const [id,[x,y,tx,ty]] of Object.entries(callouts[cell])){
+ for(const [id,[x,y,tx,ty]] of Object.entries(callouts[kind])){
   el('line',{x1:x,y1:y,x2:tx,y2:ty,stroke:U[id][1],'stroke-width':'1.5','stroke-opacity':'.8','vector-effect':'non-scaling-stroke','data-callout':id},d);
  }
 }
@@ -156,8 +156,8 @@ function initExtension(){const select=$('compare-structure');for(const id of Obj
 function shuffled(values){const out=values.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 function startRound(focus=false){
  const ids=site[cell].map(([id])=>id), choice=$('mode').value;
- const styles=['job','find','name','apply'],used=new Set();
- const kinds=choice==='mixed'?[...shuffled(styles),...shuffled(styles)]:Array(8).fill(choice);
+ const styles=['job','find','name','apply','compare'],used=new Set();
+ const kinds=choice==='mixed'?[...shuffled(styles),...shuffled(styles).slice(0,3)]:Array(8).fill(choice);
  // Preserve the mix of question styles, without a fixed opening question.
  const openingKey='fplab.cellular-model.recent-opening.v1.'+cell+'.'+choice;
  let previousOpening='';
@@ -165,11 +165,12 @@ function startRound(focus=false){
  const last=round[index];
  round=[];
  for(const kind of kinds){
-  const pool=ids.filter(id=>(kind!=='apply'||APPLY[id])&&!used.has(kind+':'+id));
+  const pool=kind==='compare'?['wall','vac','chl','nuc','rib','mito'].filter(id=>!used.has(kind+':'+id)):ids.filter(id=>(kind!=='apply'||APPLY[id])&&!used.has(kind+':'+id));
   if(!pool.length)continue;
   const fresh=round.length?pool:pool.filter(id=>kind+':'+id!==previousOpening&&(kind!==last?.kind||id!==last?.id));
   const id=shuffled(fresh.length?fresh:pool)[0];
-  used.add(kind+':'+id);round.push({id,kind,opts:shuffled([id,...shuffled(ids.filter(x=>x!==id)).slice(0,3)])});
+  const candidates=kind==='compare'?['wall','vac','chl','nuc','rib','mito']:ids;
+  used.add(kind+':'+id);round.push({id,kind,opts:shuffled([id,...shuffled(candidates.filter(x=>x!==id)).slice(0,3)])});
  }
  if(round.length>1){
   const fresh=round.findIndex(q=>q.kind+':'+q.id!==previousOpening&&(q.kind!==last?.kind||q.id!==last?.id));
@@ -177,6 +178,25 @@ function startRound(focus=false){
  }
  try{if(round.length)sessionStorage.setItem(openingKey,round[0].kind+':'+round[0].id);}catch{}
  index=attempted=score=0;locked=complete=false;previous='';showQuestion(focus);
+}
+const compareJobs={
+ wall:'Which structure outside the cell membrane gives the leaf cell rigid support and is absent from the animal cell?',
+ vac:'Which large water-storage compartment helps keep the leaf cell firm and is absent from this animal-cell model?',
+ chl:'Which structure in the leaf cell captures light for making sugars and is absent from the animal cell?',
+ nuc:'Which structure present in both models holds most of the cell’s DNA?',
+ rib:'Which structure present in both models assembles proteins from amino acids?',
+ mito:'Which structure present in both models makes most of the ATP during aerobic respiration?'
+};
+function compareModels(){
+ const pair=document.createElement('div');
+ pair.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem;margin:.5rem 0';
+ for(const [kind,name] of [['animal','Animal cell'],['plant','Photosynthetic plant cell']]){
+  const fig=document.createElement('figure'),cap=document.createElement('figcaption');
+  fig.style.margin='0';cap.textContent=name;
+  const d=el('svg',{id:'quiz-comparison-'+kind,viewBox:'0 0 600 470',role:'img','aria-label':name+' schematic',style:'width:100%;height:auto;display:block'},fig);
+  renderSvg(d,kind);fig.prepend(cap);pair.append(fig);
+ }
+ return pair;
 }
 function showQuestion(focus){
  $('meter').max=round.length;$('meter').value=attempted;
@@ -187,18 +207,31 @@ function showQuestion(focus){
   $('result').textContent=score===round.length?'Well done. Try the other cell type or a different question style.':'Ready for another round? Explore the cell to review names and jobs anytime.';
  }else{
   const q=round[index];
-  $('question').textContent=q.kind==='apply'?APPLY[q.id][0]:q.kind==='find'?'Locate the '+title(q.id).toLowerCase()+'.':q.kind==='name'?'What is the main job of the '+title(q.id).toLowerCase()+'?':U[q.id][5]+' Which structure is it?';
+  $('question').textContent=q.kind==='compare'?compareJobs[q.id]:q.kind==='apply'?APPLY[q.id][0]:q.kind==='find'?'Locate the '+title(q.id).toLowerCase()+'.':q.kind==='name'?'What is the main job of the '+title(q.id).toLowerCase()+'?':U[q.id][5]+' Which structure is it?';
+  if(q.kind==='compare')$('answers').append(compareModels());
   if(q.kind!=='find')for(const x of q.opts){const b=button(q.kind==='name'?U[x][5]:title(x),()=>answer(x),$('answers'));b.dataset.option=x}
   else {button('Go to diagram markers',()=>document.querySelector('#markers button:not(:disabled)')?.focus(),$('answers'));}
  }
  renderModel();
  if(focus)$('question').focus({preventScroll:true});
 }
+function reportComparisons(){
+ const capture=globalThis.FPLCaptureReportFigure;
+ if(!capture)return;
+ const paths=[],labels=[];
+ for(const [kind,dx,title] of [['animal',0,'Animal cell'],['plant',625,'Photosynthetic plant cell']]){
+  const model=capture('quiz-comparison-'+kind,'chart',false);
+  if(!model)continue;
+  for(const p of model.paths)paths.push({...p,points:p.points.map(([x,y])=>[x+dx,y+25])});
+  labels.push({x:300+dx,y:19,text:title});
+ }
+ if(paths.length)return {kind:'chart',paths,labels};
+}
 function answer(id){
  if(locked||complete)return;
  const q=round[index],yes=id===q.id;
  const submitted=q.kind==='name'?U[id][5]:title(id),correct=q.kind==='name'?U[q.id][5]:title(q.id),reason=q.kind==='apply'?APPLY[q.id][1]:U[q.id][2];
-globalThis.FPLTrackCheck?.(q.kind==='apply'?'cell-application':'cell-structures',[cell,$('question').textContent],yes,{prompt:$('diagramHeading').textContent+': '+$('question').textContent,formula:'',answer:submitted,correctAnswer:correct,solution:reason,figure:['diagram','figure']});
+globalThis.FPLTrackCheck?.(q.kind==='compare'?'cell-comparison':q.kind==='apply'?'cell-application':'cell-structures',[cell,$('question').textContent],yes,{prompt:(q.kind==='compare'?'Compare the animal and photosynthetic plant cells':$('diagramHeading').textContent)+': '+$('question').textContent,formula:'',answer:submitted,correctAnswer:correct,solution:reason,diagram:q.kind==='compare'?reportComparisons():undefined,figure:['diagram','figure']});
  locked=true;attempted++; if(yes)score++;
  $('meter').value=attempted;$('count').textContent='Question '+(index+1)+' of '+round.length+' · '+score+' correct';
  $('result').textContent=(yes?'Correct. ':'Not quite. The answer is '+correct+'. ')+reason;
@@ -224,6 +257,6 @@ $('explore').onclick=()=>host('explore');$('quiz').onclick=()=>host('quiz');
 $('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true);
 $('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
 initExtension();renderModel();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1-label2&amp;deck=1&amp;clarity=1" data-quiz="cellular-model" data-quiz-label="Quiz mode: cell concepts"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1-label2&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="cellular-model" data-quiz-label="Quiz mode: cell concepts"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

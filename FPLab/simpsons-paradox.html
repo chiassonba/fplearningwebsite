@@ -20,6 +20,7 @@
 <p>Compare the two players in Game 1 and Game 2. Then predict who leads when you combine the games. Change the counts to test a new example. A make is a shot that went in. Attempts include makes and misses.</p>
 <div class="controls" aria-label="Example records"><button type="button" id="new-example">New example</button><button type="button" data-preset="original">Classic setup</button><button type="button" data-preset="equal">Equal attempts</button><button type="button" data-preset="mirror">Swap the players</button></div>
 <div class="games" id="games"></div><p class="error" id="error" role="status"></p>
+<div id="rates-and-weights" aria-label="Comparison of shooting rates and attempt weights"></div>
 </section>
 <section class="panel" aria-labelledby="predict"><h2 id="predict">Make a prediction</h2><p>Who ends up with the higher shooting percentage when you pool (combine) the shots from both games?</p>
 <div class="controls" role="group" aria-label="Prediction"><button type="button" data-guess="A" aria-pressed="false">Player A</button><button type="button" data-guess="B" aria-pressed="false">Player B</button><button type="button" data-guess="tie" aria-pressed="false">Tie</button><button type="button" id="results" class="primary" aria-expanded="false" aria-controls="combined">Reveal pooled result</button></div>
@@ -97,6 +98,7 @@ function render(){
   $('gb'+i).innerHTML=players.map((p,j)=>meter(p,g[j])).join('');
   const w=compare(...g);$('gv'+i).textContent=verdict(w);return w;
  });
+ globalThis.FPLRenderSimpsonComparison?.($('rates-and-weights'),data);
  if(!data)return;
  const total=players.map((_,j)=>[data[0][j][0]+data[1][j][0],data[0][j][1]+data[1][j][1]]);
  const winner=compare(...total), reversal=winner!==null&&winner!==0&&winners.every(w=>w===-winner);
@@ -156,6 +158,7 @@ function setLab(preset){
 $('labControls').addEventListener('input',renderLab);
 document.querySelectorAll('[data-lab]').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
 setLab('reversal');
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1" data-quiz="simpsons-paradox"></script>
+document.addEventListener('DOMContentLoaded',render,{once:true});
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/puzzle-audit-quiz.js?v=1" data-lab="simpsons-paradox"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=assigned-diagrams-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1" data-quiz="simpsons-paradox"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

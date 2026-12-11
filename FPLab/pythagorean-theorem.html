@@ -23,17 +23,17 @@
 </section>
 <section class="panel" aria-labelledby="problem-title">
 <h2 id="problem-title">Practise with right triangles</h2>
-<div class="row"><label for="kind">Problem type</label><select id="kind"><option value="hypotenuse">Find the hypotenuse</option><option value="leg">Find a leg</option><option value="converse">Decide if the triangle is right</option><option value="mixed" selected>Mix the problem types</option></select><button type="button" id="next">New example</button></div>
-<p id="problem"></p>
+<div class="row"><label for="kind">Problem type</label><select id="kind"><option value="hypotenuse">Find the hypotenuse</option><option value="leg">Find a leg</option><option value="converse">Decide if the triangle is right</option><option value="ladder">Ladder against a wall</option><option value="room">Room diagonal</option><option value="exact">Exact radical</option><option value="mixed" selected>Mix the problem types</option></select><button type="button" id="next">New example</button></div>
+<p id="problem"></p><p id="practice-formula" class="dim"></p>
 <svg id="triangle" viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="triangle-name triangle-desc"><title id="triangle-name">Practice triangle</title><desc id="triangle-desc"></desc><g id="triangle-path"></g></svg>
 <p class="dim" id="angle-note">The middle letter is the vertex: ∠ABC is at B. The small square marks a right angle only when it is given.</p>
 <section id="practice" hidden aria-labelledby="answer-title"><h3 id="answer-title">Quiz</h3>
 <form id="answer-form" novalidate><div class="row"><label for="answer" id="length-label"></label><input type="number" id="answer" inputmode="decimal" step="any" aria-describedby="rounding">
-<label id="decision-label" for="decision" hidden>Can these sides form a right triangle?</label><select id="decision" hidden><option value="">Choose a response</option><option value="yes">Yes, a right triangle</option><option value="no">No, not a right triangle</option></select><button type="submit" class="primary">Check answer</button></div>
+<input type="text" id="radical" aria-describedby="rounding" maxlength="32" hidden><label id="decision-label" for="decision" hidden>Can these sides form a right triangle?</label><select id="decision" hidden><option value="">Choose a response</option><option value="yes">Yes, a right triangle</option><option value="no">No, not a right triangle</option></select><button type="submit" class="primary">Check answer</button></div>
 <p class="dim" id="rounding">Round to the nearest hundredth if needed.</p><p id="feedback" role="status"></p></form>
 </section>
 <details id="worked"><summary>Worked solution</summary><ol id="steps"></ol></details>
 </section>
 </main>
-<script src="./fplab-assets/pythagorean-theorem.js"></script><script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
+<script src="./fplab-assets/pythagorean-theorem.js?v=context-radicals-1"></script><script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
 </body></html>

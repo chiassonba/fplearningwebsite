@@ -60,11 +60,11 @@ function diagram(a,b,t,angleDefined){
  const target=62/k, p10=10**Math.floor(Math.log10(target)),grid=[1,2,5,10].map(x=>x*p10).find(x=>x>=target)*k;
  for(let x=(ox%grid+grid)%grid;x<560;x+=grid)L([x,0],[x,380],'#263a53');
  for(let y=(oy%grid+grid)%grid;y<380;y+=grid)L([0,y],[560,y],'#263a53');
- L([0,oy],[560,oy],'#597593');L([ox,0],[ox,380],'#597593');T(535,cl(oy+22,22,365),'x');T(cl(ox+9,14,525),22,'y');T(ox-18,oy+22,'O');
+ L([0,oy],[560,oy],'#597593');L([ox,0],[ox,380],'#597593');T(535,cl(oy+22,22,365),'x');T(cl(ox+9,14,525),22,'y');T(ox-18,oy+22,'O · tail');
  n('polygon',{points:[O,A,B].map(x=>x.join(',')).join(' '),fill:'#6077ab',opacity:.22});
  const label=(p,q,l,c,j)=>{const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy)||1;T(cl((p[0]+q[0])/2-dy*j/d,18,525),cl((p[1]+q[1])/2+dx*j/d,24,364),l,c,{'font-size':22,'font-weight':750});};
  if(len(a)){L(O,A,col[0],4,{'marker-end':'url(#A)'});label(O,A,'a',col[0],-17);}
- if(len(b)){L(O,B,col[1],3,{'marker-end':'url(#B)'});label(O,B,'b',col[1],19);}
+ if(len(b)){L(O,B,col[1],3,{'marker-end':'url(#B)','stroke-dasharray':'7 4'});label(O,B,'b',col[1],19);}
  if(len(A.map((x,i)=>x-B[i]))>1e-7){L(A,B,col[2],3,{'stroke-dasharray':'8 5','marker-end':'url(#D)'});label(A,B,'d',col[2],-16);}
  if(angleDefined&&t>1e-7){
   const base=Math.atan2(a[1],a[0]),delta=t*(a[0]*b[1]-a[1]*b[0]<0?-1:1),r=cl(Math.min(len(a),len(b))*k*.34,13,53);
@@ -73,7 +73,15 @@ function diagram(a,b,t,angleDefined){
   const mid=base+delta/2;T(ox+(r+19)*Math.cos(mid)-5,oy-(r+19)*Math.sin(mid)+6,'θ','#f0b5ff');
  }
  $('tips').setAttribute('display',mode==='components'?'inline':'none');
- [A,B].forEach((p,i)=>{n('circle',{cx:p[0],cy:p[1],r:mode==='components'?6:3,fill:col[i],stroke:'#0b1729','stroke-width':1.5});tips[i].setAttribute('cx',p[0]);tips[i].setAttribute('cy',p[1]);});
+ const closeTips=Math.hypot(A[0]-B[0],A[1]-B[1])<72;
+ [A,B].forEach((p,i)=>{
+  const nonzero=i?len(b):len(a);
+  if(nonzero){
+   n('circle',{cx:p[0],cy:p[1],r:i?4:6,fill:col[i],stroke:'#0b1729','stroke-width':1.5});
+   T(cl(p[0]+(closeTips&&!i?-9:8),32,522),cl(p[1]+(i?18:-12),19,368),i?'tip B':'tip A',col[i],{'font-size':14,'text-anchor':closeTips&&!i?'end':'start'});
+  }
+  tips[i].setAttribute('cx',p[0]);tips[i].setAttribute('cy',p[1]);
+ });
 }
 function angleSteps(a,b,d,t,c){
  step('Substitute the three lengths','cos θ ≈ ('+f(a)+'² + '+f(b)+'² − '+f(d)+'²) / [2('+f(a)+')('+f(b)+')] ≈ '+f(c));
@@ -87,33 +95,36 @@ function quizFields(entries){
  const key=quiz?entries.map(([label])=>label).join('|'):'';
  if(key!==fieldKey){
   fieldKey=key;$('answer-fields').replaceChildren();
-  if(quiz)entries.forEach(([name])=>{
-   const label=document.createElement('label'),input=document.createElement('input');
-   input.type='number';input.step='any';input.inputMode='decimal';input.autocomplete='off';
+  if(quiz)entries.forEach(([name,want])=>{
+   const label=document.createElement('label'),input=document.createElement(typeof want==='string'?'select':'input');
+   if(typeof want==='string'){
+    for(const [value,text] of [['','Choose one'],['defined','Defined'],['undefined','Undefined']]){const op=document.createElement('option');op.value=value;op.textContent=text;input.append(op);}
+   }else{input.type='number';input.step='any';input.inputMode='decimal';input.autocomplete='off';}
    label.append(name,input);$('answer-fields').append(label);
   });
  }
 }
 function givensChanged(){
  if(!quiz)return;
- const hasDraft=[...$('answer-fields').querySelectorAll('input')].some(x=>x.value!=='');
+ const hasDraft=[...$('answer-fields').querySelectorAll('input,select')].some(x=>x.value!=='');
  if(hasDraft)$('problem-change').textContent='The givens changed. Enter a new answer for the values now shown.';
  $('worked').open=false;clearQuiz();
 }
 function clearQuiz(){
  $('practice').reset();$('quiz-feedback').textContent='';$('quiz-feedback').className='';
- for(const field of $('answer-fields').querySelectorAll('input'))field.removeAttribute('aria-invalid');
+ for(const field of $('answer-fields').querySelectorAll('input,select'))field.removeAttribute('aria-invalid');
 }
 $('practice').addEventListener('submit',e=>{
  e.preventDefault();
- const boxes=[...$('answer-fields').querySelectorAll('input')],fb=$('quiz-feedback');
- if(boxes.some(x=>!Number.isFinite(x.valueAsNumber))){fb.className='wrong';fb.textContent='Enter a number in each answer field.';boxes.find(x=>!Number.isFinite(x.valueAsNumber)).focus();return;}
+ const boxes=[...$('answer-fields').querySelectorAll('input,select')],fb=$('quiz-feedback');
+ const missing=boxes.find(x=>x.tagName==='SELECT'?!x.value:!Number.isFinite(x.valueAsNumber));
+ if(missing){fb.className='wrong';fb.textContent='Complete each answer field before checking.';missing.focus();return;}
  const misses=[];
  boxes.forEach((box,i)=>{const [name,want]=expected[i],v=box.valueAsNumber;
-  const ok=v>=0&&(!name.includes('degrees')||v<=180)&&Math.abs(v-want)<=.005+2*Number.EPSILON*Math.abs(want);
+  const ok=typeof want==='string'?box.value===want:v>=0&&(!name.includes('degrees')||v<=180)&&Math.abs(v-want)<=.005+2*Number.EPSILON*Math.abs(want);
   if(ok)box.removeAttribute('aria-invalid');else{box.setAttribute('aria-invalid','true');misses.push(name);}
  });
-globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find the length of each vector and the distance between their tips. If both vectors have a direction, also find the angle between them in degrees. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find d, the straight-line distance between the arrow tips in the same units as the given vector lengths. Length of a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the angle between the arrows at their shared starting point. Give the angle in degrees. Length of a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+f(n)),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
+globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find the length of each vector and the distance between their tips. If both arrows have a direction, give their angle in degrees. Otherwise state whether an angle is defined. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find d, the straight-line distance between the arrow tips in the same units as the given vector lengths. Length of a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the angle between the arrows at their shared starting point. Give the angle in degrees. Length of a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+(typeof n==='string'?n:f(n))),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
  fb.className=misses.length?'wrong':'right';
  fb.textContent=misses.length?'Recheck: '+misses.join(', ')+'.':'Correct. Open the worked solution to compare your steps.';
 });
@@ -122,12 +133,20 @@ function generate(){
  const inputs=mode==='components'?componentIds:['a','b',mode==='distance'?'theta':'d'];
  const values=next('vector-cosine-law:'+mode,()=>{
   if(mode==='components'){
+   const edge=rnd(1,7);
+   if(edge===1){
+    const m=rnd(3,8),n=rnd(2,8),sign=rnd(0,1)?1:-1;
+    return [sign*m,0,-sign*n,0]; // Opposite vectors: exactly 180°.
+   }
+   if(edge===2){const m=rnd(4,8),n=rnd(4,8),sign=rnd(0,1)?1:-1;return [sign*m,0,sign*n,rnd(0,1)?1:-1];} // Near-parallel, not zero.
+   if(edge===3){const u=[rnd(2,8),rnd(-7,7)];return rnd(0,1)?[0,0,...u]:[...u,0,0];}
    const v=Array.from({length:4},()=>rnd(-9,9));
    if((!v[0]&&!v[1])||(!v[2]&&!v[3]))return;
    return v;
   }
   const a=rnd(3,25),b=rnd(3,25);
-  return [a,b,mode==='distance'?rnd(12,168):rnd(Math.abs(a-b)+1,a+b-1)];
+  const edge=rnd(1,7),lo=Math.abs(a-b),hi=a+b;
+  return [a,b,mode==='distance'?(edge===1?180:edge===2?rnd(2,8):rnd(12,168)):(edge===1?hi:edge===2?lo:rnd(lo+1,hi-1))];
  },inputs.map(id=>$(id).valueAsNumber));
  inputs.forEach((id,i)=>$(id).value=values[i]);
  $('example').value='';$('problem-change').textContent='';$('worked').open=false;clearQuiz();draw();
@@ -165,8 +184,11 @@ function draw(){
   for(const [label,v,magnitude] of [['a',a,l],['b',b,m]])step('Find the magnitude of vector '+label,'|'+label+'| = √[('+f(v[0])+')² + ('+f(v[1])+')²] ≈ '+f(magnitude));
   step('Subtract corresponding tip coordinates','b − a = '+vec(b)+' − '+vec(a)+' = '+vec(delta));
   step('Find the tip distance','d = √[('+f(delta[0])+')² + ('+f(delta[1])+')²] ≈ '+f(d)+' units');
-  if(valid)angleSteps(l,m,d,t,c);else warn('A zero vector has no direction. The tip distance still exists.');
-  quizFields([['Magnitude of a',l],['Magnitude of b',m],['Distance between tips (units)',d],...(valid?[['Angle (degrees)',t/rad]]:[])]);
+  if(valid)angleSteps(l,m,d,t,c);else{
+   step('Check whether both arrows have a direction','A zero vector has no direction, so their angle is undefined. The tip distance still exists.');
+   if(!quiz)warn('A zero vector has no direction. The tip distance still exists.');
+  }
+  quizFields([['Magnitude of a',l],['Magnitude of b',m],['Distance between tips (units)',d],...(valid?[['Angle (degrees)',t/rad]]:[['Angle between a and b','undefined']])]);
  }else if(mode==='distance'){
   const v=values(['a','b','theta']);if(!v||v.some(x=>x<0)||v[2]>180){bad('Use non-negative lengths up to 2 000 000 and an angle from 0° through 180°.');return;}
   const [a,b,degrees]=v,t=degrees*rad,valid=a>0&&b>0,d=Math.hypot(a-b,2*Math.sqrt(a)*Math.sqrt(b)*Math.sin(t/2));

@@ -141,6 +141,25 @@ function problem(type){
  vals=alg?[answer('x',v,false),answer('Marked angle',a)]:[answer('x',answerAngle)];
  steps=alg?[mk('The alternate interior angles are equal: '+algebra(3,b1)+' = '+algebra(5,b2)+'.',['given','target']),mk('2x = '+(2*v)+', so x = '+v+'. Then substitute into either angle to get '+d(a)+'.',['given','target'])]:[mk(same?'Same-side interior angles add to 180°: x + '+d(a)+' = 180°.':rules[key][0]+' are equal when the lines are parallel.',['given','target']),mk('x = '+(same?'180° − '+d(a)+' = ':'')+d(answerAngle)+'.',['target'])];break;
  }
+ case 'infer-rule':{
+ const a=rand(43,73), kind=['corresponding','alternate','same','vertical'][rand(0,3)];
+ key=kind;title='Which property explains it?';
+ if(kind==='vertical'){
+  for(const t of [0,a])g.line(point(O,205,t),point(O,197,t+180));
+  g.mark(O,0,a,d(a),'given',35,100);g.mark(O,180,a,'x = '+d(a),'x',35,115);
+ }else{
+  const low=[245,249],top=[245+148/Math.tan(a*rad),101];
+  g.line([68,101],[545,101]);g.line([55,249],[533,249]);g.line(point(low,75,a+180),point(top,74,a));
+  g.parallel([68,101],[545,101],.19);g.parallel([55,249],[533,249],.19);
+  g.mark(low,0,a,d(a),'given',35,100);
+  if(kind==='corresponding')g.mark(top,0,a,'x = '+d(a),'x',35,94);
+  else if(kind==='alternate')g.mark(top,180,a,'x = '+d(a),'x',35,105);
+  else g.mark(top,180+a,180-a,'x = '+d(180-a),'x',35,90);
+ }
+ prompt='The angle marked x already has its measure. Which angle property explains that result directly?';
+ hint='Look at the positions of the marked arcs. Do they share a crossing? If not, are they between the parallel lines?';
+ vals=[];steps=[mk(rules[key][1],['given','x']),mk(kind==='same'?'The measures add to 180°: '+d(a)+' + '+d(180-a)+' = 180°.':'The marked angles have equal measures: x = '+d(a)+'.',['given','x'])];break;
+ }
  case 'cross-algebra':{
  const m=rand(2,4),n=rand(3,5),x=rand(13,32),a=rand(38,73),b=180-a, c1=a-m*x,c2=b-n*x;
  g.line(point(O,220,0),point(O,220,180));g.line(point(O,175,a),point(O,175,a+180));
@@ -192,12 +211,12 @@ const families={
  triangle:'Triangle interior angles',exterior:'Triangle interior and exterior',iso:'Isosceles triangle',bisector:'Bisected angle',
  corresponding:'Parallel lines · corresponding',alternate:'Parallel lines · alternate interior',same:'Parallel lines · same-side interior',
  'right-algebra':'Algebra · right triangle','cross-algebra':'Algebra · crossing lines','parallel-algebra':'Algebra · parallel lines','exterior-algebra':'Algebra · triangle exterior','outside':'Algebra · three exterior angles',
- chain:'Multi-step · isosceles and exterior','parallel-chain':'Multi-step · parallel lines and bisector'
+ 'infer-rule':'Reasoning · infer the angle property',chain:'Multi-step · isosceles and exterior','parallel-chain':'Multi-step · parallel lines and bisector'
 };
 let current,quiz=false,step=-1,explore=null,previous='',bag=[],recent=[];
 try{const saved=JSON.parse(sessionStorage.getItem('fpl.angle.recent.v1')||'[]');if(Array.isArray(saved))recent=saved.slice(-24);}catch{}
 const shuffle=items=>items.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-function signature(p){return [p.type,...p.g.angles.map(a=>a.label.text),...p.vals.map(v=>v.value)].join('|');}
+function signature(p){return [p.type,p.key,...p.g.angles.map(a=>a.label.text),...p.vals.map(v=>v.value)].join('|');}
 function generate(){
  let type=$('family').value;
  if(!type){if(!bag.length)bag=shuffle(Object.keys(families));if(bag[0]===previous&&bag.length>1)[bag[0],bag[1]]=[bag[1],bag[0]];type=bag.shift();}
@@ -296,6 +315,7 @@ function showStep(){
 }
 function rulePrompt(p){
  const specific={
+  'infer-rule':'Which angle property explains the result directly?',
   vertical:'Which rule directly gives x from the given angle?',
   chain:'Which rule converts the exterior angle at B to its adjacent interior angle?',
   'parallel-chain':'Which rule connects the given angle at C to the full bisected angle at D?',
@@ -312,6 +332,7 @@ function populate(){
  $('feedback').textContent='';delete $('feedback').dataset.correct;
  $('hint').open=false;$('solution').open=false;$('solution').hidden=true;
  for(const id of ['explore-steps','solution-steps'])$(id).replaceChildren(...current.steps.map(s=>Object.assign(document.createElement('li'),{textContent:s.text})));
+ $('answers').hidden=!current.vals.length;
  $('answers').replaceChildren(...current.vals.map(v=>{
   const label=Object.assign(document.createElement('label'),{className:'control',textContent:v.degree?v.label+' (°)':v.label+' (number)'});
   const input=Object.assign(document.createElement('input'),{type:'number',inputMode:'decimal',step:'any',required:true,className:'answer'});
@@ -342,7 +363,7 @@ $('check').onsubmit=e=>{
  const wrong=current.vals.filter((v,i)=>Math.abs(v.value-actual[i])>0.005),rightRule=first===current.key;
  const correct=!wrong.length&&rightRule;
  $('feedback').dataset.correct=String(correct);
- $('feedback').textContent=correct?'Correct. Your values and starting rule match.':(wrong.length?'Recheck '+wrong.map(v=>v.label).join(', ')+'. ':'The values are correct. ')+(!rightRule?'Check which rule directly connects the givens to the requested angle.':'Your rule is correct.');
+ $('feedback').textContent=correct?(fields.length?'Correct. Your values and starting rule match.':'Correct. That property explains the marked angle.'):(wrong.length?'Recheck '+wrong.map(v=>v.label).join(', ')+'. ':fields.length?'The values are correct. ':'')+(!rightRule?'Check which rule directly connects the givens to the requested angle.':'Your rule is correct.');
  $('solution').hidden=false;
  const graphic=diagram(current);
  globalThis.FPLTrackCheck?.(current.type,[signature(current),...current.vals.map(v=>v.value)],correct,{

@@ -22,7 +22,7 @@
 <div class="key"><span style="--sw:var(--a)">a</span><span style="--sw:var(--b)">b</span><span id="keyDot" style="--sw:var(--p)">projection of a onto b</span><span id="keyCross" style="--sw:var(--n)" hidden>a &times; b</span></div>
 <p class="legend-help" id="viewHelp">Drag the diagram to orbit. With the diagram focused, use the arrow keys. You can also use the camera sliders.</p>
 <div class="camera"><label for="az">Turn <output id="azVal"></output><input id="az" type="range" min="-180" max="180" value="-38"></label><label for="el">Tilt <output id="elVal"></output><input id="el" type="range" min="-89" max="89" value="31"></label><div class="row"><button id="angleView" type="button">Face the vector plane</button><button id="edgeView" type="button">View plane edge-on</button><button id="resetView" type="button">Reset view</button></div></div>
-<section class="panel practice" id="practice" aria-labelledby="practiceTitle" hidden><h3 id="practiceTitle">Check your answers</h3><div class="row quiz-actions"><label for="quizDimensions">Dimensions</label><select id="quizDimensions"><option value="mixed">Mixed 2D and 3D</option><option value="2">2D inputs (on the xy-plane)</option><option value="3">3D inputs</option></select><button type="button" id="newProblem">New problem</button></div><p id="problemStatus" class="flow" role="status"></p><p id="roundHelp" class="flow">Enter exact values or round to the nearest hundredth. The checker won&rsquo;t show the answer.</p><div id="questions"></div></section>
+<section class="panel practice" id="practice" aria-labelledby="practiceTitle" hidden><h3 id="practiceTitle">Check your answers</h3><div class="row quiz-actions"><label for="quizDimensions">Dimensions</label><select id="quizDimensions"><option value="mixed">Mixed 2D and 3D</option><option value="2">2D inputs (on the xy-plane)</option><option value="3">3D inputs</option></select><label><input id="mixProducts" type="checkbox" checked> Mix dot and cross products</label><button type="button" id="newProblem">New problem</button></div><p id="problemStatus" class="flow" role="status"></p><p id="roundHelp" class="flow">Enter exact values or round to the nearest hundredth. The checker won&rsquo;t show the answer.</p><div id="questions"></div></section>
 </section>
 <div class="stack">
 <section class="panel controls"><h2>Set the vectors</h2><label for="preset" class="small">Try an example</label><select id="preset" aria-label="Vector example"><option value="starter">A positive projection</option><option value="negative">A negative projection</option><option value="orthogonal">Perpendicular vectors</option><option value="parallel">Parallel vectors</option><option value="zero">Zero vector b</option><option value="space">Both vectors in 3D</option><option value="custom">Custom inputs</option></select>
@@ -58,7 +58,7 @@ function frame(){
  return {a,b,la,lb,d,n,ln,hasDir,hasPlane,angle,coeff,comp,p};
 }
 const reference={
- dot:'<p class="formula">a &middot; b = a<sub>x</sub>b<sub>x</sub> + a<sub>y</sub>b<sub>y</sub> + a<sub>z</sub>b<sub>z</sub></p><p><strong>Magnitude of b</strong><br>|b| = &radic;(b<sub>x</sub><sup>2</sup> + b<sub>y</sub><sup>2</sup> + b<sub>z</sub><sup>2</sup>)</p><p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = (a &middot; b) / |b|</p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = [(a &middot; b) / |b|<sup>2</sup>]b</p><p class="flow">The component and projection formulas require b &ne; 0.</p>',
+ dot:'<p class="formula">a &middot; b = a<sub>x</sub>b<sub>x</sub> + a<sub>y</sub>b<sub>y</sub> + a<sub>z</sub>b<sub>z</sub></p><p><strong>Work by a constant force</strong><br>W = F &middot; d. With force in newtons and displacement in metres, work is in joules.</p><p><strong>Magnitude of b</strong><br>|b| = &radic;(b<sub>x</sub><sup>2</sup> + b<sub>y</sub><sup>2</sup> + b<sub>z</sub><sup>2</sup>)</p><p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = (a &middot; b) / |b|</p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = [(a &middot; b) / |b|<sup>2</sup>]b</p><p class="flow">The component and projection formulas require b &ne; 0.</p>',
  cross:'<p class="formula">a &times; b = (a<sub>y</sub>b<sub>z</sub> &minus; a<sub>z</sub>b<sub>y</sub>, a<sub>z</sub>b<sub>x</sub> &minus; a<sub>x</sub>b<sub>z</sub>, a<sub>x</sub>b<sub>y</sub> &minus; a<sub>y</sub>b<sub>x</sub>)</p><p><strong>Parallelogram area</strong><br>If n = a &times; b, area = |n| = &radic;(n<sub>x</sub><sup>2</sup> + n<sub>y</sub><sup>2</sup> + n<sub>z</sub><sup>2</sup>).</p>'
 };
 const roll=n=>Math.floor(Math.random()*n), choose=items=>items[roll(items.length)];
@@ -68,6 +68,7 @@ function signedPermutation(values){
  return copy.map(x=>roll(2)?-x:x);
 }
 function newProblem(){
+ if(quiz&&$('mixProducts').checked)mode=globalThis.FPLMathExample.pick('vector-products:quiz-operation',['dot','cross'],$('problemStatus').textContent.startsWith('New ')?mode:undefined);
  const choice=quiz?$('quizDimensions').value:'mixed', dims=choice==='mixed'?choose([2,3]):Number(choice), current=vals;
  const components=()=>Array.from({length:dims},()=>roll(11)-5).concat(dims===2?[0]:[]);
  const fallback=mode==='dot'?(dims===2?[[3,-4,0,4,3,0],[-2,3,0,3,4,0]]:[[3,-4,2,1,2,2],[-2,3,4,2,2,1]]):(dims===2?[[3,-4,0,2,3,0],[-2,3,0,3,4,0]]:[[3,-4,2,1,2,-1],[-2,3,4,2,1,-2]]);
@@ -86,7 +87,7 @@ function setLearning(on){
   fields:FPLExploreState.controls(['preset','quizDimensions',...fields.map(f=>f.id)]),
   messages:FPLExploreState.text(['invalid','problemStatus'])};
  quiz=on;$('fresh-example').hidden=on;
- if(on)newProblem();
+ if(on){$('mixProducts').checked=true;newProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;mode=saved.mode;vals=saved.vals;gesture=null;
   saved.fields();saved.messages();render();setCamera(saved.az,saved.el);
@@ -96,27 +97,37 @@ function setLearning(on){
 let practiceKey;
 function fillPractice(data){
  const descriptions={dot:'Find the dot product a · b. Enter one number.',component:'Find the signed length of the part of a along b. Enter one number; a negative result points opposite b.',projection:'Find the projection of a onto b. Enter the x, y and z components of the resulting vector.',cross:'Find a × b. Enter the x, y and z components of the cross product.',area:'Find the area of the parallelogram formed by a and b. Enter the area in square units.'};
- const {d,hasDir,comp,p,n,ln}=data,qs=mode==='dot'?[['dot','Dot product a &middot; b',[d]],...(hasDir?[['component','Signed scalar component',[comp]],['projection','Projection vector',p]]:[])]:[['cross','Cross product a &times; b',n],['area','Parallelogram area',[ln]]];
+ const {d,hasDir,comp,p,n,ln}=data,
+ axis=n.reduce((best,v,i)=>Math.abs(v)>Math.abs(n[best])?i:best,0), axisName='xyz'[axis],
+ planar=vals[2]===0&&vals[5]===0,
+ orientation=ln?(planar?(n[2]>0?'Out of the xy-plane (+z)':'Into the xy-plane (−z)'):(n[axis]>0?'Positive':'Negative')):'No direction',
+ turnPrompt=planar?'Use the right-hand rule from a toward b. Which way does the cross product point relative to the xy-plane?':'Use the right-hand rule from a toward b. Does the normal have a positive or negative '+axisName+' component?',
+ qs=mode==='dot'?[['work','Work done by the force (J)',[d]],...(hasDir?[['component','Signed scalar component',[comp]],['projection','Projection vector',p]]:[])]:[['turn','Direction of the normal',[orientation]],['cross','Cross product a &times; b',n],['area','Parallelogram area',[ln]]];
+ descriptions.work='Vector a is a constant force in newtons. Vector b is the displacement in metres. Find the signed work done by a along b, in joules.';
+ descriptions.turn=turnPrompt;
  const key=quiz?JSON.stringify([mode,vals]):null;
  if(key===practiceKey)return;
  practiceKey=key;const box=$('questions');box.replaceChildren();
  if(!quiz)return;
  for(const [key,title,values] of qs){
   const form=document.createElement('form'),labels=['x','y','z'],many=values.length>1,ids=values.map((_,i)=>'guess-'+key+'-'+i);
-  const row=ids.map((id,i)=>'<label for="'+id+'">'+(many?labels[i]:title)+'<input '+(many?'':'class="scalar-answer" ')+'id="'+id+'" type="number" inputmode="decimal" step="any" required aria-describedby="roundHelp"></label>').join('');
+  const isDirection=key==='turn';
+  const directionChoices=!ln?['Positive','Negative','No direction']:planar?['Out of the xy-plane (+z)','Into the xy-plane (−z)','No direction']:['Positive','Negative','No direction'];
+  const directionField='<label for="'+ids[0]+'">'+title+'<select id="'+ids[0]+'" required><option value="">Choose a direction</option>'+directionChoices.map((value,i)=>'<option value="'+i+'">'+value+'</option>').join('')+'</select></label>';
+  const row=isDirection?directionField:ids.map((id,i)=>'<label for="'+id+'">'+(many?labels[i]:title)+'<input '+(many?'':'class="scalar-answer" ')+'id="'+id+'" type="number" inputmode="decimal" step="any" required aria-describedby="roundHelp"></label>').join('');
   const help='feedback-'+key;
-  form.innerHTML='<p class="dim">'+descriptions[key]+'</p>'+(many?'<strong id="label-'+key+'">'+title+'</strong><div class="components">'+row+'</div>':row)+'<div class="row check-row"><button type="submit">Check '+(key==='component'?'component':key==='projection'?'projection':key==='area'?'area':key+' product')+'</button></div><p id="'+help+'" class="feedback" role="status"></p>';
+  form.innerHTML='<p class="dim">'+descriptions[key]+'</p>'+(many?'<strong id="label-'+key+'">'+title+'</strong><div class="components">'+row+'</div>':row)+'<div class="row check-row"><button type="submit">Check '+(key==='component'?'component':key==='projection'?'projection':key==='area'?'area':key==='turn'?'direction':key==='work'?'work':key+' product')+'</button></div><p id="'+help+'" class="feedback" role="status"></p>';
   if(many)form.setAttribute('aria-labelledby','label-'+key);
   box.append(form);
   const feedback=$(help);
   form.addEventListener('input',()=>{feedback.textContent='';delete feedback.dataset.state});
   form.addEventListener('submit',e=>{
    e.preventDefault();
-   if(!$('invalid').hidden)return;
-   const correct=values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&Math.abs(x-v)<=Math.max(.005+1e-12,Math.abs(v)*Number.EPSILON*4)});
-globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:descriptions[key]+' Vector a = ('+vals.slice(0,3).join(', ')+'); vector b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:ids.map(id=>$(id).value),correctAnswer:values.map(pretty),solution:globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
+   if(!$('invalid').hidden||(isDirection&&!$(ids[0]).value))return;
+   const correct=isDirection?directionChoices[Number($(ids[0]).value)]===orientation:values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&Math.abs(x-v)<=Math.max(.005+1e-12,Math.abs(v)*Number.EPSILON*4)});
+globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:descriptions[key]+' Vector a = ('+vals.slice(0,3).join(', ')+'); vector b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:isDirection?[directionChoices[Number($(ids[0]).value)]]:ids.map(id=>$(id).value),correctAnswer:isDirection?[orientation]:values.map(pretty),solution:key==='turn'?('Curl your right-hand fingers from a toward b. Your thumb points '+(orientation==='No direction'?'in no unique direction because the cross product is zero':orientation.toLowerCase())+'.'):globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
    feedback.dataset.state=correct?'right':'wrong';
-   feedback.textContent=correct?'Correct.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Compare each input component with the formula, then try again.';
+   feedback.textContent=correct?'Correct.':isDirection?'Not quite. Curl from a toward b, not from b toward a.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Compare each input component with the formula, then try again.';
   });
  }
  if(mode==='dot'&&!hasDir){
@@ -132,15 +143,17 @@ function render(){
  $('viewTitle').textContent=dotMode?'Project a onto b':'a \u00d7 b: the normal to the plane';
  $('resultTitle').textContent=dotMode?'Dot product and projection':'Cross product and area';
  $('reference').innerHTML=reference[mode];
+ const turnAxis=n.reduce((best,v,i)=>Math.abs(v)>Math.abs(n[best])?i:best,0);
+ const turns=vals[2]===0&&vals[5]===0?'The right-hand thumb points '+(n[2]>0?'out of the xy-plane (+z).':'into the xy-plane (−z).'):'Along the '+'xyz'[turnAxis]+' axis, the normal points in the '+(n[turnAxis]>0?'positive':'negative')+' direction.';
  const angleLine=angle===null?'Angle: undefined for a zero vector.':'Angle between inputs: '+pretty(angle)+'\u00b0.';
  const root=v=>'&radic;('+v.map(x=>factor(x)+'<sup>2</sup>').join(' + ')+')';
  if(dotMode){
  const products=a.map((x,i)=>factor(x)+' &times; '+factor(b[i])).join(' + ');
- $('math').innerHTML='<p class="formula result">a &middot; b = '+products+' = '+pretty(d)+'</p><p class="flow">'+angleLine+'</p><p><strong>Magnitude of b</strong><br>|b| = '+root(b)+' &asymp; '+pretty(lb)+'</p>'+
+ $('math').innerHTML='<p class="formula result">a &middot; b = '+products+' = '+pretty(d)+'</p><p><strong>Work interpretation</strong><br>When a is a force in N and b is a displacement in m, W = '+pretty(d)+' J.</p><p class="flow">'+angleLine+'</p><p><strong>Magnitude of b</strong><br>|b| = '+root(b)+' &asymp; '+pretty(lb)+'</p>'+
  (hasDir?'<p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = '+factor(d)+' / '+factor(lb)+' &asymp; <span class="projection">'+pretty(comp)+'</span></p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = ['+factor(d)+' / '+factor(lb)+'<sup>2</sup>]'+vec(b)+' &asymp; '+factor(coeff)+vec(b)+' &asymp; <span class="projection">'+vec(p)+'</span></p><p class="flow">'+(comp<0?'Negative: the projection points opposite b.':comp>0?'Positive: the projection points in the direction of b.':'Zero: a has no component in the direction of b.')+'</p>':'<p>Projection is undefined because b has zero length and cannot supply a direction. The dot product is still zero.</p>');
  }else{
  const diff=(i,j)=>factor(a[i])+' &times; '+factor(b[j])+' &minus; '+factor(a[j])+' &times; '+factor(b[i]);
- $('math').innerHTML='<p class="small">x: '+diff(1,2)+' = '+pretty(n[0])+'<br>y: '+diff(2,0)+' = '+pretty(n[1])+'<br>z: '+diff(0,1)+' = '+pretty(n[2])+'</p><p class="formula result">a &times; b = <span class="normal">'+vec(n)+'</span></p><p><strong>Parallelogram area</strong><br>|a &times; b| = '+root(n)+' &asymp; '+pretty(ln)+' square units.</p><p class="flow">'+angleLine+' '+(hasPlane?'Perpendicularity check: a &middot; n = 0, b &middot; n = 0. Depending on scale, the diagram may shorten the drawn normal; the calculations above use the unshortened vector.':'The parallelogram collapses. The zero cross product has no direction, so no normal arrow or unique spanned plane is shown.')+'</p>';
+ $('math').innerHTML='<p class="small">x: '+diff(1,2)+' = '+pretty(n[0])+'<br>y: '+diff(2,0)+' = '+pretty(n[1])+'<br>z: '+diff(0,1)+' = '+pretty(n[2])+'</p><p class="formula result">a &times; b = <span class="normal">'+vec(n)+'</span></p><p><strong>Parallelogram area</strong><br>|a &times; b| = '+root(n)+' &asymp; '+pretty(ln)+' square units.</p><p class="flow">'+angleLine+' '+(hasPlane?turns+' Perpendicularity check: a &middot; n = 0, b &middot; n = 0. Depending on scale, the diagram may shorten the drawn normal; the calculations above use the unshortened vector.':'The parallelogram collapses. The zero cross product has no direction, so no normal arrow or unique spanned plane is shown.')+'</p>';
  }
  const valid=$('invalid').hidden;
  $('worked').hidden=!valid;$('practice').hidden=!quiz||!valid;
@@ -198,7 +211,8 @@ $('worked').addEventListener('toggle',draw);
 $('newProblem').addEventListener('click',newProblem);
 $('fresh-example').addEventListener('click',newProblem);
 $('quizDimensions').addEventListener('change',newProblem);
-$('dotTab').addEventListener('click',()=>{mode='dot';render()});$('crossTab').addEventListener('click',()=>{mode='cross';render()});
+$('mixProducts').addEventListener('change',()=>{if($('mixProducts').checked)newProblem();});
+$('dotTab').addEventListener('click',()=>{mode='dot';if(quiz){$('mixProducts').checked=false;newProblem();}else render();});$('crossTab').addEventListener('click',()=>{mode='cross';if(quiz){$('mixProducts').checked=false;newProblem();}else render();});
 $('preset').addEventListener('change',()=>{const key=$('preset').value;if(presets[key])setVectors(presets[key],key)});
 $('reset').addEventListener('click',()=>setVectors(presets.starter,'starter'));
 $('swap').addEventListener('click',()=>setVectors([...vals.slice(3),...vals.slice(0,3)]));

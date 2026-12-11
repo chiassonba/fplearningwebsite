@@ -119,6 +119,29 @@ function mount(values){
  $('sizes').innerHTML=def.fields.map(([label,val,lo,hi],i)=>`<label for="d${i}"><span>${label}</span><output for="d${i}"></output><input type="range" id="d${i}" min="${lo}" max="${hi}" value="${Array.isArray(values)?values[i]:val}" step="1"></label>`).join('');
  $('caption').textContent=def.caption;$('dimension-adjustment').textContent='';$('answer').value='';$('feedback').textContent='';if(quiz){$('figureTitle').textContent=def.name;$('areaReference').textContent=areaRef[$('shape').value]}render();
 }
+// Draw named measurements on the geometry they describe, not just in the control panel.
+function dimensionGuides(id,[a,b,c,d],u,x,y,s,metric,diameter){
+ const point=(qx,qy)=>[x+qx*s,y+qy*s];
+ const line=(A,B,colour='#a8c4df',dash='')=>'<path d="M'+A.join(' ')+' L'+B.join(' ')+'" fill="none" stroke="'+colour+'" stroke-width="1.5"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+ const out=[],txt=n=>fmt(n)+' '+u;
+ function h(x1,x2,y1,off,n){
+  const A=point(x1,y1),B=point(x2,y1),py=A[1]+off;
+  out.push(line(A,[A[0],py]),line(B,[B[0],py]),line([A[0],py],[B[0],py]),metric((A[0]+B[0])/2,py+(off<0?-8:18),txt(n)));
+ }
+ function v(y1,y2,x1,off,n){
+  const A=point(x1,y1),B=point(x1,y2),px=A[0]+off;
+  out.push(line(A,[px,A[1]]),line(B,[px,B[1]]),line([px,A[1]],[px,B[1]]),'<g transform="translate('+(px+(off<0?-9:15))+' '+((A[1]+B[1])/2)+') rotate(-90)">'+metric(0,0,txt(n))+'</g>');
+ }
+ const shared=(x1,x2,y0)=>out.push(line(point(x1,y0),point(x2,y0),'#ffdb92','6 4'));
+ if(id==='L'){h(0,a,b,16,a);v(0,b,0,-14,b);h(a-c,a,0,-15,c);v(0,d,a,14,d);}
+ if(id==='T'){const o=(a-c)/2;h(0,a,0,-15,a);v(0,b,0,-14,b);h(o,o+c,b+d,16,c);v(b,b+d,o+c,14,d);shared(o,o+c,b);}
+ if(id==='Frame'){const o=(a-c)/2,k=(b-d)/2;h(0,a,0,-15,a);v(0,b,0,-14,b);h(o,o+c,k+d,12,c);v(k,k+d,o+c,14,d);}
+ if(id==='House'){h(0,a,b+c,16,a);v(c,b+c,a,14,b);v(0,c,a/2,13,c);shared(0,a,c);}
+ if(id==='Circle')h(diameter?0:a,2*a,a,-19,diameter?2*a:a);
+ if(id==='Ring'){h(a,2*a,a,-24,a);h(a-b,a,a,20,b);}
+ if(id==='Bay'||id==='Cut'){const o=(a-c)/2,k=id==='Bay'?c/2:0;h(0,a,b+k,16,a);v(k,b+k,a,14,b);h(o,o+c,k,-13,c);shared(o,o+c,k);}
+ return out.join('');
+}
 function render(){
  const id=$('shape').value, def=selected(), u=$('unit').value, inputs=[...$('sizes').querySelectorAll('input')], limits=caps(id,inputs.map(x=>x.valueAsNumber));
  const adjusted=[];inputs.forEach((s,i)=>{const old=s.valueAsNumber;s.max=limits[i]??def.fields[i][3];s.value=Math.min(old,+s.max);s.previousElementSibling.textContent=s.value+' '+u;if(s.valueAsNumber!==old)adjusted.push(def.fields[i][0]+' reduced to '+s.value+' '+u)});
@@ -130,12 +153,16 @@ function render(){
  if(quiz)$('quizMeasure').innerHTML=def.fields.map(([label],i)=>'<li><strong>'+label+':</strong> '+inputs[i].value+' '+u+'</li>').join('');
  const unit=u+'²', scale=Math.min(420/g.w,280/g.h), x=(530-g.w*scale)/2, y=(377-g.h*scale)/2, R=Math.max(.13,6/scale);
  const whole=`<path d="${g.d}" fill="#294962" fill-rule="evenodd"/>`;
+ const vals=inputs.map(v=>v.valueAsNumber);
+ // These are holes or missing corners even when the worked decomposition is hidden.
+ const negMethod=id==='L'?2:0,ghost=['L','Frame','Ring','Cut'].includes(id)?def.model(vals,negMethod).ps.filter(p=>p.a<0||p.b<0).map(p=>`<path d="${p.d}" fill="url(#hatch)" stroke="#ffb4cf" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`).join(''):'';
+ $('caption').textContent=def.caption+(ghost?' Hatched area is not part of the figure.':['T','House','Bay'].includes(id)?' The dashed shared edge separates the two pieces; it is not an extra strip of area.':'');
  const colored=g.ps.map((p,i)=>{const c=colour(p,i),negative=p.a<0||p.b<0, focus=i===active;return `<path d="${p.d}" fill="${negative?'url(#hatch)':c}" fill-opacity="${negative?1:focus?.72:active<0?.30:.10}" stroke="${c}" stroke-width="${focus?4:1.7}" vector-effect="non-scaling-stroke" ${negative?'stroke-dasharray="5 4"':''}/>`}).join('');
  const border=`<path d="${g.outline??g.d}" fill="none" stroke="#f4f8ff" stroke-width="2.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
  const grid=$('grid').checked?`<rect width="530" height="377" fill="url(#grid-pattern)"/>`:'';
  const metric=(xx,yy,t)=>`<text x="${xx}" y="${yy}" fill="#e6f1ff" text-anchor="middle" font-size="18" paint-order="stroke" stroke="#0d1b2e" stroke-width="5" stroke-linejoin="round">${t}</text>`;
  const guide=g.guide?`<path d="${g.guide}" fill="none" stroke="#e6f1ff" stroke-dasharray="4 4" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`:'';
- $('board').innerHTML=`<defs><pattern id="grid-pattern" x="${x}" y="${y}" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse"><path d="M ${scale} 0 H 0 V ${scale}" fill="none" stroke="#30445d" stroke-width="1"/></pattern><pattern id="hatch" width="${R}" height="${R}" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="${R}" height="${R}" fill="#251d36"/><path d="M0 0V${R}" stroke="#ffb4cf" stroke-width="${R*.24}"/></pattern></defs>${grid}<g transform="translate(${x} ${y}) scale(${scale})">${whole}${active>=0||W?colored:''}${border}${guide}</g><path d="M${x},${y-15}h${g.w*scale} m${-g.w*scale},-4v8 m${g.w*scale},-8v8 M${x-14},${y}v${g.h*scale} m-4,${-g.h*scale}h8 m-8,${g.h*scale}h8" stroke="#a8c4df" fill="none"/>${metric(265,y-22,fmt(g.w)+' '+u)}<g transform="translate(${x-23} 188.5) rotate(-90)">${metric(0,0,fmt(g.h)+' '+u)}</g>`;
+ $('board').innerHTML=`<defs><pattern id="grid-pattern" x="${x}" y="${y}" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse"><path d="M ${scale} 0 H 0 V ${scale}" fill="none" stroke="#30445d" stroke-width="1"/></pattern><pattern id="hatch" width="${R}" height="${R}" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="${R}" height="${R}" fill="#251d36"/><path d="M0 0V${R}" stroke="#ffb4cf" stroke-width="${R*.24}"/></pattern></defs>${grid}<g transform="translate(${x} ${y}) scale(${scale})">${whole}${active>=0||W?colored:''}${ghost}${border}${guide}</g>${dimensionGuides(id,vals,u,x,y,scale,metric,m===1)}`;
  $('key').innerHTML=g.ps.map((p,i)=>`<button type="button" data-piece="${i}" aria-pressed="${active===i}"><span style="color:${active===i?'#082c26':colour(p,i)}">${p.a<0||p.b<0?'−':'+'}</span>${p.name}</button>`).join('');
  const pi=n=>n===1?'π':String(n)+'π', a=g.ps.reduce((s,p)=>s+p.a,0), b=g.ps.reduce((s,p)=>s+p.b,0);
  total=a+b*Math.PI;
