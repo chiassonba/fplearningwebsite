@@ -1,6 +1,6 @@
 body.fpl-template-page { margin:0; min-height:100svh; font:1rem/1.55 system-ui,sans-serif; }
 .template-main, .template-main * { box-sizing:border-box; }
-.template-main { width:min(72rem,100%); margin:auto; padding:clamp(.8rem,3vw,1.8rem); }
+.template-main { width:min(108rem,100%); margin:auto; padding:clamp(.8rem,3vw,1.8rem); }
 .template-main :is(p,h2) { margin:.2rem 0 .65rem; }
 .template-row { display:flex; align-items:center; gap:.5rem .75rem; flex-wrap:wrap; margin:.55rem 0; }
 .template-main .panel { margin:1rem 0; border:1px solid #4c6580; border-radius:.7rem; padding:clamp(.75rem,3vw,1.4rem); }
@@ -16,3 +16,26 @@ body.fpl-template-page { margin:0; min-height:100svh; font:1rem/1.55 system-ui,s
 .template-main #lab-figure { display:block; background:#0c1829; width:100%; border:1px solid #4c6580; border-radius:.55rem; }
 .template-main summary { cursor:pointer; color:#8be9cf; font-weight:650; }
 @media (max-width:680px) { .template-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Wider on desktop; the shared Mobile toggle still limits the page to a strip. */
+html[data-fpl-view="mobile"] .template-grid { grid-template-columns:minmax(0,1fr); }
+.template-diagram-heading { display:flex; justify-content:space-between; align-items:center; gap:.55rem; flex-wrap:wrap; margin:0 0 .5rem; }
+.template-diagram-heading h3 { margin:0; }
+#lab-viewer { border:0; inset:0; margin:0; padding:0; width:100dvw; height:100dvh; max-width:none; max-height:none; color:#eaf5ff; background:#0c1829; }
+#lab-viewer::backdrop { background:#0c1829; }
+#lab-viewer-screen { height:100%; display:grid; grid-template-rows:auto minmax(0,1fr); background:#0c1829; }
+#lab-viewer-screen:fullscreen { width:100%; height:100%; }
+.template-viewer-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1rem; padding:.55rem clamp(.65rem,2vw,1.4rem); border-bottom:1px solid #4c6580; }
+.template-viewer-bar h2 { margin:0; font-size:1.15rem; }
+.template-viewer-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-left:auto; }
+#lab-viewer-stage { display:grid; place-items:center; min-width:0; min-height:0; padding:clamp(.25rem,1.3vw,1.2rem); }
+#lab-viewer-stage svg { width:100%; height:100%; max-width:100%; max-height:100%; display:block; }
+
+/* The specimen's text stays the same size; only the diagram geometry grows. */
+@supports (font-size:calc(18px * (72rem / 108rem))) {
+ @media (min-width:72rem) {
+  html:not([data-fpl-view="mobile"]) #lab-figure text {
+   font-size:calc(18px * ((72rem - 7.55rem) / (min(108rem,100vw) - 7.55rem)));
+  }
+ }
+}

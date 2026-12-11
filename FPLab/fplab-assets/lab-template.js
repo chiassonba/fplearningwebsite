@@ -73,6 +73,29 @@
    if(correct)draw?.($('lab-figure'),question,true);
   });
   work.addEventListener('toggle',()=>{if(question)draw?.($('lab-figure'),question,work.open);});
+  if(draw){
+   const enlarge=$('lab-enlarge'),viewer=$('lab-viewer'),stage=$('lab-viewer-stage'),screen=$('lab-viewer-screen'),full=$('lab-fullscreen'),close=$('lab-viewer-close');
+   enlarge.addEventListener('click',()=>{
+    const figure=$('lab-figure').cloneNode(true);
+    figure.removeAttribute('id');
+    stage.replaceChildren(figure);
+    viewer.showModal();
+    close.focus();
+   });
+   full.hidden=typeof screen.requestFullscreen!=='function';
+   full.addEventListener('click',async()=>{
+    try{
+     if(document.fullscreenElement===screen)await document.exitFullscreen();
+     else await screen.requestFullscreen();
+    }catch{full.textContent='Full screen unavailable';}
+   });
+   document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement===screen?'Exit full screen':'Full screen';});
+   close.addEventListener('click',async()=>{
+    if(document.fullscreenElement===screen)await document.exitFullscreen().catch(()=>{});
+    viewer.close();
+   });
+   viewer.addEventListener('close',()=>{stage.replaceChildren();enlarge.focus();});
+  }else $('lab-enlarge').hidden=true;
   activate(false);
  }
  globalThis.FPLabQuiz=Object.freeze({mount});
