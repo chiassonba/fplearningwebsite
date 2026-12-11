@@ -86,8 +86,8 @@
 </div></section>
 <section class="panel" aria-labelledby="sliceHead"><h2 id="sliceHead">Orbital shapes in 3D</h2><p id="scaleNote" class="muted"></p>
 <div id="shape-key">
-<p class="muted"><span class="key-phase"></span> Positive phase &nbsp; <span class="key-phase neg"></span> Negative phase. Colour shows the sign of the wave, <strong>not</strong> electric charge or the number of electrons.</p>
-<p class="muted" id="current-phase-key" hidden><span class="key-phase now-pos"></span> Deep blue (+) and <span class="key-phase now-neg"></span> deep red (−) mark the current orbital. Earlier layers keep their faded colours.</p><div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span> <label for="size3d">3D scale</label><select id="size3d"><option value="auto">Fit each build step (automatic)</option><option value="shared">One fixed model scale</option><option value="fit">Fit the current view</option><option value="equal">Equal drawn size (not to scale)</option></select></div>
+<p class="muted"><span class="key-phase now-pos"></span> Positive phase &nbsp; <span class="key-phase now-neg"></span> Negative phase. Colour shows the sign of the wave, <strong>not</strong> electric charge or the number of electrons.</p>
+<p class="muted" id="current-phase-key" hidden>Earlier orbitals keep their <span class="key-phase"></span> faded blue (+) and <span class="key-phase neg"></span> faded orange (−).</p><div class="view-tools"><button type="button" id="reset-view">Reset rotation</button><span class="muted" id="rotation-help">Drag the shape, or focus it and use the arrow keys.</span> <label for="size3d">3D scale</label><select id="size3d"><option value="auto">Fit each build step (automatic)</option><option value="shared">One fixed model scale</option><option value="fit">Fit the current view</option><option value="equal">Equal drawn size (not to scale)</option></select></div>
 </div>
 <p class="muted" id="density-key" hidden><span class="swatch"></span>Nucleus marker, not drawn to scale. Brighter points show higher relative density <em>in that image</em>. Each slice is scaled independently; brightness is not a measure of electron count.</p>
 <div class="paired">
@@ -95,14 +95,14 @@
 <h3 id="nameA"></h3><p class="configuration" id="configA"></p><div class="shells" id="shellsA" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkA"> Build one electron at a time</label><div id="walkBodyA" hidden>
  <label for="walkStepA">Electrons added</label> <output id="walkLabelA" for="walkStepA"></output><input id="walkStepA" type="range" min="1" step="1" aria-describedby="walkHintA">
  <p class="muted" id="walkCountA"></p><p id="energyA" class="energy-label"><strong>↑ Usual filling order, lower to higher energy.</strong> Heights show order, not energy gaps. Scroll sideways on a narrow screen.</p><div id="spinA" class="spin-chart" tabindex="0" role="group" aria-label="Full orbital box diagram" aria-describedby="energyA"></div>
- <div class="walk-actions"><button type="button" id="walkPlayA">Play outward</button><small id="walkHintA" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
+ <div class="walk-actions"><button type="button" id="walkPlayA">Play outward</button><label for="walkSpeedA">Speed</label><select id="walkSpeedA"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select><small id="walkHintA" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
 </div></div><p id="occupancyA"></p><div class="overlay-row" id="layerRowA"><label for="sLayerA">Overlay an s orbital</label><select id="sLayerA"><option value="">Off</option></select></div><div class="slice"><canvas id="canvasA" width="321" height="321" role="img" aria-describedby="noteA"></canvas><span class="axisH" id="horizontalA"></span><span class="axisV" id="verticalA"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeA" aria-hidden="true" hidden></span></div><p class="explain" id="noteA"></p>
 </article>
 <article class="atom" id="second" aria-label="Comparison element">
 <h3 id="nameB"></h3><p class="configuration" id="configB"></p><div class="shells" id="shellsB" aria-label="Electrons per principal shell"></div><div class="walk-box"><label><input type="checkbox" id="walkB"> Build one electron at a time</label><div id="walkBodyB" hidden>
  <label for="walkStepB">Electrons added</label> <output id="walkLabelB" for="walkStepB"></output><input id="walkStepB" type="range" min="1" step="1" aria-describedby="walkHintB">
  <p class="muted" id="walkCountB"></p><p id="energyB" class="energy-label"><strong>↑ Usual filling order, lower to higher energy.</strong> Heights show order, not energy gaps. Scroll sideways on a narrow screen.</p><div id="spinB" class="spin-chart" tabindex="0" role="group" aria-label="Full orbital box diagram" aria-describedby="energyB"></div>
- <div class="walk-actions"><button type="button" id="walkPlayB">Play outward</button><small id="walkHintB" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
+ <div class="walk-actions"><button type="button" id="walkPlayB">Play outward</button><label for="walkSpeedB">Speed</label><select id="walkSpeedB"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select><small id="walkHintB" class="muted">In each subshell, add ↑ to empty boxes left to right, then return left to add ↓. The nucleus stays fixed.</small></div>
 </div></div><p id="occupancyB"></p><div class="overlay-row" id="layerRowB"><label for="sLayerB">Overlay an s orbital</label><select id="sLayerB"><option value="">Off</option></select></div><div class="slice"><canvas id="canvasB" width="321" height="321" role="img" aria-describedby="noteB"></canvas><span class="axisH" id="horizontalB"></span><span class="axisV" id="verticalB"></span><span class="nucleus" aria-hidden="true"></span><span class="node-overlay" id="nodeB" aria-hidden="true" hidden></span></div><p class="explain" id="noteB"></p>
 </article>
 </div>
@@ -383,17 +383,23 @@ function drawSpinChart(side,build){
 function stopWalk(side){
  const w=walks[side];clearInterval(w.timer);w.timer=0;$('walkPlay'+side).textContent='Play outward';
 }
+function scheduleWalk(side){
+ const w=walks[side],slider=$('walkStep'+side),selected=Number($('walkSpeed'+side).value);
+ const speed=[1,2,3].includes(selected)?selected:1;
+ clearInterval(w.timer);
+ w.timer=setInterval(()=>{
+  if(!w.enabled||w.e>=Number(slider.max)){stopWalk(side);return;}
+  w.e++;update();
+  if(w.e>=Number(slider.max))stopWalk(side);
+ },1300/speed);
+}
 function playWalk(side){
  const w=walks[side],slider=$('walkStep'+side);
  if(w.timer){stopWalk(side);return;}
  if(!w.enabled||Number(slider.max)<=1)return;
  if(w.e>=Number(slider.max)){w.e=1;update();}
  $('walkPlay'+side).textContent='Pause';
- w.timer=setInterval(()=>{
-  if(!w.enabled||w.e>=Number(slider.max)){stopWalk(side);return;}
-  w.e++;update();
-  if(w.e>=Number(slider.max))stopWalk(side);
- },1300);
+ scheduleWalk(side);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const side of ['A','B'])stopWalk(side);});
 function sphereGuide(ctx,cx,cy,r,primary,active=false,build=false){
@@ -438,7 +444,7 @@ function paintShape(side){
    if(n[2]<0)continue;
    for(const pt of v){extX=Math.max(extX,Math.abs(pt[0])*scale);extY=Math.max(extY,Math.abs(pt[1])*scale);}
    const diffuse=Math.max(0,dot3(n,[-.48,.53,.70])/len),gloss=Math.pow(Math.max(0,dot3(n,[-.22,.31,.92])/len),18);
-   const tint=phaseColour(sign,active);
+   const tint=phaseColour(sign,active||!layers.build);
    faces.push({depth:centre[2]*scale,v,scale,alpha,fill:colour(tint,Math.min(1.25,.38+.68*diffuse+.20*gloss))});
   }
  }
@@ -659,6 +665,7 @@ for(const side of ['A','B']){
  $('walk'+side).addEventListener('change',e=>{stopWalk(side);w.enabled=e.target.checked;if(w.enabled){w.e=1;$('size3d').value='auto';}update();});
  $('walkStep'+side).addEventListener('input',e=>{stopWalk(side);w.e=Number(e.target.value);update();});
  $('walkPlay'+side).addEventListener('click',()=>playWalk(side));
+ $('walkSpeed'+side).addEventListener('change',()=>{if(w.timer)scheduleWalk(side);});
  $('sLayer'+side).addEventListener('change',update);
  $('shells'+side).addEventListener('click',e=>{
   const button=e.target.closest('[data-shell]');if(!button)return;
