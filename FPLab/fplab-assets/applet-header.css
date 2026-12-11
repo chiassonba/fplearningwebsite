@@ -1,3 +1,5 @@
+@import url("./applet-toolbar.css?v=1");
+
 /* Shared masthead and motto for every FPLab applet. */
 a.fpl-applet-index {
   display: inline-block !important;

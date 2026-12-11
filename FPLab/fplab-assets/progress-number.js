@@ -57,6 +57,7 @@
  window.addEventListener('storage',event=>{if(event.key===viewKey||event.key===null)applyView(event.newValue);});
  }
  const confirmation=el('button',indexHost||codeLabel?'Set code':'Set number'), clear=el('button','Clear');
+ if(!indexHost){input.classList.add('fpl-toolbar-code');confirmation.classList.add('fpl-code-action');clear.classList.add('fpl-code-action');}
  for(const button of [confirmation,clear]){button.style.backgroundColor='#8be5cf';button.style.color='#10251f';}
  clear.type='button';clear.setAttribute('aria-label',codeLabel?'Clear student code':'Clear student number');
  confirmation.type='button';

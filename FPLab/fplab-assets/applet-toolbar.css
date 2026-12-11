@@ -1,0 +1,55 @@
+/* The approved Template Lab desktop dimensions. This same sheet is loaded
+   by regular pages and by the shared quiz header's shadow root. Mobile
+   keeps its own larger targets and wrapping. Never use for in-lab controls. */
+@media (min-width: 681px) {
+  html:not([data-fpl-view="mobile"]) body :is(
+    .fpl-native-quiz, [data-fpl-quiz-toggle],
+    .template-toolbar > button, #cg-explore, #explore-mode,
+    #fbd-explore-mode, #fbd-quiz-mode, #exploreMode,
+    #net-explore-btn, #nf-explore-mode, #nf-quiz-mode,
+    #sh-explore, #sl-explore, #sl-quiz, .learn-mode > #explore,
+    .row:has(> button#quiz.fpl-native-quiz) > button#explore
+  ) {
+    box-sizing: border-box !important;
+    font: 700 1rem/1.4 system-ui,sans-serif !important;
+    height: 36.8px !important;
+    min-height: 0 !important;
+    padding: .45rem .75rem !important;
+    border: 0 !important;
+  }
+
+  html:not([data-fpl-view="mobile"]) body :is(.fpl-mobile-button,.fpl-code-action),
+  :host-context(html:not([data-fpl-view="mobile"])) :is(.fpl-mobile-button,.fpl-code-action) {
+    box-sizing: border-box !important;
+    font: 700 1rem/1.4 system-ui,sans-serif !important;
+    height: 28.8px !important;
+    min-height: 0 !important;
+    padding: .2rem .45rem !important;
+    border: 0 !important;
+    border-radius: .5rem !important;
+    background: #8be5cf !important;
+    color: #10251f !important;
+  }
+
+  html:not([data-fpl-view="mobile"]) body input.fpl-toolbar-code,
+  :host-context(html:not([data-fpl-view="mobile"])) input.fpl-toolbar-code {
+    box-sizing: border-box !important;
+    font: 400 .92rem/1.4 system-ui,sans-serif !important;
+    width: 8ch !important;
+    height: 27px !important;
+    min-height: 0 !important;
+    padding: 1px 2px !important;
+    border: 1px solid #858585 !important;
+    border-radius: 2px !important;
+    background: #3b3b3b !important;
+    color: #fff !important;
+  }
+  :host-context(html:not([data-fpl-view="mobile"])) #launch {
+    box-sizing: border-box;
+    height: 36.8px;
+    min-height: 0;
+    font: 700 1rem/1.4 system-ui,sans-serif;
+    padding: .45rem .75rem;
+    border: 0;
+  }
+}
