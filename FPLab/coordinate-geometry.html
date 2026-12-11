@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Coordinate Geometry Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/coordinate-geometry.css">
+</head>
+<body><main>
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p class="eyebrow">FPLaboratory · Mathematics · Geometry</p><h1>Coordinate Geometry Lab</h1><p class="fpl-motto">From ABCs to A++.</p></header>
+<div class="cg-row" role="group" aria-label="Learning mode"><button type="button" aria-pressed="true" id="cg-explore">Explore</button><button type="button" aria-pressed="false" class="fpl-native-quiz" id="cg-quiz">Quiz mode</button></div>
+<section class="cg-panel" aria-labelledby="cg-title">
+<h2 id="cg-title">Measure and build shapes on the coordinate plane</h2>
+<div class="cg-row"><label for="cg-kind">Topic</label><select id="cg-kind">
+<option value="midpoint">Midpoint of a segment</option>
+<option value="length">Length of a segment</option>
+<option value="median">Median of a triangle</option>
+<option value="bisector">Perpendicular bisector</option>
+<option value="circle">Equation of a circle</option>
+<option value="circle-read">Centre and radius from an equation</option>
+<option value="applications">Applications</option>
+<option value="mixed">Mixed practice</option>
+</select><button type="button" id="cg-next">New example</button></div>
+<div id="cg-adjust" class="cg-adjust" aria-label="Change the diagram"></div>
+<p id="cg-prompt"></p>
+<figure><svg id="cg-figure" viewBox="0 0 450 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cg-svg-title cg-svg-desc"><title id="cg-svg-title">Coordinate plane</title><desc id="cg-svg-desc"></desc><g id="cg-plot"></g></svg><figcaption id="cg-caption"></figcaption></figure>
+<section id="cg-practice" hidden aria-labelledby="cg-practice-title">
+<h3 id="cg-practice-title">Quiz</h3>
+<form id="cg-form" novalidate><div class="cg-row" id="cg-fields"></div><button type="submit" class="cg-primary">Check answer</button><p id="cg-feedback" role="status"></p></form>
+</section>
+<details id="cg-worked"><summary>Worked solution</summary><ol id="cg-steps"></ol></details>
+</section>
+<section class="cg-panel" aria-labelledby="cg-reference"><h2 id="cg-reference">Quick reference</h2>
+<ul><li><strong>Midpoint:</strong> average the two x-coordinates and the two y-coordinates separately.</li>
+<li><strong>Length:</strong> use the horizontal and vertical differences as the legs of a right triangle.</li>
+<li><strong>Median:</strong> joins a triangle vertex to the midpoint of its opposite side. It does not have to meet that side at a right angle.</li>
+<li><strong>Perpendicular bisector:</strong> passes through a segment’s midpoint at a right angle. Every point on it is equally far from the two endpoints.</li>
+<li><strong>Circle:</strong> all points at distance <var>r</var> from centre (<var>h</var>, <var>k</var>) satisfy (<var>x</var> − <var>h</var>)² + (<var>y</var> − <var>k</var>)² = <var>r</var>².</li></ul></section>
+</main>
+<script src="./fplab-assets/coordinate-geometry.js"></script><script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="cg-quiz"></script>
+</body></html>

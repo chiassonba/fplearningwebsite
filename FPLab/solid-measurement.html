@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Surface Area and Volume Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/solid-measurement.css">
+</head>
+<body><main>
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p class="eyebrow">FPLaboratory · Mathematics · Geometry</p><h1>Surface Area and Volume Lab</h1><p class="fpl-motto">From ABCs to A++.</p></header>
+<div class="row" role="group" aria-label="Learning mode"><button type="button" aria-pressed="true" id="explore">Explore</button><button type="button" aria-pressed="false" class="fpl-native-quiz" id="quiz">Quiz mode</button></div>
+<section class="panel" aria-labelledby="tool-title">
+<h2 id="tool-title">From a flat net to a solid</h2>
+<p>Surface area measures the outside of a solid. Volume measures how much space the solid takes up.</p>
+<div class="row"><label for="shape">Solid</label><select id="shape"><option value="mix" hidden>Mix core solids</option><optgroup label="Core solids"><option value="box">Rectangular prism</option><option value="tri">Right triangular prism</option><option value="pyramid">Square pyramid</option><option value="cylinder">Cylinder</option><option value="cone">Cone</option></optgroup><optgroup label="Optional challenge"><option value="sphere">Sphere</option></optgroup></select></div>
+<div id="explore-controls"><div class="dimensions" id="sliders"></div></div>
+<div id="quiz-options" hidden>
+<div class="row"><label for="target">Find</label><select id="target"><option value="area">Surface area</option><option value="volume">Volume</option><option value="both">Surface area and volume</option><option value="mix">Mix all three question types</option></select>
+<label id="extra-label" class="check"><input type="checkbox" id="extra"> Include spheres in the mix</label><button type="button" id="next">New problem</button></div>
+</div>
+<div class="readout"><strong id="solid-name"></strong><ul id="givens" aria-label="Dimensions"></ul></div>
+<div class="visual-controls row"><button type="button" id="highlight" aria-pressed="false">Highlight bases</button><button type="button" id="net-toggle" aria-pressed="true" aria-controls="net-panel">Show flat net</button><button type="button" id="enlarge">Enlarge diagrams</button></div>
+<div class="diagram-grid" id="drawings">
+<figure><figcaption>3D solid</figcaption><svg id="solid-view" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" role="img"></svg></figure>
+<figure id="net-panel"><figcaption id="net-title">Flat net (2D)</figcaption><svg id="net-view" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" role="img"></svg></figure>
+</div>
+<p class="dim" id="diagram-note"></p>
+<section id="practice" class="quiz-panel" hidden aria-labelledby="quiz-title">
+<h2 id="quiz-title">Quiz</h2><p id="prompt"></p>
+<form id="response" novalidate><div class="row">
+<label id="area-entry" for="area-answer">Surface area <span id="area-unit"></span><input type="text" id="area-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
+<label id="volume-entry" for="volume-answer">Volume <span id="volume-unit"></span><input type="text" id="volume-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
+<button type="submit" class="primary">Check answer</button></div>
+<p class="dim" id="answer-hint">Enter numbers only. Use the π key on your calculator and round to the nearest hundredth if needed.</p><div id="feedback" role="status" aria-live="polite"></div>
+</form></section>
+<div id="results" class="row" aria-live="polite"><p id="area-result"></p><p id="volume-result"></p></div>
+<details id="worked"><summary>Worked solution</summary><div id="steps"></div></details>
+<details><summary>Which height should I use?</summary><p>The perpendicular height goes straight from the base to the opposite base or tip. Use it for volume. For the area of a pyramid’s triangular faces or a cone’s curved surface, use the <strong>slant height</strong> instead. It runs along the outside from the tip to the middle of a base edge on a square pyramid, or to the rim on a cone.</p></details>
+</section>
+<dialog id="zoom" aria-labelledby="zoom-title"><div class="row"><h2 id="zoom-title">Diagrams</h2><form method="dialog"><button autofocus>Close</button></form></div><div id="zoom-drawings"></div></dialog>
+</main>
+<script src="./fplab-assets/solid-measurement.js"></script>
+<script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
+</body></html>

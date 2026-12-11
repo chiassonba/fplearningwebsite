@@ -1,0 +1,19 @@
+:root{color-scheme:dark;--ink:#eaf5ff;--mint:#98edd0;--muted:#b8cde1;--line:#4c6580}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:1rem/1.55 system-ui,sans-serif;background:#111d2e;background-image:linear-gradient(#101a2dc9,#111d2ef1),url('background.webp');background-position:center;background-size:cover}
+main{max-width:72rem;margin:auto;padding:clamp(.65rem,3vw,2rem)}header{border-top:3px solid var(--mint)}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.04;margin:.25em 0}.fpl-motto{color:var(--mint);font-weight:740;margin:.35rem 0}.eyebrow,figcaption{color:var(--muted)}
+h2,h3,p{margin:.35em 0 .6em}.cg-row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.65rem 0}
+.cg-panel{min-width:0;background:#13253bf5;border:1px solid var(--line);border-radius:.65rem;padding:clamp(.75rem,2.6vw,1.32rem);margin:1rem 0}
+label{font-weight:680}
+button,select,input:not([type=range]){font:inherit;color:inherit;background:#172c46;border:1px solid var(--line);border-radius:.4rem;min-height:44px;padding:.43rem .65rem;max-width:100%}button{cursor:pointer}button[aria-pressed=true],.cg-primary{background:var(--mint);color:#103044;font-weight:750}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd484;outline-offset:2px}
+.cg-adjust{display:flex;flex-wrap:wrap;gap:.5rem}.cg-adjust fieldset{border:1px solid var(--line);border-radius:.4rem;min-width:0;padding:.3rem .6rem}.cg-adjust label{display:inline-flex;align-items:center;gap:.33rem;margin:.22rem}.cg-adjust input{width:4.8rem}
+figure{margin:0 auto;max-width:480px}figcaption{margin:.35rem 0 .6rem}
+#cg-figure{display:block;width:100%;height:auto;background:#111e31;border:1px solid var(--line);border-radius:.45rem}
+#cg-figure text{font:700 17px system-ui,sans-serif;fill:#f3f8ff;stroke:#111e31;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#cg-figure .tick-label{fill:#acbed4;font-size:13px;font-weight:550;stroke-width:2.5px}
+#cg-figure .construction-text{fill:#a1efd2}
+#cg-prompt{font-size:1.1rem;font-weight:700}
+#cg-practice{margin:.6rem 0;border:1px solid var(--line);border-radius:.45rem;padding:.7rem}
+#cg-fields label{display:flex;flex-direction:column;align-items:start;max-width:100%}#cg-fields input{width:8rem}
+#cg-feedback[data-state=right],summary{color:var(--mint)}#cg-feedback[data-state=wrong]{color:#ffafb9}summary{font-weight:750;padding:.55rem 0;cursor:pointer}
+li+li{margin-top:.45em}
