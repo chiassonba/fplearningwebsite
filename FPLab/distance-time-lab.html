@@ -6,51 +6,51 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Distance and Time Graph Lab | FPLaboratory</title>
 <link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=6">
 <style>
-:root{font:16px/1.55 system-ui,sans-serif;color:#132d44;background:#eff6ff}
+:root{font:16px/1.55 system-ui,sans-serif;color:#e8efff;background:#101e33;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0}
+body{margin:0;background:radial-gradient(ellipse at top,#28466e,transparent 60%),#101e33}
 main{max-width:1120px;margin:auto;padding:20px 18px 54px}
 header{margin:16px 0}
 h1,h2,h3,p{margin:0 0 .7em}
 h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1}
 h2{line-height:1.2}
-.kicker{font-weight:700;color:#365577}
-.mt-panel{background:#fff;border:1px solid #ccdcea;border-radius:16px;padding:clamp(12px,3vw,24px);margin:14px 0;min-width:0}
+.kicker{font-weight:700;color:#abe6d8}
+.mt-panel{background:#192c48;border:1px solid #486183;border-radius:16px;padding:clamp(12px,3vw,24px);margin:14px 0;min-width:0}
 .mt-row{display:flex;flex-wrap:wrap;gap:9px 13px;align-items:center;margin:.55rem 0}
 button,select,input{font:inherit;color:inherit}
-button,select,input[type=text]{padding:.5rem .7rem;background:#fff;border:1px solid #7590a9;border-radius:8px;max-width:100%}
-button{cursor:pointer}
-button[aria-pressed=true],button.mt-main{background:#a9ebce;color:#111;border-color:#458365;font-weight:650}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3153b9;outline-offset:2px}
-.mt-graph{display:block;width:100%;min-width:0;max-height:520px;background:white;border:1px solid #d4e0ec;border-radius:11px}
+button,select,input[type=text]{padding:.45rem .75rem;background:#14263f;border:1px solid #7993b4;border-radius:.5rem;max-width:100%}
+button{min-height:44px;cursor:pointer;background:#8be9cf;color:#081511;border-color:#8be9cf;font:700 1rem/1.4 system-ui,sans-serif}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #205449}
+button:hover{background:#b2f5e5}
+input{accent-color:#8be9cf}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fbd279;outline-offset:2px}
+.mt-graph{display:block;width:100%;min-width:0;max-height:520px;background:#fff;border:1px solid #a9c1d9;border-radius:11px}
 .mt-scroll{overflow:auto}
 .mt-grid{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:16px;align-items:start}
 .mt-table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:.92rem}
-.mt-table th,.mt-table td{padding:.37rem .48rem;text-align:right;border-bottom:1px solid #d4e0ec;white-space:nowrap}
+.mt-table th,.mt-table td{padding:.37rem .48rem;text-align:right;border-bottom:1px solid #50688a;white-space:nowrap}
 .mt-table th:first-child,.mt-table td:first-child{text-align:left}
 .mt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:.7rem 0}
-.mt-stats div{background:#eef7fd;padding:.5rem .65rem;border-radius:8px}
+.mt-stats div{background:#243e60;padding:.5rem .65rem;border-radius:8px}
 .mt-stats strong{display:block;font-variant-numeric:tabular-nums}
-.mt-muted{color:#42586c}
+.mt-muted{color:#c8d9ee}
 .mt-range{min-width:100px;flex:1}
-.mt-error{color:#a41931;font-weight:650}
-.mt-ok{color:#155a3e;font-weight:650}
+.mt-error{color:#ffbbb9;font-weight:650}
+.mt-ok{color:#adffd8;font-weight:650}
 #mt-feedback:empty{display:none}
 [hidden]{display:none!important}
 @media(max-width:760px){.mt-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* Keep the standard FPLab masthead on the dark blue shell; leave plots light for legibility. */
-body{background:#0c1422 linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)) fixed;background-image:linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed}
-main>header h1{color:#ecf4fc}
-main>header :is(.kicker,.sh-muted,.sl-muted){color:#c0cddd}
+/* Match the established Physics palette while keeping both plots on white. */
+#mt-worked summary{font-weight:700;color:#b6eddd;cursor:pointer}
 </style>
 </head>
 <body><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="kicker">FPLaboratory · Physics</p><h1>Distance and Time Graph Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
-<div class="mt-row" role="group" aria-label="Learning mode"><button id="mt-explore" type="button" aria-pressed="true">Explore</button><button id="mt-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
+<div class="mt-row" role="group" aria-label="Learning mode"><button class="fpl-native-quiz" id="mt-explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="mt-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
 <section class="mt-panel" aria-labelledby="mt-trip-heading">
 <h2 id="mt-trip-heading">One journey, three graphs</h2>
 <div class="mt-row">
@@ -64,7 +64,7 @@ main>header :is(.kicker,.sh-muted,.sl-muted){color:#c0cddd}
 <h3 id="mt-question"></h3>
 <p id="mt-guidance" class="mt-muted"></p>
 <form id="mt-form" novalidate>
-<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><span id="mt-units"></span><button class="mt-main" type="submit">Check answer</button></div>
+<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><span id="mt-units"></span><button type="submit">Check answer</button></div>
 <p role="status" id="mt-feedback"></p>
 </form>
 </section>
