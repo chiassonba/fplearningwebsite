@@ -26,7 +26,9 @@ function boxes(items,active=-1){
 function pictures(words){
  const figures=words.map(picture);
  if(figures.some(f=>!f?.paths?.length))return boxes(words);
- const paths=figures.flatMap((f,i)=>f.paths.slice(0,12).map(p=>({...p,points:p.points.map(([x,y])=>[x+i*152,y])})));
+ // The receiver accepts at most 32 paths per figure. Keep each choice equally represented.
+ const budget=Math.min(12,Math.floor(32/Math.max(1,figures.length)));
+ const paths=figures.flatMap((f,i)=>f.paths.slice(0,budget).map(p=>({...p,points:p.points.map(([x,y])=>[x+i*152,y])})));
  return {kind:'figure',paths,labels:words.map((text,i)=>({x:60+i*152,y:118,text}))};
 }
 function shortRound(output,limit=5){
