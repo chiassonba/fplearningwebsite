@@ -36,7 +36,7 @@
   }
   return buffers.get(track.file);
  }
- function phonics(){return {file:'literacy-phonics.mp3?v=1',cues:globalThis.FPLPhonicsCues||{}};}
+ function phonics(){return {file:'literacy-phonics.mp3?v=2',cues:globalThis.FPLPhonicsCues||{}};}
  function atTime(when,callback){
   const timer=setTimeout(()=>{timers.delete(timer);callback();},Math.max(0,(when-context.currentTime)*1000));
   timers.add(timer);
