@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pythagorean Theorem Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=3"><link rel="stylesheet" href="./fplab-assets/pythagorean-theorem.css">
+</head><body><main>
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p class="eyebrow">FPLaboratory · Grade 9 Mathematics · Geometry</p><h1>Pythagorean Theorem Lab</h1><p class="fpl-motto">From ABCs to A++.</p></header>
+<div class="row" role="group" aria-label="Learning mode"><button type="button" aria-pressed="true" id="explore">Explore</button><button type="button" aria-pressed="false" class="fpl-native-quiz" id="quiz">Quiz mode</button></div>
+<section class="panel" aria-labelledby="proof-title">
+<h2 id="proof-title">Why do the squares add up?</h2>
+<p>Both layouts have the same outer square and four identical right triangles. Change the lengths of the legs, then compare the areas left uncovered.</p>
+<div class="row controls"><label for="leg-a">Leg <var>a</var>: <output id="a-live" for="leg-a">3</output> units</label><input type="range" min="2" max="18" step="1" value="3" id="leg-a">
+<label for="leg-b">Leg <var>b</var>: <output id="b-live" for="leg-b">4</output> units</label><input type="range" min="2" max="18" step="1" value="4" id="leg-b"></div>
+<div class="proof-layout">
+<figure><figcaption><strong>Layout 1. Two uncovered squares</strong></figcaption><svg id="two-squares" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four congruent triangles leave two uncovered squares, one of side a and one of side b"></svg><p class="dim">The smaller regions have sides <var>a</var> and <var>b</var>. Their areas add to <span id="sum-value"></span> square units.</p></figure>
+<figure><figcaption><strong>Layout 2. One uncovered square</strong></figcaption><svg id="one-square" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The same triangles turn into the four corners, leaving a square with side c"></svg><p class="dim">Each edge of the tilted square is a hypotenuse of length <var>c</var>. Its area is <span id="centre-value"></span> square units.</p></figure>
+</div>
+<p id="conclusion" class="readout"></p>
+<details><summary>Why is the middle shape a square?</summary><p>All four sides are hypotenuses of congruent triangles, so they have the same length. At each corner of the middle shape, the two acute angles from the triangles add to 90°. Together with the middle angle, they make a straight angle of 180°, so the middle angle is 90° too.</p></details>
+<details><summary>Show the area subtraction</summary><p id="area-check"></p></details>
+</section>
+<section class="panel" aria-labelledby="problem-title">
+<h2 id="problem-title">Practise with right triangles</h2>
+<div class="row"><label for="kind">Problem type</label><select id="kind"><option value="hypotenuse">Find the hypotenuse</option><option value="leg">Find a leg</option><option value="converse">Decide if the triangle is right</option><option value="mixed">Mix the problem types</option></select><button type="button" id="next">New example</button></div>
+<p id="problem"></p>
+<svg id="triangle" viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="triangle-name triangle-desc"><title id="triangle-name">Practice triangle</title><desc id="triangle-desc"></desc><g id="triangle-path"></g></svg>
+<p class="dim" id="angle-note">The middle letter is the vertex: ∠ABC is at B. The small square marks a right angle only when it is given.</p>
+<section id="practice" hidden aria-labelledby="answer-title"><h3 id="answer-title">Quiz</h3>
+<form id="answer-form" novalidate><div class="row"><label for="answer" id="length-label"></label><input type="number" id="answer" inputmode="decimal" step="any" aria-describedby="rounding">
+<label id="decision-label" for="decision" hidden>Can these sides form a right triangle?</label><select id="decision" hidden><option value="">Choose a response</option><option value="yes">Yes, a right triangle</option><option value="no">No, not a right triangle</option></select><button type="submit" class="primary">Check answer</button></div>
+<p class="dim" id="rounding">Round to the nearest hundredth if needed.</p><p id="feedback" role="status"></p></form>
+</section>
+<details id="worked"><summary>Worked solution</summary><ol id="steps"></ol></details>
+</section>
+</main>
+<script src="./fplab-assets/pythagorean-theorem.js"></script><script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
+</body></html>

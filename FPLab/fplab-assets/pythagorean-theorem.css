@@ -1,0 +1,12 @@
+:root{color-scheme:dark;--ink:#eaf5ff;--mint:#98edd0;--muted:#b8cde1;--line:#4c6580}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:1rem/1.55 system-ui,sans-serif;background:#111d2e;background-image:linear-gradient(#101a2dc9,#111d2ef1),url('background.webp');background-position:center;background-size:cover}
+main{max-width:74rem;margin:auto;padding:clamp(.65rem,3vw,2rem)}header{border-top:3px solid var(--mint)}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.04;margin:.25em 0}.fpl-motto{color:var(--mint);font-weight:740;margin:.35rem 0}.eyebrow,.dim{color:var(--muted)}
+h2,h3,p{margin:.35em 0 .6em}.row{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.65rem 0}
+.panel{min-width:0;background:#13253bf5;border:1px solid var(--line);border-radius:.65rem;padding:clamp(.75rem,2.6vw,1.32rem);margin:1rem 0}
+label{font-weight:680}
+button,select,input:not([type=range]){font:inherit;color:inherit;background:#172c46;border:1px solid var(--line);border-radius:.4rem;min-height:44px;padding:.43rem .65rem;max-width:100%}input[type=range]{max-width:100%;min-height:44px;accent-color:var(--mint)}button{cursor:pointer}button[aria-pressed=true],.primary{background:var(--mint);color:#103044;font-weight:750}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd484;outline-offset:2px}
+.proof-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.65rem,2vw,1.2rem);max-width:720px;margin-inline:auto}figure{margin:0;min-width:0}figcaption{margin-bottom:.5em}svg{display:block;width:100%;height:auto;border:1px solid var(--line);background:#0f1c2e;border-radius:.45rem}#triangle{max-width:650px;margin:auto}svg text{font:700 21px system-ui,sans-serif;fill:#eaf5ff;stroke:#0f1c2e;stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+svg .side-readout{fill:#ffe2a4}svg .tile-number{font-size:13px}svg .square-area{fill:#effffd}
+#problem,.readout{font-size:1.12rem;font-weight:750}#feedback[data-state=right],summary{color:var(--mint)}#feedback[data-state=wrong]{color:#ffafb9}summary{font-weight:750;padding:.55rem 0;cursor:pointer}#answer{width:8.5rem}
+@media(max-width:540px){.proof-layout{grid-template-columns:1fr;max-width:320px}.controls{display:grid;grid-template-columns:1fr 1fr}.controls input{width:100%}#triangle text{font-size:24px}}
