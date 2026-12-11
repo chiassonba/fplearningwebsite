@@ -29,5 +29,16 @@ function pictures(words){
  const paths=figures.flatMap((f,i)=>f.paths.slice(0,12).map(p=>({...p,points:p.points.map(([x,y])=>[x+i*152,y])})));
  return {kind:'figure',paths,labels:words.map((text,i)=>({x:60+i*152,y:118,text}))};
 }
-globalThis.FPLLiteracyQuiz=Object.freeze({bind,picture,pictures,boxes});
+function shortRound(output,limit=5){
+ let position=1,correct=0,counted=false,over=false;
+ const render=()=>{output.textContent=over?('Round complete · '+correct+' of '+limit+' correct.'):('Question '+position+' of '+limit);};
+ return Object.freeze({
+  reset(){position=1;correct=0;counted=over=false;render();},
+  mark(result){if(!counted&&result){counted=true;correct++;}},
+  next(){if(over)return false;if(position===limit){over=true;render();return false;}position++;counted=false;render();return true;},
+  get position(){return position;},get over(){return over;}
+ });
+}
+function shuffled(a){const out=[...a];for(let i=out.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+globalThis.FPLLiteracyQuiz=Object.freeze({bind,picture,pictures,boxes,shortRound,shuffled});
 })();

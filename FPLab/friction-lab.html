@@ -30,14 +30,16 @@
 <div class="force-grid">
 <div><ul id="force-facts" aria-label="Given information"></ul><p id="force-direction"></p>
 <p id="force-task"></p>
+<section aria-labelledby="force-formula-heading"><h3 id="force-formula-heading">Formula reference</h3><ul id="force-formulas"></ul></section>
 <form id="force-form" novalidate hidden>
-<div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><p id="force-feedback" role="status"></p></form></div>
+<p id="force-rounding">Round to the nearest hundredth if needed.</p>
+<div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit force-rounding"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><p id="force-feedback" role="status"></p></form></div>
 <figure><svg id="force-diagram" viewBox="0 0 530 315" role="img" aria-label="Setup diagram for the blocks and forces described in the problem"></svg><figcaption>Schematic, not to scale. The blue arrow with a + shows the chosen positive direction.</figcaption></figure>
 </div>
-<section id="force-fbd" class="force-fbd" aria-labelledby="force-fbd-title"><h3 id="force-fbd-title">Free body diagrams</h3><p>Forces on each block are drawn separately. Arrows show direction, not magnitude. Zero forces are omitted.</p><div id="force-bodies"></div></section>
+<section id="force-fbd" class="force-fbd" aria-labelledby="force-fbd-title"><h3 id="force-fbd-title">Free body diagrams</h3><p id="force-fbd-note"></p><div id="force-bodies"></div></section>
 <details id="force-solution"><summary>Worked solution</summary><ol id="force-work"></ol><p class="force-result" id="force-answer-display"></p></details>
 </section>
 </main>
-<script src="./fplab-assets/coupled-forces.js?v=3"></script>
+<script src="./fplab-assets/coupled-forces.js?v=4"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="force-quiz-toggle" data-code-label="true"></script>
 </body></html>

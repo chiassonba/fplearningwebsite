@@ -39,7 +39,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 .fpl-activity-panel { background: #14263a; border: 1px solid #4c657b; border-radius: 24px; box-shadow: 0 8px 26px #0002; padding: var(--fpl-outer-gutter); margin: 1rem calc(-1px - var(--fpl-outer-gutter)) 0; min-width: 0; }
 </style>
 <style>.fpl-literacy-quiz-toolbar{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin:.65rem 0 .9rem}.fpl-literacy-quiz-toolbar .fpl-student-code-slot{min-width:0}</style>
-</head>
+<link rel="stylesheet" href="./fplab-assets/literacy-quiz-touch.css?v=1"></head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--word-builder">
   <a href="./index.html#abc-club" class="fpl-applet-index">FPLaboratory Index</a>
@@ -49,7 +49,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 
 <header><p>FPLab · Literacy</p><h1>Word Builder</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="fpl-page-lead">Say the word slowly, then tap the letters you hear. Or choose Free build and see what words you can make.</p>
 </header>
-<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
+<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div><p id="literacy-quiz-progress" role="status" hidden></p>
 <div class="fpl-activity-panel">
 <div class="deck" role="group" aria-label="Practice set">
 <button type="button" data-set="0" aria-pressed="false">Short A</button>
@@ -66,7 +66,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 <div class="tools word-voice-controls" role="group" aria-label="Listen to the word" style="margin-bottom:.55rem"><button type="button" id="hear" disabled>Hear the word</button>
 <button type="button" id="spell" disabled>Hear the spelling</button><button type="button" id="sound-word" hidden disabled>Hear the sounds</button></div>
 <div class="slots" role="group" aria-label="Your letters" id="slots"></div>
-<div class="tiles" role="group" aria-label="Letter choices" id="tiles"></div>
+<div class="tiles" role="group" aria-label="Letter choices" id="tiles"></div><div class="tools"><button id="check-word" class="primary" type="button" hidden>Check my tiles</button></div>
 <div class="tools"><button type="button" id="choose-letters" hidden>Choose letters</button></div>
 <p class="live" id="feedback" role="status" aria-atomic="true"></p>
 <div class="tools">
@@ -86,7 +86,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 </details>
 </div>
 </main>
-<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=1"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=2"></script><script>
 'use strict';
 
 const svg={
@@ -128,37 +128,48 @@ function choices(word){
   return [...letters].sort();
 }
 let pools=defaults.map(group=>new Set(group));
-let set=5,target='', built=[], solved=false, hint=0, free=false, clue=false, quiz=false,checkSteps=[];
-const setQuiz=FPLLiteracyQuiz.bind('literacy-quiz-toggle',on=>{quiz=on;setQuiz(on);if(on)free=false;syncSets();load(false);});
+let set=5,target='', built=[], solved=false, hint=0, free=false, clue=false, quiz=false,quizSeed={},quizType='build',quizKinds=[],quizLength=3,quizTileOrder=[],placed=[];
+const tally=FPLLiteracyQuiz.shortRound($('literacy-quiz-progress'));
+function startQuizRound(){quizKinds=FPLLiteracyQuiz.shuffled(['build','first','order']);tally.reset();target=drawWord(eligible());load();}
+const setQuiz=FPLLiteracyQuiz.bind('literacy-quiz-toggle',on=>{quiz=on;setQuiz(on);$('literacy-quiz-progress').hidden=!on;if(on)free=false;syncSets();if(on)startQuizRound();else load(false);});
 function syncSets(){document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(!free&&Number(b.dataset.set)===set)));}
 const eligible=()=>sets[set].filter(word=>[...word].every(letter=>pools[set].has(letter)));
 const drawWord=words=>globalThis.FPLLiteracyDeck.draw('builder-'+set+'-'+[...pools[set]].sort().join(''),words)||'';
 const answer=()=>target;
 const say=text=>{$('feedback').textContent=text;};
 function paintBoard(){
-  const slots=Array.from({length:3},(_,i)=>{
-    const letter=built[i], el=document.createElement(letter?'button':'span');
-    if(letter){
+  const length=quiz?quizLength:3,activeIndex=quiz?built.findIndex(x=>!x):built.length;
+  const slots=Array.from({length},(_,i)=>{
+    const letter=built[i], el=document.createElement(quiz||letter?'button':'span');
+    if(quiz||letter){
       el.type='button';
-      el.addEventListener('click',()=>playVoice(voice=>voice.playLetter(letter,voiceSpeed())));
-      if(free)el.addEventListener('keydown',event=>{
+      el.addEventListener('click',()=>{if(letter)playVoice(voice=>voice.playLetter(letter,voiceSpeed()));});
+      if(free||quiz)el.addEventListener('keydown',event=>{
         if(event.key!=='Delete'&&event.key!=='Backspace')return;
         event.preventDefault();
-        globalThis.FPLLiteracyVoice?.stop();built.splice(i,1);solved=false;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();
+        if(quiz){if(solved)return;built[i]='';placed=placed.filter(x=>x!==i);}
+        else built.splice(i,1);
+        globalThis.FPLLiteracyVoice?.stop();solved=false;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();
       });
+      if(quiz&&!solved){
+        el.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-fpl-letter')){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+        el.addEventListener('drop',e=>{const tile=e.dataTransfer.getData('application/x-fpl-letter');if(!quizTileOrder.includes(tile))return;e.preventDefault();placeTile(tile,i);});
+      }
     }
-    el.className='slot'+(letter?' filled':i===built.length?' active':'');
+    el.className='slot'+(letter?' filled':i===activeIndex?' active':'');
     el.textContent=letter||'';
     el.setAttribute('aria-label',letter?'Hear letter '+letter+', spot '+(i+1):'Blank spot '+(i+1));
     return el;
   });
   $('slots').replaceChildren(...slots);
-  $('undo').disabled=!built.length;
-  $('reset').disabled=!built.length;
-  $('hint').hidden=free; $('clue').hidden=free; $('next').hidden=free;
+  $('undo').disabled=quiz?(solved||!built.some(Boolean)):!built.length;
+  $('reset').disabled=quiz?(solved||!built.some(Boolean)):!built.length;
+  $('hint').hidden=free||quiz; $('clue').hidden=free; $('next').hidden=free;
   $('hint').disabled=solved||!answer(); $('clue').disabled=solved||!answer();
+  $('check-word').hidden=!quiz;
+  $('check-word').disabled=!quiz||solved||!answer()||!built.every(Boolean)||tally.over;
   const words=eligible();
-  $('next').disabled=words.length<2;
+  $('next').disabled=quiz?!answer():words.length<2;
   $('choose-letters').hidden=free?pools[set].size>0:!!answer();
   $('next').textContent=solved?'Next word':'Skip to next';
   $('round').textContent=free?'Try your own words. Tap a letter to hear it. Use Undo to change your letters.':target?words.length+' practice '+(words.length===1?'word':'words')+' in this set':'No words match these letters';
@@ -185,7 +196,7 @@ function teacherControls(){
     input.addEventListener('change',()=>{
       if(input.checked)pools[set].add(letter);
       else pools[set].delete(letter);
-      load(false);
+      if(quiz)startQuizRound();else load(false);
     });
     label.append(input,letter);
     return label;
@@ -195,26 +206,51 @@ function load(closeCue=true){
   globalThis.FPLLiteracyVoice?.stop();
   const words=eligible();
   if(!words.includes(target))target=drawWord(words);
-  built=[]; solved=false; hint=0;clue=false;checkSteps=Array.from({length:3},()=>({}));
-  $('board-title').textContent=free?'Make a word':'Build the word';
+  if(quiz&&!quizKinds.length)quizKinds=FPLLiteracyQuiz.shuffled(['build','first','order']);
+  quizType=quiz?quizKinds[0]:'build';
+  quizLength=quizType==='first'?1:3;
+  built=quiz?Array(quizLength).fill(''):[];
+  placed=[];solved=false;hint=0;clue=false;quizSeed={};
+  $('board-title').textContent=free?'Make a word':quizType==='first'?'Find the first letter':quizType==='order'?'Put the letters in order':'Build the word';
   $('free').setAttribute('aria-pressed',String(free));
   const word=answer();
   $('teacher').textContent=word?'Say “'+word.toLowerCase()+'.” '+wordbank[word][2]+' Let the learner choose each letter and then blend the whole word.':'No practice words use only these letters. Switch on more letters or choose another set.';
-  if(closeCue)$('grownup').open=false;
+  if(closeCue||quiz)$('grownup').open=false;
   $('target').replaceChildren(...(words.length?words:['']).map(option=>{
     const node=document.createElement('option');node.value=option;node.textContent=option||'No eligible words';return node;
   }));
   $('target').value=word;$('target').disabled=!word;
-  $('tiles').replaceChildren(...(free?[...pools[set]].sort():choices(word)).map(letter=>{
+  const ordinaryTiles=choices(word);
+  const quizTiles=quizType==='order'?[...new Set(word)]:ordinaryTiles;
+  quizTileOrder=quiz?FPLLiteracyQuiz.shuffled(quizTiles):[];
+  $('tiles').replaceChildren(...(free?[...pools[set]].sort():quiz?quizTileOrder:ordinaryTiles).map(letter=>{
     const button=document.createElement('button');
     button.type='button'; button.className='tile'; button.textContent=letter;
     button.disabled=!free&&!word;
+    if(quiz&&word){button.draggable=true;button.addEventListener('dragstart',e=>{if(solved||tally.over){e.preventDefault();return;}e.dataTransfer.setData('application/x-fpl-letter',letter);e.dataTransfer.effectAllowed='copy';});}
     button.addEventListener('click',()=>{playVoice(voice=>voice.playLetter(letter,voiceSpeed()));pick(letter);});return button;
   }));
   paintBoard(); updateVoice();
-  say(free?(pools[set].size?'Tap three letters to make a word.':'Choose letters to get started.'):word?'Tap Hear the word. Then tap the first, middle and last letters in order. Tap a letter you placed to hear its name.':'No words use only these letters. Ask a grown-up to turn on more letters or switch sets.');
+  say(free?(pools[set].size?'Tap three letters to make a word.':'Choose letters to get started.'):!word?'No words use only these letters. Ask a grown-up to turn on more letters or switch sets.':quiz?(quizType==='first'?'Listen. Tap or drag just the first letter, then tap Check my tiles.':'Listen. Tap or drag letters into the boxes. Tap Check my tiles when the word is ready.'):'Tap Hear the word. Then tap the first, middle and last letters in order. Tap a letter you placed to hear its name.');
 }
+function placeTile(letter,i){
+ if(!quiz||tally.over||solved||!answer())return;
+ if(i<0){say('The boxes are full. Tap Check my tiles, or Undo last letter to change a letter.');return;}
+ built[i]=letter;placed=placed.filter(j=>j!==i);placed.push(i);paintBoard();updateVoice();
+ say(built.every(Boolean)?'Ready? Tap Check my tiles.':'Fill the remaining boxes.');
+}
+$('check-word').addEventListener('click',()=>{
+ if(!quiz||tally.over||solved||!built.every(Boolean)||!answer())return;
+ const word=answer(),attempt=built.join(''),expected=quizType==='first'?word[0]:word,correct=attempt===expected;
+ const task=quizType==='first'?'Choose its first letter.':quizType==='order'?'Put its tiles in order.':'Build its spelling.';
+ globalThis.FPLTrackCheck?.('quiz',quizSeed,correct,{prompt:'Listen to “'+word.toLowerCase()+'”. '+task+' Tiles: '+quizTileOrder.join(', ')+'.',answer:attempt,correctAnswer:expected,solution:quizType==='first'?'The first letter is '+expected+'.':'The letters are '+word.split('').join(', ')+'.',diagram:FPLLiteracyQuiz.boxes(built)});
+ if(correct){
+  solved=true;tally.mark(true);paintBoard();updateVoice();
+  say(quizType==='first'?expected+' starts '+word.toLowerCase()+'!':'You built '+word+'!');$('next').focus();
+ }else say('Not quite. Listen again. Drag a different tile onto a box, or undo a tile and try another.');
+});
 function pick(letter){
+  if(quiz){placeTile(letter,built.findIndex(x=>!x));return;}
   if(free){
     if(built.length===3){say('All three spots are full. Tap Undo last letter to change it, or Start over to clear all three.');return;}
     built.push(letter);const made=built.join('');solved=built.length===3&&Object.hasOwn(wordbank,made);paintBoard();updateVoice();
@@ -223,13 +259,6 @@ function pick(letter){
   if(solved||!answer())return;
   const word=answer();
   const i=built.length, correct=letter===word[i];
-  if(quiz&&i<3){
-    const place=['first','middle','last'][i],tiles=choices(word).join(', ');
-    const prompt='Listen to “'+word.toLowerCase()+'”. Choose the '+place+' letter. Tiles: '+tiles+'.';
-    const solution='Say “'+word.toLowerCase()+'” slowly. Its '+place+' letter is '+word[i]+'.';
-    const diagram=FPLLiteracyQuiz.boxes(Array.from({length:3},(_,j)=>j<i?built[j]:''),i);
-    globalThis.FPLTrackCheck?.('quiz',checkSteps[i],correct,{prompt,answer:letter,correctAnswer:word[i],solution,diagram});
-  }
   if(!correct){
     const tried=letter;
     const spot=$('slots').children[built.length];
@@ -244,16 +273,19 @@ function changeSet(n){
   if(set===n&&!free)return;
   free=false;set=n;target='';teacherControls();
   document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.set)===set));
-  load();
+  if(quiz)startQuizRound();else load();
 }
 document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>changeSet(Number(b.dataset.set))));
-$('free').addEventListener('click',()=>{free=!free;if(free&&quiz){quiz=false;setQuiz(false);}document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',!free&&Number(b.dataset.set)===set));load();});
+$('free').addEventListener('click',()=>{free=!free;if(free&&quiz){quiz=false;setQuiz(false);$('literacy-quiz-progress').hidden=true;}document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',!free&&Number(b.dataset.set)===set));load();});
 $('clue').addEventListener('click',()=>{if(answer()&&!solved&&!free){clue=!clue;paintBoard();say(clue?'Say the name of the picture.':'Picture clue hidden.');}});
 $('next').addEventListener('click',()=>{
   const words=eligible();
-  if(words.length<2)return;
-  target=drawWord(words);
-  load();
+  if(quiz){
+   if(tally.over){startQuizRound();return;}
+   if(!tally.next()){$('check-word').disabled=true;$('next').textContent='Start another round';say('Nice work. Take a break or try five more.');return;}
+   quizKinds.shift();
+  }else if(words.length<2)return;
+  target=drawWord(words);load();
 });
 $('choose-letters').addEventListener('click',()=>{
   $('grownup').open=true;
@@ -262,8 +294,8 @@ $('choose-letters').addEventListener('click',()=>{
 $('all-letters').addEventListener('click',()=>{pools[set]=new Set(defaults[set]);target='';teacherControls();load(false);});
 $('familiar-letters').addEventListener('click',()=>{pools[set]=new Set([...defaults[set]].filter(letter=>familiar.has(letter)));target='';teacherControls();load(false);});
 $('target').addEventListener('change',()=>{target=$('target').value;globalThis.FPLLiteracyDeck.note('builder-'+set+'-'+[...pools[set]].sort().join(''),eligible(),target);load(false);});
-$('undo').addEventListener('click',()=>{if(!built.length)return;globalThis.FPLLiteracyVoice?.stop();built.pop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(free?'Try another letter.':'Listen for the '+['first','middle','last'][built.length]+' sound.');});
-$('reset').addEventListener('click',()=>{load();$('tiles').firstElementChild.focus();});
+$('undo').addEventListener('click',()=>{if(quiz){if(solved||!placed.length)return;built[placed.pop()]='';}else{if(!built.length)return;built.pop();}globalThis.FPLLiteracyVoice?.stop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(quiz?'Try a different tile.':free?'Try another letter.':'Listen for the '+['first','middle','last'][built.length]+' sound.');});
+$('reset').addEventListener('click',()=>{if(quiz){built=Array(quizLength).fill('');placed=[];paintBoard();updateVoice();say('Try the tiles again.');}else load();$('tiles').firstElementChild?.focus();});
 $('hint').addEventListener('click',()=>{
   if(solved||!answer())return;
   const word=answer();
@@ -291,7 +323,7 @@ async function playVoice(action){
 function updateVoice(){
   const enabled=$('allow').checked, voice=globalThis.FPLLiteracyVoice;
   $('hear').disabled=!(enabled&&voice?.available&&voice.has(audioWord()));
-  $('spell').disabled=!(enabled&&voice?.available&&voice.canSpell(audioWord()));
+  $('spell').disabled=!(enabled&&voice?.available&&voice.canSpell(audioWord())&&(!quiz||solved));
   $('sound-word').hidden=!voice?.isolatedSounds;
   $('sound-word').disabled=!(enabled&&voice?.available&&voice.canSound?.(audioWord()));
   $('audio-note').textContent=!enabled?'Voice is optional. Have a grown-up read the cue if voice is off.':voice?.available?('Tap any letter to hear its name. Hear it spelled plays the letter names.'+(voice.isolatedSounds?' Hear the sounds puts the sounds together.':'')):'Audio is unavailable. A grown-up can read the cue.';

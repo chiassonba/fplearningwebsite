@@ -20,10 +20,13 @@ const pools={
  algebra:['slope','missing','special'],
  theory:['direction','steepness','reversal']
 };
-let bag=[];
+let bag=[],deck={};
+const formula='Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). A zero run means the slope is undefined.';
 function mixedType(){
  if(!bag.length)bag=['application','application','application','application','application','algebra','algebra','algebra','theory','theory'];
- return pick(pools[bag.splice(rnd(0,bag.length-1),1)[0]]);
+ const bucket=bag.splice(rnd(0,bag.length-1),1)[0];
+ if(!deck[bucket]?.length)deck[bucket]=[...pools[bucket]];
+ return deck[bucket].splice(rnd(0,deck[bucket].length-1),1)[0];
 }
 function generate(kind){
  const app=pools.application.includes(kind), theory=pools.theory.includes(kind);
@@ -37,15 +40,22 @@ function generate(kind){
    battery:'On a short measurement interval, a small battery drops from '+(start*10)+'% to '+(B.y*10)+'% in '+(x*10)+' min. Find the signed rate in percentage points per minute.'
   }[kind];
   const scaledRise=rise*(kind==='ramp'||kind==='battery'?10:1),scaledRun=run*(kind==='ramp'?200:kind==='battery'?10:1), factor=kind==='ramp'?100:1;
-  const note={walk:'Answer in m/s. Enter an exact value or round to the nearest hundredth.',ramp:'Enter the percentage without the % sign. Use an exact value or round to the nearest hundredth. On the graph, one x unit is 2 m and one y unit is 10 cm.',water:'Answer in L/min. Enter an exact value or round to the nearest hundredth.',battery:'Answer in percentage points per minute. Enter an exact value or round to the nearest hundredth. On the graph, one x unit is 10 min and one y unit is 10 percentage points.'}[kind];
-  return {A,B,run,rise,missingCoordinate:'',answer:factor*scaledRise/scaledRun,prompt:description,kind,bucket:'application',note,steps:['Determine the change in the quantity: '+int(scaledRise)+'.','Determine the corresponding input change: '+int(scaledRun)+'.'+(kind==='ramp'?' Both changes are now in centimetres.':''),'Divide change by the input change'+(kind==='ramp'?', then multiply by 100':'')+': '+fraction(factor*scaledRise,scaledRun)+(kind==='ramp'?'%.':'.')]};
+  const units={walk:['Time (s)','Position (m)','m','s',' m/s'],ramp:['Horizontal distance (m)','Rise (cm)','cm','cm','%'],water:['Time (min)','Volume (L)','L','min',' L/min'],battery:['Time (min)','Charge (%)','percentage points','min',' percentage points per minute']}[kind];
+  const chart={xTitle:units[0],yTitle:units[1],xScale:kind==='ramp'?2:kind==='battery'?10:1,yScale:kind==='ramp'||kind==='battery'?10:1, xUnit:kind==='ramp'?'m':units[3],yUnit:units[2]};
+  const note={walk:'Answer in m/s. Enter an exact value or round to the nearest hundredth.',ramp:'Enter the percentage without the % sign. Use an exact value or round to the nearest hundredth. Convert the run to centimetres before finding the percentage.',water:'Answer in L/min. Enter an exact value or round to the nearest hundredth.',battery:'Answer in percentage points per minute. Enter an exact value or round to the nearest hundredth. A drop has a negative rate.'}[kind];
+  const exact=fraction(factor*scaledRise,scaledRun), rate=factor*scaledRise/scaledRun;
+  const result=(kind==='ramp'&&Math.abs(rate*100-Math.round(rate*100))<1e-9?int(rate):exact)+units[4];
+  return {A,B,run,rise,missingCoordinate:'',answer:rate,result,chart,prompt:description,kind,bucket:'application',note,steps:[
+    'The change in the quantity is '+int(scaledRise)+' '+units[2]+'.',
+    kind==='ramp'?'Convert the run to centimetres: '+(x*2)+' m = '+scaledRun+' cm.':'The corresponding time change is '+int(scaledRun)+' '+units[3]+'.',
+    'Divide rise by run'+(kind==='ramp'?', then multiply by 100':'')+': '+int(scaledRise)+' ÷ '+scaledRun+(kind==='ramp'?' × 100':'')+' = '+result+'.']};
  }
  if(theory){
   const A={x:rnd(-7,-2),y:rnd(-5,5)}, step=rnd(2,5), delta=pick([-1,1])*rnd(1,3), B={x:A.x+step,y:A.y+delta},rise=delta,run=step;
   const m=fraction(rise,run), j=kind==='steepness'?rnd(2,4):1;
   const options=kind==='direction'?['Rises from left to right','Falls from left to right','Remains level']:kind==='steepness'?['The first line','The second line','They are equally steep']:['The slope stays the same','The slope changes sign','The slope becomes undefined'];
   const prompt=kind==='direction'?'The slope is '+m+'. What does that tell you about the line?':kind==='steepness'?'The first line has slope '+m+'. The second line has slope '+fraction(-rise*j,run)+'. Which line is steeper?':'The ordered points '+label(A)+' and '+label(B)+' give slope '+m+'. What happens to the slope if you compute rise and run from B to A instead?';
-  return {A,B,run,rise,missingCoordinate:'',answer:kind==='steepness'?2:kind==='direction'&&rise<0?2:1,prompt,kind,bucket:'theory',options,steps:[kind==='direction'?'The sign of the slope tells the direction. A positive slope rises; a negative slope falls.':kind==='steepness'?'Compare the magnitudes, not the signs. The magnitude of the second slope is '+j+' times larger.':'Both the rise and the run change signs. Those two signs cancel in rise ÷ run.']};
+  return {A,B,run,rise,missingCoordinate:'',answer:kind==='steepness'?2:kind==='direction'&&rise<0?2:1,prompt,kind,bucket:'theory',options,other:kind==='steepness'?{x:A.x+run,y:A.y-rise*j}:null,steps:[kind==='direction'?'The sign of the slope tells the direction. A positive slope rises; a negative slope falls.':kind==='steepness'?'Compare the magnitudes, not the signs. The magnitude of the second slope is '+j+' times larger.':'Both the rise and the run change signs. Those two signs cancel in rise ÷ run.']};
  }
 
  const family=kind==='special'?pick(['zero','vertical']):kind==='missing'?pick(['negative','positive','zero']):pick(['negative','positive','zero','vertical','rational']);
@@ -94,6 +104,9 @@ function clipped(A,B){
 function draw(report=false){
  let markup='';
  const origin=P(0),edge=P(lim);
+ const chart=isQuiz?task.chart:null;
+ const found=isQuiz?el('worked').open||report===true:true;
+ if(chart){drawApplication(chart,found);return;}
  const more='stroke="#617b96" stroke-width="1.4"';
  markup+=l(35,origin,edge+7,origin,more)+l(origin,edge,origin,28,more);
  markup+='<path d="M'+(edge+2)+' '+(origin-5)+'l5 5-5 5 M'+(origin-5)+' 34l5-6 5 6" fill="none" '+more+'/>';
@@ -116,16 +129,22 @@ function draw(report=false){
  if(!hideB){
    const ends=clipped(A,B),first=ends[0],end=ends.at(-1);
    if(first&&end)markup+=l(P(first.x),Q(first.y),P(end.x),Q(end.y),'stroke="#326ca3" stroke-width="2.9"');
+   if(isQuiz&&task.other&&found){
+    const secondary=clipped(A,task.other),s0=secondary[0],s1=secondary.at(-1);
+    if(s0&&s1)markup+=l(P(s0.x),Q(s0.y),P(s1.x),Q(s1.y),'stroke="#7b3d91" stroke-width="2.9" stroke-dasharray="7 4"');
+    markup+=txt(38,451,'First: solid','start','#143b64','17')+txt(420,451,'Second: dashed','end','#70398b','17');
+   }
    if(run&&rise){
     markup+='<path d="M'+P(A.x)+' '+Q(A.y)+'H'+P(B.x)+'V'+Q(B.y)+'" fill="none" stroke="#99540e" stroke-width="2.5" stroke-dasharray="7 4"/>';
     const side=Math.sign(run),vertical=Math.sign(rise);
     markup+='<path d="M'+(P(B.x)-side*9)+' '+Q(A.y)+'v'+(-vertical*9)+'h'+(side*9)+'" fill="none" stroke="#99540e" stroke-width="1.5"/>';
-    if(!isQuiz||el('worked').open||report===true){
+    if(found){
      const runY=Q(A.y)+Math.sign(rise)*23,riseX=Math.max(25,Math.min(445,P(B.x)+side*30));
      markup+=txt((P(A.x)+P(B.x))/2,Math.max(15,Math.min(460,runY)),'run '+int(run),'middle','#834207','16');
      markup+=txt(riseX,(Q(A.y)+Q(B.y))/2,'rise '+int(rise),'middle','#834207','16');
     }
    }
+   if(found&&(!run||!rise))markup+=txt(235,451,run?'Rise = 0':'Run = 0','middle','#834207','18');
    markup+=point(A,'A',-1)+point(B,'B',1);
  }else{
    markup+=point(A,'A');
@@ -137,6 +156,35 @@ function draw(report=false){
   set('prompt','A '+label(A)+' and B '+label(B)+'. Measure rise and run from A to B.');
   set('reading','Rise: '+int(rise)+' · Run: '+int(run)+' · Slope: '+fraction(rise,run));
  }
+}
+function drawApplication(chart,showWork){
+ const {A,B}=points, cols=task.kind==='battery'?6:Math.max(3,B.x+1);
+ const ymin=Math.min(0,B.y-1),ymax=Math.max(3,A.y+1,B.y+1);
+ const X=x=>68+350*x/cols, Y=y=>405-343*(y-ymin)/(ymax-ymin);
+ const axis='stroke="#617b96" stroke-width="1.4"';
+ const grid='stroke="#d9e3ec" stroke-width="1"';
+ let svg=l(X(0),Y(0),X(cols),Y(0),axis)+l(X(0),Y(ymin),X(0),Y(ymax),axis);
+ for(let t=0;t<=cols;t++){
+  if(t)svg+=l(X(t),Y(ymin),X(t),Y(ymax),grid);
+  svg+=txt(X(t),430,int(t*chart.xScale));
+ }
+ for(let v=ymin;v<=ymax;v++){
+  if(v)svg+=l(X(0),Y(v),X(cols),Y(v),grid);
+  svg+=txt(58,Y(v)+5,int(v*chart.yScale),'end');
+ }
+ svg+=txt(68,33,chart.yTitle,'start','#143b64','19')+txt(420,453,chart.xTitle,'end','#143b64','19');
+ svg+=l(X(A.x),Y(A.y),X(B.x),Y(B.y),'stroke="#326ca3" stroke-width="3.5"');
+ if(showWork){
+  svg+='<path d="M'+X(A.x)+' '+Y(A.y)+'H'+X(B.x)+'V'+Y(B.y)+'" fill="none" stroke="#99540e" stroke-width="2.5" stroke-dasharray="7 4"/>';
+  svg+=txt((X(A.x)+X(B.x))/2,Math.min(397,Math.max(65,Y(A.y)-12)),'run '+int((B.x-A.x)*chart.xScale)+' '+chart.xUnit,'middle','#834207','17');
+  svg+=txt(X(B.x)-7,(Y(A.y)+Y(B.y))/2+5,'rise '+int((B.y-A.y)*chart.yScale)+' '+chart.yUnit,'end','#834207','17');
+ }
+ for(const [name,p] of [['A',A],['B',B]]){
+  svg+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="6" fill="#204f84" stroke="#fff" stroke-width="1.7"/>'+txt(X(p.x)+(name==='A'?15:-15),Y(p.y)-12,name,'middle','#143b64','19');
+ }
+ el('draw').innerHTML=svg;
+ set('svg-title',chart.yTitle+' versus '+chart.xTitle);
+ set('svg-desc','A ('+int(A.x*chart.xScale)+', '+int(A.y*chart.yScale)+') and B ('+int(B.x*chart.xScale)+', '+int(B.y*chart.yScale)+').');
 }
 function fillCoords(){el('coord-x').value=points[active].x;el('coord-y').value=points[active].y;set('warning','');}
 function refresh(){
@@ -154,13 +202,13 @@ function refresh(){
   el('answer-choice').hidden=!task.options;el('answer-label').htmlFor=task.options?'sl-answer-choice':'sl-answer';
   el('answer-choice').replaceChildren(new Option('Choose an answer',''),...(task.options||[]).map((x,i)=>new Option(x,i+1)));
   set('note',task.options?'Choose one explanation.':task.note|| (task.missingCoordinate?'Enter the missing coordinate.':'Enter an integer, an exact fraction such as −2/3, or “undefined”.'));
-  const details=el('worked');details.open=false;details.hidden=true;
+  const details=el('worked');details.open=false;
   el('steps').replaceChildren(...worked().map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
  }
  draw();
 }
 function mode(q){
- if(q&&!isQuiz)bag=[];isQuiz=q;el('quiz').setAttribute('aria-pressed',q);
+ if(q&&!isQuiz){bag=[];deck={};}isQuiz=q;el('quiz').setAttribute('aria-pressed',q);
  el('explore').setAttribute('aria-pressed',!q);el('topic').hidden=!q;el('topic-label').hidden=!q;
  el('controls').hidden=q;el('feedback-panel').hidden=!q;
  el('main').classList.toggle('sl-explore',!q);set('next',q?'New problem':'New example');refresh();
@@ -198,12 +246,11 @@ el('form').addEventListener('submit',evt=>{
  const value=task.options?(raw?Number(raw):NaN):parse(raw),valid=value===null||Number.isFinite(value);
  const ok=valid&&(task.answer===null?value===null:value!==null&&Math.abs(value-task.answer)<=(task.bucket==='application'?.0050000001:1e-10));
  if(valid){
-  el('worked').hidden=false;
-  const expected=task.options?task.options[task.answer-1]:task.answer===null?'undefined':task.missingCoordinate?int(task.answer):task.bucket==='algebra'?fraction(task.rise,task.run):fraction((task.kind==='ramp'?5:1)*task.rise,task.run);
+  const expected=task.options?task.options[task.answer-1]:task.answer===null?'undefined':task.missingCoordinate?int(task.answer):task.bucket==='algebra'?fraction(task.rise,task.run):task.result;
   if(globalThis.FPLTrackCheck){
    const needsDraw=!el('worked').open;
    if(needsDraw)draw(true);
-   try{globalThis.FPLTrackCheck('quiz',task,ok,{prompt:task.prompt,answer:task.options?task.options[value-1]:raw,correctAnswer:expected,solution:worked(),figure:['sl-svg','figure',true]});}
+   try{globalThis.FPLTrackCheck('quiz',task,ok,{prompt:task.prompt,answer:task.options?task.options[value-1]:raw,correctAnswer:expected,solution:worked(),formula,figure:['sl-svg','figure',true]});}
    finally{if(needsDraw)draw();}
   }
  }

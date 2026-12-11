@@ -22,6 +22,7 @@ figure svg{display:block;width:100%;height:auto;border:1px solid var(--line);bor
 .quiz-panel input{display:block;width:11rem}.quiz-panel .row{align-items:end}
 #prompt{font-weight:750;font-size:1.12rem}
 .ok{color:var(--mint)}.retry{color:#ffafb9}#feedback p{margin:.2em 0}
+#formula-reference{margin:.8rem 0;padding:.5rem .8rem;border-left:3px solid var(--mint);background:#0d1a2b}#formula-reference ul{margin:.3rem 0 .6rem;padding-inline-start:1.4rem}
 summary{font-weight:750;padding:.55em 0;cursor:pointer;color:var(--mint)}
 #steps section{margin:.45rem 0 1rem}#steps ol{padding-inline-start:1.65rem;margin:.4rem 0}#steps li{padding:.12rem 0}
 dialog{background:#13253b;color:var(--ink);border:1px solid var(--line);border-radius:.55rem;width:min(96vw,78rem);max-height:94dvh;padding:clamp(.7rem,2vw,1.4rem)}

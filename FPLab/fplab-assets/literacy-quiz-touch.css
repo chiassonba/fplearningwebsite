@@ -1,0 +1,9 @@
+/* Phone-sized touch targets; leave the approved desktop toolbar unchanged. */
+@media(max-width:700px),(pointer:coarse){
+ .fpl-literacy-quiz-toolbar button,
+ .fpl-literacy-quiz-toolbar label.fpl-student-code,
+ .fpl-literacy-quiz-toolbar input,
+ main button:not([hidden]),main select:not([hidden]),main summary{min-height:44px!important}
+ main summary{align-content:center}
+ main fieldset label:has(input[type=checkbox]),#mixed-decks label:has(input[type=checkbox]){display:inline-flex;align-items:center;min-height:44px;gap:.4rem}
+}

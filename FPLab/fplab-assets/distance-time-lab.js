@@ -63,6 +63,29 @@ const practiceMix=topic=>{
     const end = points.at(-1);
     return {start,end,points,legs,scenario};
   }
+  function reverseTrip(original) {
+    const points=[{t:0,x:original.start,d:0}], legs=[];
+    for(const leg of [...original.legs].reverse()){
+      const from=points.at(-1), delta=leg.delta===0?0:-leg.delta, timeSpan=leg.timeSpan;
+      const to={t:from.t+timeSpan,x:from.x+delta,d:from.d+Math.abs(delta)};
+      legs.push({from,to,timeSpan,delta,v:delta/timeSpan});
+      points.push(to);
+    }
+    return {start:original.start,end:points.at(-1),points,legs};
+  }
+  function comparison(t) {
+    const second=reverseTrip(t), T=t.end.t, D=t.end.d;
+    const A=t.end.x-t.start, B=second.end.x-second.start;
+    const view=pick(['position','distance','velocity']);
+    const questions=[
+      ['How do the average speeds of journeys A and B compare?', ['Both have the same average speed.','A has the greater average speed.','B has the greater average speed.'],0,
+       'Read both journeys on the same axes. Each covers '+f(D,'m')+' in '+f(T,'s')+', even though the stops and direction changes occur at different points. The average speed of each is '+f(D/T,'m/s')+'.'],
+      ['How do the signed average velocities of journeys A and B compare?', ['Both have the same signed average velocity.','A has the greater signed average velocity.','B has the greater signed average velocity.'], A===B?0:A>B?1:2,
+       'Average velocity uses signed displacement. A changes position by '+f(A,'m')+' and B by '+f(B,'m')+'. Both take '+f(T,'s')+', so their average velocities are '+f(A/T,'m/s')+' and '+f(B/T,'m/s')+', respectively.']
+    ];
+    const [prompt,choices,answer,reason]=pick(questions);
+    return {...q(view,prompt,answer,'',[reason]),choices,category:'application',second};
+  }
   const q = (graph,prompt,answer,unit,steps) => ({graph,prompt,answer,unit,steps});
   const f = (v,u) => fmt(v) + ' ' + u;
   const elapsedStep = l => 'Δt = t₂ − t₁ = ' + f(l.to.t,'s') + ' − ' + f(l.from.t,'s') + ' = ' + f(l.timeSpan,'s') + '.';
@@ -86,6 +109,7 @@ const practiceMix=topic=>{
     ];
   }
   function makeQuestion(t, topic) {
+    if(topic==='compare')return comparison(t);
     const leg = pick(t.legs), A=leg.from, B=leg.to, seconds=t.end.t, dist=t.end.d, displacement=t.end.x-t.start;
     const interval = 'from ' + f(A.t,'s') + ' to ' + f(B.t,'s');
     const intervalQuestions = [
@@ -113,6 +137,7 @@ const practiceMix=topic=>{
     ];
     const [,pos]=t.scenario, positiveLegs=t.legs.filter(l=>l.v>0), positiveTime=positiveLegs.reduce((sum,l)=>sum+l.timeSpan,0);
     const application = [
+      () => comparison(t),
       () => ({...intervalQuestions[0](),prompt:'During the journey, what signed velocity would a motion sensor report '+interval+'?'}),
       () => ({...totalQuestions[1](),prompt:'If this object had a distance counter that began at zero, what reading would it show at the end?'}),
       () => ({...totalQuestions[3](),prompt:'A coach compares trips by distance travelled per second, counting any stops. What average speed should be recorded?'}),
@@ -130,6 +155,9 @@ const practiceMix=topic=>{
       ])
     ];
     const theory = [
+      ['position','At t = '+f(B.t,'s')+', what does the height of this position graph measure?',['Position relative to the origin','Acceleration','Distance travelled so far'],0,'The vertical axis reads position x. Use differences of positions for displacement and the slope for velocity.'],
+      ['distance','Which part of the displayed graph gives average speed over a selected interval?',['The height at the start','The slope over the interval','The area between the curve and the time axis'],1,'The distance gained divided by the elapsed time is average speed. That is the slope between the interval endpoints.'],
+      ['velocity','Which part of the displayed graph gives the instantaneous velocity during a leg?',['The height of the horizontal segment','The slope of the horizontal segment','The signed area under the entire graph'],0,'On a velocity graph the vertical axis already measures velocity. The flat segment means it is constant, not zero.'],
       ['position','If a position graph is horizontal for several seconds, what is true?',['The object is stopped.','The object is moving backwards.','The object must be at position zero.'],0,'A horizontal position graph has zero slope, so velocity is zero. The position can be nonzero.'],
       ['distance','Why does a distance-travelled graph never go down?',['The object cannot turn around.','Previously travelled distance is not subtracted when direction changes.','Velocity can never be negative.'],1,'Distance adds segment lengths regardless of direction.'],
       ['velocity','What does the signed area under a velocity-versus-time graph represent?',['Average speed','Position without a reference point','Displacement'],2,'Multiply each signed velocity by its duration and add the changes in position.'],
@@ -164,7 +192,9 @@ const practiceMix=topic=>{
     const W=Math.max(250,Math.floor(byId('figure').getBoundingClientRect().width)-2 || 620),H=W<470?310:370;
     const L=W<600?76:100,R=W-18,T=28,B=H-49;
     byId('figure').setAttribute('viewBox','0 0 '+W+' '+H);
-    const values=graph==='velocity'?trip.legs.map(l=>l.v):trip.points.map(p=>p[key]);
+    const second=question?.second;
+    const series=second?[trip,second]:[trip];
+    const values=series.flatMap(journey=>graph==='velocity'?journey.legs.map(l=>l.v):journey.points.map(p=>p[key]));
     const [low,high,tick]=graphRange(values);
     const x = t=> L+t/trip.end.t*(R-L);
     const y = z=> B-(z-low)/(high-low)*(B-T);
@@ -178,9 +208,10 @@ const practiceMix=topic=>{
     let labelRight=-Infinity;
     const endPoint=trip.points.at(-1), endText=fmt(endPoint.t), approxWidth=text=>text.length*(W<470?6.7:7.5);
     const labelEnd=R-approxWidth(endText);
-    trip.points.forEach((p,i)=>{
+    const timeTicks=second?Array.from(new Set(series.flatMap(j=>j.points.map(p=>p.t)))).sort((a,b)=>a-b).map(t=>({t})):trip.points;
+    timeTicks.forEach((p,i)=>{
       const tickX=x(p.t),label=fmt(p.t), estimate=approxWidth(label);
-      const first=i===0, last=p===endPoint, left=first?tickX:last?labelEnd:tickX-estimate/2;
+      const first=i===0, last=p.t===endPoint.t, left=first?tickX:last?labelEnd:tickX-estimate/2;
       markup+=drawLine(tickX,T,tickX,B+4,'stroke="#e0eaf4"');
       if(first||last||(left>labelRight+5&&left+estimate<labelEnd-5)){
         markup+=svgText(tickX,B+19,label,first?'start':last?'end':'middle',W<470?'style="font-size:11px"':'');
@@ -188,18 +219,25 @@ const practiceMix=topic=>{
       }
     });
     markup+=drawLine(L,T,L,B,'stroke="#54718c" stroke-width="1.5"')+drawLine(L,B,R,B,'stroke="#54718c" stroke-width="1.5"');
-    markup+=svgText(L,17,names[graph]+' ('+unit+')','start','font-weight="700"')+svgText((R+L)/2,H-9,'Time (s)','middle','font-weight="700"');
+    markup+=svgText(12,17,names[graph]+' ('+unit+')','start','font-weight="700"')+svgText((R+L)/2,H-9,'Time (s)','middle','font-weight="700"');
     if(!quiz) markup+=drawLine(x(time),T,x(time),B,'stroke="#f68935" stroke-width="2" stroke-dasharray="4 4"');
-    const dot=(t,z,fill=colour,rad=4)=>'<circle cx="'+x(t)+'" cy="'+y(z)+'" r="'+rad+'" fill="'+fill+'" stroke="'+colour+'" stroke-width="2"/>';
-    if(graph==='velocity'){
-      trip.legs.forEach(l=>markup+=drawLine(x(l.from.t),y(l.v),x(l.to.t),y(l.v),'stroke="'+colour+'" stroke-width="3"'));
-      trip.legs.forEach((l,i)=>{
-        if(i===0 || Math.abs(l.v-trip.legs[i-1].v)>1e-9) markup+=dot(l.from.t,l.v);
-        if(i===trip.legs.length-1 || Math.abs(l.v-trip.legs[i+1].v)>1e-9) markup+=dot(l.to.t,l.v,'#fff');
-      });
-    } else {
-      markup+='<polyline fill="none" stroke="'+colour+'" stroke-width="3" stroke-linejoin="round" points="'+trip.points.map(p=>x(p.t)+','+y(p[key])).join(' ')+'"/>';
-      trip.points.forEach(p=>markup+=dot(p.t,p[key]));
+    const dot=(t,z,fill=colour,rad=4,c=colour)=>'<circle cx="'+x(t)+'" cy="'+y(z)+'" r="'+rad+'" fill="'+fill+'" stroke="'+c+'" stroke-width="2"/>';
+    series.forEach((journey,i)=>{
+      const tint=i?'#8b4712':colour, dash=i?' stroke-dasharray="8 5"':'';
+      if(graph==='velocity'){
+        journey.legs.forEach(l=>markup+=drawLine(x(l.from.t),y(l.v),x(l.to.t),y(l.v),'stroke="'+tint+'" stroke-width="3"'+dash));
+        journey.legs.forEach((l,j)=>{
+          if(j===0||Math.abs(l.v-journey.legs[j-1].v)>1e-9)markup+=dot(l.from.t,l.v,i?'#8b4712':tint,i?3:4,tint);
+          if(j===journey.legs.length-1||Math.abs(l.v-journey.legs[j+1].v)>1e-9)markup+=dot(l.to.t,l.v,'#fff',i?3:4,tint);
+        });
+      }else{
+        markup+='<polyline fill="none" stroke="'+tint+'" stroke-width="3" stroke-linejoin="round"'+dash+' points="'+journey.points.map(p=>x(p.t)+','+y(p[key])).join(' ')+'"/>';
+        journey.points.forEach(p=>markup+=dot(p.t,p[key],tint,i?3:4,tint));
+      }
+    });
+    if(second){
+      const xx=R;
+      markup+=svgText(xx,17,'A: solid · B: dashed','end',W<470?'style="font-size:10px"':'');
     }
     const z=at(time)[key];
     if(!quiz && z!==null) markup+=dot(time,z,'#ff9b44',6);
@@ -221,10 +259,14 @@ const practiceMix=topic=>{
   }
   function present() {
     const isVel=graph==='velocity', [key,unit]=specs(graph);
-    const rows=isVel ? trip.legs.map(l=>[fmt(l.from.t)+' to '+fmt(l.to.t),fmt(l.v)]) : trip.points.map(p=>[fmt(p.t),fmt(p[key])]);
+    const second=question?.second, series=second?[trip,second]:[trip];
+    const rows=series.flatMap((j,i)=>{
+      const pairs=isVel?j.legs.map(l=>[fmt(l.from.t)+' to '+fmt(l.to.t),fmt(l.v)]):j.points.map(p=>[fmt(p.t),fmt(p[key])]);
+      return pairs.map(([a,b])=>[second?(i?'B · ':'A · ')+a:a,b]);
+    });
     putText('svg-title',names[graph]+' versus time');
-    putText('svg-desc',names[graph]+' versus time. The graph readings table gives the plotted values. '+captions[graph]);
-    putText('caption',captions[graph]);
+    putText('svg-desc',names[graph]+' versus time. The graph readings table gives the plotted values. '+(second?'Journey A is solid and journey B is dashed. ':'')+captions[graph]);
+    putText('caption',(second?'Journey A: solid. Journey B: dashed. Both use the same scale. ':'')+captions[graph]);
     byId('head').innerHTML='<tr><th scope="col">Time (s)</th><th scope="col">'+names[graph]+' ('+unit+')</th></tr>';
     byId('body').innerHTML=rows.map(([a,b])=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>').join('');
     putText('table-note',isVel?'Each velocity applies from the start of its interval up to, but not including, its end.':'Move between the plotted points along straight lines.');
@@ -251,7 +293,7 @@ const practiceMix=topic=>{
     question=quiz?makeQuestion(trip,byId('topic').value):null;
     graph=question?question.graph:'position';
     const [intro,pos,neg]=trip.scenario;
-    putText('context',intro+' Positive means '+pos+'; negative means '+neg+'.');
+    putText('context',(question?.second?'Compare two journeys on the same straight route. ':intro+' ')+'Positive means '+pos+'; negative means '+neg+'.');
     byId('worked').open=false;
     if(question){
     putText('question',question.prompt);
@@ -293,7 +335,7 @@ const practiceMix=topic=>{
       const activeGraph=graph;
       try {
         if(graph!==question.graph){graph=question.graph;present();}
-        globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:f(question.answer,question.unit),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
+        globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,formula:question.second?'Average speed = total distance ÷ total elapsed time. Average velocity = displacement ÷ total elapsed time.':{position:'Δx = x₂ − x₁; average velocity = Δx ÷ Δt.',distance:'Δd = d₂ − d₁; average speed = Δd ÷ Δt.',velocity:'Displacement over one leg = signed area = v × Δt.'}[question.graph],answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:f(question.answer,question.unit),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
       } finally {
         if(graph!==activeGraph){graph=activeGraph;present();}
       }

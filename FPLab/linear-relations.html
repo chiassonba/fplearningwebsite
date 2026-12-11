@@ -21,6 +21,10 @@
 <div class="layout">
 <section class="panel" aria-labelledby="work-heading">
 <h2 id="work-heading">Explore a relation</h2>
+<aside class="help" aria-label="Formula reference">
+<p><strong>Slope:</strong> m = (y₂ − y₁) ÷ (x₂ − x₁). In y = mx + b, b is the y-value at x = 0.</p>
+<p><strong>Standard form:</strong> In Ax + By = C, if B ≠ 0 then m = −A/B and b = C/B. For intercepts, set the other variable to zero. If B = 0 and A ≠ 0, the line is vertical: x = C/A.</p>
+</aside>
 <div id="explore">
 <label>Enter an equation in <select id="form"><option value="standard">Standard form: Ax + By = C</option><option value="slope">Slope-intercept form: y = mx + b</option></select></label>
 <div id="stdFields" class="fields">
@@ -42,7 +46,7 @@
 <p id="prompt"></p>
 <form id="answers"><div id="slots" class="fields"></div><button type="submit">Check answer</button></form>
 <output id="feedback" role="status"></output>
-<details id="solution" hidden><summary>Show worked solution</summary><ol id="steps"></ol></details>
+<details id="solution"><summary>Show worked solution</summary><ol id="steps"></ol></details>
 </div>
 </section>
 <section class="panel" aria-labelledby="graph-title">
@@ -53,7 +57,7 @@
 </div>
 </main>
 <dialog id="viewer" aria-label="Enlarged coordinate plane"><button id="close" type="button">Close graph</button><div id="enlarged"></div></dialog>
-<script src="./fplab-assets/linear-relations.js?v=quiz-mix-2"></script>
+<script src="./fplab-assets/linear-relations.js?v=formula-graph-1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="mode" data-code-label="true"></script>
 </body>
 </html>

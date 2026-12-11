@@ -4,8 +4,8 @@ const $=id=>document.getElementById(id), int=(a,b)=>a+Math.floor(Math.random()*(
 const ftypes=[['w','Gravity','Fᵍ','#FFD08A'],['n','Normal force','Fₙ','#91E3D0'],['a','Applied force','Fₐ','#91B9FF'],['k','Friction','F𝒻','#F2A8DD'],['t','Tension','T','#BCADF9']];
 const families={
  application:[['flat','Moving crate'],['static','Static friction'],['lift','Suspended equipment'],['glide','Gliding without a push'],['brake','Braking on a level floor']],
- algebra:[['infer','Find an unknown pull'],['accelerate','Acceleration with rolling resistance'],['lift-calc','Find a hoist tension']],
- theory:[['smooth','No friction on a smooth surface'],['air','Object in free fall'],['reaction','Newton’s third-law pair']]
+ algebra:[['infer','Find an unknown pull'],['accelerate','Acceleration with rolling resistance'],['lift-calc','Find a hoist tension'],['scale','Apparent weight on a scale']],
+ theory:[['smooth','No friction on a smooth surface'],['air','Object in free fall'],['contact','An object in contact'],['reaction','Newton’s third-law pair']]
 };
 const grade4={
  application:[['ramp','Sliding block on an incline'],['tow','Incline and hanging block'],['angle','Angled pull on a table']],
@@ -15,6 +15,10 @@ const grade4={
 const kindNames=Object.fromEntries(Object.values(families).flat().concat(Object.values(grade4).flat()));
 let current, previous='', answer={}, shown=false, quiz=false, bag=[], queues={};
 const dirNames={0:'Right',90:'Up',180:'Left',270:'Down'};
+function reference(){
+ const v4=$('level').value==='4';
+ $('fbd-ref-3').hidden=v4;$('fbd-ref-4').hidden=!v4;
+}
 const available=c=>[...families[c],...($('level').value==='4'?grade4[c]:[])];
 const categoryOf=key=>Object.keys(families).find(c=>available(c).some(([k])=>k===key));
 const shuffle=items=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a};
@@ -50,9 +54,25 @@ function make(key){
    question:'What is the rope tension (N)? Use g = 9.81 m/s².',unit:'N',number:m*(g+signed),
    why:[...base.why,'The taut rope pulls vertically up. There is no supporting surface.',`Taking up as positive, T − mg = ma. So T = m(g + a) ≈ ${supplied(m*(g+signed))} N.`]};
  }
+ if(key==='scale'){
+  const accel=int(2,16)/10, up=!!int(0,1), signed=up?accel:-accel;
+  const normal=m*(g+signed);
+  return {...base,title:'Apparent weight on a scale',object:'Practice ball',
+   prompt:`A ${supplied(m)} kg practice ball stays on a force scale on a vertical lift. The lift accelerates at ${supplied(accel)} m/s² ${up?'upward':'downward'}. Ignore air resistance. Draw the forces on the ball.`,
+   dir:{...base.dir,n:90},question:'What is the scale reading (the magnitude of the normal force, in N)? Use g = 9.81 m/s².',
+   unit:'N',number:normal,why:[...base.why,'The scale pushes upward while it touches the ball. The scale measures that normal force, not gravity directly.',
+   `Take up as positive: N − mg = ma. Substitute N = ${supplied(m)} × (9.81 + (${supplied(signed)})) ≈ ${supplied(normal)} N. A released ball in free fall has no scale contact and no normal force.`]};
+ }
+ if(key==='contact'){
+  const motion=pick(['upward','downward']);
+  return {...base,title:'Moving while still in contact',object:'Practice ball',
+   prompt:`A ${supplied(m)} kg practice ball rests on a flat tray as a lift moves ${motion} at constant speed. The ball stays in contact. Ignore air resistance. Draw the forces on the ball, not on the tray.`,
+   dir:{...base.dir,n:90},why:[...base.why,'The tray pushes up because the ball stays in contact. A ball moving through air after release would have no such support.',
+   'Constant velocity means zero acceleration, so the upward normal force balances downward gravity regardless of the lift’s direction.']};
+ }
  if(key==='smooth'||key==='air'||key==='reaction'){
   const inAir=key==='air', reaction=key==='reaction', speed=int(2,8);
-  const description=inAir?`After release, a ${supplied(m)} kg practice ball moves ${pick(['upward','downward'])} through the air. Ignore air resistance.`:reaction?`A ${supplied(m)} kg handbook rests on a level table. The handbook pushes down on the table. Isolate the handbook rather than the table.`:`A ${supplied(m)} kg puck moves ${speed} m/s to the ${towards} across a level air table. No one is touching it. Neglect drag and friction.`;
+  const description=inAir?`After release, a ${supplied(m)} kg practice ball moves ${pick(['upward','downward','through its highest point'])} in the air. Ignore air resistance.`:reaction?`A ${supplied(m)} kg handbook rests on a level table. The handbook pushes down on the table. Isolate the handbook rather than the table.`:`A ${supplied(m)} kg puck moves ${speed} m/s to the ${towards} across a level air table. No one is touching it. Neglect drag and friction.`;
   return {...base,title:inAir?'Free fall after release':reaction?'Isolate only one side of a contact pair':'A moving object on a smooth surface',object:inAir?'Practice ball':reaction?'Handbook':'Puck',
    prompt:description+' Draw only the forces acting on the named object.',dir:inAir?base.dir:{...base.dir,n:90},
    why:[...base.why,inAir?'Once released, the ball has no push or support force. Gravity still accelerates it downward. Its apparent weight is zero because there is no support force.':reaction?'Show the table’s upward force on the handbook. The handbook’s downward contact force acts on the table and belongs in the table’s diagram.':'The upward normal force balances gravity. There is no horizontal force in this model.']};
@@ -71,10 +91,10 @@ function make(key){
  if(key==='pull-calc'||key==='components'){
   const calc=key==='pull-calc', p=int(8,16);
   return {...base,title:calc?'A pull modifies the normal force':'One angled force, not three',object:'Equipment case',
-   prompt:`A ${supplied(m)} kg equipment case is pulled with ${supplied(p)} N at ${a}° above the horizontal to the right. It stays on a smooth, level surface. Neglect friction. Draw the actual forces, not a force and its components together.`,
+   prompt:`A ${supplied(m)} kg equipment case is pulled directly by hand with ${supplied(p)} N at ${a}° above the horizontal to the right. It stays on a smooth, level surface. Neglect friction. Draw the actual forces, not a force and its components together.`,
    dir:{...base.dir,n:90,a},extra:{[a]:`Right and up (${a}°)`},
    ...(calc?{question:'What is the normal force (N)? Use g = 9.81 m/s².',unit:'N',number:w-p*Math.sin(rad)}:{}),
-   why:[...base.why,'The support force points up; the rope’s pull follows its actual angle. Components are representations of the same force.',`Vertical acceleration is zero: N + Fₐ sin ${a}° − mg = 0, so N ≈ ${supplied(w-p*Math.sin(rad))} N.`],
+   why:[...base.why,'The support force points up; the applied pull follows its actual angle. Components are representations of the same force.',`Vertical acceleration is zero: N + Fₐ sin ${a}° − mg = 0, so N ≈ ${supplied(w-p*Math.sin(rad))} N.`],
    component:`Fₐₓ = Fₐ cos ${a}° ≈ ${supplied(p*Math.cos(rad))} N; Fₐᵧ = Fₐ sin ${a}° ≈ ${supplied(p*Math.sin(rad))} N.`};
  }
  if(key==='flat'||key==='static'){
@@ -109,8 +129,8 @@ function fresh(){
   current=make(key);
   if(current.prompt!==previous)break;
  }
- previous=current.prompt;answer={};shown=!quiz;
- $('solution').open=!quiz;$('solution').hidden=quiz;
+ previous=current.prompt;answer={};shown=false;
+ $('solution').open=false;
  $('numeric-row').hidden=current.number==null;
  $('fbd-number-answer').disabled=current.number==null;
  $('fbd-number-answer').value='';$('fbd-number-prompt').textContent=current.question||'';
@@ -165,7 +185,6 @@ $('builder').addEventListener('submit',e=>{
  const correct=!wrong&&!numericWrong;
  out.textContent=correct?'Correct: all answers match.':[wrong?`Check ${wrong} of your force choices.`:'',numericWrong?'Recheck the numerical answer.':'','Look at what acts on the isolated object and the directions involved.'].filter(Boolean).join(' ');
  out.className=correct?'correct':'incorrect';
- $('solution').hidden=false;
  if(quiz){
   const summary=dirs=>ftypes.map(([id,label])=>label+': '+(current.extra[dirs[id]]||dirNames[dirs[id]]||'Not acting')).join('; ');
   const answerText=summary(answer)+(current.number==null?'':'; '+raw+' '+current.unit);
@@ -180,14 +199,14 @@ $('builder').addEventListener('submit',e=>{
 $('clear').onclick=()=>{answer={};for(const s of $('choices').querySelectorAll('select'))s.value='';$('feedback').textContent='';$('solution').open=false;shown=false;draw();};
 $('solution').addEventListener('toggle',()=>{shown=$('solution').open;draw();});
 function mode(value){
- quiz=value;
+ quiz=value;reference();
  $('fbd-quiz-mode').setAttribute('aria-pressed',String(value));
  $('fbd-explore-mode').setAttribute('aria-pressed',String(!value));
  $('next').textContent=value?'New problem':'New example';bag=[];queues={};fresh();
 }
 $('fbd-explore-mode').onclick=()=>{if(quiz)mode(false);};
 $('fbd-quiz-mode').onclick=()=>{if(!quiz)mode(true);};
-$('level').onchange=()=>{bag=[];queues={};setKinds();fresh();};
+$('level').onchange=()=>{bag=[];queues={};reference();setKinds();fresh();};
 $('kind').onchange=$('sci').onchange=$('next').onclick=fresh;
-setKinds();fresh();
+reference();setKinds();fresh();
 })();

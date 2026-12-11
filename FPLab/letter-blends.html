@@ -15,34 +15,35 @@
 <style>.fpl-literacy-art{background:#eaf6ff;border-radius:.7rem}</style>
 <link rel="stylesheet" href="./fplab-assets/literacy-pictures.css?v=2">
 <style>.fpl-literacy-quiz-toolbar{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin:.65rem 0 .9rem}.blend-quiz-choices{display:flex;gap:.5rem;flex-wrap:wrap}.blend-quiz-choices button{display:grid;place-items:center;width:7rem;min-height:5rem}.blend-quiz-choices svg{max-width:100%;height:auto}.blend-emoji{font-size:2.15rem}</style>
-</head><body><main>
+<link rel="stylesheet" href="./fplab-assets/literacy-quiz-touch.css?v=1"></head><body><main>
 
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><p class="eyebrow">FPLAB · LITERACY</p><h1>Sound Blending</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="lead">Say each letter sound in order. Then say the whole word and check the picture.</p></header>
-<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
+<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div><p id="literacy-quiz-progress" role="status" hidden></p>
 <section class="panel" aria-label="Blend a word">
 <div class="toolbar" role="group" aria-label="Play mode"><button type="button" id="stepMode" aria-pressed="true">Blend a word</button><button type="button" id="exploreMode" aria-pressed="false">Word playground</button></div>
 <div class="toolbar"><label>Word set <select id="deck"></select></label></div>
+<fieldset id="mixed-decks" hidden><legend>Decks to include in Mixed</legend><div id="mixed-options" class="toolbar"></div></fieldset>
 <div id="explore" hidden><p class="soft">Pick a word to read. Tap its letters in any order, or tap Try a rhyme to look for a word that ends with the same sounds.</p><div class="word-grid" id="wordChoices" role="group" aria-label="Words to explore"></div><button type="button" id="sameEnd">Try a rhyme</button></div>
 <div class="stage"><h2 id="cue">Tap the sounds, then try the whole word</h2>
 <p class="badge" id="deckHint"></p>
 <div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
 <p id="status" class="status" role="status" aria-atomic="true"></p>
-<div class="toolbar"><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
+<div class="toolbar"><button type="button" id="quiz-listen" hidden>Hear the word</button><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
 <div id="blend-quiz" hidden><h3 id="blend-quiz-question">Which picture matches the word you just read?</h3><div id="blend-quiz-choices" class="blend-quiz-choices" role="group" aria-labelledby="blend-quiz-question"></div></div>
 <div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong><button type="button" id="hear">Hear the whole word</button><p class="voice-note" id="voiceNote" role="status"></p></div>
 </div>
-<details class="controls"><summary>Grown-up cue and optional word voice</summary>
+<details class="controls" id="blend-adult"><summary>Grown-up cue and optional word voice</summary>
 <p>Point to each tile and model its sound, not its letter name. Hold a sound you can stretch, like /m/ or /f/. Keep quick sounds like /t/ and /p/ short, without adding an extra “uh”. Then sweep your finger across and say the word smoothly.</p><p id="adult"></p>
 <p class="soft">The device reads the whole word only. It does not try to say individual sounds.</p>
 <div class="toolbar"><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
 </details>
 </section>
 <footer>First Principles Learning</footer>
-</main><script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=1"></script><script>
+</main><script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=2"></script><script>
 'use strict';
 const decks=[{"title":"Short A","example":"apple","words":[["CAT","🐱","a cat"],["BAT","🦇","a bat with wings"],["HAT","👒","a hat"],["RAT","🐀","a rat"],["MAP","🗺️","a map"],["MAT","▧","a floor mat"],["TAP","🚰","a water tap"],["PAN","🍳","a frying pan"],["FAN","🌀","a fan that moves air"],["BAG","👜","a bag"],["CAP","🧢","a baseball cap"],["VAN","🚐","a van"],["JAM","🫙🍓","a jar of jam"]]},{"title":"Short I","example":"insect","words":[["PIG","🐷","a pig"],["PIN","📌","a pushpin"],["BIN","🗑️","a bin"],["FIN","🦈","the fin on a shark"],["LID","🫙","the lid on a can"],["KIT","🧰","a tool kit"],["LIP","👄","a lip"],["SIP","🧃","a sip of juice"],["WIG","👩‍🦱","a wig"],["SIT","🧘","someone sitting"],["DIP","🥣","a bowl of dip"],["RIP","📄⚡","a rip in a sheet of paper"]]},{"title":"Short O","example":"octopus","words":[["DOG","🐶","a dog"],["LOG","🪵","a log"],["POT","🍲","a cooking pot"],["DOT","🟣","a purple dot"],["MOP","🧹💧","a mop for the floor"],["TOP","","a spinning top"],["HOP","🐇","a hopping rabbit"],["POP","🍿","popcorn popping"],["COB","🌽","corn on the cob"],["HOT","🥵","a face feeling hot"]]},{"title":"Short E","example":"egg","words":[["HEN","🐔","a hen"],["PEN","🖊️","a pen"],["NET","🥅","a net"],["PET","🐕💛","a pet dog"],["BED","🛏️","a bed"],["WEB","🕸️","a spider web"],["JET","✈️","a jet"],["WET","☔","a wet umbrella"],["LEG","🦵","a leg"],["RED","🟥","the colour red"],["PEG","🧷","a peg that holds something"]]},{"title":"Short U","example":"umbrella","words":[["SUN","☀️","the sun"],["CUP","☕","a cup"],["BUS","🚌","a bus"],["BUG","🐞","a bug"],["MUG","☕⭐","a mug"],["RUG","▤","a striped rug"],["HUG","🫂","two people hugging"],["TUB","🛁","a bath tub"],["PUP","🐕","a pup"],["MUD","🥾💦","mud on a boot"],["NUT","🥜","a nut"],["CUT","✂️","scissors making a cut"]]},{"title":"Consonant blends","example":"keep each sound","words":[["FROG","🐸","a frog"],["CRAB","🦀","a crab"],["DRUM","🥁","a drum"],["FLAG","🚩","a flag"],["PLUG","🔌","an electric plug"],["CLAP","👏","hands clapping"],["SLIP","🧊","someone slipping on ice"],["NEST","🪺","a bird nest"],["TENT","⛺","a tent"],["BEND","↪️","a bend in a path"],["JUMP","🦘","a kangaroo jumping"],["STAMP","💌","a stamp on a letter"],["CLAMP","🗜️","a clamp"],["PLANT","🪴","a plant"],["SKIP","🪢","a skipping rope"]]}];
 const drawings={
@@ -58,8 +59,12 @@ WIG:"<path d=\"M32 37q0-23 28-23t28 23v16q12 11 2 17-8 4-16-6-8 13-14 3-7 10-14-
  SLIP:'<path d="M8 66h103" stroke="#6094c2" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="13" r="8" fill="#fac4a5"/><path d="m61 23-14 17 18 6 14-10M48 38 31 53l-13-2m33-8 21 12 18 1m-35-25-15-8-11 1m34 1 19 4 9-8" stroke="#513f77" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
 };
 const $=id=>document.getElementById(id);
-let d=0,index=-1,exploring=false,active=-1,blended=false,revealed=false,seen=new Set(),quiz=false,quizSeed;
-const setQuiz=FPLLiteracyQuiz.bind('literacy-quiz-toggle',on=>{quiz=on;setQuiz(on);mode(false);});
+let d=0,index=-1,exploring=false,active=-1,blended=false,revealed=false,seen=new Set(),quiz=false,quizSeed,mixed=false,lastDeck=-1,quizListen=false,teacherSelectedDeck=false;
+const selectedDecks=new Set([0,1,2,3,4]);
+const tally=FPLLiteracyQuiz.shortRound($('literacy-quiz-progress'));
+const advanceQuiz=()=>{nextWord();draw();};
+function resetQuiz(){tally.reset();advanceQuiz();}
+const setQuiz=FPLLiteracyQuiz.bind('literacy-quiz-toggle',on=>{quiz=on;setQuiz(on);$('literacy-quiz-progress').hidden=!on;if(!teacherSelectedDeck){mixed=on;if(!on){d=0;nextWord();}}mode(false);if(quiz)resetQuiz();});
 const rotationKey='fpl-letter-blends-rotation-v1';
 let rotation={};
 try{const saved=JSON.parse(localStorage.getItem(rotationKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))rotation=saved;}catch{}
@@ -76,6 +81,11 @@ function selectWord(next){
  try{localStorage.setItem(rotationKey,JSON.stringify(rotation));}catch{}
 }
 function nextWord(){
+ if(mixed){
+  const choices=[...selectedDecks].filter(n=>n!==lastDeck);
+  const pool=choices.length?choices:[...selectedDecks];
+  d=pool[Math.floor(Math.random()*pool.length)];lastDeck=d;
+ }
  const entries=decks[d].words, state=deckRotation();
  let choices=entries.map((entry,i)=>i).filter(i=>!state.shown.includes(entries[i][0]));
  if(!choices.length){
@@ -87,7 +97,16 @@ function nextWord(){
 const word=()=>decks[d].words[index];
 const note=msg=>{$('status').textContent=msg;};
 function chooseLabel(s){const n=document.createElement('option');n.value=String($('deck').children.length);n.textContent=s;return n;}
-for(const deck of decks)$('deck').append(chooseLabel(deck.title+' · '+deck.words.length+' words'));
+for(const [i,deck] of decks.entries()){
+ $('deck').append(chooseLabel(deck.title+' · '+deck.words.length+' words'));
+ const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=selectedDecks.has(i);label.append(input,deck.title);$('mixed-options').append(label);
+ input.addEventListener('change',()=>{
+  teacherSelectedDeck=true;
+  if(input.checked)selectedDecks.add(i);else if(selectedDecks.size>1)selectedDecks.delete(i);else{input.checked=true;note('Keep at least one deck selected.');return;}
+  if(quiz)resetQuiz();else advanceQuiz();
+ });
+}
+const mixOpt=document.createElement('option');mixOpt.value='mixed';mixOpt.textContent='Mixed selected decks';$('deck').append(mixOpt);
 function stopVoice(){globalThis.FPLLiteracyVoice?.stop();}
 function mark(i,focus=false){
  const tiles=[...$('sounds').children];
@@ -111,7 +130,7 @@ function draw(){
  stopVoice();active=-1;seen=new Set();blended=false;revealed=false;quizSeed={};
  $('blend-quiz').hidden=true;$('blend-quiz-choices').replaceChildren();
  const [spelling,,meaning]=word();
- $('deck').value=String(d);$('sounds').replaceChildren();$('sounds').classList.remove('together');
+ $('deck').value=mixed?'mixed':String(d);$('mixed-decks').hidden=!mixed;$('sounds').replaceChildren();$('sounds').classList.remove('together');
  [...spelling].forEach((letter,i)=>{
   const b=document.createElement('button');b.type='button';b.textContent=letter.toLowerCase();b.className='sound'+(/[AEIOU]/.test(letter)?' vowel':'');
   b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Sound '+(i+1)+', letter '+letter);
@@ -125,6 +144,14 @@ function draw(){
  $('deckHint').textContent=d===5?'Two consonants can sit together. Keep both sounds.':decks[d].title+' as in '+decks[d].example;
  $('adult').textContent='Today’s word: '+spelling.toLowerCase()+' ('+meaning+').';
  $('voiceNote').textContent='';note(exploring?'Tap any letter and say its sound.':'Tap the first letter and say its sound. After you show the picture, you can hear the whole word.');
+ quizListen=quiz&&tally.position%2===0&&FPLLiteracyVoice.has(spelling);
+ $('quiz-listen').hidden=!quizListen;$('sounds').hidden=quizListen;$('step').hidden=quizListen;$('blend').hidden=quizListen;
+ if(quiz)$('blend-adult').open=false;
+ if(quizListen){
+  blended=true; $('cue').textContent='Listen, then choose the picture';
+  $('blend-quiz-question').textContent='Which picture matches the word you hear?';
+  note('Tap Hear the word. Then pick its picture.');question(false);
+ }else $('blend-quiz-question').textContent='Which picture matches the word you just read?';
  if(exploring)paintWords();
 }
 function showPicture(){
@@ -140,9 +167,9 @@ function showPicture(){
  $('next').textContent='Next word';$('next').focus();
  note('You found '+spelling.toLowerCase()+'. Try saying it all together once more.');
 }
-$('deck').addEventListener('change',()=>{d=Number($('deck').value);nextWord();draw();});
+$('deck').addEventListener('change',()=>{teacherSelectedDeck=true;mixed=$('deck').value==='mixed';if(!mixed)d=Number($('deck').value);if(quiz)resetQuiz();else advanceQuiz();});
 function mode(next){
- if(next&&quiz){quiz=false;setQuiz(false);}
+ if(next&&quiz){quiz=false;setQuiz(false);$('literacy-quiz-progress').hidden=true;}
  exploring=next;$('explore').hidden=!next;$('stepMode').setAttribute('aria-pressed',String(!next));$('exploreMode').setAttribute('aria-pressed',String(next));draw();
 }
 $('stepMode').onclick=()=>mode(false);$('exploreMode').onclick=()=>mode(true);
@@ -156,7 +183,7 @@ $('blend').onclick=()=>{
  if(quiz){question();note('Say the whole word, then choose its picture.');}
  else{$('pictureButton').focus();note('Move your finger from left to right as you say the whole word. Then tap Show picture to check it.');}
 };
-function question(){
+function question(focus=true){
  const current=word(), spelling=current[0], ambiguous=[['CUP','MUG'],['PET','PUP','DOG']];
  const alternatives=decks[d].words.filter(row=>row!==current&&!ambiguous.some(group=>group.includes(spelling)&&group.includes(row[0])));
  const shuffle=list=>{for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;};
@@ -171,16 +198,22 @@ function question(){
   b.addEventListener('click',()=>{
    if(!quiz||revealed)return;
    const correct=spelling===candidate, reportDiagram=FPLLiteracyQuiz.pictures(options.map(row=>row[0].toLowerCase()));
-   globalThis.FPLTrackCheck?.('quiz',quizSeed,correct,{prompt:'Blend '+spelling.split('').join(' ')+' and find its picture. Picture choices: '+options.map(row=>row[2]).join('; ')+'.',answer:meaning,correctAnswer:current[2],solution:'Say each marked sound in order, then slide them together to say “'+spelling.toLowerCase()+'”.',diagram:reportDiagram});
-   if(correct){for(const option of choices.children)option.disabled=true;showPicture();}
-   else note('Try saying the whole word again. Which picture fits what you hear?');
+   globalThis.FPLTrackCheck?.('quiz',quizSeed,correct,{prompt:(quizListen?'Listen to “'+spelling.toLowerCase()+'” and find its picture. ':'Blend '+spelling.split('').join(' ')+' and find its picture. ')+'Picture choices: '+options.map(row=>row[2]).join('; ')+'.',answer:meaning,correctAnswer:current[2],solution:quizListen?'Match the recorded word to its picture.':'Say each marked sound in order, then slide them together to say “'+spelling.toLowerCase()+'”.',diagram:reportDiagram});
+   if(correct){tally.mark(true);for(const option of choices.children)option.disabled=true;showPicture();}
+   else note(quizListen?'Tap Hear the word again. Which picture fits?':'Try saying the whole word again. Which picture fits what you hear?');
   });
   choices.append(b);
  }
- $('blend-quiz').hidden=false;choices.firstElementChild?.focus();
+ $('blend-quiz').hidden=false;if(focus)choices.firstElementChild?.focus();
 }
 $('pictureButton').onclick=showPicture;
-$('next').onclick=()=>{nextWord();draw();};
+$('next').onclick=()=>{
+ if(!quiz){advanceQuiz();return;}
+ if(tally.over){resetQuiz();return;}
+ if(tally.next()){advanceQuiz();return;}
+ $('blend-quiz').hidden=true;$('blend').disabled=$('step').disabled=true;$('quiz-listen').hidden=true;
+ $('next').textContent='Start another round';note('Nice work. Take a break or try five more.');
+};
 $('sameEnd').onclick=()=>{
  const ending=endingOf(word()[0]),state=deckRotation();
  const matches=decks[d].words.map((entry,i)=>i).filter(i=>i!==index&&endingOf(decks[d].words[i][0])===ending);
@@ -188,11 +221,11 @@ $('sameEnd').onclick=()=>{
  const choices=fresh.length?fresh:matches;
  if(choices.length){selectWord(choices[Math.floor(Math.random()*choices.length)]);draw();}
 };
-$('hear').onclick=async()=>{
+$('hear').onclick=$('quiz-listen').onclick=async()=>{
  const current=word()[0], voice=globalThis.FPLLiteracyVoice;
  $('voiceNote').textContent='';
  try{if(!voice)throw Error('Clip unavailable');await voice.play(current,Number($('speed').value));}
- catch{if(word()[0]===current)$('voiceNote').textContent='Audio didn’t play. Ask a grown-up to say the word.';}
+ catch{if(word()[0]===current){const text='Audio didn’t play. Ask a grown-up to read the cue.';if(quizListen)note(text);else $('voiceNote').textContent=text;}}
 };
 window.addEventListener('pagehide',stopVoice);
 nextWord();draw();

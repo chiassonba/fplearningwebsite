@@ -8,7 +8,7 @@
 <link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5">
 <link rel="stylesheet" href="./fplab-assets/net-force.css?v=1">
-<script defer src="./fplab-assets/net-force.js?v=3"></script>
+<script defer src="./fplab-assets/net-force.js?v=worked-4"></script>
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 </head>
 <body><main class="nf-main">
@@ -19,6 +19,12 @@
 <section class="nf-card" aria-labelledby="nf-panel-title">
 <p class="nf-eyebrow" id="nf-kicker">Newton’s second law in one dimension</p>
 <h2 id="nf-panel-title">Which way does the block accelerate?</h2>
+<section class="nf-reference" id="nf-reference" aria-labelledby="nf-ref-title">
+<h3 id="nf-ref-title">Force reference</h3>
+<p><b>Newton’s second law:</b> ΣF = ma for one object. Gravity has magnitude F<sub>g</sub> = mg and acts down. The normal force balances gravity on level ground only if no other vertical forces act and vertical acceleration is zero.</p>
+<p id="nf-reference-3"><b>One direction:</b> Take right as positive and left as negative. F<sub>net</sub> = F₁ + F₂; a = F<sub>net</sub> ÷ m. If F<sub>net</sub> = 0, velocity stays constant.</p>
+<p id="nf-reference-4" hidden><b>By components:</b> For θ measured counterclockwise from +x, Fₓ = F cos θ and Fᵧ = F sin θ. Add signed components on each axis: aₓ = ΣFₓ ÷ m and aᵧ = ΣFᵧ ÷ m. The net force magnitude is √[(ΣFₓ)² + (ΣFᵧ)²]. One zero component does not imply the net force is zero.</p>
+</section>
 <div id="nf-explore">
 <p id="nf-explore-intro">A block rests on a horizontal, frictionless surface. Change the mass or either horizontal force. Positive values point right; negative values point left.</p>
 <div class="nf-controls">
@@ -39,7 +45,7 @@
 <div class="nf-row"><span id="nf-answer-number"><input id="nf-answer" type="text" inputmode="text" autocomplete="off" placeholder="e.g., −10 or −1e1"></span><select id="nf-answer-choice" hidden disabled><option value="">Choose one</option></select><button type="submit">Check answer</button></div>
 <p class="nf-feedback" id="nf-feedback" role="status"></p>
 </form>
-<details id="nf-worked" hidden><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
+<details id="nf-worked"><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
 </div>
 </section>
 <section class="nf-card nf-visual" aria-labelledby="nf-visual-title">
@@ -47,10 +53,6 @@
 <figure><svg id="nf-figure" viewBox="0 0 520 360" role="img" aria-labelledby="nf-svg-title nf-svg-desc"><title id="nf-svg-title">Block and horizontal forces</title><desc id="nf-svg-desc"></desc><g id="nf-diagram"></g></svg><figcaption id="nf-caption">The normal force and weight balance vertically.</figcaption></figure>
 </section>
 </div>
-<section class="nf-card nf-reference" aria-labelledby="nf-ref-title"><h2 id="nf-ref-title">Quick reference</h2><dl>
-<div><dt>Net force</dt><dd>Add the signed horizontal forces: F<sub>net</sub> = F₁ + F₂.</dd></div>
-<div><dt>Newton’s second law</dt><dd>F<sub>net</sub> = ma. Acceleration points in the direction of the net force.</dd></div>
-<div><dt>Balanced forces</dt><dd>When F<sub>net</sub> = 0, the velocity stays constant. An object already at rest stays at rest.</dd></div>
-</dl></section>
+
 </main><script defer src="./fplab-assets/progress-number.js?v=lab-code-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="nf-quiz-mode" data-code-label="true"></script>
 </body></html>

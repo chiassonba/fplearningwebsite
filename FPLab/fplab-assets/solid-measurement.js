@@ -33,7 +33,7 @@ const descriptions={
  cone:'The curved side opens into a sector. Its arc wraps exactly once around the circular base.',
  'cone-oblique':'The tip is offset from the centre. Cut along one straight line from the tip to the rim and unroll the curved side. The base is shown separately at the same scale.',
  'cone-ellipse':'The base has two semi-axes. Cut along one straight line from the tip to the rim and unroll the curved side. The base is shown separately at the same scale.',
- sphere:'A sphere has no exact flat net. The second diagram shows a slice through the centre, not an unfolded surface.'
+ sphere:'A sphere curves in every direction. Flat paper cannot fit it exactly without stretching, tearing or overlapping, even if you cut it into strips. The circle shows a slice through the centre, not an unfolded surface.'
 };
 const fmt = x => String(Number(x.toFixed(2)));
 const product=(...xs)=>xs.map(v=>typeof v==='number'?fmt(v):v).join(' × ');
@@ -181,7 +181,7 @@ function guideLabel(p1,p2,label,off=[8,0],style=guide){
  const [x,y]=average([p1,p2]);
  return line(p1,p2,style)+text([x+off[0],y+off[1]],label,17,'#ffe2a4');
 }
-function drawNet(k,D,M,lit) {
+function drawNet(k,D,M,lit,joined) {
  const {a,b,h,r}=D, F=[];
  const polygon=(pts,label,base=false,tag)=>F.push({pts,label,base,tag});
  const circle=(x,y,rad,label,base)=>F.push({pts:circleBox([x,y],rad),circle:[x,y,rad],label,base});
@@ -227,7 +227,7 @@ function drawNet(k,D,M,lit) {
  } else {
   circle(0,0,r,'',false);
  }
- const map=fit(F.flatMap(f=>f.pts));
+ const map=fit(F.flatMap(f=>f.pts),joined?34:28);
  return F.map(f=>{
   const body=f.circle?circ(map(f.circle),f.circle[2]*map.scale,faceColour(f.base,lit)):
    f.oval?ellipse(map(f.oval),f.oval[2]*map.scale,f.oval[3]*map.scale,faceColour(true,lit)):
@@ -235,11 +235,15 @@ function drawNet(k,D,M,lit) {
    f.sector?'<path d="M '+coords(map([0,0]))+' L '+coords(map(f.sector[2]))+' A '+coord(f.sector[0]*map.scale)+' '+coord(f.sector[0]*map.scale)+' 0 '+(f.sector[1]>PI/2?1:0)+' 1 '+coords(map(f.sector[3]))+' Z" '+stroke+' fill="'+faceColour(false,lit)+'"/>':
    poly(f.pts.map(map),faceColour(f.base,lit));
   const middle=f.profile?f.profile[Math.floor(f.profile.length/2)]:null;
-  const where=f.oval?map(f.oval):middle?map([middle[0]*.55,middle[1]*.55]):f.circle?map(f.circle):f.sector?map([0,-f.sector[0]*.56]):map(centre(f.pts));
+  let where=f.oval?map(f.oval):middle?map([middle[0]*.55,middle[1]*.55]):f.circle?map(f.circle):f.sector?map([0,-f.sector[0]*.56]):map(centre(f.pts));
+  if(joined&&!f.base){
+   const seam=map([0,joined[0]])[1];
+   if(Math.abs(where[1]-seam)<15)where=[where[0],map([0,joined[0]>h/2?joined[0]/2:(joined[0]+h)/2])[1]];
+  }
   return body+(f.label?text(where,f.label,16):'');
- }).join('')+(k==='sphere'?guideLabel(map([0,0]),map([r,0]),'r',[0,-17],normal)+circ(map([0,0]),3,'#ffd487',''):'');
+ }).join('')+(joined?line(map([0,joined[0]]),map([2*(a+b),joined[0]]),guide)+text([210,252],'Dashed seam: no extra face',15,'#ffe2a4'):'')+(k==='sphere'?guideLabel(map([0,0]),map([r,0]),'r',[0,-17],normal)+circ(map([0,0]),3,'#ffd487',''):'');
 }
-function drawSolid(k,D,M,lit){
+function drawSolid(k,D,M,lit,joined){
  const {a,b,h,r}=D;
  if(k==='sphere'){
   return circ([210,130],94,'#29495e')+
@@ -249,7 +253,7 @@ function drawSolid(k,D,M,lit){
  const tapered=k==='cone'||advanced.includes(k);
  const tilt=tapered?Math.min(1,h/(.7*Math.max(r,k==='cone-ellipse'?b:r)+.45*Math.abs(D.q||0))):1;
  const proj=([x,y,z])=>[x*.83+y*.49,tilt*(x*.25-y*.35)-z];
- let out='',pts=[],edges=[],basePt,topPt,slantPt,radiusPt,baseFill=faceColour(true,lit);
+ let out='',pts=[],edges=[],basePt,topPt,slantPt,radiusPt,joinPt,baseFill=faceColour(true,lit);
  if(k==='cylinder'||k==='cone'||advanced.includes(k)){
   const ellipseB=k==='cone-ellipse'?b:r,Q=k==='cone-oblique'?D.q:0;
   const lower=ring(r,0,ellipseB),upper=k==='cylinder'?ring(r,h):[], apex=[Q,0,h];
@@ -302,14 +306,24 @@ function drawSolid(k,D,M,lit){
   edges.sort((f,g)=>f.ps.reduce((s,p)=>s+depth(p),0)/f.ps.length-g.ps.reduce((s,p)=>s+depth(p),0)/g.ps.length);
   out=edges.map((f,i)=>poly(f.ps.map(P),f.base?baseFill:(i%2?'#365b70':faceColour(false,lit)))).join('');
   basePt=P([...c,0]);topPt=P([...c,h]);
+  if(joined){
+   const J=bottom.map(p=>P([...p,joined[1]])),edge=J.reduce((right,p)=>p[0]>right[0]?p:right);
+   joinPt=P([...c,joined[1]]);
+   out+=poly(J,'#ffd48735',guide)+text([edge[0]+12,edge[1]],'J',15,'#ffe2a4')+
+    text([210,251],'Hidden shared face J',15,'#ffe2a4');
+  }
   if(k==='pyramid')slantPt=P([a,a/2,0]);
  }
  if(slantPt)out+=guideLabel(topPt,slantPt,'ℓ',[15,-8],normal);
- out+=guideLabel(topPt,basePt,k==='tri'?'L':'h',[-16,0]);
+ out+=joinPt?guideLabel(topPt,joinPt,'h₁',[-18,0])+guideLabel(joinPt,basePt,'h₂',[-18,0]):guideLabel(topPt,basePt,k==='tri'?'L':'h',[-16,0]);
  return out;
 }
 
-let atQuiz=false,exploreShape='box',quizShape='mix',problem=null,lastSignature='',seq=0,netOpen=true,bases=false;
+let atQuiz=false,exploreShape='box',quizShape='mix',problem=null,lastSignature='',seq=0,netOpen=true,bases=false,familyBag=[],previousFamily='';
+const practiceFamilies=['direct','inverse','convert','decide','joined'];
+const availableFamilies=()=>practiceFamilies.filter(key=>key!=='joined'||quizShape==='mix'||quizShape==='box');
+const metres={mm:.001,cm:.01,m:1};
+const precise=n=>String(Number(n.toFixed(8)));
 const targets=['area','volume','both'];
 const targetLabel={area:'total surface area',volume:'volume',both:'total surface area and volume'};
 const choose=a=>a[Math.floor(Math.random()*a.length)];
@@ -333,16 +347,38 @@ function randomDims(k){
  return {r:a,h:b};
 }
 function newProblem() {
- let k,d,which,unit,signature;
+ const possible=availableFamilies(),selected=$('skill').value;
+ let family=selected;
+ if(family==='mix'||!possible.includes(family)){
+  familyBag=familyBag.filter(k=>possible.includes(k));
+  if(!familyBag.length)familyBag=possible.slice();
+  const fresh=familyBag.filter(k=>k!==previousFamily);
+  family=choose(fresh.length?fresh:familyBag);familyBag.splice(familyBag.indexOf(family),1);
+ }
+ previousFamily=family;
+ let k,d,which,unit,signature,joined,source,converted,correct,context;
  do{
-  k=quizShape==='mix'?choose([...core,...($('extra').checked?['sphere']:[]),...($('advanced').checked?advanced:[])]):quizShape;
+  k=family==='joined'?'box':quizShape==='mix'?choose([...core,...($('extra').checked?['sphere']:[]),...($('advanced').checked?advanced:[])]):quizShape;
   d=randomDims(k);
   const v=$('target').value;which=v==='mix'?choose(targets):v;
   unit=choose(['cm','cm','m','mm']);
-  signature=JSON.stringify([k,d,which]);
+  if(family==='inverse'){
+   const measurable=['box','cylinder','sphere'].includes(k)?['area','volume']:['volume'];
+   which=choose(measurable);if(which==='area'&&k==='cylinder')d.h=integer(4,19);
+  }
+  if(family==='convert'){
+   converted=choose(specs[k].filter(([key])=>key!=='n'))[0];
+   source=choose(Object.keys(metres).filter(u=>u!==unit));
+  }
+  if(family==='decide'){
+   const options=[['area','A student wants to cover the entire outside with a thin coat of paint. Which measurement tells them how much outside surface to cover?'],['area','A designer is estimating how much thin wrapping material would cover the entire outside, with no overlap or waste. Which measurement is needed?'],['volume','A mould has this interior shape. Which measurement tells you how much casting material is needed to fill it completely?'],['volume','A model is made from a solid block of resin. Which measurement tells you how much space the resin in the model fills?']];
+   [correct,context]=choose(options);
+  }
+  if(family==='joined'){joined=[integer(3,14),integer(3,14)];d.h=joined[0]+joined[1];which=choose(['area','both']);}
+  signature=JSON.stringify([k,d,which,family,context,joined,source,converted]);
  }while(signature===lastSignature);
  lastSignature=signature;
- problem={k,d,which,unit,id:++seq+':'+Date.now()};
+ problem={k,d,which,unit,family,joined,source,converted,correct,context,id:++seq+':'+Date.now()};
  clearAnswers();
 }
 function active() {return atQuiz?problem:{k:exploreShape,d:entries[exploreShape],which:'both',unit:'cm'};}
@@ -361,6 +397,61 @@ function dim(v,unit,type){
  return (Math.abs(v-value)<1e-9?'':'≈ ')+value+' '+unit+(type==='area'?'²':'');
 }
 const wanted=(part,which)=>which==='both'||part===which;
+function study(item,m){
+ const {k,d,which,unit,family,joined,converted,source,correct,context}=item,name=solidName(k,d),lu=unit+'²',vu=unit+'³';
+ let givens=parts(k,d,m,which).map(([label,v,type])=>[label,dim(v,unit,type)]);
+ const reference=['Surface area: '+m.areaFormula,'Volume: '+m.volumeFormula];
+ const fields=['area','volume'].filter(key=>wanted(key,which)).map(key=>({
+  key,label:key==='area'?'Surface area':'Volume',u:key==='area'?lu:vu,value:m[key],work:m[key+'Work']
+ }));
+ let prompt='Find the '+targetLabel[which]+' of this '+name.toLowerCase()+'.',formula=fields.map(f=>f.key==='area'?m.areaFormula:m.volumeFormula).join('; ');
+ if(family==='convert'){
+  const i=specs[k].findIndex(([key])=>key===converted),convertedValue=d[converted]*metres[unit]/metres[source];
+  givens[i][1]=precise(convertedValue)+' '+source;
+  const step=precise(convertedValue)+' '+source+' = '+precise(d[converted])+' '+unit+'. Convert to a common length unit before squaring or cubing.';
+  fields.forEach(f=>{f.work=[step,...f.work];});
+  prompt='Dimensions may use different units. Find the '+targetLabel[which]+' of this '+name.toLowerCase()+' in '+(which==='area'?lu:which==='volume'?vu:lu+' and '+vu)+'.';
+ }
+ if(family==='inverse'){
+  const sphere=k==='sphere',area=which==='area',height=sphere?'radius':k==='tri'?'prism length L':'perpendicular height',U=area?lu:vu,val=m[which],part=area?'total surface area':'volume';
+  const hasPi=sphere||k==='cylinder'||k.startsWith('cone');
+  const accurate=(n,u)=>{
+   const third=round4(3*n),delta=Math.abs(3*n-third);
+   return Math.abs(n-round4(n))<1e-8?round4(n)+u:delta<1e-7?'('+third+' ÷ 3)'+u:'≈ '+precise(n)+u;
+  };
+  const exact=hasPi?accurate(val/PI,'π '+U):accurate(val,' '+U);
+  const B=k==='tri'||k==='pyramid-tri'?d.a*d.b/2:k==='box'||k==='pyramid-rect'?d.a*d.b:k==='pyramid'?d.a**2:k==='pyramid-reg'?d.n*d.a*m.apothem/2:k==='cone-ellipse'?PI*d.r*d.b:PI*d.r**2;
+  const cut=k.startsWith('pyramid')||k.startsWith('cone')?3:1;
+  const areaRule=sphere?'r = √(SA ÷ (4π))':k==='box'?'h = (SA − 2lw) ÷ (2(l + w))':'h = (SA − 2πr²) ÷ (2πr)';
+  const volRule=sphere?'r = ∛(3V ÷ (4π))':cut===3?'h = 3V ÷ B':(k==='tri'?'L':'h')+' = V ÷ B';
+  formula=area?areaRule:volRule;
+  givens=specs[k].flatMap(([key,label])=>key==='h'||sphere&&key==='r'?[]:[[label,dim(d[key],unit,key==='n'?'count':'length')]]);
+  if(k==='pyramid-reg')givens.push(['Base apothem m',dim(m.apothem,unit,'length')]);
+  givens.push([part[0].toUpperCase()+part.slice(1),exact]);
+  const substHeight=k==='tri'?'L':'h';
+  const substitution=area?sphere?'r = √(('+precise(val/PI)+'π) ÷ (4π)).':k==='box'?'h = ('+fmt(val)+' − 2 × '+product(d.a,d.b)+') ÷ (2 × ('+d.a+' + '+d.b+')).':'h = ('+precise(val/PI)+'π − 2π × '+d.r+'²) ÷ (2π × '+d.r+').':sphere?'r = ∛(3 × '+accurate(val/PI,'π')+' ÷ (4π)).':(cut===3?substHeight+' = 3 × ':substHeight+' = ')+exact+' ÷ '+(k==='pyramid-reg'?'the base area from the given apothem.':'the base area, '+(B%1===0?String(B):precise(B))+' '+lu+'.');
+  fields.splice(0,fields.length,{key:'other',label:height[0].toUpperCase()+height.slice(1),u:unit,value:sphere?d.r:d.h,work:[
+   'Start with '+m[which+'Formula']+'. Isolate '+(sphere?'r':k==='tri'?'L':'h')+' to get '+formula+'.',
+   ...(k==='pyramid-reg'?['Base area B = ('+d.n+' × '+d.a+' × '+round4(m.apothem)+') ÷ 2.']:[]),substitution
+  ]});
+  prompt='The '+part+' of this '+name.toLowerCase()+' is '+exact.replace(/^≈ /,'approximately ')+'. Find its '+height+' in '+unit+'.';
+ }
+ if(family==='decide'){
+  prompt=context;formula='Surface area measures the outside in square units. Volume measures space in cubic units.';
+  fields.splice(0,fields.length,{key:'choice',label:'Measure',u:'',value:correct,work:[correct==='area'?'The material covers the outside, not the interior. Use surface area and report square units.':'The material fills a three-dimensional space. Use volume and report cubic units.']});
+ }
+ if(family==='joined'){
+  const [h1,h2]=joined,shared=d.a*d.b,sa1=2*(shared+(d.a+d.b)*h1),sa2=2*(shared+(d.a+d.b)*h2);
+  prompt='Two rectangular prisms are joined along their entire matching '+d.a+' '+unit+' by '+d.b+' '+unit+' faces. Find the exposed surface area'+(which==='both'?' and combined volume':'')+'. Do not count the faces hidden at the join.';
+  givens=[['Shared face length',d.a+' '+unit],['Shared face width',d.b+' '+unit],['Upper prism height',h1+' '+unit],['Lower prism height',h2+' '+unit]];
+  formula='Exposed SA = SA₁ + SA₂ − 2 × shared face area'+(which==='both'?'; V = V₁ + V₂':'');
+  reference.splice(0,reference.length,'Each rectangular prism: '+m.areaFormula,'Joined prisms: '+formula);
+  fields.find(f=>f.key==='area').work=['Each inside face has area '+d.a+' × '+d.b+' = '+shared+' '+lu+'. Both are hidden, so subtract two copies.','Exposed SA = '+sa1+' + '+sa2+' − 2('+shared+').'];
+  if(which==='both')fields.find(f=>f.key==='volume').work=['Neither prism overlaps the other in volume. Add the two volumes.','V = '+shared+' × '+h1+' + '+shared+' × '+h2+'.'];
+ }
+ return {fields,prompt,formula,reference,givens};
+}
+const fieldResult=f=>f.key==='choice'?(f.value==='area'?'Surface area':'Volume'):eq(f.label,f.value,f.u);
 function clearAnswers(){
  $('response').reset();$('feedback').replaceChildren();$('worked').open=false;
 }
@@ -384,13 +475,13 @@ function updateZoom(){
  $('zoom-drawings').replaceChildren(copy);
 }
 function render(){
- const {k,d,which,unit}=active(),m=measure(k,d,atQuiz), p=parts(k,d,m,which);
+ const item=active(),{k,d,unit,joined}=item,m=measure(k,d,atQuiz), {fields,prompt,reference,givens}=study(item,m);
  const name=solidName(k,d);
  $('solid-name').textContent=name;
- $('givens').innerHTML=p.map(([label,v,type])=>'<li>'+escape(label)+': <strong>'+dim(v,unit,type)+'</strong></li>').join('');
- $('solid-view').innerHTML=drawSolid(k,d,m,bases);
- $('solid-view').setAttribute('aria-label',name+'. '+p.map(([label,v,type])=>label+' '+dim(v,unit,type)).join('. '));
- $('net-view').innerHTML=drawNet(k,d,m,bases);
+ $('givens').innerHTML=givens.map(([label,v])=>'<li>'+escape(label)+': <strong>'+escape(v)+'</strong></li>').join('');
+ $('solid-view').innerHTML=drawSolid(k,d,m,bases,joined);
+ $('solid-view').setAttribute('aria-label',name+'. '+(joined?'Two rectangular prisms joined on a hidden face. ':'')+givens.map(([label,v])=>label+' '+v).join('. '));
+ $('net-view').innerHTML=drawNet(k,d,m,bases,joined);
  $('net-view').setAttribute('aria-label',k==='sphere'?'A circular cross-section through the centre, with radius marked':name+' flat net. '+descriptions[k]);
  $('net-title').textContent=k==='sphere'?'Centre cross-section (not a net)':'Flat net (2D)';
  $('net-toggle').textContent=k==='sphere'?'Show cross-section':'Show flat net';
@@ -402,19 +493,22 @@ function render(){
   ['cone','pyramid'].includes(k)?' B marks the base. h is perpendicular height; ℓ is slant height.':
   extraPyramid(k)||advanced.includes(k)?' B marks the base. The dashed h is perpendicular to the base.':
   ' B marks the bases. h is perpendicular height.';
- $('diagram-note').textContent=descriptions[k]+note;
+ $('diagram-note').textContent=descriptions[k]+note+(joined?' J marks the seam. h₁ and h₂ are the upper and lower prism heights. The two faces touching there are inside the joined solid, so neither is part of its surface area.':'')+(item.family==='inverse'?' Use the given measurements and formula, not the apparent size of the drawing.':'');
  $('extra-label').hidden=quizShape!=='mix';
  $('advanced-label').hidden=quizShape!=='mix';
  $('sides-label').hidden=quizShape!=='pyramid-reg';
+ $('target-wrap').hidden=!['mix','direct','convert'].includes($('skill').value);
+ $('skill').querySelector('[value="joined"]').disabled=!availableFamilies().includes('joined');
  $('area-unit').textContent='('+unit+'²)';$('volume-unit').textContent='('+unit+'³)';
- $('area-entry').hidden=!wanted('area',which);$('volume-entry').hidden=!wanted('volume',which);
- $('prompt').textContent='Find the '+targetLabel[which]+' of this '+name.toLowerCase()+'.';
+ for(const id of ['area','volume','other','choice'])$(id+'-entry').hidden=!fields.some(f=>f.key===id);
+ const other=fields.find(f=>f.key==='other');
+ $('other-label').textContent=other?.label??'';$('other-unit').textContent=other?'('+other.u+')':'';
+ $('prompt').textContent=prompt;
+ $('answer-hint').textContent=item.family==='decide'?'Choose what you are measuring. No calculation is needed.':'Enter numbers only. Use the π key on your calculator and round to the nearest hundredth if needed.';
+ $('formulae').replaceChildren(...reference.map(value=>Object.assign(document.createElement('li'),{textContent:value})));
  $('area-result').textContent=eq('Surface area',m.area,unit+'²');$('volume-result').textContent=eq('Volume',m.volume,unit+'³');
- $('steps').innerHTML=['area','volume'].filter(key=>wanted(key,which)).map(key=>{
-  const label=key==='area'?'Surface area':'Volume',u=unit+(key==='area'?'²':'³');
-  return '<section><h3>'+label+'</h3><p><strong>'+escape(m[key+'Formula'])+'</strong></p><ol>'+
-   [...m[key+'Work'],eq(label,m[key],u)].map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol></section>';
- }).join('');
+ $('steps').innerHTML=fields.map(f=>'<section><h3>'+escape(f.label)+'</h3><ol>'+
+   [...f.work,fieldResult(f)].map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol></section>').join('');
  updateZoom();
 }
 function mode(value){
@@ -432,11 +526,11 @@ function mode(value){
 $('explore').addEventListener('click',()=>mode(false));
 $('quiz').addEventListener('click',()=>mode(!atQuiz));
 $('shape').addEventListener('change',()=>{
- if(atQuiz){quizShape=$('shape').value;newProblem();}
+ if(atQuiz){quizShape=$('shape').value;if(!['mix',...availableFamilies()].includes($('skill').value))$('skill').value='mix';familyBag=[];newProblem();}
  else{exploreShape=$('shape').value;sliderUI();}
  render();
 });
-for(const id of ['target','extra','advanced','sides-choice'])$(id).addEventListener('change',()=>{newProblem();render();});
+for(const id of ['skill','target','extra','advanced','sides-choice'])$(id).addEventListener('change',()=>{familyBag=[];newProblem();render();});
 $('next').addEventListener('click',()=>{newProblem();render();});
 $('net-toggle').addEventListener('click',()=>{netOpen=!netOpen;render();});
 $('highlight').addEventListener('click',()=>{bases=!bases;render();});
@@ -448,31 +542,29 @@ function numeric(input){
 $('response').addEventListener('submit',ev=>{
  ev.preventDefault();
  if(!atQuiz)return;
- const {k,d,which,unit,id}=problem,m=measure(k,d,true);
- const keys=['area','volume'].filter(key=>wanted(key,which));
+ const {k,d,id,family}=problem,m=measure(k,d,true),activity=study(problem,m);
  const feedback=$('feedback');feedback.replaceChildren();
- const fields=keys.map(key=>{const input=$(key+'-answer');return {key,input,value:numeric(input.value),label:key==='area'?'Surface area':'Volume',u:unit+(key==='area'?'²':'³')};});
- const incomplete=fields.find(f=>!Number.isFinite(f.value));
+ const fields=activity.fields.map(f=>{const input=$(f.key+'-answer'); return {...f,input,submitted:f.key==='choice'?input.value:numeric(input.value)};});
+ const incomplete=fields.find(f=>f.key==='choice'?!f.submitted:!Number.isFinite(f.submitted));
  if(incomplete){
-  feedback.textContent='Enter '+incomplete.label.toLowerCase()+' as a number without units.';
+  feedback.textContent=incomplete.key==='choice'?'Choose surface area or volume first.':'Enter '+incomplete.label.toLowerCase()+' as a number without units.';
   incomplete.input.focus();return;
  }
  let all=true;
  for(const f of fields){
-  const correct=Math.abs(f.value-m[f.key])<=.005000001;
+  const correct=f.key==='choice'?f.submitted===f.value:Math.abs(f.submitted-f.value)<=.005000001;
   all&&=correct;
   const row=document.createElement('p');
   row.className=correct?'ok':'retry';
   row.textContent=f.label+(correct?': correct.':': not quite. Try again or open the worked solution.');
   feedback.append(row);
  }
- const givens=parts(k,d,m,which).map(([label,v,type])=>label+': '+dim(v,unit,type)).join('; ');
- const answers=fields.map(f=>f.label+': '+f.input.value.trim()+' '+f.u).join('; ');
- const correctAnswer=fields.map(f=>eq(f.label,m[f.key],f.u)).join('; ');
- const solution=fields.flatMap(f=>[...m[f.key+'Work'],eq(f.label,m[f.key],f.u)]);
- globalThis.FPLTrackCheck?.('solid-measurement',[id,k,d,which,unit],all,{
-  prompt:$('prompt').textContent+' '+givens,
-  formula:keys.map(key=>m[key+'Formula']).join('; '),answer:answers,correctAnswer,solution,
+ const answers=fields.map(f=>f.key==='choice'?(f.submitted==='area'?'Surface area':'Volume'):f.label+': '+f.input.value.trim()+' '+f.u).join('; ');
+ const correctAnswer=fields.map(fieldResult).join('; ');
+ const solution=fields.flatMap(f=>[...f.work,fieldResult(f)]);
+ globalThis.FPLTrackCheck?.(family,[id],all,{
+  prompt:activity.prompt+' '+activity.givens.map(([label,v])=>label+': '+v).join('; '),
+  formula:activity.formula,answer:answers,correctAnswer,solution,
   figure:netOpen?['net-view',k==='sphere'?'figure':'net']:['solid-view','figure']
  });
 });

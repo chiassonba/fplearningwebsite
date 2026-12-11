@@ -84,9 +84,46 @@ function create(tag,attrs,content){
 }
 function graphLine(x1,y1,x2,y2,stroke,w=2){create("line",{x1,y1,x2,y2,stroke,"stroke-width":w});}
 function graphText(x,y,text,anchor="start"){create("text",{x,y,fill:"#dcf0ff","text-anchor":anchor,"font-size":"17","font-family":"system-ui,sans-serif"},text);}
+const emptyPlot="Open the worked solution to see the graph.";
+const formula="Standard form: Ax + By = C. For B ≠ 0, y = mx + b with m = −A/B and b = C/B. For B = 0 and A ≠ 0, x = C/A. Set the other variable to zero to find an intercept.";
+const graphValue=n=>String(Number(n.toFixed(3))).replace(/^-/, "−");
+function drawContext(M, chart) {
+ const {xlabel,ylabel,last,samples=[]}=chart;
+ const m=num(M.m), b=num(M.b), end=m*last+b;
+ const rawMax=Math.max(1,b,end), rawMin=Math.min(0,b,end);
+ const roundedStep=value=>{const mag=10**Math.floor(Math.log10(value));const ratio=value/mag;return mag*(ratio<=1?1:ratio<=2?2:ratio<=5?5:10);};
+ const step=roundedStep((rawMax-rawMin)/5), lower=Math.floor(rawMin/step)*step, upper=Math.ceil(rawMax/step)*step;
+ const x=x=>76+400*x/last, y=v=>340-284*(v-lower)/(upper-lower);
+ const axis="#aec4e3", grid="#334d67";
+ for(let t=lower;t<=upper;t+=step){
+  graphLine(76,y(t),476,y(t),t===0?axis:grid,1.25);
+  graphText(65,y(t)+5,graphValue(t),"end");
+ }
+ graphLine(76,y(lower),76,y(upper),axis);
+ graphText(76,32,ylabel,"start");
+ const interval=Math.max(1,Math.ceil(last/5));
+ const keyTicks=[...new Set([0,...samples,last])].sort((a,b)=>a-b);
+ const tickValues=keyTicks.filter((t,i)=>i===keyTicks.length-1||keyTicks[i+1]-t>=last/13);
+ for(let t=interval;t<last;t+=interval)if(keyTicks.every(key=>Math.abs(key-t)>=Math.max(1,last/11)))tickValues.push(t);
+ for(const t of tickValues){
+  graphLine(x(t),y(lower),x(t),y(upper),t===0?axis:grid,1);
+  graphText(x(t),y(lower)+24,graphValue(t),"middle");
+ }
+ graphText(276,399,xlabel,"middle");
+ graphLine(x(0),y(b),x(last),y(end),"#7bdeb9",3.5);
+ const markers=new Map([[0,b]]);
+ for(const t of samples)markers.set(t,t*m+b);
+ for(const [h,v] of markers)create("circle",{cx:x(h),cy:y(v),r:5.5,fill:"#ffe092",stroke:"#0b1828","stroke-width":2});
+ $("graph").setAttribute("aria-label",ylabel+" against "+xlabel+". Marked points: "+Array.from(markers,([h,v])=>"("+graphValue(h)+", "+graphValue(v)+")").join("; ")+".");
+}
 function draw(report=false){
  const svg=$("graph");svg.replaceChildren();
  const M=quiz?($("solution").open||report===true?q.line:null):live;
+ if(M&&quiz&&q.chart){
+  drawContext(M,q.chart);
+  if($("viewer").open)copyGraphToViewer();
+  return;
+ }
  const visible=M&&(M.kind==="line"||M.kind==="vertical");
  const plot=visible?[M.x?num(M.x):0,M.b?num(M.b):0].map(Math.abs):[0,0];
  const minExtent=6;
@@ -119,15 +156,15 @@ function draw(report=false){
    const m=num(q.other.m),b0=num(q.other.b), candidates=[];
    for(const x of [-range,range])if(Math.abs(m*x+b0)<=range)candidates.push([x,m*x+b0]);
    if(m)for(const y of [-range,range])if(Math.abs((y-b0)/m)<=range)candidates.push([(y-b0)/m,y]);
-   if(candidates.length>=2)graphLine(sx(candidates[0][0]),sy(candidates[0][1]),sx(candidates[1][0]),sy(candidates[1][1]),"#d5baff",3);
+   if(candidates.length>=2)create("line",{x1:sx(candidates[0][0]),y1:sy(candidates[0][1]),x2:sx(candidates[1][0]),y2:sy(candidates[1][1]),stroke:"#d5baff","stroke-width":3,"stroke-dasharray":"8 6"});
  }
  const marks=[];
   if(M.x&&Math.abs(num(M.x))<=range)marks.push([num(M.x),0]);
   if(M.b&&Math.abs(num(M.b))<=range&&!(marks.length&&M.b.n===0n&&M.x.n===0n))marks.push([0,num(M.b)]);
   for(const [x,y] of marks)create("circle",{cx:sx(x),cy:sy(y),r:6,fill:"#ffe092",stroke:"#0b1828","stroke-width":2});
-  svg.setAttribute("aria-label",standard(M.std)+". Marked points show unique intercepts in view.");
+  svg.setAttribute("aria-label",standard(M.std)+(quiz&&q.other?". Second line: "+standard(q.other.std):"")+". Marked points show unique intercepts in view.");
  }else{
-  const caption=quiz?($('solution').hidden?"Try the question to unlock the graph.":"Open the worked solution to see the graph."):M&&M.kind==="all"?"Every point is a solution":M&&M.kind==="none"?"No solutions":"Enter a valid equation";
+  const caption=quiz?emptyPlot:M&&M.kind==="all"?"Every point is a solution":M&&M.kind==="none"?"No solutions":"Enter a valid equation";
   graphText(262.5,406,caption,"middle");
   svg.setAttribute("aria-label",caption);
  }
@@ -139,27 +176,29 @@ const pools={
  algebra:["convert","back","intercepts","points","vertical"],
  theory:["comparison","interpret","equivalent"]
 };
-let bag=[];
+let bag=[],deck={};
 function mixedType(){
  if(!bag.length)bag=["application","application","application","application","application","algebra","algebra","algebra","theory","theory"];
- return pick(pools[bag.splice(rnd(0,bag.length-1),1)[0]]);
+ const bucket=bag.splice(rnd(0,bag.length-1),1)[0];
+ if(!deck[bucket]?.length)deck[bucket]=[...pools[bucket]];
+ return deck[bucket].splice(rnd(0,deck[bucket].length-1),1)[0];
 }
 function application(type){
  const make=(m,b)=>model(ci(-m),O,ci(b));
  if(type==="rental"){
   const fee=rnd(8,24), rate=rnd(4,12), h=rnd(2,7);
-  return {line:make(rate,fee),prompt:"A bike rental costs $"+fee+" to start and $"+rate+" per hour. Find the total cost after "+h+" hours.",labels:["Total cost ($)"],answers:[ci(fee+rate*h)],steps:["The hourly rate is the slope: "+rate+" dollars per hour. The starting charge is the intercept: $"+fee+".","Use C = "+rate+"h + "+fee+" at h = "+h+". The total is $"+(fee+rate*h)+"."]};
+  return {line:make(rate,fee),prompt:"A bike rental costs $"+fee+" to start and $"+rate+" per hour. Find the total cost after "+h+" hours.",chart:{xlabel:"Rental time (h)",ylabel:"Total cost ($)",last:h+2,samples:[h]},labels:["Total cost ($)"],answers:[ci(fee+rate*h)],steps:["The hourly rate is the slope: "+rate+" dollars per hour. The starting charge is the intercept: $"+fee+".","Use C = "+rate+"h + "+fee+" at h = "+h+". The total is $"+(fee+rate*h)+"."]};
  }
  if(type==="reservoir"){
   const rate=rnd(4,12), time=rnd(5,20), start=rate*time;
-  return {line:make(-rate,start),prompt:"A rain barrel contains "+start+" L and drains at a constant rate of "+rate+" L/min. How many minutes pass before it empties?",labels:["Time (min)"],answers:[ci(time)],steps:["At time t minutes, the volume is V = "+start+" − "+rate+"t.","The barrel is empty when V = 0, so t = "+start+" ÷ "+rate+" = "+time+" min. This is the t-intercept."]};
+  return {line:make(-rate,start),prompt:"A rain barrel contains "+start+" L and drains at a constant rate of "+rate+" L/min. How many minutes pass before it empties?",chart:{xlabel:"Time (min)",ylabel:"Water remaining (L)",last:time,samples:[time]},labels:["Time (min)"],answers:[ci(time)],steps:["At time t minutes, the volume is V = "+start+" − "+rate+"t.","The barrel is empty when V = 0, so t = "+start+" ÷ "+rate+" = "+time+" min. This is the t-intercept."]};
  }
  if(type==="work"){
   const b=rnd(20,80), rate=rnd(18,27), h1=rnd(1,4),h2=h1+rnd(2,6);
-  return {line:make(rate,b),prompt:"A student starts with some savings and earns the same amount every hour. Their savings total $"+(b+rate*h1)+" after "+h1+" hours of work and $"+(b+rate*h2)+" after "+h2+" hours. Find their hourly pay and starting savings.",labels:["Hourly pay ($/h)","Starting savings ($)"],answers:[ci(rate),ci(b)],steps:["Divide the change in savings by the change in hours: "+rate+" dollars per hour.","Subtract the pay for the first "+h1+" hours from the first total. Starting savings = $"+b+"."]};
+  return {line:make(rate,b),prompt:"A student starts with some savings and earns the same amount every hour. Their savings total $"+(b+rate*h1)+" after "+h1+" hours of work and $"+(b+rate*h2)+" after "+h2+" hours. Find their hourly pay and starting savings.",chart:{xlabel:"Hours worked (h)",ylabel:"Savings ($)",last:h2+2,samples:[h1,h2]},labels:["Hourly pay ($/h)","Starting savings ($)"],answers:[ci(rate),ci(b)],steps:["Divide the change in savings by the change in hours: "+rate+" dollars per hour.","Subtract the pay for the first "+h1+" hours from the first total. Starting savings = $"+b+"."]};
  }
  const cost=rnd(3,9),price=cost+rnd(2,8), n=rnd(12,34), fixed=n*(price-cost);
- return {line:make(price-cost,-fixed),prompt:"A school club pays $"+fixed+" for its booth, spends $"+cost+" per item, and sells each item for $"+price+". How many items must it sell to break even?",labels:["Items sold"],answers:[ci(n)],steps:["Each item contributes $"+(price-cost)+" after its per-item cost. The profit equation is P = "+(price-cost)+"x − "+fixed+".","Profit is zero at break-even: x = "+fixed+" ÷ "+(price-cost)+" = "+n+" items."]};
+ return {line:make(price-cost,-fixed),prompt:"A school club pays $"+fixed+" for its booth, spends $"+cost+" per item, and sells each item for $"+price+". How many items must it sell to break even?",chart:{xlabel:"Items sold (whole items)",ylabel:"Profit ($)",last:n+5,samples:[n]},labels:["Items sold"],answers:[ci(n)],steps:["Each item contributes $"+(price-cost)+" after its per-item cost. The profit equation is P = "+(price-cost)+"x − "+fixed+".","Profit is zero at break-even: x = "+fixed+" ÷ "+(price-cost)+" = "+n+" items."]};
 }
 function theory(type){
  const m=pick([-1,1])*rnd(2,8),b=rnd(-12,12), line=model(ci(-m),O,ci(b));
@@ -169,10 +208,11 @@ function theory(type){
  }
  if(type==="interpret"){
   const rate=rnd(2,12), base=rnd(15,40);
-  return {line:model(ci(-rate),O,ci(base)),prompt:"A delivery charge in dollars follows C = "+rate+"d + "+base+", where d is distance in kilometres. What does "+base+" represent?",labels:["Meaning of the constant"],answers:[O],options:["The charge at 0 km","The charge per kilometre","Distance for a free trip"],steps:["The constant is the vertical intercept. With d = 0, the charge is $"+base+". The coefficient of d is the charge per kilometre."]};
+  return {line:model(ci(-rate),O,ci(base)),prompt:"A delivery charge in dollars follows C = "+rate+"d + "+base+", where d is distance in kilometres. What does "+base+" represent?",chart:{xlabel:"Distance (km)",ylabel:"Total charge ($)",last:10},labels:["Meaning of the constant"],answers:[O],options:["The charge at 0 km","The charge per kilometre","Distance for a free trip"],steps:["The constant is the vertical intercept. With d = 0, the charge is $"+base+". The coefficient of d is the charge per kilometre."]};
  }
  const c=rnd(-24,24),k=pick([-4,-3,2,3,4]),same=rnd(0,1)===1, A=ci(m),B=ci(b===0?1:b),C=ci(c);
- return {line:model(A,B,C),prompt:"Do "+standard([A,B,C])+" and "+standard([ci(m*k),ci(num(B)*k),ci(c*k+(same?0:1))])+" describe the same line?",labels:["Equivalence"],answers:[same?O:ci(2)],options:["Yes, the same line","No, different lines"],steps:[same?"Every coefficient and the constant were multiplied by "+k+". Scaling both sides by a nonzero value preserves every solution.":"The coefficients share a scale factor of "+k+", but the right-hand constant does not. The equations cannot describe the same line."]};
+ const second=[ci(m*k),ci(num(B)*k),ci(c*k+(same?0:k*Math.abs(num(B))*rnd(2,4)))];
+ return {line:model(A,B,C),other:model(...second),coincident:same,prompt:"Do "+standard([A,B,C])+" and "+standard(second)+" describe the same line?",labels:["Equivalence"],answers:[same?O:ci(2)],options:["Yes, the same line","No, different lines"],steps:[same?"Every coefficient and the constant were multiplied by "+k+". Scaling both sides by a nonzero value preserves every solution.":"The coefficients share a scale factor of "+k+", but the right-hand constant does not. The equations cannot describe the same line."]};
 }
 
 function generate(focus){
@@ -180,9 +220,9 @@ function generate(focus){
  const bucket=Object.keys(pools).find(key=>pools[key].includes(type))||"algebra";
  for(let attempt=0;attempt<30;attempt++){
   const nonzero=(a,b)=>{let x;do{x=rnd(a,b)}while(!x);return x};
-  let line, prompt, labels, answers, steps, options,other;
-  if(bucket==="application")({line,prompt,labels,answers,steps}=application(type));
-  else if(bucket==="theory")({line,prompt,labels,answers,steps,options,other}=theory(type));
+  let line, prompt, labels, answers, steps, options,other,chart,coincident;
+  if(bucket==="application")({line,prompt,labels,answers,steps,chart}=application(type));
+  else if(bucket==="theory")({line,prompt,labels,answers,steps,options,other,chart,coincident}=theory(type));
   else if(type==="points"){
    const x1=rnd(-8,5),x2=x1+rnd(1,6),y1=rnd(-9,9),y2=y1+nonzero(-12,12);
    const m=r(BigInt(y2-y1),BigInt(x2-x1)), b=add(ci(y1),neg(mul(m,ci(x1))));
@@ -212,14 +252,14 @@ function generate(focus){
    }
   }
   const key=type+":"+prompt;
-  if(!recent.includes(key)||attempt===29){recent=[...recent.slice(-15),key];return {line,prompt,labels,answers,steps,type,bucket,options,other};}
+  if(!recent.includes(key)||attempt===29){recent=[...recent.slice(-15),key];return {line,prompt,labels,answers,steps,type,bucket,options,other,chart,coincident};}
  }
 }
 function newQuiz(){
  q=generate($("focus").value);
  $("quiz").dataset.questionFamily=q.bucket;$("quiz").dataset.questionType=q.type;
  $("prompt").textContent=q.prompt;$("feedback").textContent="";
- $("solution").open=false;$("solution").hidden=true;$("zoom").disabled=true;$("plot-note").textContent="Try the question to unlock the worked solution and its graph.";
+ $("solution").open=false;$("zoom").disabled=true;$("plot-note").textContent=emptyPlot;
  $("slots").replaceChildren();
  q.labels.forEach((name,i)=>{
   const label=document.createElement("label"),input=document.createElement(q.options?"select":"input");
@@ -241,7 +281,7 @@ $("form").addEventListener("change",()=>{
 });
 for(const id of ["A","B","C","m","b"])$(id).addEventListener("input",modify);
 $("mode").addEventListener("click",()=>{
- quiz=!quiz;if(quiz)bag=[];$("mode").textContent=quiz?"Exit quiz mode":"Quiz mode";$("mode").setAttribute("aria-pressed",quiz);
+ quiz=!quiz;if(quiz){bag=[];deck={};}$("mode").textContent=quiz?"Exit quiz mode":"Quiz mode";$("mode").setAttribute("aria-pressed",quiz);
  $("explore").hidden=quiz;$("quiz").hidden=!quiz;$("work-heading").textContent=quiz?"Practice":"Explore a relation";
  if(quiz)newQuiz();else{$("zoom").disabled=false;modify();}
 });
@@ -249,7 +289,7 @@ $("focus").addEventListener("change",newQuiz);$("new").addEventListener("click",
 $("solution").addEventListener("toggle",()=>{if(quiz){
  const solution=$("solution");
  $("zoom").disabled=!solution.open;
- $("plot-note").textContent=solution.open?(q.other?"Mint is the first line; lavender is the second.":"Marked points are the intercepts when they are unique."):solution.hidden?"Try the question to unlock the worked solution and its graph.":"Open the worked solution to see the graph.";
+ $("plot-note").textContent=solution.open?(q.chart?"The graph uses the problem’s quantities and units. Markers show values used in the solution.":q.coincident?"The solid and dashed lines lie exactly on top of each other.":q.other?"The first line is solid; the second line is dashed.":"Marked points are the intercepts when they are unique."):emptyPlot;
  draw();
 }});
 $("answers").addEventListener("submit",event=>{
@@ -257,12 +297,11 @@ $("answers").addEventListener("submit",event=>{
  try{
   const entered=q.answers.map((_,i)=>parse($("answer-"+i).value));
   const missing=q.answers.map((value,i)=>equal(value,entered[i])?null:q.labels[i]).filter(Boolean);
-  $("solution").hidden=false;
   const display=(value,i)=>q.options?q.options[num(value)-1]:q.labels[i]+": "+fmt(value);
   if(globalThis.FPLTrackCheck){
    const needsDraw=!$("solution").open;
    if(needsDraw)draw(true);
-   try{globalThis.FPLTrackCheck("quiz",q,!missing.length,{prompt:q.prompt,answer:entered.map(display).join("; "),correctAnswer:q.answers.map(display).join("; "),solution:q.steps,figure:["graph","figure",true]});}
+   try{globalThis.FPLTrackCheck("quiz",q,!missing.length,{prompt:q.prompt,answer:entered.map(display).join("; "),correctAnswer:q.answers.map(display).join("; "),solution:q.steps,formula,figure:["graph","figure",true]});}
    finally{if(needsDraw)draw();}
   }
   $("feedback").textContent=missing.length?"Check "+missing.join(", ")+". Use exact values rather than rounded decimals.":"Correct.";

@@ -36,7 +36,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 </style>
 <link rel="stylesheet" href="./fplab-assets/abc-games.css?v=1">
 <style>.fpl-literacy-quiz-toolbar{display:flex;align-items:flex-start;gap:.5rem;flex-wrap:wrap;margin:.65rem 0 .9rem}.fpl-literacy-quiz-toolbar .fpl-student-code-slot{min-width:0}</style>
-</head>
+<link rel="stylesheet" href="./fplab-assets/literacy-quiz-touch.css?v=1"></head>
 <body>
 <div class="fpl-applet-masthead fpl-applet-masthead--letter-sounds">
   <a href="./index.html#abc-club" class="fpl-applet-index">FPLaboratory Index</a>
@@ -48,7 +48,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <h1>Letter Sounds</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p>
 <p class="fpl-page-lead">Look, listen, and pick one. Take as long as you need.</p>
 </header>
-<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
+<div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div><p id="literacy-quiz-progress" role="status" hidden></p>
 <div class="fpl-activity-panel">
 <div id="abc-games-intro" class="abc-games-intro">
  <button id="abc-games-open" type="button">▶ Five-word game</button>
@@ -60,7 +60,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <label>Letters to practise <select id="pack"><option value="all">All 58 words</option><option value="starter">First letters: F M A T</option><option value="review">Review: S P N J</option></select></label>
 <label>Letter case <select id="letterCase"><option value="upper">Uppercase</option><option value="lower">Lowercase</option></select></label>
 <p>Choose the letters you want to practise. Quiz mode uses the letters and activity you select here. The five-word game stays practice.</p>
-<label>Activity <select id="mode"><option value="sounds">Beginning sounds</option><option value="names">Letter names</option><option value="ears">Fan or pan?</option></select></label>
+<label>Activity <select id="mode"><option value="mixed">Mixed</option><option value="sounds" selected>Beginning sounds</option><option value="names">Letter names</option><option value="ears">Listen and pick a picture</option></select></label>
 </div>
 <details class="teacher" id="explore"><summary>Explore sounds</summary><p>Tap a letter to hear its name. Then say its sound yourself and look at the pictures.</p><div id="sound-tabs" class="actions"></div><p id="mouth" aria-live="polite"></p><div id="examples" class="actions"></div></details>
 <section class="stage" aria-labelledby="question">
@@ -78,7 +78,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <footer>First Principles Learning • Early Literacy</footer>
 </div>
 </main>
-<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=1"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-paused-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=2"></script><script>
 'use strict';
 const el=id=>document.getElementById(id);
 const drawings={
@@ -99,13 +99,20 @@ const svg=(word,decorative=false)=>globalThis.FPLLiteracyArt?.svg(word,{decorati
 const spellName={F:'eff',M:'em',A:'ay',T:'tee',S:'ess',P:'pee',N:'en',J:'jay'};
 const promptVoice={F:'The letter eff.',M:'The letter em.',A:'The letter ay.',T:'The letter tee.',S:'The letter ess.',P:'The letter pee.',N:'The letter en.',J:'The letter jay.'};
 const practiceDeck=globalThis.FPLLiteracyDeck;
-let round,answered=false,quiz=false;
+let round,answered=false,quiz=false,mixedQueue=[],teacherSelectedMode=false;
+const tally=FPLLiteracyQuiz.shortRound(el('literacy-quiz-progress'));
+function startRound(){mixedQueue=[];tally.reset();render(false);}
+function changeMode(){
+ el('literacy-quiz-progress').hidden=!quiz;
+ if(quiz)startRound();else render(false);
+}
 const setQuiz=FPLLiteracyQuiz.bind("literacy-quiz-toggle",on=>{
  quiz=on;setQuiz(on);
+ if(!teacherSelectedMode)el('mode').value=on?'mixed':'sounds';
  if(on&&!el('abc-games').hidden)el('abc-game-back')?.click();
- render(false);
+ changeMode();
 });
-el('abc-games-open').addEventListener('click',()=>{if(quiz){quiz=false;setQuiz(false);}});
+el('abc-games-open').addEventListener('click',()=>{if(quiz){quiz=false;setQuiz(false);el('literacy-quiz-progress').hidden=true;}});
 function cancel(){globalThis.FPLLiteracyVoice?.stop()}
 async function play(action=voice=>voice.play(round.text,Number(el('speed').value))){
  const current=round, voice=globalThis.FPLLiteracyVoice;
@@ -115,15 +122,21 @@ async function play(action=voice=>voice.play(round.text,Number(el('speed').value
 }
 function render(focus){
  cancel();
- const mode=el('mode').value, pack=el('pack').value;
- el('pack').disabled=mode==='ears';el('letterCase').disabled=mode==='ears';
+ const selected=el('mode').value, pack=el('pack').value;
+ if(selected==='mixed'&&!mixedQueue.length)mixedQueue=FPLLiteracyQuiz.shuffled(['sounds','names','ears']);
+ const mode=selected==='mixed'?mixedQueue.shift():selected;
+ el('letterCase').disabled=mode==='ears'&&selected!=='mixed';
  answered=false;el('next').textContent='Skip to next';
  el('feedback').textContent='';el('audioStatus').textContent='';el('picture').innerHTML='';
  el('teacher').open=false;el('choices').replaceChildren();
  if(mode==='ears'){
-  const items=['fan','pan'], pick=items[Math.floor(Math.random()*items.length)];
-  round={pick,text:pick,options:Math.random()<.5?items:items.slice().reverse()};
-  el('question').textContent='Fan or pan?';
+  // All prompts and distractors stay in the chosen letter pack. Only existing word clips are used.
+  const items=keys[pack].flatMap(letter=>groups[letter].map(([word])=>word)).filter(word=>FPLLiteracyVoice.has(word)&&!['alphabet','nine','animal'].includes(word));
+  const pick=practiceDeck.draw('letter-sounds-pictures-'+pack,items);
+  const peers=items.filter(word=>word!==pick&&word[0]!==pick[0]&&!([word,pick].includes('jelly beans')&&[word,pick].includes('jam')));
+  const other=practiceDeck.shuffle(peers)[0];
+  round={pick,text:pick,mode,options:practiceDeck.shuffle([pick,other])};
+  el('question').textContent='Find the picture';
   el('instruction').textContent='Listen to the whole word. Then pick the picture.';
   el('cue').textContent='Say “'+pick+'” once, naturally. Let the learner look at both pictures before choosing.';
  }else{
@@ -135,7 +148,7 @@ function render(focus){
   const comparison=pick==='F'?'P':pick==='P'?'F':null;
   const alternates=items.filter(letter=>letter!==pick);
   const other=comparison&&alternates.includes(comparison)&&Math.random()<.5?comparison:practiceDeck.shuffle(alternates)[0];
-  round={pick,text:mode==='names'?promptVoice[pick]:word,options:Math.random()<.5?[pick,other]:[other,pick]};
+  round={pick,mode,text:mode==='names'?promptVoice[pick]:word,options:Math.random()<.5?[pick,other]:[other,pick]};
   if(mode==='names'){
    el('question').textContent='Find the letter';
    el('instruction').textContent='Listen to the letter name. Then pick the letter.';
@@ -154,7 +167,7 @@ function render(focus){
  for(const item of round.options){
   const b=document.createElement('button');b.type='button';b.className='choice';
   const lower=el('letterCase').value==='lower';
-  if(mode==='ears'){b.innerHTML=svg(item,true);b.setAttribute('aria-label',item)}
+  if(mode==='ears'){b.innerHTML=svg(item,true);b.setAttribute('aria-label','Picture '+(el('choices').children.length+1)+': '+item)}
   else{const span=document.createElement('span');span.className='letter';span.textContent=lower?item.toLowerCase():item;b.append(span);b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)}
   b.addEventListener('click',()=>{
    if(mode!=='ears')play(voice=>voice.playLetter(item,Number(el('speed').value)));
@@ -164,7 +177,7 @@ function render(focus){
    if(quiz){
     const form=letter=>el('letterCase').value==='lower'?letter.toLowerCase():letter;
     const correctName=mode==='ears'?round.pick:form(round.pick);
-    const prompt=mode==='ears'?'Listen, then pick the picture. Spoken word: '+round.text+'. Picture choices: fan, pan.'
+    const prompt=mode==='ears'?'Listen, then pick the picture. Spoken word: '+round.text+'. Picture choices: '+round.options.join(', ')+'.'
       :mode==='names'?'Listen for the letter name '+round.pick+'. Choose its '+el('letterCase').value+'case form. Choices: '+round.options.map(form).join(', ')+'.'
       :'Say the name of the picture: '+round.text+'. Which letter makes the first sound? Choices: '+round.options.map(form).join(', ')+'.';
     const solution=mode==='ears'?'Listen to the first sound and choose the picture for “'+round.pick+'”.'
@@ -175,7 +188,7 @@ function render(focus){
     globalThis.FPLTrackCheck?.('quiz',round,correct,{prompt,answer:mode==='ears'?item:visibleLetter,correctAnswer:correctName,solution,diagram});
    }
    if(correct){
-    answered=true;el('next').textContent=mode==='names'?'Next letter':'Next word';b.classList.add('correct');
+    answered=true;if(quiz)tally.mark(true);el('next').textContent=mode==='names'?'Next letter':'Next word';b.classList.add('correct');
     if(mode!=='names'&&!el('spell').disabled)el('spell').hidden=false;
     if(mode==='ears')for(const choice of el('choices').children)choice.disabled=true;
     if(mode==='ears')el('feedback').textContent='You heard '+item+'.';
@@ -188,14 +201,14 @@ function render(focus){
  }
  if(focus)el('question').focus();
 }
-for(const id of ['mode','pack'])el(id).addEventListener('change',()=>render(false));
+for(const id of ['mode','pack'])el(id).addEventListener('change',()=>{if(id==='mode')teacherSelectedMode=true;mixedQueue=[];if(quiz)startRound();else render(false);});
 el('letterCase').addEventListener('change',()=>{
- if(el('mode').value==='ears')return;
+ if(round.mode==='ears')return;
  // Preserve the exercise when changing case; separate report questions for each displayed case.
  round={...round};
  const lower=el('letterCase').value==='lower';
  [...el('choices').children].forEach((b,i)=>{const item=round.options[i];b.firstChild.textContent=lower?item.toLowerCase():item;b.setAttribute('aria-label',(lower?'Lowercase ':'Uppercase ')+item)});
- if(answered){const item=round.pick;el('feedback').textContent=el('mode').value==='names'?'You found '+(lower?item.toLowerCase():item)+'.':(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.'}
+ if(answered){const item=round.pick;el('feedback').textContent=round.mode==='names'?'You found '+(lower?item.toLowerCase():item)+'.':(lower?item.toLowerCase():item)+' is the first letter in '+round.text+'.'}
 });
 const mouth={
  F:'Rest your top teeth on your lower lip and blow gently: ffff. The air keeps going.',
@@ -222,7 +235,12 @@ for(const key of keys.all){
 explore('F');
 el('listen').addEventListener('click',()=>play());
 el('spell').addEventListener('click',()=>{if(answered&&!el('spell').hidden)play(voice=>voice.spell(round.text,Number(el('speed').value)));});
-el('next').addEventListener('click',()=>render(true));
+el('next').addEventListener('click',()=>{
+ if(!quiz){render(true);return;}
+ if(tally.over){startRound();el('question').focus();return;}
+ if(tally.next())render(true);
+ else{el('choices').replaceChildren();el('next').textContent='Start another round';el('feedback').textContent='Nice work. Take a break or try five more.';}
+});
 window.addEventListener('pagehide',cancel);
 render(false);
 </script>
