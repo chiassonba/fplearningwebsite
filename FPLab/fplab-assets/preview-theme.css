@@ -107,3 +107,8 @@ html.fpl-preview {
 
 .fpl-preview input::placeholder { color: #a8bcd2; opacity: 1; }
 .fpl-preview button[aria-pressed="true"]:not(:focus-visible) { outline: none; }
+
+/* The Mobile toolbar switch should stack actual panels even on a wide screen. */
+html.fpl-preview[data-fpl-view="mobile"] :is(.template-grid,.layout,.grid,.force-grid,.nf-layout,.mt-grid,.sh-grid,.sl-grid) {
+  grid-template-columns: minmax(0,1fr);
+}
