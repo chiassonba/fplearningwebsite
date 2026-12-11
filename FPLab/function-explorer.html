@@ -49,6 +49,8 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 <button class="primary" type="submit">Graph it</button>
 </form>
 <p class="hint" id="syntax-hint">Use y =, f(x) =, or just the expression. Example: (x − 2)^2(x + 1).</p><p class="error" id="error" role="status"></p>
+<p class="hint">For polynomial division, graph a single fraction such as <code>(x^2+1)/(x-2)</code>, then open Polynomial division here.</p>
+<details id="polynomial-division" hidden><summary><strong>Polynomial division</strong></summary><div id="division-mount"></div></details>
 <details><summary>Expression syntax</summary><p>Use parentheses for grouping and ^ for powers. Examples: 3x − 1, (x − 2)/(x + 1), |x − 2|, sqrt(x + 3), 2^x, ln(x), and sin(x).</p><p>Trigonometric arguments are in radians. Use pi for π and e for Euler’s number.</p></details>
 </section>
 <div class="layout">
@@ -417,7 +419,10 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
       else if(n.kind==='call')n.args.forEach(walk);
     }
     walk(ast);
-    const topRatio=ast.kind==='op'&&ast.op==='/'?[exactCoefficients(ast.left,memo),exactCoefficients(ast.right,memo)]:null;
+    let quotient=ast, sign=1n;
+    while(quotient.kind==='sign'){if(quotient.op==='-')sign=-sign;quotient=quotient.arg;}
+    const topRatio=quotient.kind==='op'&&quotient.op==='/'?[exactCoefficients(quotient.left,memo),exactCoefficients(quotient.right,memo)]:null;
+    if(sign<0n&&topRatio?.[0])topRatio[0]={...topRatio[0],c:topRatio[0].c.map(v=>-v)};
     const exact=exactCoefficients(ast,memo);
     const numeric=exact?exact.c.map(v=>Number(v)/Number(exact.d)):c;
     return {evaluate, coefficients:numeric, exact, divisors, topRatio, normalized:render(ast)};
@@ -426,6 +431,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 })();
 
 </script>
+<script src="./fplab-iroc-assets/iroc-unified-chalkboard.js?v=explorer-division-1" data-division-mount="division-mount"></script>
 <script>
 (() => {
 'use strict';
@@ -602,6 +608,7 @@ function analysis(compiled){
  return a;
 }
 function report(){
+ $('division-mount').dispatchEvent(new CustomEvent('fpl-division-source',{detail:{pair:current.topRatio}}));
  const a=features;
  $('normalized').textContent='f(x) = '+current.normalized;
  $('kind').textContent=a.poly?(a.zero?'Zero polynomial':a.n===0?'Constant polynomial':'Polynomial'):'General function (not analysed as a polynomial)';
@@ -878,9 +885,10 @@ function freshExample(){
 }
 globalThis.FPLCaptureExploreRestore=()=>{
  const saved={current,features,view:view.slice(),home:home.slice()};
+ const divisionOpen=$('polynomial-division').open;
  const fields=FPLExploreState.controls(['source','which','probe','show-tangent','tangent-position',...ids]);
  const messages=FPLExploreState.text(['error','window-error']);
- return ()=>{({current,features,view,home}=saved);fields();messages();if(current){report();refresh();}};
+ return ()=>{({current,features,view,home}=saved);fields();messages();$('polynomial-division').open=divisionOpen;if(current){report();refresh();}};
 };
 $('fresh-example').addEventListener('click',freshExample);freshExample();
 })();

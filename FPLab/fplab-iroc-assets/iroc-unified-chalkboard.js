@@ -161,10 +161,12 @@ function infinity(a){
  const r=q0.at(-1)[0]>0n?1:-1,l=degree%2?-r:r;
  return {left:l<0?'−∞':'+∞',right:r<0?'−∞':'+∞'};
 }
-return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z}
+return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z,q}
 })();
 
-const mountNode=document.getElementById('root'), assetBase=document.currentScript.src;
+const script=document.currentScript, assetBase=script.src;
+const divisionOnly=document.getElementById(script.dataset.divisionMount||'');
+const mountNode=document.getElementById('root');
 const panel=document.createElement('section'); panel.id='iroc-rational-analysis';panel.hidden=true;panel.setAttribute('aria-label','Rational function analysis');
 const host=panel.attachShadow({mode:'open'});
 const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('iroc-unified-chalkboard.css',assetBase).href;
@@ -175,7 +177,7 @@ const sides=node('div');sides.className='nb-methods';
 const longPanel=ui.querySelector('#longTable').closest('section'),synPanel=ui.querySelector('#synthTable').closest('section');
 longPanel.before(sides);sides.append(longPanel,synPanel);
 longPanel.querySelector('h2').textContent='Long division';synPanel.querySelector('h2').textContent='Synthetic division';
-const $=id=>ui.querySelector('#'+id);
+const $=id=>host.querySelector('#'+id);
 const {parse,split,poly,qs,fmt,evalp,analyze,synth,isZ,z}=R;
 function set(id,t){$(id).textContent=t}
 function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
@@ -404,6 +406,45 @@ function calculus(a){
   const keys=second?['Concave down','Sign unresolved','Concave up']:['Decreasing','Sign unresolved','Increasing'];
   set(pre+'-signs',[-1,1,0].map(s=>{const group=info.intervals.filter(v=>v.sign===s);return group.length?keys[s+1]+': '+group.map(v=>'('+ss(v.lo)+', '+ss(v.hi)+')').join(' ∪ ')+'.':''}).filter(Boolean).join(' '));
  }
+}
+
+// Function Explorer supplies the exact coefficients of the currently applied fraction.
+if(divisionOnly){
+ const strip=node('div');strip.className='body';
+ const context=node('p');context.className='intro';
+ const error=node('p');error.setAttribute('role','status');
+ strip.append(context,error,sides);
+ host.replaceChildren(css,strip);
+ panel.id='function-division-notebook';panel.setAttribute('aria-label','Polynomial division notebook');
+ divisionOnly.append(panel);panel.hidden=false;
+ const disclosure=divisionOnly.closest('details');
+ let last='';
+ divisionOnly.addEventListener('fpl-division-source',({detail})=>{
+  const pair=detail?.pair;
+  if(!pair||!pair.every(Boolean)||pair[1].c.length<2){
+   disclosure.hidden=true;last='';return;
+  }
+  disclosure.hidden=false;
+  // Skip reprojection on graph, table, and quiz redraws when the fraction has not changed.
+  const n=pair[0].c.map(v=>R.q(v,pair[0].d)),d=pair[1].c.map(v=>R.q(v,pair[1].d));
+  const key=poly(n)+' / '+poly(d);
+  if(last===key)return;
+  last=key;error.textContent='';
+  try{
+   const long=R.divide(n,d,true);
+   const explanation=R.isZ(long.remainder)?' The division is exact; the original denominator still determines any excluded inputs.':
+    long.quot.length===2?' The oblique asymptote is y = '+poly(long.quot)+': the remainder divided by the original denominator tends to zero.':
+    long.quot.length===1?' The horizontal asymptote is y = '+poly(long.quot)+'.':
+    ' The polynomial y = '+poly(long.quot)+' gives the end behaviour.';
+   context.textContent='Applied fraction: ('+poly(n)+') / ('+poly(d)+'). Both methods use exact coefficients.'+explanation;
+   synPanel.querySelector('h2').textContent=d.length===2?'Synthetic division':'Generalized synthetic division';
+   // The existing notebook renderers provide identical alignment and step controls to IROC.
+   longPanel.querySelector('h2').after($('identity'));
+   set('identity','P(x) = ('+poly(d)+')('+poly(long.quot)+') + ('+poly(long.remainder)+')');
+   notebookLong({n,d,long});notebookSynthetic({n,d});sides.hidden=false;
+  }catch(err){sides.hidden=true;error.textContent=err.message;}
+ });
+ return;
 }
 
 const families=new Set(['rationalQuotient','reciprocal','reciprocalSquared','rationalHole']);
