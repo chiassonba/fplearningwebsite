@@ -166,12 +166,12 @@ function problem(type){
  g.parallel([56,D[1]],[543,D[1]],.86);g.parallel([55,C[1]],[548,C[1]],.86);
  g.line(D,C);g.line(D,E);g.line(E,C);g.tick(D,E);g.tick(E,C);
  g.tag([D[0]-9,D[1]-22],'D');g.tag([C[0]+16,C[1]+24],'C');g.tag([E[0]+13,E[1]-23],'E');
- g.mark(C,180-a, a,d(a),'given',32,86);
- g.mark(D,360-a,half,'y','half',38,110);g.angles.at(-1).label.callout=[36,79];
+ g.mark(C,180-a, a,d(a),'given',32,122);
+ g.mark(D,360-a,half,'y','half',38,110);g.angles.at(-1).label.callout=[-66,31];
  g.mark(D,360-half,half,'','bis',38,84);
  g.mark(D,360-half,half,'','bis2',45,84);
  g.mark(D,360-a,half,'','half2',45,84);
- g.between(E,D,C,'x','x',28,48);g.angles.at(-1).label.callout=[-80,39];
+ g.between(E,D,C,'x','x',28,48);g.angles.at(-1).label.callout=[88,-4];
  title='Composite challenge: parallel lines and bisector';prompt='At D, ray DE splits the marked angle into two equal parts. Let y represent the number of degrees in ∠CDE (at D) and x the number of degrees in ∠DEC (at E). Find both angle measures.';key='alternate';hint='Use the two parallels and transversal DC before using the bisector or matching side ticks.';
  vals=[answer('y (∠CDE)',half),answer('x (∠DEC)',180-a)];
  steps=[mk('Alternate interior angles give '+d(a)+' for the entire angle at D between the top parallel and DC.',['given','half','bis']),mk('DE bisects it, so y = '+d(a)+' ÷ 2 = '+d(half)+'.',['half','bis']),mk('DE = EC, so the base angles at D and C are both '+d(half)+'. Then x = 180° − '+d(a)+' = '+d(180-a)+'.',['x'])];break;
@@ -245,16 +245,21 @@ function placeAngleLabels(g,paths,project,active){
   // Reserve clear drawing space at the margins as a last resort.
   for(let y=28;y<=326;y+=28)for(let x=65;x<=565;x+=50)candidates.push([x,y]);
   const inside=(p)=>{const box=labelBox(a.label.text,p);return !taken.some(b=>overlaps(box,b));};
+  const needsLeader=p=>a.label.callout||Math.hypot(p[0]-preferred[0],p[1]-preferred[1])>13;
+  const leaderEnd=(p,box)=>{
+   const dx=anchor[0]-p[0],dy=anchor[1]-p[1],m=1/Math.max(Math.abs(dx)/(box.w+2),Math.abs(dy)/(box.h+2),1);
+   return [Math.round(p[0]+dx*m),Math.round(p[1]+dy*m)];
+  };
+  const leaderClear=(p,box)=>!needsLeader(p)||!taken.some(b=>crosses(anchor,leaderEnd(p,box),b));
   let chosen=candidates.map(inset).find(p=>{
    const box=labelBox(a.label.text,p);
-   return inside(p)&&!lines.some(([u,v])=>crosses(u,v,box));
+   return inside(p)&&leaderClear(p,box)&&!lines.some(([u,v])=>crosses(u,v,box));
   });
-  chosen??=candidates.map(inset).find(inside)??inset(requested);
+  chosen??=candidates.map(inset).find(p=>inside(p)&&leaderClear(p,labelBox(a.label.text,p)))??candidates.map(inset).find(inside)??inset(requested);
   const box=labelBox(a.label.text,chosen);
   taken.push(box);
-  if(a.label.callout||Math.hypot(chosen[0]-preferred[0],chosen[1]-preferred[1])>13){
-   const dx=anchor[0]-chosen[0],dy=anchor[1]-chosen[1],m=1/Math.max(Math.abs(dx)/(box.w+2),Math.abs(dy)/(box.h+2),1);
-   const end=[Math.round(chosen[0]+dx*m),Math.round(chosen[1]+dy*m)];
+  if(needsLeader(chosen)){
+   const end=leaderEnd(chosen,box);
    leaders.push({points:[anchor,end],cls:'leader'+(active.includes(a.id)?' current':'')});
    lines.push([anchor,end]);
   }
