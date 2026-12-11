@@ -156,8 +156,26 @@ function initExtension(){const select=$('compare-structure');for(const id of Obj
 function shuffled(values){const out=values.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 function startRound(focus=false){
  const ids=site[cell].map(([id])=>id), choice=$('mode').value;
- const kinds=choice==='mixed'?['job','find','name','apply']:Array(4).fill(choice),used=new Set();
- round=[];for(let i=0;i<8;i++){const kind=kinds[i%4],pool=ids.filter(id=>(kind!=='apply'||APPLY[id])&&!used.has(kind+':'+id));if(!pool.length)continue;const id=shuffled(pool)[0];used.add(kind+':'+id);round.push({id,kind,opts:shuffled([id,...shuffled(ids.filter(x=>x!==id)).slice(0,3)])});}
+ const styles=['job','find','name','apply'],used=new Set();
+ const kinds=choice==='mixed'?[...shuffled(styles),...shuffled(styles)]:Array(8).fill(choice);
+ // Preserve the mix of question styles, without a fixed opening question.
+ const openingKey='fplab.cellular-model.recent-opening.v1.'+cell+'.'+choice;
+ let previousOpening='';
+ try{previousOpening=sessionStorage.getItem(openingKey)||'';}catch{}
+ const last=round[index];
+ round=[];
+ for(const kind of kinds){
+  const pool=ids.filter(id=>(kind!=='apply'||APPLY[id])&&!used.has(kind+':'+id));
+  if(!pool.length)continue;
+  const fresh=round.length?pool:pool.filter(id=>kind+':'+id!==previousOpening&&(kind!==last?.kind||id!==last?.id));
+  const id=shuffled(fresh.length?fresh:pool)[0];
+  used.add(kind+':'+id);round.push({id,kind,opts:shuffled([id,...shuffled(ids.filter(x=>x!==id)).slice(0,3)])});
+ }
+ if(round.length>1){
+  const fresh=round.findIndex(q=>q.kind+':'+q.id!==previousOpening&&(q.kind!==last?.kind||q.id!==last?.id));
+  if(fresh>0)[round[0],round[fresh]]=[round[fresh],round[0]];
+ }
+ try{if(round.length)sessionStorage.setItem(openingKey,round[0].kind+':'+round[0].id);}catch{}
  index=attempted=score=0;locked=complete=false;previous='';showQuestion(focus);
 }
 function showQuestion(focus){
@@ -206,6 +224,6 @@ $('explore').onclick=()=>host('explore');$('quiz').onclick=()=>host('quiz');
 $('restart').onclick=()=>startRound(true);$('mode').onchange=()=>startRound(true);
 $('next').onclick=()=>{if(!locked)return;if(index+1===round.length)complete=true;else index++;locked=false;showQuestion(true)};
 initExtension();renderModel();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="cellular-model"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="cellular-model"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

@@ -18,7 +18,7 @@ header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:fle
 <section class="panel" aria-labelledby="choose"><h2 id="choose">1 · Choose a number</h2>
 <form id="inspect-form" class="row" novalidate><div class="field"><label for="number">Positive whole number</label><input id="number" type="text" inputmode="numeric" maxlength="16" autocomplete="off" value="220" aria-describedby="int-help int-error"></div><button class="primary">Explore</button></form>
 <p class="muted small" id="int-help">Enter a whole number from 1 to 1,000,000,000.</p><p class="feedback small" id="int-error" role="alert" hidden></p>
-<div class="presets" id="presets" aria-label="Examples"></div></section>
+<div class="presets" id="presets" aria-label="Examples"><button type="button" id="new-example">New example</button></div></section>
 <div class="pair">
 <section class="panel" aria-labelledby="breakdown"><p class="eyebrow">Proper divisors</p><h2 id="breakdown">2 · Build the sum</h2>
 <div class="metrics" aria-label="Number and divisor sum"><div class="metric"><small>Number</small><strong id="nvalue"></strong></div><div class="metric"><small>Divisors used</small><strong id="count"></strong></div><div class="metric"><small>Sum s(n)</small><strong id="total"></strong></div></div>
@@ -42,7 +42,7 @@ header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:fle
 <details class="evidence"><summary>Why do 6, 28, 496 and 8,128 look alike?</summary><p>The Euclid–Euler theorem says an even perfect number has the form <span class="math">2<sup>p−1</sup>(2<sup>p</sup>−1)</span>, with <span class="math">2<sup>p</sup>−1</span> prime. Try <span class="math">p = 2, 3, 5, 7</span>. For <span class="math">p = 11</span>, the second factor is <span class="math">2047 = 23 × 89</span>, so the formula does not yield a perfect number.</p></details>
 <details class="evidence"><summary>Why doesn't the search settle odd perfect numbers?</summary><p>It only checks the integers you asked it to check. Even if every perfect number found is even, your result says nothing about odd numbers beyond that range. The existence of an odd perfect number remains an open problem. <a href="https://www.ams.org/journals/mcom/2012-81-279/S0025-5718-2012-02563-4/" rel="noopener">Research: a lower bound if one exists</a></p></details></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
 (()=>{
 const MAX=1_000_000_000,SCAN_MAX=100_000,$=id=>document.getElementById(id);
@@ -160,8 +160,10 @@ $('scan-form').addEventListener('submit',e=>{
  a.replaceChildren(...(data.amicable.length?data.amicable.map(([x,y])=>action(x,fmt(x)+' ↔ '+fmt(y))):[make('span','None with both partners in the range.')]));
  $('scan-result').hidden=false;
 });
-render();
+function newExample(shown){learn(FPLConjectureExamples.next('divisor-sums',presets.map(([n])=>n),shown));}
+$('new-example').addEventListener('click',()=>newExample(current));
+newExample();
 })();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="divisor-sums"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="divisor-sums"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

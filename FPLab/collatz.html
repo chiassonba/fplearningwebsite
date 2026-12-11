@@ -22,7 +22,7 @@
 <p><strong class="ruleEven">Even:</strong> divide by 2. <strong class="ruleOdd">Odd:</strong> multiply by 3, then add 1.</p>
 <form id="seedForm">
 <div class="stack"><label for="seed">Starting integer</label><input id="seed" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="27" maxlength="80"></div>
-<div class="presets" aria-label="Starting integer examples"><button type="button" data-seed="1">1</button><button type="button" data-seed="6">6</button><button type="button" data-seed="26">26</button><button type="button" data-seed="27">27</button><button type="button" data-seed="28">28</button><button type="button" data-seed="97">97</button></div>
+<div class="presets" aria-label="Starting integer examples"><button type="button" data-seed="1">1</button><button type="button" data-seed="6">6</button><button type="button" data-seed="26">26</button><button type="button" data-seed="27">27</button><button type="button" data-seed="28">28</button><button type="button" data-seed="97">97</button><button type="button" id="new-example">New example</button></div>
 <label class="compare"><input type="checkbox" id="compareToggle"> Compare with a second starting value</label>
 <div class="stack" id="compareFields" hidden><label for="seedB">Second starting integer</label><input id="seedB" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="28" maxlength="80"></div>
 <p id="error" role="status" hidden></p>
@@ -50,7 +50,7 @@
 </div>
 <section class="panel extra" aria-labelledby="stepHead"><h2 id="stepHead">Read the nearby steps</h2><div class="stepGrid"><div class="window" id="table"></div><div class="window" id="tableB" hidden></div></div></section>
 <section class="panel extra" aria-labelledby="proofHead"><h2 id="proofHead">Observation is not proof</h2><p>The conjecture says that <strong>every positive integer</strong> reaches 1. This applet stops at the first 1. If you continued, the rules would cycle <strong>1 → 4 → 2 → 1</strong>.</p><p>Testing particular starting numbers cannot rule out a different cycle or a sequence that never reaches 1. A calculation stopped by a safety limit is inconclusive.</p><details><summary>Calculation and graph limits</summary><p>Seeds may have up to 64 digits. Each run stops after at most 20,000 steps or before accepting a value over 256 digits. Integer arithmetic, peaks and displayed step values are exact; SVG plot positions are approximate. Long graphs retain local extremes but omit some intermediate points.</p></details></section>
-</main><script>
+</main><script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const STEP_CAP=20000, DIGIT_CAP=256, POSITIVE_CAP=10n**256n;
@@ -234,6 +234,11 @@ function schedule(){
 $('seedForm').addEventListener('submit',e=>{e.preventDefault();prepare()});
 $('compareToggle').addEventListener('change',()=>{$('compareFields').hidden=!$('compareToggle').checked;prepare()});
 document.querySelectorAll('[data-seed]').forEach(button=>button.addEventListener('click',()=>{$('seed').value=button.dataset.seed;prepare()}));
+$('new-example').addEventListener('click',()=>{
+ const same=Number($('seed').value);
+ $('seed').value=FPLConjectureExamples.next('collatz',[6,7,9,13,19,25,26,28,31,41,54,97,129],same);
+ prepare();
+});
 $('scale').addEventListener('change',()=>{draw();showStep()});
 $('scrub').addEventListener('input',e=>jump(Number(e.currentTarget.value)));
 $('start').addEventListener('click',()=>jump(0));
@@ -268,6 +273,6 @@ for(const id of ['table','tableB'])$(id).addEventListener('click',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();showStep()}});
 prepare();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="collatz"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="collatz"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

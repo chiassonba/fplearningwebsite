@@ -53,7 +53,7 @@
 <details id="work" class="work" hidden><summary>Show worked solution</summary><ol id="steps"></ol><p id="answer" class="answer"></p></details>
 </section></div></div>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const TH='\u03b8', DEG='\u00b0', NEAR='\u2248', MUL='\u00d7', R=Math.PI/180;
@@ -67,15 +67,11 @@ const configs={
  T:{OH:'sin',AH:'cos',OA:'tan'}
 };
 const TFORM={O:{H:'H '+MUL+' sin '+TH,A:'A '+MUL+' tan '+TH},A:{H:'H '+MUL+' cos '+TH,O:'O / tan '+TH},H:{O:'O / sin '+TH,A:'A / cos '+TH}};
-const presets=[
- ['O','H',40,12],['A','O',33,7],['H','A',54,8],['T','OH',3,5],['T','AH',12,13],['T','OA',7,24],
- ['O','A',27,16],['A','H',39,10],['H','O',64,15],['T','OA',15,8],['T','AH',9,41],['T','OH',20,29]
-];
 const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
 const f=x=>x!==0&&Math.abs(x)<.0001?x.toExponential(3):fmt.format(x);
 const display=(k,v)=>f(v)+(k==='T'?DEG:'');
 const ordered=['O','A','H','T'];
-let quiz=false,ex=0,expected=null;
+let quiz=false,expected=null;
 let defaults={O:'H',A:'H',H:'O',T:'OH'};
 const field=$('task');ordered.forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k==='T'?'Find the reference angle':'Find the '+roles[k].toLowerCase();field.append(o)});
 function plans(preferred){
@@ -168,26 +164,25 @@ function setMode(yes){
  quiz=yes;$('quiz').setAttribute('aria-pressed',String(quiz));$('explore').setAttribute('aria-pressed',String(!quiz));
  $('next').textContent=quiz?'New problem':'Try another example';if(quiz)randomProblem();else{resetQuiz();render()}
 }
-function preset(n){
- const [t,k,a,b]=presets[n];field.value=t;plans(k);defaults[t]=k;$('first').value=a;$('second').value=b;resetQuiz();render();
-}
-
+const examples=globalThis.FPLMathExample;
 function randomProblem(){
- const t=field.value,k=$('plan').value,before=[$('first').valueAsNumber,$('second').valueAsNumber];
- const pick=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
- let a,b;
- do{
-  if(t==='T'){
-   if(k==='OA'){a=pick(2,25);b=pick(2,25)}
-   else{b=pick(6,35);a=pick(2,b-1)}
-  }else{a=pick(15,75);b=pick(4,40)}
- }while(a===before[0]&&b===before[1]);
+ const t=field.value,k=$('plan').value,before=[$('first').valueAsNumber,$('second').valueAsNumber],u=examples.int;
+ const [a,b]=examples.next('sohcahtoa:'+t+':'+k,()=>{
+  if(t!=='T')return [u(15,75),u(4,40)];
+  if(k==='OA')return [u(2,25),u(2,25)];
+  const hyp=u(6,35);return [u(2,hyp-1),hyp];
+ },before);
  $('first').value=a;$('second').value=b;resetQuiz();render();
 }
-$('next').addEventListener('click',()=>{if(quiz)randomProblem();else{ex=(ex+1)%presets.length;preset(ex)}});
+function newExample(){
+ const t=examples.pick('sohcahtoa-task',ordered,field.value);
+ const k=examples.pick('sohcahtoa-plan:'+t,Object.keys(configs[t]));
+ field.value=t;plans(k);defaults[t]=k;randomProblem();
+}
+$('next').addEventListener('click',()=>quiz?randomProblem():newExample());
 
 $('quiz').addEventListener('click',()=>setMode(true));$('explore').addEventListener('click',()=>setMode(false));
-field.addEventListener('change',()=>{const t=field.value;plans();if(quiz){randomProblem();return}$('first').value=t==='T'?3:40;$('second').value=t==='T'?5:12;resetQuiz();render()});
+field.addEventListener('change',()=>{const t=field.value;plans();randomProblem()});
 $('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz)randomProblem();else{resetQuiz();render()}});
 for(const id of ['first','second'])$(id).addEventListener('input',()=>{resetQuiz();render()});
 $('reference').addEventListener('change',()=>{resetQuiz();render()});
@@ -201,7 +196,7 @@ globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'}
  if(Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8){msg.textContent='Correct.';msg.classList.add('good');return;}
  msg.textContent=field.value==='T'?'Not quite. Check your ratio and make sure your calculator is in degree mode.':'Not quite. Check which side is opposite and whether your rearranged formula calls for multiplying or dividing.';
 });
-preset(0);
+newExample();
 })();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz"></script>
 </body></html>

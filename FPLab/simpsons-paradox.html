@@ -18,7 +18,7 @@
 <header><p class="eyebrow">FPLAB · CONJECTURES &amp; PUZZLES</p><h1>Simpson’s Paradox</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="lead">Two players, two games. Can someone shoot better in each game and still lose when you combine them?</p></header>
 <section class="panel" aria-labelledby="compare"><h2 id="compare">Compare the games</h2>
 <p>Change any record. A make is a shot that went in. Attempts include makes and misses.</p>
-<div class="controls" aria-label="Example records"><button type="button" data-preset="original">Classic setup</button><button type="button" data-preset="equal">Equal attempts</button><button type="button" data-preset="mirror">Swap the players</button></div>
+<div class="controls" aria-label="Example records"><button type="button" id="new-example">New example</button><button type="button" data-preset="original">Classic setup</button><button type="button" data-preset="equal">Equal attempts</button><button type="button" data-preset="mirror">Swap the players</button></div>
 <div class="games" id="games"></div><p class="error" id="error" role="status"></p>
 </section>
 <section class="panel" aria-labelledby="predict"><h2 id="predict">Make a prediction</h2><p>When you pool the shots from both games, who ends up with the higher shooting percentage?</p>
@@ -37,7 +37,7 @@
 <div class="lab-grid" id="labControls"></div>
 <h3>Pooled result</h3><div id="labTotals"></div><p id="labOutcome" class="verdict" role="status" aria-live="polite" aria-atomic="true"></p>
 <p class="note">These sliders run a separate experiment. They don’t change your records above.</p></section>
-</main><script>
+</main><script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const presets={original:[[[9,10],[80,100]],[[20,100],[1,10]]],equal:[[[9,10],[8,10]],[[2,10],[1,10]]],mirror:[[[80,100],[9,10]],[[1,10],[20,100]]]};
@@ -112,16 +112,28 @@ function setGuess(p){
  state.guess=p;
  document.querySelectorAll('[data-guess]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.guess===p)));
 }
-function setPreset(name){
- presets[name].forEach((game,g)=>game.forEach((r,p)=>r.forEach((n,j)=>{$(fieldId(g,p,j)).value=String(n);})));
+function setRecords(records){
+ records.forEach((game,g)=>game.forEach((r,p)=>r.forEach((n,j)=>{$(fieldId(g,p,j)).value=String(n);})));
  state.show=false;state.explain=false;setGuess(null);render();
 }
 $('games').addEventListener('input',render);
-document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.preset)));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setRecords(presets[b.dataset.preset])));
+const rates=[[9,8,2,1],[8,7,3,2],[9,8,4,3],[9,8,3,2],[8,7,2,1],[8,7,4,3]];
+const high=[8,9,10,11,12], low=[1,2,3];
+const cases=Object.fromEntries(rates.flatMap(([ap,bp,aq,bq],i)=>high.flatMap(h=>low.flatMap(l=>[0,1].map(swap=>{
+ const record=[[[ap*l,10*l],[bp*h,10*h]],[[aq*h,10*h],[bq*l,10*l]]];
+ if((ap*l+aq*h)>=(bp*h+bq*l)||(i===0&&h===10&&l===1))return [];
+ return [[i+'-'+h+'-'+l+'-'+swap,swap?record.slice().reverse():record]];
+ })).flat())));
+$('new-example').addEventListener('click',()=>{
+ const base=JSON.stringify(read());
+ const current=Object.keys(cases).find(k=>JSON.stringify(cases[k])===base);
+ setRecords(cases[FPLConjectureExamples.next('simpson-records',Object.keys(cases),current)]);
+});
 document.querySelectorAll('[data-guess]').forEach(b=>b.addEventListener('click',()=>{setGuess(b.dataset.guess);render();}));
 $('results').addEventListener('click',()=>{state.show=!state.show;render();});
 $('whyButton').addEventListener('click',()=>{state.explain=!state.explain;render();});
-setPreset('original');
+setRecords(presets.original);
 const fixedMakes=[[9,2],[8,1]], labBatches={reversal:[1,10,10,1],balanced:[5,5,5,5],tie:[1,6,2,5]};
 const labId=(p,g)=>'labB'+p+g;
 $('labControls').innerHTML=players.map((p,i)=>'<section class="lab-card" aria-labelledby="labPlayer'+i+'"><h3 id="labPlayer'+i+'" class="'+p.toLowerCase()+'">'+names[p]+'</h3>'+fixedMakes[i].map((m,g)=>'<label class="lab-control" for="'+labId(i,g)+'">Game '+(g+1)+' batches · '+(m*10)+'% locked<input type="range" id="'+labId(i,g)+'" aria-label="'+names[p]+', game '+(g+1)+' shot batches" min="1" max="20" step="1"><output id="'+labId(i,g)+'Output" for="'+labId(i,g)+'"></output></label>').join('')+'</section>').join('');
@@ -145,6 +157,6 @@ function setLab(preset){
 $('labControls').addEventListener('input',renderLab);
 document.querySelectorAll('[data-lab]').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
 setLab('reversal');
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="simpsons-paradox"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="simpsons-paradox"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

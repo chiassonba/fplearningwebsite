@@ -13,7 +13,7 @@
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Cosine Law Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--mint);font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="dim">Put two vectors tail to tail. The cosine law connects the angle at their common tail to the distance between their tips.</p></header>
-<div class="row learn-mode" role="group" aria-label="Learning mode"><button id="explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quiz-mode" type="button" aria-pressed="false">Quiz mode</button><button id="new-problem" type="button" hidden>New problem</button></div>
+<div class="row learn-mode" role="group" aria-label="Learning mode"><button id="explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quiz-mode" type="button" aria-pressed="false">Quiz mode</button><button id="new-problem" type="button">New example</button></div>
 <nav class="row mode" aria-label="Choose what you know"><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find a distance</button><button id="angle-mode" aria-pressed="false">Find an angle</button></nav>
 <div class="workspace">
 <section class="panel"><h2>Build the triangle</h2><p id="input-note" class="dim quiet"></p>
@@ -37,7 +37,7 @@
 <details id="worked" class="solve"><summary>Worked solution</summary><ol id="steps" class="steps"></ol><p id="result" class="answer"></p></details></section></div></div>
 <section class="panel"><h2>Which angle and which distance?</h2><p>The included angle &theta; is at the common tail and ranges from 0&deg; to 180&deg;. The tip connector goes from the tip of <strong>a</strong> to the tip of <strong>b</strong>, so its components are <strong>b &minus; a</strong>. Its length is the distance. Reversing the connector changes its direction, not its length.</p><p class="dim">At &theta; = 90&deg;, cos &theta; = 0 and the cosine law becomes Pythagoras. A zero arrow has no direction, so its angle with another vector is undefined.</p></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),svg=$('chart'),g=$('graphics'),tips=[$('tip-a'),$('tip-b')],ns='http://www.w3.org/2000/svg',modes=['components','distance','angle'],componentIds=['ax','ay','bx','by'];
@@ -46,7 +46,6 @@ const examples={acute:['components',5,1,2,4],right:['components',3,0,0,4],zero:[
 const rad=Math.PI/180, cl=(v,a,b)=>Math.max(a,Math.min(b,v)), fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
 const f=v=>!v?'0':Math.abs(v)<.001||Math.abs(v)>1e8?v.toExponential(4):fmt.format(v), len=v=>Math.hypot(...v), vec=v=>'('+v.map(f).join(', ')+')', pt=(m,t)=>[m*Math.cos(t),m*Math.sin(t)];
 let mode='components', map, drag=null, quiz=false, expected=[], fieldKey='';
-const seen=new Set();
 function n(tag,at={}){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(at))e.setAttribute(k,v);g.append(e);return e;}
 function L(a,b,c,w=1,attrs={}){return n('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':w,...attrs});}
 function T(x,y,s,c='#c2d2e4',attrs={}){n('text',{x,y,fill:c,'font-size':18,'paint-order':'stroke',stroke:'#0b1729','stroke-width':3,...attrs}).textContent=s;}
@@ -112,27 +111,23 @@ globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distan
  fb.className=misses.length?'wrong':'right';
  fb.textContent=misses.length?'Recheck: '+misses.join(', ')+'.':'Correct. Open the worked solution to compare your steps.';
 });
-const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const {int:rnd,next}=globalThis.FPLMathExample;
 function generate(){
- let values,key;
- for(let i=0;i<120;i++){
-  if(mode==='components'){
-   values=Array.from({length:4},()=>rnd(-15,15));
-   if((!values[0]&&!values[1])||(!values[2]&&!values[3]))continue;
-  }else{
-   const a=rnd(3,80),b=rnd(3,80);
-   values=[a,b,mode==='distance'?rnd(12,168):rnd(Math.abs(a-b)+1,a+b-1)];
-  }
-  key=mode+':'+values.join(',');
-  if(!seen.has(key))break;
- }
- seen.add(key);
  const inputs=mode==='components'?componentIds:['a','b',mode==='distance'?'theta':'d'];
+ const values=next('vector-cosine-law:'+mode,()=>{
+  if(mode==='components'){
+   const v=Array.from({length:4},()=>rnd(-9,9));
+   if((!v[0]&&!v[1])||(!v[2]&&!v[3]))return;
+   return v;
+  }
+  const a=rnd(3,25),b=rnd(3,25);
+  return [a,b,mode==='distance'?rnd(12,168):rnd(Math.abs(a-b)+1,a+b-1)];
+ },inputs.map(id=>$(id).valueAsNumber));
  inputs.forEach((id,i)=>$(id).value=values[i]);
  $('example').value='';$('worked').open=false;clearQuiz();draw();
 }
 function setQuiz(enabled){
- quiz=enabled;$('explore').setAttribute('aria-pressed',String(!quiz));$('quiz-mode').setAttribute('aria-pressed',String(quiz));$('new-problem').hidden=!quiz;
+ quiz=enabled;$('explore').setAttribute('aria-pressed',String(!quiz));$('quiz-mode').setAttribute('aria-pressed',String(quiz));$('new-problem').textContent=quiz?'New problem':'New example';
  $('worked').open=false;clearQuiz();if(quiz)generate();else draw();
 }
 $('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});
@@ -186,7 +181,7 @@ tips.forEach((tip,i)=>{
  for(const event of ['pointerup','pointercancel','lostpointercapture'])tip.addEventListener(event,e=>{if(drag?.id===e.pointerId){drag=null;draw();}});
  tip.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();keys.forEach((key,j)=>$(key).value=cl(Number((($(key).valueAsNumber||0)+(e.shiftKey?1:.1)*d[j]).toFixed(10)),-2e6,2e6));$('example').value='';if(quiz){$('worked').open=false;clearQuiz();}draw();});
 });
-switchMode('components');
+switchMode('components');generate();
 })();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz-mode"></script>
 </body></html>

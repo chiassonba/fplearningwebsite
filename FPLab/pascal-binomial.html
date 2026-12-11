@@ -22,14 +22,14 @@
 <div class="stack"><section class="panel"><h2>Put the triangle to work</h2><div class="row" role="group" aria-label="Choose an investigation"><button type="button" data-mode="expand" aria-pressed="true">Expansion</button><button type="button" data-mode="paths" aria-pressed="false">Counting paths</button><button type="button" data-mode="coins" aria-pressed="false">Coin flips</button></div>
 <div id="expand" class="investigation">
 <h3>Expand a binomial</h3><p class="dim">Change the integer coefficients in (ax + b)<sup>n</sup>. Select a term to find its triangle cell, including terms that vanish.</p>
-<div class="row"><label for="a">a</label><input id="a" type="number" min="-99" max="99" step="1" value="2"><label for="b">b</label><input id="b" type="number" min="-99" max="99" step="1" value="-3"><button id="reset" type="button">Reset example</button></div>
+<div class="row"><label for="a">a</label><input id="a" type="number" min="-99" max="99" step="1" value="2"><label for="b">b</label><input id="b" type="number" min="-99" max="99" step="1" value="-3"><button id="reset" type="button">Reset example</button><button type="button" id="fresh-example">New example</button></div>
 <p id="expandError" role="status" class="dim"></p><div class="equation result" id="polynomial"></div><div class="terms" id="terms" role="group" aria-label="Select an expansion term"></div><p class="work" id="termWork"></p></div>
 <div id="paths" class="investigation" hidden><h3>Count shortest paths</h3><p class="dim">Use the triangle selection for the grid size. Trace a route from the amber start to the pink destination. Every shortest path has n moves: k up and n − k right.</p><svg id="pathPlot" viewBox="0 0 400 260" role="img" aria-label="Grid of shortest paths"></svg><div class="result" id="pathWork"></div><div class="row" role="group" aria-label="Trace your own route"><button id="right" type="button">Right →</button><button id="up" type="button">Up ↑</button><button id="undo" type="button">Undo</button><button id="restart" type="button">Start over</button><button id="swap" type="button">Swap up and right</button></div><p id="pathStatus" role="status" class="dim"></p>
 <details><summary>Block a junction</summary><p class="dim">Place an obstacle at a whole-number offset from the start. How many shortest paths avoid it?</p><form id="blockForm" class="row"><label for="bx">Right</label><input id="bx" type="number" step="1" min="0" required value="1"><label for="by">Up</label><input id="by" type="number" step="1" min="0" required value="1"><button type="submit">Block</button><button id="unblock" type="button">Clear obstacle</button></form><p id="blockStatus" role="status"></p></details></div>
 <div id="coins" class="investigation" hidden><h3>Count heads in n flips</h3><p class="dim">Choose the chance of heads for independent flips. Select an outcome to see its coefficient in the triangle.</p><div class="row"><label for="chance">Chance of heads</label><input type="range" id="chance" min="0" max="100" value="50"><output id="chanceOut" for="chance"></output></div><div id="coinChart" role="group" aria-label="Probability of each number of heads"></div><div class="result" id="coinWork"></div></div></section>
 <section class="panel"><details><summary>Try an investigation</summary><ol><li>Predict what changes when you switch (2x − 3)<sup>5</sup> to (2x + 3)<sup>5</sup>. Which terms keep their sign?</li><li>In row 5, compare 2 up and 3 right with 3 up and 2 right. Explain the matching counts without calculating.</li><li>At 50% heads, compare getting one head and getting one tail. Now try 75%. What changed even though the coefficients didn’t?</li><li>Turn on Odd and even. What happens at rows 1, 2, 4, 8, and 16? Do the rows just above them look different?</li><li>Switch to Fibonacci diagonals. Compare three consecutive diagonal sums. Which two predict the third?</li></ol></details></section></div></div>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), N=16, triangle=[[1n]];
 for(let n=1;n<=32;n++)triangle.push(Array.from({length:n+1},(_,k)=>(triangle[n-1][k-1]??0n)+(triangle[n-1][k]??0n)));
@@ -174,8 +174,16 @@ for(const b of document.querySelectorAll('[data-mode]'))b.addEventListener('clic
  for(const c of document.querySelectorAll('.investigation'))c.hidden=c.id!==mode;
  render();
 });
-render();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=report-followup-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=pascal-detail-1" data-quiz="pascal-binomial"></script>
+function freshExample(){
+ const {int:r,next}=globalThis.FPLMathExample;
+ const example=next('pascal-binomial',()=>{
+  const row=r(3,7),b=([-3,-2,-1,1,2,3])[r(0,5)];
+  return [row,r(1,row-1),r(1,3),b];
+ },[n,k,$('a').valueAsNumber,$('b').valueAsNumber]);
+ $('a').value=example[2];$('b').value=example[3];select(example[0],example[1]);
+}
+$('fresh-example').addEventListener('click',freshExample);freshExample();
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=report-followup-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=pascal-detail-1&amp;deck=1" data-quiz="pascal-binomial"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
 

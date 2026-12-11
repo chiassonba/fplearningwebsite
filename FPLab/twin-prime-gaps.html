@@ -20,7 +20,7 @@
 </form>
 <p id="window-error" class="error" role="status"></p>
 <label for="slide" class="hint">Slide through a 1,000-integer band near the chosen start</label><input id="slide" type="range" min="2" max="1001" step="1" value="2">
-<div class="presets"><button type="button" data-start="2">Start near 2</button><button type="button" data-start="1000">Near 1,000</button><button type="button" data-start="100000">Near 100,000</button></div>
+<div class="presets"><button type="button" data-start="2">Start near 2</button><button type="button" data-start="1000">Near 1,000</button><button type="button" data-start="100000">Near 100,000</button><button type="button" id="new-example">New example</button></div>
 <div class="gaps" role="group" aria-label="Highlight a prime gap"><span>Highlight gap:</span><button type="button" data-gap="2" aria-pressed="true">2 · Twins</button><button type="button" data-gap="4" aria-pressed="false">4</button><button type="button" data-gap="6" aria-pressed="false">6</button></div>
 <figure class="figure"><svg id="line" viewBox="0 0 800 150" aria-label="Prime number line"></svg><figcaption class="hint">A dot marks a prime. An arc joins two consecutive primes with the selected gap. Click an arc or use the pair buttons below.</figcaption></figure>
 <div class="stats"><div class="stat">Primes visible<strong id="prime-count"></strong></div><div class="stat">Consecutive pairs<strong id="pair-count"></strong></div><div class="stat">Matching selected gap<strong id="match-count"></strong></div></div>
@@ -28,7 +28,7 @@
 <div class="split"><section class="panel" aria-labelledby="inspect-title"><h2 id="inspect-title">Inspect a pair</h2><div id="matches" class="matches"></div><p id="selection" aria-live="polite"></p></section>
 <section class="panel" aria-labelledby="distribution-title"><h2 id="distribution-title">Gap distribution</h2><div id="bars" class="bars"></div><p class="hint">Counts only consecutive primes with both endpoints in this window. A pair crossing an edge is excluded.</p></section></div>
 <section class="panel" aria-labelledby="conjecture"><h2 id="conjecture">The twin prime conjecture</h2><p>Are there infinitely many prime pairs exactly 2 apart? No proof is known. Even finding every twin within this applet’s range, up to 1,000,000, doesn’t tell us what happens forever.</p><p>Try the first window: (3, 5) and (5, 7) both count, even though they share 5. A gap of 4 or 6 here also requires consecutive primes, not merely two primes that far apart.</p></section>
-</main><script>
+</main><script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 "use strict";
 const LIMIT=1000000;
 function primeList(max) {
@@ -121,7 +121,13 @@ function pick(e){
 }
 $("line").addEventListener("click",pick);$("matches").addEventListener("click",pick);
 $("line").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e);}});
-go(2);
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="twin-prime-gaps"></script>
+function newExample(shown){
+ const windows=[2,35,95,130,175,201,260,310,410,510,600,790,1000,1200,1500];
+ const withPair=windows.filter(n=>windowData(primes,n,n+width-1).pairs.some(({p,q})=>q-p===gap));
+ go(FPLConjectureExamples.next('twin-windows-'+width+'-'+gap,withPair.length>=2?withPair:windows,shown));
+}
+$('new-example').addEventListener('click',()=>newExample(start));
+newExample();
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="twin-prime-gaps"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

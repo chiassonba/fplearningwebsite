@@ -20,12 +20,12 @@
 <div id="compare-controls" class="compare-controls" hidden><form id="equation2"><label class="curve-b" for="expr2"><strong>Curve B</strong></label><div class="row"><input id="expr2" type="text" autocomplete="off" spellcheck="false" value="-x^2 + x + 2" aria-describedby="grammar2 err2"><button type="submit">Plot B</button></div></form><p id="grammar2" class="muted caption">Enter a quadratic or a line, such as y = 2x + 1, 2x + 3y = 6, or x = 2. Both use the same horizontal axis.</p><div id="err2" class="error" role="alert"></div></div>
 
 <div class="split"></div><h2 id="primary-params-heading">Adjust the parameters</h2><div class="row" aria-label="Edit form" id="tabs"><button data-mode="standard" aria-pressed="true">Standard</button><button data-mode="vertex" aria-pressed="false">Vertex</button><button data-mode="factored" aria-pressed="false">Factored</button></div>
-<p class="muted caption" id="meaning"></p><div id="params"></div><div class="row presets" id="presets"><button data-eq="x^2 - x - 6">Two roots</button><button data-eq="-(x-2)^2">Double root</button><button data-eq="14t^2+820t+42000">No real roots</button></div><div id="compare-parameters" class="compare-parameters" hidden><h2 class="curve-b">Adjust Curve B</h2><p class="muted caption" id="meaning2"></p><div id="params2"></div><p class="muted caption">Use the typed field to switch between a quadratic and a line.</p></div></div>
+<p class="muted caption" id="meaning"></p><div id="params"></div><div class="row presets" id="presets"><button data-eq="x^2 - x - 6">Two roots</button><button data-eq="-(x-2)^2">Double root</button><button data-eq="14t^2+820t+42000">No real roots</button><button type="button" id="fresh-example">New example</button></div><div id="compare-parameters" class="compare-parameters" hidden><h2 class="curve-b">Adjust Curve B</h2><p class="muted caption" id="meaning2"></p><div id="params2"></div><p class="muted caption">Use the typed field to switch between a quadratic and a line.</p></div></div>
 <div class="panel graph-panel" id="graphPanel"><div class="row graphbar"><h2>Graph</h2><div class="row"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit graph</button><button id="full">Full screen</button></div></div>
 <div class="viewport" id="viewport"><canvas id="canvas" role="img" aria-label="Graph of the parabola" tabindex="0"></canvas></div><div class="facts" id="facts"></div><div class="compare-results" id="comparison" hidden><p id="curve2-facts" class="curve-b"></p><p id="intersections" aria-live="polite"></p></div><small>Drag to pan. Scroll to zoom, or use + and −.</small></div>
 </section>
 <section class="forms" id="forms" aria-label="Equivalent forms and discriminant"></section><p class="muted caption">Display values are rounded when needed. The plots and discriminants use the unrounded coefficients.</p>
-</main><script>
+</main><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
 const Quad = (() => {
 /* Exact rational arithmetic for finite, typed decimal and fractional coefficients. */
@@ -481,8 +481,17 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;manual=true;camera.cx=drag
 for(const name of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(name,()=>{drag=null;});
 cv.addEventListener('keydown',e=>{const key=e.key;if(!['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(key))return;e.preventDefault();if(key==='Home'){$('fit').click();return;}if(key==='+'||key==='='){zoom(.75);return;}if(key==='-'){zoom(4/3);return;}manual=true;camera.cx+=key==='ArrowLeft'?-.15*camera.rx:key==='ArrowRight'?.15*camera.rx:0;camera.cy+=key==='ArrowDown'?-.15*camera.ry:key==='ArrowUp'?.15*camera.ry:0;draw();});
 new ResizeObserver(draw).observe($('viewport'));
-buildSliders();buildBSliders();refresh();
+function freshExample(){
+ const {int:r,next}=globalThis.FPLMathExample;
+ const s=next('quadratics',()=>{
+  const a=[-2,-1,1,2][r(0,3)],h=r(-5,5),k=r(-8,8);
+  return (a===1?'':a===-1?'-':a)+(h?'(x '+(h>0?'-':'+')+' '+Math.abs(h)+')':'x')+'^2'+(k?' '+(k>0?'+':'-')+' '+Math.abs(k):'');
+ },$('expr').value);
+ $('expr').value=s;setEquation(s);
+}
+$('fresh-example').addEventListener('click',freshExample);
+buildBSliders();freshExample();
 
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1" data-quiz="quadratics"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1" data-quiz="quadratics"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

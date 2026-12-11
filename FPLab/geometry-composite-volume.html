@@ -11,7 +11,7 @@
 </div>
 <header><div class="eyebrow">FPLaboratory · Geometry</div><h1>Composite Volume</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="muted">Build a solid from smaller pieces, or start with a whole and take a piece away.</p></header>
 <div class="row practice-controls" role="group" aria-label="Learning mode"><button id="exploreMode" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quizMode" type="button" aria-pressed="false">Quiz mode</button><div id="quizToolbar" class="row" hidden><label for="quizScope">Practice</label><select id="quizScope"><option value="">Any solid</option></select><button id="newProblem" type="button">New problem</button></div></div><p id="quizStatus" class="muted" role="status" hidden></p><div class="work"><section class="panel"><h2 id="solidTitle">Build a solid</h2><label id="solidLabel" for="solid">Choose a shape</label><select id="solid"><option value="stack">Stacked rectangular prisms</option><option value="step">L-shaped prism</option><option value="drill">Block with a cylindrical hole</option><option value="cylinder">Cylinder: stack circular layers</option><option value="tower">Cylinder capped with a cone</option></select>
-<ul class="measurements" id="quizMeasure" hidden></ul><form id="dimensions-form"><div class="dimensions" id="dimensions"></div><div class="row"><button class="primary">Apply dimensions</button><button type="button" id="reset">Reset</button></div><p id="input-error" role="alert"></p></form>
+<ul class="measurements" id="quizMeasure" hidden></ul><form id="dimensions-form"><div class="dimensions" id="dimensions"></div><div class="row"><button class="primary">Apply dimensions</button><button type="button" id="reset">Reset</button><button type="button" id="fresh-example">New example</button></div><p id="input-error" role="alert"></p></form>
 <label for="separate">Separate the parts</label><input type="range" id="separate" min="0" max="100" value="0"><label for="rotate">Turn the model</label><input type="range" id="rotate" min="-180" max="180" value="-35"><small>Use the sliders or their arrow keys. Drag the model to rotate it.</small></section>
 <section class="panel" aria-labelledby="view-title"><h2 id="view-title">Solid model</h2><svg id="model" viewBox="0 0 640 370" role="img" aria-label="Rotatable drawing of the selected composite solid"></svg><p id="legend" class="legend"></p><p id="prompt" class="muted"></p><div class="row" id="mode-row" hidden><label for="method">Find the volume by</label><select id="method" style="width:auto"><option value="add">Adding two prisms</option><option value="subtract">Subtracting a corner</option></select></div></section>
 <section class="panel" aria-label="Try it yourself"><form class="challenge" id="check"><label for="guess">Try it yourself (cm³)</label><div class="row"><input type="number" id="guess" min="0" step="any" required><button>Check volume</button></div><p class="muted">Decimals are accepted within 0.01 cm³. In Quiz mode, Check shows the worked solution.</p><p id="feedback" role="status"></p></form></section>
@@ -19,7 +19,7 @@
 <section class="panel output"><h2 id="volumeTitle">Find the volume</h2><label class="row" id="showLabel"><input type="checkbox" id="show" checked> Show worked calculation</label><p id="quizReference" class="math" hidden></p>
 <div id="calculation"><h3 id="quizWorkTitle" hidden>Worked solution</h3><p id="formula" class="math"></p><p id="workings" class="math"></p><p id="answer" class="math result"></p></div>
 </section>
-</main><script>
+</main><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
 const $=k=>document.getElementById(k), pi=Math.PI, min=Math.min,max=Math.max;
 const presets={
@@ -30,17 +30,17 @@ const presets={
   tower:{fields:[['r','Shared radius',3],['H','Cylinder height',7],['h','Cone height',4]],prompt:'The cylinder and cone have the same circular base. Use the vertical height, not the slanted side of the cone.'}
 };
 let kind='stack', dims={}, total=0;
-let quiz=false,revealed=false,bag=[],seen=new Set();
+let quiz=false,revealed=false,bag=[];
 const randint=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
 function nextKind(keys,current){if(!bag.length)bag=keys.slice();const pool=bag.filter(k=>k!==current),list=pool.length?pool:bag,k=list[randint(0,list.length-1)];bag=bag.filter(x=>x!==k);return k}
-function fresh(id,make){if(seen.size>=350)seen.clear();let v,k;for(let i=0;i<80;i++){v=make();k=id+':'+JSON.stringify(v);if(!seen.has(k)){seen.add(k);return v}}const old=[...seen].filter(x=>x.startsWith(id+':'));for(const x of old.slice(0,-1))seen.delete(x);return fresh(id,make)}
+function fresh(id,make){const current=id===kind?dims:null;return globalThis.FPLMathExample.next('composite-volume:'+id,make,current);}
 
 const fmt=x=>String(Number(x.toFixed(4)));
 const f=(...a)=>a.map(fmt).join(' × ');
 const solidOptions=[...$('solid').options];
 for(const o of solidOptions)$('quizScope').add(new Option(o.textContent,o.value));
 function newVolume(){
- const id=$('quizScope').value||nextKind(Object.keys(presets),kind);
+ const id=(quiz&&$('quizScope').value)||nextKind(Object.keys(presets),kind);
  const v=fresh(id,()=>{
   const W=randint(7,16),D=randint(6,15),H=randint(3,11);
   if(id==='stack')return {W,D,H,w:randint(2,W-1),d:randint(2,D-1),h:randint(2,9)};
@@ -168,6 +168,6 @@ function draw(){
  markup+='<text x="320" y="352" fill="#edf8ff" text-anchor="middle" font-size="15" font-weight="700">'+labels+' cm</text>';
  $('model').innerHTML=markup;$('model').setAttribute('aria-label',presets[kind].prompt+' Dimensions in centimetres: '+labels);
 }
-select('stack');
+$('fresh-example').addEventListener('click',newVolume);newVolume();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
 </body></html>

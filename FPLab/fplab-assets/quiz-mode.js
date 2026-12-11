@@ -273,21 +273,39 @@
   let position = 0;
   let tasks = [], state = [];
   const attempt = () => ({ value: '', status: '', message: '' });
+  // Only generated prompt text is retained here. Answers and student codes are not part of this history.
+  const promptHistoryKey='fplab:quiz-prompts:v1:'+key;
+  let promptHistory=[];
+  function recentPrompts(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(promptHistoryKey)||'null');
+      if(Array.isArray(saved))return saved.filter(x=>typeof x==='string').slice(0,8);
+    }catch{}
+    return promptHistory;
+  }
+  function rememberPrompt(prompt){
+    promptHistory=[prompt,...recentPrompts().filter(previous=>previous!==prompt)].slice(0,8);
+    try{localStorage.setItem(promptHistoryKey,JSON.stringify(promptHistory));}catch{}
+  }
   function newTask(previous = null) {
     const indices = templates.map((_, i) => i);
-    // Pick an alternate factory first; retry if factories overlap.
     const alternatives = indices.filter(i => i !== previous?.source);
-    let fallback;
+    const recent=recentPrompts();
+    const inRound=new Set(tasks.map(task=>task.prompt));
+    let fallback, best=-Infinity;
     for (let n = 0; n < 96; n++) {
-      const pool = n < 24 && alternatives.length ? alternatives : indices;
+      const pool = n < 16 && alternatives.length ? alternatives : indices;
       const index = pool[Math.floor(Math.random() * pool.length)];
       try {
         const template = templates[index];
         const problem = typeof template === 'function' ? template() : template;
         if (!problem || typeof problem.prompt !== 'string' || problem.answer == null) continue;
         const item = { ...problem, source: index };
-        if (!fallback) fallback = item;
-        if (!tasks.some(t => t.prompt === item.prompt)) return item;
+        const age=recent.indexOf(item.prompt), used=inRound.has(item.prompt);
+        if(!used&&age<0)return item;
+        // A finite bank may cycle, but prefer an older or not-yet-saved example over the last question.
+        const score=(item.prompt===recent[0]||item.prompt===previous?.prompt?-64:0)+(used?0:16)+(age<0?8:age);
+        if(score>best){fallback=item;best=score;}
       } catch {
         // A bad generator does not block other questions.
       }
@@ -300,6 +318,7 @@
     if (reset) { tasks = []; state = []; }
     position = tasks.length;
     tasks.push(item);
+    rememberPrompt(item.prompt);
     state.push(attempt());
     return true;
   }

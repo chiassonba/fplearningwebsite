@@ -30,7 +30,7 @@
 <fieldset id="second"><legend class="v">Second vector v</legend><div class="pair"><label for="vx">v horizontal<input id="vx" type="number" min="-20" max="20" step="any" value="-2"></label><label for="vy">v vertical<input id="vy" type="number" min="-20" max="20" step="any" value="1"></label></div></fieldset>
 <div id="scale-controls" hidden><label for="k">Scale factor k</label><input id="k" type="number" min="-5" max="5" step="any" value="-2" aria-describedby="scale-hint"><p class="hint dim" id="scale-hint">Between −5 and 5. A negative factor reverses the direction.</p></div>
 <p id="input-message" class="hint dim" role="status">Enter components between −20 and 20.</p>
-<div class="row"><button id="reset" type="button">Reset</button><button id="toggle-grid" type="button" aria-pressed="true">Grid</button></div>
+<div class="row"><button id="reset" type="button">Reset</button><button type="button" id="fresh-example">New example</button><button id="toggle-grid" type="button" aria-pressed="true">Grid</button></div>
 </section>
 <section class="panel" aria-labelledby="measures-title">
 <h2 id="measures-title">Length and direction</h2>
@@ -45,7 +45,7 @@
 </div>
 <details class="panel tips"><summary>Try it with a route, a reversal, and a zero vector</summary><ol><li><button type="button" data-example="route">Two legs of a route</button> Walk 3 blocks east and 4 north, then 2 west and 1 north. Where do you end up?</li><li><button type="button" data-example="difference">From v’s tip to u’s tip</button> With both arrows starting at the origin, which arrow takes you from the tip of v to the tip of u?</li><li><button type="button" data-example="reverse">Reverse and double</button> Predict what multiplying (3, 4) by −2 does to its direction and length. Then try −1, 0, and ½.</li><li><button type="button" data-example="zero">Test the zero vector</button> Can you turn an arrow of length 0 into a unit vector without choosing a direction?</li></ol></details>
 <footer>Building Understanding. Developing Independence.</footer>
-</main><script>
+</main><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 "use strict";
 const $=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg", ids=["ux","uy","vx","vy","k"];
 const colors={u:"#8be9cf",v:"#9dc7ff",r:"#fbd279",step:"#ffb4cf",grid:"#263d58",axis:"#6987a7",text:"#a8bdd5"};
@@ -151,7 +151,17 @@ for(const [name,node] of Object.entries(handleNodes)){
  });
  for(const type of ["pointerup","pointercancel","lostpointercapture"])node.addEventListener(type,e=>{if(drag?.id===e.pointerId){drag=null;render()}});
 }
-render();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1" data-quiz="vector-basics"></script>
+function freshExample(){
+ const {int:r,next}=globalThis.FPLMathExample;
+ const old=[model.ux,model.uy,model.vx,model.vy,model.k];
+ const v=next('vector-basics:'+model.mode,()=>{
+  const pair=Array.from({length:4},()=>r(-6,6));
+  if((!pair[0]&&!pair[1])||(!pair[2]&&!pair[3]))return;
+  return [...pair,[-3,-2,-1,1,2,3][r(0,5)]];
+ },old);
+ setState(model.mode,v.slice(0,2),v.slice(2,4),v[4]);
+}
+$('fresh-example').addEventListener('click',freshExample);freshExample();
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1" data-quiz="vector-basics"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

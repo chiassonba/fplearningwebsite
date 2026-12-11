@@ -209,7 +209,9 @@ function eq(r,markup=false){
  const [a,b,c,d]=r.map(x=>markup?'<span class="term">'+one(x)+'</span>':one(x));
  return a+' + '+b+(markup?' &rarr; ':' \u2192 ')+c+' + '+d;
 }
-let current=12, bag=[], challenge=null;
+let current=12, bag=[], challenge=null, previousGenerated=-1;
+const recentReactionKey='fplab.stoichiometry.recent-reaction.v1';
+try{previousGenerated=Number(sessionStorage.getItem(recentReactionKey)??-1);}catch{}
 const chooser=$('reaction');
 for(const [label,start,end] of [['Neutralization',0,21],['Precipitation',21,reactions.length]]){
  const group=document.createElement('optgroup');group.label=label;
@@ -220,8 +222,16 @@ function draw(){
   bag=reactions.map((_,i)=>i);
   for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
  }
- if(bag.at(-1)===current){if(bag.length===1){bag=[];return draw();}[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];}
- return bag.pop();
+ // The manually selected reaction and the last generated reaction are both
+ // excluded when there is another choice. Retain unused reactions in the bag.
+ let index=bag.findIndex(i=>i!==current&&i!==previousGenerated);
+ if(index<0){
+  bag=[];
+  return draw();
+ }
+ previousGenerated=bag.splice(index,1)[0];
+ try{sessionStorage.setItem(recentReactionKey,String(previousGenerated));}catch{}
+ return previousGenerated;
 }
 function amounts(r,ties){
  const b=1+Math.floor(Math.random()*11)/2,extra=(1+Math.floor(Math.random()*8))/2,k=Math.floor(Math.random()*(ties?3:2));

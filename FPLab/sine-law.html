@@ -52,7 +52,7 @@ select{white-space:normal}
       </select>
     </label>
     <p id="problem-note"></p>
-    <p id="generate-row" hidden><button class="primary" type="button" id="generate">New problem</button></p>
+    <p id="generate-row"><button class="primary" type="button" id="generate">New example</button></p>
     <label class="problem-select" for="example">Try an example
       <select id="example"></select>
     </label>
@@ -122,7 +122,7 @@ select{white-space:normal}
   </section>
 </div></div>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -284,7 +284,7 @@ function selectMode() {
   $('formula-angle').hidden=mode!=='ssa';
   $('side-rearranged').textContent=mode==='asa'?'b = c sin B / sin C':'b = a sin B / sin A';
   $('example').replaceChildren(option('Choose a set of givens',''),...presets[mode].map((p,i)=>option(p[0],String(i))));
-  if (quiz) freshProblem(); else loadExample(0); $('example').value='';
+  freshProblem();
 }
 function loadExample(i) {
   if (!presets[mode][i]) return;
@@ -294,11 +294,11 @@ function loadExample(i) {
   refresh();
 }
 function freshProblem() {
-  const integer=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+  const {int:integer,next}=globalThis.FPLMathExample;
   const relevant=mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a'];
-  const prior=relevant.map(id=>num(id)).join(',');
-  let vals;
-  for (let tries=0;tries<12;tries++){
+  const prior=relevant.map(id=>num(id));
+  const vals=next('sine-law:'+mode,()=>{
+    let vals;
     if (mode!=='ssa'){
       const A=integer(20,114), B=integer(15,Math.min(130,160-A));
       vals=[A,B,integer(4,30)];
@@ -317,12 +317,8 @@ function freshProblem() {
         vals=[A,integer(Math.ceil(b*sin(A)+.15),b-1),b];
       }
     }
-    if (vals.join(',')!==prior) break;
-  }
-  if (vals.join(',')===prior){
-    if(mode==='ssa') vals=[30,7+(num('a')===7?1:0),12];
-    else vals=[32,61,11+(num(relevant[2])===11?1:0)];
-  }
+    return vals;
+  },prior);
   relevant.forEach((id,i)=>$(id).value=vals[i]);
   $('example').value=''; refresh();
 }
@@ -330,7 +326,7 @@ function setQuiz(value) {
   quiz=value;
   $('explore').setAttribute('aria-pressed',String(!value));
   $('quiz').setAttribute('aria-pressed',String(value));
-  $('generate-row').hidden=!value;
+  $('generate').textContent=value?'New problem':'New example';
   if (value) freshProblem(); else refresh();
 }
 $('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});

@@ -33,7 +33,7 @@
 <section class="panel">
 
 <div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option></select>
-<div id="dims"></div></div>
+<div id="dims"></div><button type="button" id="fresh-example">New example</button></div>
 <div class="sub" id="net-fold-controls"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
 <div class="sub"><h2>Change the view</h2><div class="row"><button id="overhead" type="button" aria-pressed="true">Top view</button><button id="angled" type="button" aria-pressed="false">Angled view</button></div><div class="setting"><label for="azimuth">Turn</label><output id="azv">0°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="0"></div><div class="setting"><label for="tilt">Tilt</label><output id="tiv">0°</output><input type="range" id="tilt" min="0" max="78" value="0"></div></div>
 </section>
@@ -54,7 +54,7 @@
 </div>
 <section class="panel bottom" id="net-explore-area"><h2>Surface area</h2><p class="muted" id="method"></p><p class="total" id="area"></p><p id="prompt"></p></section>
 </main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
 const get=id=>document.getElementById(id);
 const solid=get('solid'), dims=get('dims'), fold=get('fold'), az=get('azimuth'), tilt=get('tilt'), scene=get('scene'), cards=get('cards'), view=get('view');
@@ -367,6 +367,15 @@ globalThis.FPLTrackCheck?.(prediction?'net-prediction':'surface-area',[problem.m
  if(prediction&&!problem.checked){get('net-fold-controls').hidden=false;foldTo(100);}
  problem.checked=true;
 };
-rebuildDims();render();
+function freshExample(){
+ const {int:r,next,pick}=globalThis.FPLMathExample;
+ const names=['box','cube','cylinder','pyramid'];
+ const mode=pick('geometry-nets-type',names,solid.value);
+ const dims=next('geometry-nets:'+mode,()=>Object.fromEntries(dimsData[mode].map(([k])=>[k,r(2,12)])),values[mode]);
+ if(mode==='box'&&dims.L===dims.W&&dims.W===dims.H)dims.H=dims.H===12?11:dims.H+1;
+ Object.assign(values[mode],dims);solid.value=mode;
+ solid.dispatchEvent(new Event('change'));
+}
+get('fresh-example').addEventListener('click',freshExample);freshExample();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="net-quiz-btn"></script>
 </body></html>

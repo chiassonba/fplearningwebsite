@@ -43,7 +43,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 <div class="brand">First Principles Learning · FPLaboratory</div><h1>Function Explorer</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p>
 <p class="muted">Enter a function of x. Explore its graph, read a table of values, and inspect the features of a polynomial.</p></header>
 <section class="panel" aria-labelledby="entry-heading"><h2 id="entry-heading">Enter a function</h2>
-<div class="row"><label for="which">Classroom example</label><select id="which"></select></div>
+<div class="row"><label for="which">Classroom example</label><select id="which"></select><button type="button" id="fresh-example">New example</button></div>
 <form id="function-form" class="equation-row">
 <label class="field" for="source"><span>Equation</span><input type="text" id="source" spellcheck="false" autocomplete="off" aria-describedby="syntax-hint error" value="f(x) = x^3 − 4x"></label>
 <button class="primary" type="submit">Graph it</button>
@@ -93,7 +93,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 </div>
 </div>
 </main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 /* FPLab Function Explorer expression engine. Strict arithmetic grammar; no code execution. */
 (() => {
   'use strict';
@@ -865,10 +865,15 @@ $('tangent-position').addEventListener('input',()=>{
  $('probe').value=String(Number(x.toPrecision(13)));
  updateProbe(false);
 });
-setWindow(view);compileSource(view);
+function freshExample(){
+ const pick=globalThis.FPLMathExample.pick;
+ const id=pick('function-explorer',presets.map(x=>x[0]),$('which').value);
+ $('which').value=id;$('which').dispatchEvent(new Event('change'));
+}
+$('fresh-example').addEventListener('click',freshExample);freshExample();
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1" data-quiz="function-explorer"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-graphs-1&amp;deck=1" data-quiz="function-explorer"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-graphs-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

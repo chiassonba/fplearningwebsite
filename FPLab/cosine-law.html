@@ -41,7 +41,7 @@
 <label><span>Side length <i>b</i></span><input id="b" type="number" min="0" step="any" value="8"></label>
 <label id="given-angle"><span>Included angle <i>C</i> (degrees)</span><input id="C" type="number" min="0" max="180" step="any" value="60"></label>
 <label id="given-side" hidden><span>Opposite side length <i>c</i></span><input id="c" type="number" min="0" step="any" value="7"></label>
-<label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute C (60&deg;)</option><option value="right">Right C (90&deg;)</option><option value="obtuse">Obtuse C (&gt; 90&deg;)</option></select></label>
+<label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute C (60&deg;)</option><option value="right">Right C (90&deg;)</option><option value="obtuse">Obtuse C (&gt; 90&deg;)</option></select></label><button id="fresh-example" type="button">New example</button>
 <p id="warning" class="cos-warn" role="status" hidden></p></section>
 <div class="stack">
 <section class="panel"><h2>Triangle diagram</h2><p id="diagram-note" class="dim"></p>
@@ -68,7 +68,7 @@
 </section></div></div>
 <section class="panel"><h2>When to use it</h2><p><strong>SAS:</strong> the known angle must be between the two known sides. <strong>SSS:</strong> all three side lengths must form a triangle. To find angle <i>A</i> or <i>B</i>, relabel the triangle so the target angle plays the role of <i>C</i> and its opposite side is <i>c</i>.</p><p class="dim">At <i>C</i> = 90&deg;, cos <i>C</i> = 0, so the cosine law reduces to the Pythagorean theorem.</p></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id), svg=$('diagram'), ns='http://www.w3.org/2000/svg';
@@ -162,13 +162,12 @@ function update(){
  $('solution').hidden=false;showQuiz();
 }
 function newProblem(){
- const r=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+ const {int:r,next}=globalThis.FPLMathExample;
  const ids=['a','b',mode==='side'?'C':'c'],old=ids.map(x=>$(x).valueAsNumber);
- let vals;
- do {
+ const vals=next('cosine-law:'+mode,()=>{
   const a=r(3,18),b=r(3,18);
-  vals=[a,b,mode==='side'?r(20,160):r(Math.abs(a-b)+1,a+b-1)];
- } while(vals.every((x,i)=>x===old[i]));
+  return [a,b,mode==='side'?r(20,160):r(Math.abs(a-b)+1,a+b-1)];
+ },old);
  ids.forEach((key,i)=>$(key).value=vals[i]);
  $('example').value='';update();
 }
@@ -183,11 +182,13 @@ function switchMode(next){
 function switchQuiz(next){
  const wasQuiz=quiz;quiz=next;
  if(quiz&&!wasQuiz)newProblem();else update();
+ $('fresh-example').hidden=quiz;
  $('quiz-mode').setAttribute('aria-pressed',String(quiz));$('explore-mode').setAttribute('aria-pressed',String(!quiz));
 }
 for(const m of ['side','angle'])$(m+'-mode').addEventListener('click',()=>{$('example').value='';switchMode(m)});
 $('explore-mode').addEventListener('click',()=>switchQuiz(false));$('quiz-mode').addEventListener('click',()=>switchQuiz(true));
 $('new-problem').addEventListener('click',()=>{newProblem();$('answer').focus()});
+$('fresh-example').addEventListener('click',newProblem);
 for(const x of ['a','b','C','c'])$(x).addEventListener('input',()=>{$('example').value='';update()});
 $('example').addEventListener('change',e=>{
  const vals=presets[mode][e.target.value];if(!vals)return;
@@ -205,7 +206,7 @@ globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(
  out.dataset.level=correct?'success':'error';
  out.textContent=correct?'Correct. Nice work.':'Not quite. Check the substitution and make sure your calculator is in degree mode.';
 });
-switchMode('side');
+switchMode('side');newProblem();
 })();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quiz-mode"></script>
 </body></html>

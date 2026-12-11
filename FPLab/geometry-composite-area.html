@@ -15,7 +15,7 @@
 <svg class="stage" id="board" viewBox="0 0 530 377" role="img" aria-label="Composite geometry figure"></svg>
 <div class="row key" id="key" aria-label="Highlight a piece"></div>
 <p class="dim" id="caption"></p>
-<div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button></div></section>
+<div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button><button type="button" id="fresh-example">New example</button></div></section>
 <section id="area-answer-panel" class="panel answer"><h2>Check your answer</h2><p class="dim" id="answerHelp">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section>
 
 <section class="panel" id="investigation"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Compare the circle and circular ring. If both radii double, how much larger is the ring’s area?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
@@ -24,7 +24,7 @@
 <label class="inline" id="exploreWork"><input type="checkbox" id="work" checked> Show worked solution</label><div id="steps"></div></section>
 </div></div>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 "use strict";
 const $=id=>document.getElementById(id), fmt=n=>String(Math.round(n*100)/100);
 const r=(x,y,w,h)=>`M${x},${y}h${w}v${h}h${-w}z`, path=ps=>'M'+ps.map(s=>s.join(',')).join('L')+'Z';
@@ -71,10 +71,10 @@ const definitions={
 const colors=['#8be9cf','#fbd279','#c3adff','#9ed3ff'], minus='#ffb4cf';
 const colour=(p,i)=>p.a<0||p.b<0?minus:colors[i];
 let active=-1,total=0;
-let quiz=false,revealed=false,bag=[],seen=new Set();
+let quiz=false,revealed=false,bag=[];
 const randint=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
 function nextKind(keys,current){if(!bag.length)bag=keys.slice();const pool=bag.filter(k=>k!==current),list=pool.length?pool:bag,k=list[randint(0,list.length-1)];bag=bag.filter(x=>x!==k);return k}
-function fresh(id,make){if(seen.size>=350)seen.clear();let v,k;for(let i=0;i<80;i++){v=make();k=id+':'+JSON.stringify(v);if(!seen.has(k)){seen.add(k);return v}}const old=[...seen].filter(x=>x.startsWith(id+':'));for(const x of old.slice(0,-1))seen.delete(x);return fresh(id,make)}
+function fresh(id,make){const current=id===$('shape').value?[...$('sizes').querySelectorAll('input')].map(x=>x.valueAsNumber):null;return globalThis.FPLMathExample.next('composite-area:'+id,make,current);}
 
 function options(el,arr){el.replaceChildren(...arr.map(([v,t])=>new Option(t,v)))}
 options($('shape'),Object.entries(definitions).map(([id,x])=>[id,x.name]));
@@ -83,7 +83,7 @@ const selected=()=>definitions[$('shape').value];
 function caps(id,v){const [w,h]=v; switch(id){case'L':return {2:w-1,3:h-1};case'T':return {2:w-2};case'Frame':return {2:w-2,3:h-2};case'Ring':return {1:w-1};case'Bay':return {2:w};case'Cut':return {2:Math.min(w,2*(h-1))};default:return {}}}
 const areaRef={L:'A rectangle has area length × width.',T:'A rectangle has area length × width.',Frame:'A rectangle has area length × width.',House:'Rectangle: A = length × width. Triangle: A = (base × perpendicular height) / 2.',Circle:'Circle: A = πr². The radius is half the diameter.',Ring:'Circle: A = πr².',Bay:'Rectangle: A = length × width. Semicircle: A = πr² / 2.',Cut:'Rectangle: A = length × width. Semicircle: A = πr² / 2.'};
 function newArea(){
- const keys=Object.keys(definitions),id=$('quizScope').value||nextKind(keys,$('shape').value);
+ const keys=Object.keys(definitions),id=(quiz&&$('quizScope').value)||nextKind(keys,$('shape').value);
  const v=fresh(id,()=>{
   const w=randint(8,19),h=randint(6,15);
   if(id==='L')return [w,h,randint(2,w-2),randint(2,h-2)];
@@ -145,6 +145,6 @@ $('sizes').addEventListener('input',render);
 $('key').addEventListener('click',e=>{const b=e.target.closest('button[data-piece]');if(!b)return;const n=+b.dataset.piece;active=active===n?-1:n;render();$('key').querySelectorAll('button')[n].focus()});
 $('check').addEventListener('submit',e=>{e.preventDefault();const gap=Math.abs($('answer').valueAsNumber-total), ok=gap<=.00500000001; if(quiz&&Number.isFinite($('answer').valueAsNumber))globalThis.FPLTrackCheck?.($('shape').value.toLowerCase(),[...$('sizes').querySelectorAll('input')].map(x=>x.value).concat($('unit').value),ok,{prompt:'Find the total area of the '+selected().name+'. '+Array.from($('quizMeasure').querySelectorAll('li')).map(x=>x.textContent).join('; '),formula:$('areaReference').textContent,answer:$('answer').value,correctAnswer:$('total').textContent,solution:globalThis.FPLReadWork?.("#steps",".step"),figure:['board','figure']});
  if(quiz){revealed=true;render()} $('feedback').className=ok?'right':'wrong'; $('feedback').textContent=ok?(quiz?'Correct. Compare your work with the steps below.':'Correct. Now try finding the same area a different way.'):$('answer').valueAsNumber>total?(quiz?'Too high. See which pieces belong in the steps below.':'A little too high. Did you count any missing area?'):(quiz?'Too low. Compare your work with the steps below.':'Too low. Check whether you left out a piece.')});
-mount();
+$('fresh-example').addEventListener('click',newArea);newArea();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
 </body></html>

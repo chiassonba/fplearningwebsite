@@ -56,7 +56,31 @@ WIG:"<path d=\"M32 37q0-23 28-23t28 23v16q12 11 2 17-8 4-16-6-8 13-14 3-7 10-14-
  SLIP:'<path d="M8 66h103" stroke="#6094c2" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="13" r="8" fill="#fac4a5"/><path d="m61 23-14 17 18 6 14-10M48 38 31 53l-13-2m33-8 21 12 18 1m-35-25-15-8-11 1m34 1 19 4 9-8" stroke="#513f77" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
 };
 const $=id=>document.getElementById(id);
-let d=0,index=0,exploring=false,active=-1,blended=false,revealed=false,seen=new Set();
+let d=0,index=-1,exploring=false,active=-1,blended=false,revealed=false,seen=new Set();
+const rotationKey='fpl-letter-blends-rotation-v1';
+let rotation={};
+try{const saved=JSON.parse(localStorage.getItem(rotationKey));if(saved&&typeof saved==='object'&&!Array.isArray(saved))rotation=saved;}catch{}
+function deckRotation(){
+ const old=rotation[d];
+ if(old&&Array.isArray(old.shown))return old;
+ return rotation[d]={shown:[],last:null};
+}
+function selectWord(next){
+ index=next;
+ const state=deckRotation(), spelling=word()[0];
+ state.shown=[...new Set([...state.shown,spelling])];
+ state.last=spelling;
+ try{localStorage.setItem(rotationKey,JSON.stringify(rotation));}catch{}
+}
+function nextWord(){
+ const entries=decks[d].words, state=deckRotation();
+ let choices=entries.map((entry,i)=>i).filter(i=>!state.shown.includes(entries[i][0]));
+ if(!choices.length){
+  state.shown=[];
+  choices=entries.map((entry,i)=>i).filter(i=>entries.length===1||entries[i][0]!==state.last);
+ }
+ selectWord(choices[Math.floor(Math.random()*choices.length)]);
+}
 const word=()=>decks[d].words[index];
 const note=msg=>{$('status').textContent=msg;};
 function chooseLabel(s){const n=document.createElement('option');n.value=String($('deck').children.length);n.textContent=s;return n;}
@@ -74,7 +98,7 @@ function paintWords(){
  $('wordChoices').replaceChildren();
  for(const [i,[w]] of decks[d].words.entries()){
   const b=document.createElement('button');b.type='button';b.textContent=w.toLowerCase();b.setAttribute('aria-pressed',String(i===index));
-  b.addEventListener('click',()=>{index=i;draw();$('wordChoices').children[i]?.focus();});
+  b.addEventListener('click',()=>{selectWord(i);draw();$('wordChoices').children[i]?.focus();});
   $('wordChoices').append(b);
  }
  $('sameEnd').disabled=!decks[d].words.some(([w],i)=>i!==index&&w.slice(1)===word()[0].slice(1));
@@ -111,7 +135,7 @@ function showPicture(){
  $('next').textContent='Next word';$('next').focus();
  note('You found '+spelling.toLowerCase()+'. Try saying it all together once more.');
 }
-$('deck').addEventListener('change',()=>{d=Number($('deck').value);index=0;draw();});
+$('deck').addEventListener('change',()=>{d=Number($('deck').value);nextWord();draw();});
 function mode(next){
  exploring=next;$('explore').hidden=!next;$('stepMode').setAttribute('aria-pressed',String(!next));$('exploreMode').setAttribute('aria-pressed',String(next));draw();
 }
@@ -124,10 +148,13 @@ $('blend').onclick=()=>{
  $('blend').textContent='Say it together';note('Sweep across the letters and say them as one word. Then check the picture.');
 };
 $('pictureButton').onclick=showPicture;
-$('next').onclick=()=>{index=(index+1)%decks[d].words.length;draw();};
+$('next').onclick=()=>{nextWord();draw();};
 $('sameEnd').onclick=()=>{
- const ending=word()[0].slice(1),size=decks[d].words.length;
- for(let i=1;i<size;i++){const j=(index+i)%size;if(decks[d].words[j][0].slice(1)===ending){index=j;draw();return;}}
+ const ending=word()[0].slice(1),state=deckRotation();
+ const matches=decks[d].words.map((entry,i)=>i).filter(i=>i!==index&&decks[d].words[i][0].slice(1)===ending);
+ const fresh=matches.filter(i=>!state.shown.includes(decks[d].words[i][0]));
+ const choices=fresh.length?fresh:matches;
+ if(choices.length){selectWord(choices[Math.floor(Math.random()*choices.length)]);draw();}
 };
 $('hear').onclick=async()=>{
  const current=word()[0], voice=globalThis.FPLLiteracyVoice;
@@ -136,7 +163,7 @@ $('hear').onclick=async()=>{
  catch{if(word()[0]===current)$('voiceNote').textContent='Audio didn’t play. Read the grown-up cue above.';}
 };
 window.addEventListener('pagehide',stopVoice);
-draw();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="letter-blends"></script>
+nextWord();draw();
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="letter-blends"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

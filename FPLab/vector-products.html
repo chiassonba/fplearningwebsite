@@ -25,17 +25,17 @@
 <section class="panel practice" id="practice" aria-labelledby="practiceTitle" hidden><h3 id="practiceTitle">Check your answers</h3><div class="row quiz-actions"><label for="quizDimensions">Dimensions</label><select id="quizDimensions"><option value="mixed">Mixed 2D and 3D</option><option value="2">2D inputs (on the xy-plane)</option><option value="3">3D inputs</option></select><button type="button" id="newProblem">New problem</button></div><p id="problemStatus" class="flow" role="status"></p><p id="roundHelp" class="flow">Enter exact values or round to the nearest hundredth. The checker won&rsquo;t show the answer.</p><div id="questions"></div></section>
 </section>
 <div class="stack">
-<section class="panel controls"><h2>Set the vectors</h2><label for="preset" class="small">Try a example</label><select id="preset" aria-label="Vector example"><option value="starter">A positive projection</option><option value="negative">A negative projection</option><option value="orthogonal">Perpendicular vectors</option><option value="parallel">Parallel vectors</option><option value="zero">Zero vector b</option><option value="space">Both vectors in 3D</option><option value="custom">Custom inputs</option></select>
+<section class="panel controls"><h2>Set the vectors</h2><label for="preset" class="small">Try an example</label><select id="preset" aria-label="Vector example"><option value="starter">A positive projection</option><option value="negative">A negative projection</option><option value="orthogonal">Perpendicular vectors</option><option value="parallel">Parallel vectors</option><option value="zero">Zero vector b</option><option value="space">Both vectors in 3D</option><option value="custom">Custom inputs</option></select>
 <fieldset class="control-sheet"><legend class="a">Vector a</legend><div class="components"><label>x<input id="ax" type="number" aria-label="Vector a x" value="3" step="any"></label><label>y<input id="ay" type="number" aria-label="Vector a y" value="2" step="any"></label><label>z<input id="azc" type="number" aria-label="Vector a z" value="0" step="any"></label></div></fieldset>
 <fieldset class="control-sheet"><legend class="b">Vector b</legend><div class="components"><label>x<input id="bx" type="number" aria-label="Vector b x" value="2" step="any"></label><label>y<input id="by" type="number" aria-label="Vector b y" value="0" step="any"></label><label>z<input id="bz" type="number" aria-label="Vector b z" value="0" step="any"></label></div></fieldset>
-<div class="row"><button id="swap" type="button">Swap a and b</button><button id="reset" type="button">Reset vectors</button></div><p id="invalid" class="dim small" role="status" hidden>Enter six finite components between &minus;1,000,000 and 1,000,000. The diagram keeps the last valid vectors while you edit.</p></section>
+<div class="row"><button id="swap" type="button">Swap a and b</button><button id="reset" type="button">Reset vectors</button><button type="button" id="fresh-example">New example</button></div><p id="invalid" class="dim small" role="status" hidden>Enter six finite components between &minus;1,000,000 and 1,000,000. The diagram keeps the last valid vectors while you edit.</p></section>
 <section class="panel readout"><h2 id="resultTitle"></h2><div id="reference" class="reference"></div><details class="worked" id="worked"><summary>Worked solution</summary><div id="math" class="work"></div></details></section>
 </div></div>
 <section class="panel examples" id="ideasPanel" aria-labelledby="ideas"><h2 id="ideas">What to look for</h2><details><summary>Why does the dot product tell us about a projection?</summary><p>If b is not zero, divide it by its length to get the unit direction b&#770;. The dot product a &middot; b&#770; counts how far along that direction a reaches, with a minus sign if it reaches backward. That is the <strong>signed scalar component</strong>. Multiply it by b&#770; to turn the number into the <strong>projection vector</strong>. In contrast, a &middot; b multiplies that signed component by the length of b.</p><p>For example, a = (3, 2, 0) and b = (2, 0, 0) give a &middot; b = 6, a signed component of 3, and a projection of (3, 0, 0). The dashed drop from the tip of a meets the line of b at a right angle.</p></details>
 <details><summary>Which way does the cross product point?</summary><p>With your right hand, curl your fingers from a toward b through the smaller angle. Your thumb points along a &times; b. Swap the inputs: the same parallelogram has the same area, but the normal points the other way.</p><p>Try a = (3, 2, 0) and b = (2, 0, 0). The normal is (0, 0, &minus;4), so it exits below the xy-plane. The parallelogram has area 4 square units. Turn the view or swap the vectors to see what changes.</p></details>
 <details><summary>Can the dot product or cross product be zero?</summary><p>For two nonzero perpendicular vectors the dot product is zero; the cross product has its largest possible magnitude for those input lengths. For parallel or antiparallel vectors, the cross product is zero and there is no unique plane spanned by the pair. If b is zero, the dot product is still zero, but a projection onto the direction of b is undefined.</p></details></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script>
+<script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const o=[0,0,0],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,k)=>a.map(v=>v*k),sub=(a,b)=>add(a,scale(b,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=a=>scale(a,1/len(a));
@@ -68,22 +68,20 @@ function signedPermutation(values){
  return copy.map(x=>roll(2)?-x:x);
 }
 function newProblem(){
- const choice=$('quizDimensions').value, dims=choice==='mixed'?choose([2,3]):Number(choice), current=vals.join(',');
+ const choice=quiz?$('quizDimensions').value:'mixed', dims=choice==='mixed'?choose([2,3]):Number(choice), current=vals;
  const components=()=>Array.from({length:dims},()=>roll(11)-5).concat(dims===2?[0]:[]);
  const fallback=mode==='dot'?(dims===2?[[3,-4,0,4,3,0],[-2,3,0,3,4,0]]:[[3,-4,2,1,2,2],[-2,3,4,2,2,1]]):(dims===2?[[3,-4,0,2,3,0],[-2,3,0,3,4,0]]:[[3,-4,2,1,2,-1],[-2,3,4,2,1,-2]]);
- let pair=fallback.find(v=>v.join(',')!==current);
- for(let attempt=0;attempt<64;attempt++){
+ const pair=globalThis.FPLMathExample.next('vector-products:'+mode+':'+dims,()=>{
   const a=components(), b=mode==='dot'?signedPermutation(dims===2?choose([[0,2],[0,3],[3,4]]):[1,2,2]).concat(dims===2?[0]:[]):components();
-  if(!len(a)||!len(b)||(dims===3&&(!a[2]||!b[2])))continue;
-  if(mode==='cross'&&!len(cross(a,b)))continue;
-  const candidate=[...a,...b];if(candidate.join(',')!==current){pair=candidate;break}
- }
+  if(!len(a)||!len(b)||(dims===3&&(!a[2]||!b[2]))||(mode==='cross'&&!len(cross(a,b))))return choose(fallback);
+  return [...a,...b];
+ },current);
  setVectors(pair,'custom');
  $('problemStatus').textContent='New '+dims+'D problem: a = '+vec(pair.slice(0,3))+' and b = '+vec(pair.slice(3))+'.';
 }
 function setLearning(on){
  if(quiz===on)return;
- quiz=on;
+ quiz=on;$('fresh-example').hidden=on;
  if(on)newProblem();
  else{$('problemStatus').textContent='';render()}
 }
@@ -185,6 +183,7 @@ for(const id of ['az','el'])$(id).addEventListener('input',()=>setCamera(Number(
 $('exploreMode').addEventListener('click',()=>setLearning(false));$('quizMode').addEventListener('click',()=>setLearning(true));
 $('worked').addEventListener('toggle',draw);
 $('newProblem').addEventListener('click',newProblem);
+$('fresh-example').addEventListener('click',newProblem);
 $('quizDimensions').addEventListener('change',newProblem);
 $('dotTab').addEventListener('click',()=>{mode='dot';render()});$('crossTab').addEventListener('click',()=>{mode='cross';render()});
 $('preset').addEventListener('change',()=>{const key=$('preset').value;if(presets[key])setVectors(presets[key],key)});
@@ -196,6 +195,6 @@ scene.addEventListener('pointerdown',e=>{if(gesture||(e.pointerType==='mouse'&&e
 scene.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId)setCamera(gesture.az+(e.clientX-gesture.x)*.6,gesture.el+(e.clientY-gesture.y)*.6)});
 for(const k of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(k,e=>{if(gesture?.id===e.pointerId)gesture=null});
 scene.addEventListener('keydown',e=>{const shift=e.shiftKey?15:5,dirs={ArrowLeft:[-shift,0],ArrowRight:[shift,0],ArrowUp:[0,-shift],ArrowDown:[0,shift]};if(dirs[e.key]){e.preventDefault();const [x,y]=dirs[e.key];setCamera(az+x,el+y)}});
-setCamera(az,el);render();
+setCamera(az,el);newProblem();
 </script><script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="quizMode"></script>
 </body></html>

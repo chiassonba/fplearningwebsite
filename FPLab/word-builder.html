@@ -84,7 +84,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(14px,4vw,32px); padding-block: 0
 </details>
 </div>
 </main>
-<script src="./fplab-assets/literacy-voice.js?v=phonics-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Keep the mint quiz controls legible when the browser auto-darkens text.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -142,8 +142,9 @@ function choices(word){
   return [...letters].sort();
 }
 let pools=defaults.map(group=>new Set(group));
-let set=5,target='MAP', built=[], solved=false, hint=0, free=false, clue=false;
+let set=5,target='', built=[], solved=false, hint=0, free=false, clue=false;
 const eligible=()=>sets[set].filter(word=>[...word].every(letter=>pools[set].has(letter)));
+const drawWord=words=>globalThis.FPLLiteracyDeck.draw('builder-'+set+'-'+[...pools[set]].sort().join(''),words)||'';
 const answer=()=>target;
 const say=text=>{$('feedback').textContent=text;};
 function paintBoard(){
@@ -171,8 +172,8 @@ function paintBoard(){
   const words=eligible();
   $('next').disabled=words.length<2;
   $('choose-letters').hidden=free?pools[set].size>0:!!answer();
-  $('next').textContent=!solved?'Skip to next':words.indexOf(target)===words.length-1?'Start new round':'Next word';
-  $('round').textContent=free?'Try your own words. Tap a letter to hear it. Use Undo to change your letters.':target?'Word '+(words.indexOf(target)+1)+' of '+words.length:'No words match these letters';
+  $('next').textContent=solved?'Next word':'Skip to next';
+  $('round').textContent=free?'Try your own words. Tap a letter to hear it. Use Undo to change your letters.':target?words.length+' practice '+(words.length===1?'word':'words')+' in this set':'No words match these letters';
   const word=free?built.join(''):answer();
   if(free)$('teacher').textContent=solved&&Object.hasOwn(wordbank,word)?'Try “'+word.toLowerCase()+'.” '+wordbank[word][2]:'Let the learner choose any three letters and blend them. There is no target word in Free Build.';
   if((solved||clue)&&wordbank[word]){
@@ -205,7 +206,7 @@ function teacherControls(){
 function load(closeCue=true){
   globalThis.FPLLiteracyVoice?.stop();
   const words=eligible();
-  if(!words.includes(target))target=words[0]||'';
+  if(!words.includes(target))target=drawWord(words);
   built=[]; solved=false; hint=0;clue=false;
   $('board-title').textContent=free?'Make a word':'Build the word';
   $('free').setAttribute('aria-pressed',String(free));
@@ -253,7 +254,7 @@ $('clue').addEventListener('click',()=>{if(answer()&&!solved&&!free){clue=!clue;
 $('next').addEventListener('click',()=>{
   const words=eligible();
   if(words.length<2)return;
-  target=words[(words.indexOf(target)+1)%words.length];
+  target=drawWord(words);
   load();
 });
 $('choose-letters').addEventListener('click',()=>{
@@ -262,7 +263,7 @@ $('choose-letters').addEventListener('click',()=>{
 });
 $('all-letters').addEventListener('click',()=>{pools[set]=new Set(defaults[set]);target='';teacherControls();load(false);});
 $('familiar-letters').addEventListener('click',()=>{pools[set]=new Set([...defaults[set]].filter(letter=>familiar.has(letter)));target='';teacherControls();load(false);});
-$('target').addEventListener('change',()=>{target=$('target').value;load(false);});
+$('target').addEventListener('change',()=>{target=$('target').value;globalThis.FPLLiteracyDeck.note('builder-'+set+'-'+[...pools[set]].sort().join(''),eligible(),target);load(false);});
 $('undo').addEventListener('click',()=>{if(!built.length)return;globalThis.FPLLiteracyVoice?.stop();built.pop();solved=false;hint=0;paintBoard();updateVoice();$('tiles').firstElementChild?.focus();say(free?'Try another letter.':'Listen again for sound '+(built.length+1)+'.');});
 $('reset').addEventListener('click',()=>{load();$('tiles').firstElementChild.focus();});
 $('hint').addEventListener('click',()=>{
@@ -306,7 +307,7 @@ $('sound-word').addEventListener('click',()=>playVoice(voice=>voice.soundWord(au
 window.addEventListener('pagehide',()=>globalThis.FPLLiteracyVoice?.stop());
 teacherControls();load();
 </script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1" data-quiz="word-builder"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=word-contrast-1&amp;deck=1" data-quiz="word-builder"></script>
 <script defer src="./fplab-assets/progress-number.js?v=word-contrast-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>

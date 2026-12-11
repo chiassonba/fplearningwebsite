@@ -75,7 +75,7 @@ main.fpl-open-shell { --fpl-outer-gutter: clamp(16px,4vw,38px); padding-block: 0
 <footer>First Principles Learning • Early Literacy</footer>
 </div>
 </main>
-<script src="./fplab-assets/literacy-voice.js?v=phonics-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
+<script src="./fplab-assets/literacy-practice-deck.js?v=1"></script><script src="./fplab-assets/literacy-voice.js?v=phonics-1"></script><script src="./fplab-assets/literacy-phonics-cues.js?v=1"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-2"></script><script>
 'use strict';
 // Apply a black paint finish to the toolbar labels, after browser auto-darkening.
 document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
@@ -106,9 +106,8 @@ const wordArt=word=>drawings[word==='jelly beans'?'jelly':word];
 const svg=(word,decorative=false)=>globalThis.FPLLiteracyArt?.svg(word,{decorative}) || (cards[word]?'<span class="emoji-picture" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+cards[word]+'</span>':'<svg class="word-picture" viewBox="0 0 96 96" '+(decorative?'aria-hidden="true"':'role="img" aria-label="'+word+'"')+'>'+wordArt(word)+'</svg>');
 const spellName={F:'eff',M:'em',A:'ay',T:'tee',S:'ess',P:'pee',N:'en',J:'jay'};
 const promptVoice={F:'The letter eff.',M:'The letter em.',A:'The letter ay.',T:'The letter tee.',S:'The letter ess.',P:'The letter pee.',N:'The letter en.',J:'The letter jay.'};
-const offset={};
+const practiceDeck=globalThis.FPLLiteracyDeck;
 let round,answered=false;
-function chooseItem(list, key){if(!(key in offset))offset[key]=0;return list[offset[key]++ % list.length]}
 function cancel(){globalThis.FPLLiteracyVoice?.stop()}
 async function play(action=voice=>voice.play(round.text,Number(el('speed').value))){
  const current=round, voice=globalThis.FPLLiteracyVoice;
@@ -131,10 +130,13 @@ function render(focus){
   el('cue').textContent='Say “'+pick+'” once, naturally. Let the learner look at both pictures before choosing.';
  }else{
   const items=keys[pack];
-  const deck=Array.from({length:8},(_,i)=>items.flatMap(letter=>groups[letter][i]?[[letter,groups[letter][i][0]]]:[])).flat();
-  const [pick,word]=mode==='names'?[chooseItem(items,mode+pack),'']:chooseItem(deck,mode+pack);
-  const others={F:'P',P:'F'};
-  const base=items.indexOf(pick),other=items.includes(others[pick])?others[pick]:items[(base+1+Math.floor((offset[mode+pack]-1)/items.length)%(items.length-1))%items.length];
+  const groupOf=Object.fromEntries(items.flatMap(letter=>groups[letter].map(([word])=>[word,letter])));
+  const deckId='letters-'+mode+'-'+pack;
+  const word=mode==='names'?'':practiceDeck.draw(deckId,Object.keys(groupOf),word=>groupOf[word]);
+  const pick=mode==='names'?practiceDeck.draw(deckId,items):groupOf[word];
+  const comparison=pick==='F'?'P':pick==='P'?'F':null;
+  const alternates=items.filter(letter=>letter!==pick);
+  const other=comparison&&alternates.includes(comparison)&&Math.random()<.5?comparison:practiceDeck.shuffle(alternates)[0];
   round={pick,text:mode==='names'?promptVoice[pick]:word,options:Math.random()<.5?[pick,other]:[other,pick]};
   if(mode==='names'){
    el('question').textContent='Find the letter';
@@ -211,7 +213,7 @@ window.addEventListener('pagehide',cancel);
 render(false);
 </script>
 <script defer src="./fplab-assets/abc-games.js?v=1"></script>
-<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1" data-quiz="letter-sounds"></script>
+<script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=letters-palette-1&amp;deck=1" data-quiz="letter-sounds"></script>
 </html>
 
 <script defer src="./fplab-assets/progress-number.js?v=letters-palette-1" data-endpoint="https://fplcalendar.onrender.com"></script>

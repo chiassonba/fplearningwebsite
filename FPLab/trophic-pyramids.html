@@ -154,8 +154,22 @@ function showWeb(){const net=webs[get('webHabitat').value],name=get('webOrganism
 get('webHabitat').onchange=webOrganisms;get('webOrganism').onchange=showWeb;webOrganisms();
 
 
-let problem=null,round=0;
+let problem=null, pendingKinds=[];
 const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+const shuffle=arr=>{const result=Array.from(arr);for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
+const recentKey='fplab.trophic-pyramids.recent-question.v1';
+let lastKind=-1;
+try{lastKind=Number(sessionStorage.getItem(recentKey)??-1);}catch{}
+function nextKind(numeric){
+ const available=numeric?[0,1,2,3]:[1,2,3];
+ // A changed energy input can enable or disable the numerical question.
+ pendingKinds=pendingKinds.filter(kind=>available.includes(kind));
+ let index=pendingKinds.findIndex(kind=>kind!==lastKind);
+ if(index<0){pendingKinds=shuffle(available);index=pendingKinds.findIndex(kind=>kind!==lastKind);}
+ lastKind=pendingKinds.splice(index,1)[0];
+ try{sessionStorage.setItem(recentKey,String(lastKind));}catch{}
+ return lastKind;
+}
 function reportPyramid(q){
  const paths=[],labels=[],numeric=typeof q.answer==='number';
  (q.reportChains||[]).forEach((chain,col)=>{
@@ -169,14 +183,14 @@ function reportPyramid(q){
  });
  return {kind:'chart',paths,labels};
 }
-function newQuestion(){const c=current(),e=amount(),r=Number(get('rate').value),depth=1+Math.floor(Math.random()*(c.org.length-1)),kind=round++%4;let q;
+function newQuestion(){const c=current(),e=amount(),r=Number(get('rate').value),depth=1+Math.floor(Math.random()*(c.org.length-1)),kind=nextKind(e!==null);let q;
  if(kind===0&&e!==null){const exact=e*(r/100)**depth;q={prompt:'In '+c.name+', begin with '+String(e)+' kJ and transfer '+r+'% per link. How many kJ reach tier '+(depth+1)+' ('+c.org[depth]+')? Round to four significant figures if needed.',answer:exact,seed:[c.id,e,r,depth],formula:'Energy at tier n = producer energy × (transfer fraction)^(n − 1)',work:['Convert '+r+'% to '+r/100+'.','Apply '+depth+' transfer'+(depth===1?'':'s')+': '+clean(e)+' × ('+r/100+')^'+depth+' ≈ '+clean(exact)+' kJ.']};}
  else if(kind===1){const n=pick(c.org),idx=c.org.indexOf(n);q={prompt:'What is the trophic role of '+n+' along this selected path?',answer:tierNames[idx],choices:tierNames.slice(0,c.org.length),seed:[c.id,n],work:['Count the producer as level 1. '+n+' is at level '+(idx+1)+'.',c.why[idx]]};}
  else if(kind===2){const roles=[['Which organism makes organic matter from sunlight?',c.org[0],[...new Set([c.org[0],c.org[1],c.org.at(-1)])]],['Which direction does the arrow show?', 'Energy travels from food to eater',['Energy travels from food to eater','Energy travels from eater to food','Energy moves in both directions equally']]];const [prompt,answer,choices]=pick(roles);q={prompt,answer,choices,seed:[c.id,prompt],work:['The arrow starts at the food and points toward its consumer. Photosynthetic producers form the base.']};}
  else {const [a,b,why]=varied[pick(Object.keys(varied))];q={prompt:'Compare '+a.join(' → ')+' with '+b.join(' → ')+'. Why does the same final organism land on different tiers?',answer:'It eats at different positions in the two paths',choices:['It eats at different positions in the two paths','Its body size changes the tier automatically','Every species has exactly one tier'],seed:[a,b],work:[why]};}
  q.reportChains=Array.isArray(q.seed[0])?q.seed:[c.org.slice()];
  problem=q;get('question').textContent=q.prompt;const out=get('answers');out.replaceChildren();
- if(q.choices){const group=el('fieldset'),legend=el('legend','Choose your answer');group.append(legend);[...q.choices].sort(()=>Math.random()-.5).forEach(answer=>{const label=el('label',undefined,{class:'choice'});label.append(el('input',undefined,{type:'radio',name:'answer',value:answer}),el('span',answer));group.append(label)});out.append(group);}
+ if(q.choices){const group=el('fieldset'),legend=el('legend','Choose your answer');group.append(legend);shuffle(q.choices).forEach(answer=>{const label=el('label',undefined,{class:'choice'});label.append(el('input',undefined,{type:'radio',name:'answer',value:answer}),el('span',answer));group.append(label)});out.append(group);}
  else {const label=el('label','Your answer (kJ)',{class:'field'});label.append(el('input',undefined,{type:'number',name:'answer',step:'any',inputmode:'decimal'}));out.append(label);}
  get('feedback').textContent='';get('feedback').className='';}
 const quiz=get('quiz'),mode=get('quizMode');

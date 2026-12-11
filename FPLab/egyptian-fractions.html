@@ -15,7 +15,7 @@
 <div class="layout">
 <section class="panel" aria-labelledby="searchHead"><h2 id="searchHead">Choose the denominator</h2>
 <form id="searchForm"><div class="field"><label for="n">Denominator <var>n</var></label><input id="n" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" maxlength="10" value="5" aria-describedby="rangeHelp"><small id="rangeHelp">Whole numbers from 2 to 2,000.</small></div>
-<div class="presets" aria-label="Example denominators"><button type="button" data-n="2">2</button><button type="button" data-n="5">5</button><button type="button" data-n="7">7</button><button type="button" data-n="11">11</button><button type="button" data-n="17">17</button><button type="button" data-n="23">23</button><button type="button" data-n="997">997</button></div>
+<div class="presets" aria-label="Example denominators"><button type="button" data-n="2">2</button><button type="button" data-n="5">5</button><button type="button" data-n="7">7</button><button type="button" data-n="11">11</button><button type="button" data-n="17">17</button><button type="button" data-n="23">23</button><button type="button" data-n="997">997</button><button type="button" id="new-example">New example</button></div>
 <div class="group"><button class="primary" type="submit">Find all solutions</button><button id="cancel" type="button" hidden>Stop search</button></div><p id="error" role="status" hidden></p>
 </form>
 <p class="notice" id="status" role="status"></p><progress id="progress" hidden aria-label="First-denominator search progress" max="1" value="0"></progress>
@@ -42,7 +42,7 @@
 <li>After choosing <var>x</var>, write the remaining fraction as <var>a</var>/<var>b</var>. Since <var>y</var> ≤ <var>z</var>, 1/<var>y</var> &lt; <var>a</var>/<var>b</var> ≤ 2/<var>y</var>. Therefore max(<var>x</var>, ⌊<var>b</var>/<var>a</var>⌋ + 1) ≤ <var>y</var> ≤ ⌊2<var>b</var>/<var>a</var>⌋.</li>
 <li>Each candidate pair gives exactly one possible <var>z</var> = <var>by</var>/(<var>ay</var> − <var>b</var>). The app checks whether that quotient is an integer at least <var>y</var>. No rounded fraction is used to accept a solution.</li></ul>
 </details></section>
-</main><script>
+</main><script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const LIMIT=2000, CHUNK=25000, MAX_PLOT=1400, MAX_PICK=180;
@@ -213,7 +213,11 @@ $('graph').addEventListener('click',e=>{
  const p=e.target.closest('[data-point]');
  if(p)selection(Number(p.dataset.point));
 });
-start();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="egyptian-fractions"></script>
+function newExample(shown){
+ $('n').value=FPLConjectureExamples.next('egyptian',[2,3,5,7,9,11,13,17,19,23,29,31],shown);start();
+}
+$('new-example').addEventListener('click',()=>newExample(currentN));
+newExample();
+</script><script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="egyptian-fractions"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

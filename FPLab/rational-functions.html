@@ -356,6 +356,6 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='
  new ResizeObserver(()=>{const height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+8);if(height!==last&&height<15000){last=height;send('fpl-rational-resize',{height})}}).observe(document.querySelector('main'));
  send('fpl-rational-ready');
 }
-</script><script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1" data-quiz="rational-functions"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1&amp;deck=1" data-quiz="rational-functions"></script>
 <script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/progress.js"></script>
 </body></html>

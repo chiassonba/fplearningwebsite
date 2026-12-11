@@ -22,7 +22,7 @@
 <header><div class="kicker">An interactive number theory lab</div><h1>Goldbach Prime Pyramid</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p>Primes run down both slopes. Follow one coral ray and one blue ray to a crossing: the number there is the sum of the two primes. Equal sums land on the same horizontal row.</p></header>
 <section class="box controls" aria-label="Explorer controls">
 <form class="formline" id="form"><label for="target">Even number</label><input id="target" type="text" inputmode="numeric" value="28" autocomplete="off" aria-describedby="status"><button class="primary" type="submit">Find crossings</button><button id="prev" type="button" aria-label="Previous even number">−2</button><button id="next" type="button" aria-label="Next even number">+2</button></form>
-<div class="examples">Try <button data-n="10">10</button><button data-n="100">100</button><button data-n="10000">10,000</button><button data-n="1000000">1,000,000</button><button data-n="20000000">20,000,000</button></div>
+<div class="examples">Try <button data-n="10">10</button><button data-n="100">100</button><button data-n="10000">10,000</button><button data-n="1000000">1,000,000</button><button data-n="20000000">20,000,000</button><button type="button" id="new-example">New example</button></div>
 <details class="trace"><summary>Trace two specific primes</summary><form class="formline" id="trace"><label for="primeL" class="left">Left prime</label><input id="primeL" inputmode="numeric" autocomplete="off" placeholder="e.g. 13"><label for="primeR" class="right">Right prime</label><input id="primeR" inputmode="numeric" autocomplete="off" placeholder="e.g. 17"><button type="submit">Show where they cross</button></form></details>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 </section>
@@ -39,7 +39,7 @@
 </div>
 <p class="footer"><strong>What this tests:</strong> Every pair shown is checked exactly up to the selected target. Finding pairs for individual numbers supports the conjecture, but it does not prove it for all even numbers. This app runs offline and sends nothing.</p>
 </main>
-<script>
+<script src="./fplab-assets/conjecture-examples.js?v=1"></script><script>
 'use strict';
 const MAX=20_000_000, PAGE=18, fmt=n=>n.toLocaleString('en-CA');
 const $=id=>document.getElementById(id);
@@ -380,9 +380,11 @@ $('explore').onclick=()=>{
  mode='explore';draw();
 };
 
-mode='explore';apply(28);ready=true;
+function newExample(shown){return FPLConjectureExamples.next('goldbach',[16,24,28,30,36,40,44,48,54,60,72,80,96,100],shown);}
+$('new-example').addEventListener('click',()=>submit(newExample(current)));
+mode='explore';apply(newExample());ready=true;
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1" data-quiz="goldbach-conjecture"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?v=notation-1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1" data-quiz="goldbach-conjecture"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>
 </html>
