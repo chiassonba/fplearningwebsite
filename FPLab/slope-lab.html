@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Slope Lab | FPLaboratory</title><link rel="icon" href="./fplab-assets/favicon-fplab.svg"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5"><style>
+<html class="fpl-preview" lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Slope Lab | FPLaboratory</title><link rel="icon" href="./fplab-assets/favicon-fplab.svg"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=5"><style>
 :root{font:16px/1.55 system-ui,sans-serif;background:#eff6ff;color:#132d44}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:20px 18px 54px}
 header{margin:16px 0}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1}h2{line-height:1.25}
 .sl-panel{margin:14px 0;background:#fff;padding:clamp(12px,3vw,24px);border:1px solid #ccdcea;border-radius:16px}.sl-row{display:flex;flex-wrap:wrap;gap:9px 13px;align-items:center;margin:.7rem 0}
@@ -12,11 +12,8 @@ button[aria-pressed=true],button.sl-primary{background:#a9ebce;color:#111;border
 .sl-error{color:#a41931;font-weight:650}.sl-ok{color:#155a3e;font-weight:650}[hidden]{display:none!important}
 @media(max-width:780px){.sl-grid{grid-template-columns:minmax(0,1fr)}}
 
-/* Keep the standard FPLab masthead on the dark blue shell; leave plots light for legibility. */
-body{background:#0c1422 linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)) fixed;background-image:linear-gradient(rgba(8,15,25,.8),rgba(8,15,25,.92)),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed}
-main>header h1{color:#ecf4fc}
-main>header :is(.kicker,.sh-muted,.sl-muted){color:#c0cddd}
-</style></head><body><main>
+</style><link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=1">
+</head><body><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="sl-muted">FPLaboratory · Mathematics</p><h1>Slope Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <div class="sl-row" role="group" aria-label="Learning mode"><button id="sl-explore" type="button" aria-pressed="true">Explore</button><button id="sl-quiz" type="button" aria-pressed="false">Quiz mode</button></div>

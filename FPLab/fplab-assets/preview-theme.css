@@ -1,0 +1,109 @@
+/* Match the established FPLab chalkboard, model surfaces and learning controls.
+   Loaded after app styles; the applets still own their diagrams and layouts. */
+html.fpl-preview {
+  color-scheme: dark;
+  color: #eaf5ff;
+  background: #0c1422;
+  --preview-ink: #eaf5ff;
+  --preview-muted: #bed0e4;
+  --preview-edge: #4c6580;
+  --preview-panel: #13253bf5;
+  --preview-diagram: #0c1829;
+  --preview-mint: #8be9cf;
+}
+.fpl-preview body {
+  color: var(--preview-ink);
+  background: #0c1422 linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)) center / cover fixed no-repeat;
+  background-image: linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)), url('./background.webp');
+}
+.fpl-preview main > header {
+  display: block;
+  border-top: 3px solid var(--preview-mint);
+  text-align: start;
+  padding: .5rem 0 0;
+  margin: 1rem 0;
+}
+.fpl-preview main > header h1 {
+  margin: .25em 0;
+  color: var(--preview-ink);
+  font: 700 clamp(1.9rem, 5vw, 3.4rem) / 1.12 system-ui, sans-serif;
+}
+.fpl-preview main > header > p:not(.fpl-motto) {
+  margin: .25rem 0;
+  color: var(--preview-muted);
+  font: 650 .9rem / 1.4 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.fpl-preview :is(.panel,.card,.force-panel,.nf-card,.mt-panel,.sh-panel,.sl-panel) {
+  color: var(--preview-ink);
+  background: var(--preview-panel);
+  border-color: var(--preview-edge);
+}
+.fpl-preview :is(.sh-control,.sl-reading,.mt-stats div) {
+  background: #1b324d;
+}
+.fpl-preview :is(.sh-muted,.sl-muted,.mt-muted,figcaption) { color: var(--preview-muted); }
+.fpl-preview :is(.sh-ok,.sl-ok,.mt-ok) { color: #adffd8; }
+.fpl-preview :is(.sh-error,.sl-error,.mt-error) { color: #ffbbb9; }
+
+.fpl-preview body button:not(:disabled) {
+  min-height: 44px;
+  max-width: 100%;
+  background: var(--preview-mint);
+  border: 1px solid var(--preview-mint);
+  border-radius: .5rem;
+  padding: .45rem .75rem;
+  color: #081511;
+  font: 700 1rem / 1.4 system-ui, sans-serif;
+}
+.fpl-preview body button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #205449;
+}
+.fpl-preview body button:not(:disabled):hover { background: #b2f5e5; }
+.fpl-preview body :is(select,input[type="text"],input[type="number"]) {
+  min-height: 44px;
+  max-width: 100%;
+  background: #14263f;
+  color: var(--preview-ink);
+  border-color: #7993b4;
+}
+.fpl-preview body :is(input,select) { accent-color: var(--preview-mint); }
+.fpl-preview body :is(button,select,input,summary):focus-visible {
+  outline: 3px solid #fbd279;
+  outline-offset: 2px;
+}
+
+.fpl-preview :is(.nf-visual svg,#force-diagram,#force-bodies svg,#drawing,#plot,#graph,#enlarged svg,.mt-graph,.sl-fig,.sh-fig) {
+  background: var(--preview-diagram);
+  border-color: var(--preview-edge);
+}
+
+/* Highlight chalk colours over navy without changing what each colour means. */
+.fpl-preview svg :is([fill="#193551"], [fill="#183447"], [fill="#243b54"], [fill="#143b64"]) { fill: #edf5ff; }
+.fpl-preview svg :is([fill="#834207"]) { fill: #ffcf86; }
+.fpl-preview svg :is([fill="#145596"], [fill="#175c9d"], [fill="#235f9c"], [fill="#214d91"], [fill="#1d4b91"], [fill="#204f84"]) { fill: #89c5ff; }
+.fpl-preview svg :is([fill="#af304b"], [fill="#8c2740"]) { fill: #ff9aa6; }
+.fpl-preview svg :is([fill="#1b7058"], [fill="#146150"], [fill="#13784e"], [fill="#0b754c"]) { fill: #84e6ba; }
+.fpl-preview svg :is([fill="#643e94"], [fill="#763aa5"], [fill="#7c3aa1"]) { fill: #d5baff; }
+.fpl-preview svg :is([fill="#8c451d"]) { fill: #ffc38c; }
+.fpl-preview svg :is([fill="#d5e7fb"], [fill="#dceeff"], [fill="#e8eff8"], [fill="#e2eaf0"]) { fill: #29496b; }
+.fpl-preview svg :is([fill="#a2eacb"], [fill="#a9ebce"]) { fill: #1f594c; }
+.fpl-preview svg :is([fill="#354f68"]) { fill: #9ebedb; }
+.fpl-preview svg :is([stroke="#193551"]) { stroke: #e4eefb; }
+.fpl-preview svg :is([stroke="#51677c"], [stroke="#54718c"], [stroke="#56738e"], [stroke="#59758e"], [stroke="#617b96"], [stroke="#6a839e"], [stroke="#718ca7"], [stroke="#8399ad"]) { stroke: #92a9c2; }
+.fpl-preview svg :is([stroke="#557ca3"], [stroke="#354f68"], [stroke="#27405b"], [stroke="#345e86"]) { stroke: #a4c0dc; }
+.fpl-preview svg :is([stroke="#115754"]) { stroke: #94dbc9; }
+.fpl-preview svg :is([stroke="#145596"], [stroke="#175c9d"], [stroke="#235f9c"], [stroke="#214d91"], [stroke="#1d4b91"], [stroke="#326ca3"]) { stroke: #89c5ff; }
+.fpl-preview svg :is([stroke="#af304b"], [stroke="#8c2740"], [stroke="#a6293d"]) { stroke: #ff9aa6; }
+.fpl-preview svg :is([stroke="#1b7058"], [stroke="#146150"], [stroke="#13784e"], [stroke="#0b754c"]) { stroke: #84e6ba; }
+.fpl-preview svg :is([stroke="#643e94"], [stroke="#763aa5"], [stroke="#7c3aa1"]) { stroke: #d5baff; }
+.fpl-preview svg :is([stroke="#8c451d"], [stroke="#99540e"], [stroke="#f68935"], [stroke="#e27a25"]) { stroke: #ffc38c; }
+.fpl-preview svg :is([stroke="#e0eaf4"], [stroke="#dae6f1"]) { stroke: #2c415c; }
+.fpl-preview svg :is([stroke="#f3f8fc"]) { stroke: var(--preview-diagram); }
+/* Preserve hollow velocity endpoints and match the label halo to its canvas. */
+.fpl-preview .mt-graph circle[fill="#fff"] { fill: var(--preview-diagram); }
+.fpl-preview .sl-fig text { stroke: var(--preview-diagram) !important; }
+
+.fpl-preview input::placeholder { color: #a8bcd2; opacity: 1; }
+.fpl-preview button[aria-pressed="true"]:not(:focus-visible) { outline: none; }
