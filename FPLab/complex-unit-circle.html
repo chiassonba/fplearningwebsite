@@ -86,10 +86,10 @@
 </math>
 </div>
 <p class="intLimits" id="intLimits">The lower limit (0) is where α starts. The upper limit (<var>b</var>) is where it stops.</p>
-<div class="intControls"><label>Fixed <var>m</var><input id="intM" type="number" value="1" min="-100" max="100" step="1"></label><button id="intSync" type="button">Use rotation m</button><label>Upper bound <var>b</var><input id="intB" type="range" min="0" max="1000" value="1000"><output id="intBValue" for="intB">1</output></label><label class="pace-label">Seconds per full rotation <input class="pace-number" id="intSpeed" type="number" inputmode="decimal" min="0.05" max="600" step="any" list="intSpeedPresets" value="12"></label><datalist id="intSpeedPresets"><option value="4"></option><option value="12"></option><option value="24"></option></datalist><button id="intPlay" type="button">Sweep 0 to 1</button><button id="intBack" type="button" aria-label="Decrease b by 0.01">−0.01</button><button id="intForward" type="button" aria-label="Increase b by 0.01">+0.01</button><button id="intReset" type="button">Reset b</button></div>
+<div class="intControls"><label>Fixed <var>m</var><input id="intM" type="number" value="1" min="-100" max="100" step="1"></label><button id="intSync" type="button">Use rotation m</button><span id="int-sync-note" role="status"></span><label>Upper bound <var>b</var><input id="intB" type="range" min="0" max="1000" value="1000"><output id="intBValue" for="intB">1</output></label><label class="pace-label">Seconds per full rotation <input class="pace-number" id="intSpeed" type="number" inputmode="decimal" min="0.05" max="600" step="any" list="intSpeedPresets" value="12"></label><datalist id="intSpeedPresets"><option value="4"></option><option value="12"></option><option value="24"></option></datalist><button id="intPlay" type="button">Sweep 0 to 1</button><button id="intBack" type="button" aria-label="Decrease b by 0.01">−0.01</button><button id="intForward" type="button" aria-label="Increase b by 0.01">+0.01</button><button id="intReset" type="button">Reset b</button></div>
 <div class="intPlots">
 <figure><figcaption>Directions on the unit circle</figcaption><svg id="intDirection" viewBox="0 0 320 285" role="img" aria-label="Sampled directions of the rotating unit vector"></svg></figure>
-<figure><figcaption>Weighted running sum</figcaption><svg id="intSum" viewBox="0 0 320 285" role="img" aria-label="Running sum and final integral on the complex plane"></svg></figure>
+<figure><figcaption>Weighted running sum <label><input type="checkbox" id="intFixedScale"> Fixed scale for comparing m</label><span id="intScaleDescription" class="small" style="display:block"></span></figcaption><svg id="intSum" viewBox="0 0 320 285" role="img" aria-label="Running sum and final integral on the complex plane"></svg></figure>
 </div>
 <div class="intReadout"><span>Exact integral: <strong id="intResult">0</strong></span><span>Midpoint sum: <strong id="intEstimate">0</strong></span><span id="intN"></span></div>
 <p id="intReason"></p>
@@ -181,7 +181,9 @@ function renderCurrent(override){
  '<path d="M'+C+' '+C+'V'+y+'" stroke="#ffab94" stroke-width="3" fill="none"/>'+
  '<path d="M'+C+' '+C+'L'+x+' '+y+'" stroke="#c5ff95" stroke-width="2.6"/>'+
  '<circle cx="'+x+'" cy="'+y+'" r="8" fill="#c5ff95" opacity=".42" filter="url(#glow)"/><circle cx="'+x+'" cy="'+y+'" r="6.5" fill="#c5ff95" stroke="#172917" stroke-width="1.3"/>';
- $('re').textContent='Re(z) = '+fmt(re);$('im').textContent='Im(z) = '+fmt(im);
+ const moving=mode==='orbit'&&override!==undefined;
+ $('re').textContent=(moving?'In motion: ':'')+'Re(z) = '+fmt(re);$('im').textContent=(moving?'In motion: ':'')+'Im(z) = '+fmt(im);
+ $('figNote').textContent=mode==='angle'?'Drag on the circle or use the signed angle slider. Blue and coral show the projections.':moving?'The green point and projections are moving between samples. The turns and position in the readout are for completed step '+m+'.':'Blue dots mark visited samples. The green point and projections show completed step '+m+'.';
  if(mode==='angle')$('thetaRead').textContent='θ = '+fmt(theta,3)+' turns = '+fmt(theta*2,3)+'π rad = '+fmt(theta*360,2)+'°';
 }
 function paint(){
@@ -189,7 +191,6 @@ function paint(){
  $('app').className='mode-'+mode;
  $('orbitControls').hidden=!orbit;$('angleControls').hidden=orbit;
  $('orbitMode').setAttribute('aria-pressed',String(orbit));$('angleMode').setAttribute('aria-pressed',String(!orbit));
- $('figNote').textContent=orbit?'Blue dots mark visited points. The green point is the current step. Both projections are shown on their axes.':'Drag on the circle or use the signed angle slider. Blue and coral show the real and imaginary components.';
  renderTrail();renderCurrent();
  if(!orbit)return;
  const period=periodOf(cfg),spec=orbitSpec();
@@ -288,10 +289,11 @@ function draw(){
  let spokes=axes()+'<circle cx="160" cy="137" r="105" fill="none" stroke="#768da9" stroke-width="1.5"/>';
  const stride=Math.max(1,Math.ceil(n/120));if(b)for(let j=0;j<n;j+=stride){const end=pos(parts[j][0],parts[j][1]);spokes+=line(centre,end,'#f9d77768',1)+'<circle cx="'+end[0]+'" cy="'+end[1]+'" r="1.6" fill="#ffe38e"/>';}
  q('intDirection').innerHTML=spokes+arrow(pos(Math.cos(tau*k*b),Math.sin(tau*k*b)),'#ffe183');
- const bound=k===0?1:2/(tau*Math.abs(k)), scale=radius/bound;
+ const fixed=q('intFixedScale').checked,bound=fixed||k===0?1:2/(tau*Math.abs(k)), scale=radius/bound;
+ q('intScaleDescription').textContent=(fixed?'Fixed scale':'Auto scale (changes with m)')+': '+fn(bound)+' unit'+(bound===1?'':'s')+' per marked tick on both axes.';
  const coords=[centre,...parts.map(p=>pos(p[2],p[3],scale))];
  const values=coords.map(p=>p.join(',')).join(' ');
- q('intSum').innerHTML=axes()+label(18,275,'Scale: '+fn(bound)+' per axis tick')+line([55,132],[55,142],'#8ba4c1',1.1)+line([265,132],[265,142],'#8ba4c1',1.1)+line([155,32],[165,32],'#8ba4c1',1.1)+'<polyline points="'+values+'" fill="none" stroke="#75d7ff" stroke-width="2" stroke-linecap="round"/>'+arrow(pos(ex[0],ex[1],scale),'#ffe183');
+ q('intSum').innerHTML=axes()+line([55,132],[55,142],'#8ba4c1',1.1)+line([265,132],[265,142],'#8ba4c1',1.1)+line([155,32],[165,32],'#8ba4c1',1.1)+'<polyline points="'+values+'" fill="none" stroke="#75d7ff" stroke-width="2" stroke-linecap="round"/>'+arrow(pos(ex[0],ex[1],scale),'#ffe183');
 }
 function stop(){
  if(raf!==null)cancelAnimationFrame(raf);
@@ -325,7 +327,9 @@ q('intForward').onclick=()=>stepB(10);
 q('intReset').onclick=()=>{stop();setProgress(0);stop();};
 mx.oninput=()=>{stop();draw();};mx.onchange=()=>{mx.value=clamp(Math.trunc(Number(mx.value)||0),-100,100);draw();};
 bx.oninput=()=>{progress=Number(bx.value);stop();draw();};
-q('intSync').onclick=()=>{stop();mx.value=clamp(Math.trunc(Number(q('step')?.value)||0),-100,100);draw();};
+q('intSync').onclick=()=>{stop();const m=Math.trunc(Number(q('step')?.value)||0);const notice=q('int-sync-note');if(Math.abs(m)>100){notice.textContent='Rotation m = '+m+' is outside the integral range (−100 to 100). Integral m is still '+mx.value+'.';return;}mx.value=m;notice.textContent='Integral and rotation both use m = '+m+'.';draw();};
+ mx.addEventListener('input',()=>{q('int-sync-note').textContent='';});
+ q('intFixedScale').addEventListener('change',draw);
 draw();
 })();
 </script>

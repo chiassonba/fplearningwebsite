@@ -21,7 +21,7 @@ header{padding:1rem 0 1.35rem;border-top:3px solid var(--mint)}.mast{display:fle
 <div class="presets" id="presets" aria-label="Examples"><button type="button" id="new-example">New example</button></div></section>
 <div class="pair">
 <section class="panel" aria-labelledby="breakdown"><p class="eyebrow">Proper divisors</p><h2 id="breakdown">2 · Build the sum</h2>
-<div class="metrics" aria-label="Number and divisor sum"><div class="metric"><small>Number</small><strong id="nvalue"></strong></div><div class="metric"><small>Divisors used</small><strong id="count"></strong></div><div class="metric"><small>Sum s(n)</small><strong id="total"></strong></div></div>
+<div class="metrics" aria-label="Number and divisor sum"><div class="metric"><small>Number</small><strong id="nvalue" tabindex="-1"></strong></div><div class="metric"><small>Divisors used</small><strong id="count"></strong></div><div class="metric"><small>Sum s(n)</small><strong id="total"></strong></div></div>
 <div class="valuebox"><span id="classification" class="tag"></span><p id="reason"></p><div class="bars" aria-hidden="true"><div><span>n</span><span class="rail"><i id="number-bar"></i></span></div><div><span>s(n)</span><span class="rail"><i id="sum-bar"></i></span></div></div></div>
 <p class="math evidence" id="addition"></p>
 <details class="evidence"><summary>Show the factor pairs</summary><p class="muted small" id="pair-note"></p><table class="table"><thead><tr><th scope="col">Factor pair</th><th scope="col">Proper divisors used</th></tr></thead><tbody id="factors"></tbody></table></details></section>
@@ -98,7 +98,7 @@ function setError(id,field,txt){
 }
 function learn(n){current=n;$('number').value=fmt(n);setError('int-error','number','');render();}
 function action(n,label=fmt(n),css='node'){
- const b=make('button',label,css);b.type='button';b.addEventListener('click',()=>learn(n));return b;
+ const b=make('button',label,css);b.type='button';b.addEventListener('click',()=>{learn(n);if(!b.isConnected)$('nvalue').focus();});return b;
 }
 function render(){
  const {pairs,proper,sum}=divisorData(current),kind=sum===current?'perfect':sum>current?'abundant':'deficient';
@@ -151,7 +151,7 @@ $('steps').addEventListener('change',renderChain);
 for(const [n,txt] of presets){const b=action(n,txt);b.dataset.n=n;$('presets').append(b);}
 $('scan-form').addEventListener('submit',e=>{
  e.preventDefault();const max=strictInt($('limit').value,SCAN_MAX);
- if(max===null){setError('scan-error','limit','Enter a whole number from 1 to '+fmt(SCAN_MAX)+'.');$('limit').focus();return;}
+ if(max===null){$('scan-result').hidden=true;setError('scan-error','limit','Enter a whole number from 1 to '+fmt(SCAN_MAX)+'.');$('limit').focus();return;}
  setError('scan-error','limit','');$('limit').value=fmt(max);
  const data=rangeSums(max);
  $('scan-summary').textContent='Checked 1–'+fmt(max)+': '+fmt(data.perfect.length)+' perfect, '+fmt(data.abundant)+' abundant, '+fmt(data.deficient)+' deficient. '+(data.oddPerfect?fmt(data.oddPerfect)+' odd perfect found.':'No odd perfect numbers in this range.');

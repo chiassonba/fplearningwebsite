@@ -149,7 +149,7 @@ function update(){
   const lo=Math.abs(a-b),hi=a+b;
   if(n<=lo||n>=hi){
    const flat=Math.abs(n-lo)<=4*Number.EPSILON*Math.max(a,b,n)||Math.abs(n-hi)<=4*Number.EPSILON*Math.max(a,b,n);
-   invalid(flat?'These lengths make a straight line, not a triangle.':'These lengths cannot form a triangle. One side is longer than the other two combined.');return;
+   invalid((flat?'These lengths make a straight line. ':'These lengths cannot form a triangle. ')+'Side c must be greater than '+f(lo)+' and less than '+f(hi)+'.');return;
   }
   const theta=2*Math.atan2(Math.sqrt((n-lo)*(n+lo)),Math.sqrt((hi-n)*(hi+n)));
   draw(a,b,theta);expected=theta/rad;

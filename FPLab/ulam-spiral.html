@@ -29,12 +29,12 @@ main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.2rem)}header{border
 <div class="row"><label class="check"><input id="diagonal" type="checkbox" checked> Trace both diagonals</label><label class="check"><input id="all" type="checkbox"> Show composites too</label></div>
 <p id="grid-help" class="dim"><small>Tap a square, or focus the map and use the arrow keys. Press Home to jump to the centre. The spiral starts by moving right, then up.</small></p>
 <canvas id="map" tabindex="0" aria-label="Ulam spiral map" aria-describedby="grid-help point-status">The map requires a browser with canvas support. Use Find a number to inspect an entry.</canvas>
-<div class="key" aria-label="Map legend"><span><i class="swatch prime"></i> Prime</span><span><i class="swatch nw"></i> NW ↔ SE</span><span><i class="swatch ne"></i> NE ↔ SW</span><span><i class="swatch chosen"></i> Selected</span></div>
+<div id="point-mobile"></div><div class="key" aria-label="Map legend"><span><i class="swatch prime"></i> Prime</span><span><i class="swatch nw"></i> NW ↔ SE</span><span><i class="swatch ne"></i> NE ↔ SW</span><span><i class="swatch chosen"></i> Selected</span></div>
 </section>
 <div class="side">
 <section class="panel" aria-labelledby="inspect-title"><h2 id="inspect-title">Inspect a square</h2>
 <form id="find" novalidate><div class="row"><div class="field"><label for="value">Find a number</label><input id="value" type="number" min="1" step="1" value="1"></div><button type="submit">Find</button></div><p id="find-error" class="err" role="status"></p></form>
-<div id="point-status" class="readout" role="status" aria-live="polite" aria-atomic="true"><p class="num" id="n"></p><p class="tag" id="kind"></p><p id="position" class="dim"></p></div>
+<div id="point-desktop"></div><div id="point-status" class="readout" role="status" aria-live="polite" aria-atomic="true"><p class="num" id="n"></p><p class="tag" id="kind"></p><p id="position" class="dim"></p></div>
 </section>
 <section class="panel" aria-labelledby="counts-title"><h2 id="counts-title">Compare prime densities</h2><p class="dim">Each bar counts the primes among the squares in that group. Both diagonals include the centre.</p>
 <div id="counts"></div>
@@ -94,11 +94,14 @@ function tally(cells,flags){
 }
 const pad=$('map'),ctx=pad.getContext('2d');
 let size=31,start=1,spiral,flags,selection;
+const pointLayout=matchMedia('(max-width: 650px)');
+function moveReadout(){if(pointLayout.matches)$('point-mobile').append($('point-status'));else $('point-desktop').after($('point-status'));}
+pointLayout.addEventListener('change',moveReadout);moveReadout();
 function stats(){
  const data=tally(spiral.cells,flags), out=$('counts');out.replaceChildren();
  for(const [key,name,sty] of [['whole','All squares',''],['nw','NW ↔ SE','nwrow'],['ne','NE ↔ SW','nerow']]){
   const [p,n]=data[key],row=document.createElement('div'),label=document.createElement('span'),read=document.createElement('strong'),bar=document.createElement('progress');
-  row.className='stat '+sty;label.textContent=name;read.textContent=p+' / '+n+' · '+(100*p/n).toFixed(1)+'%';
+  row.className='stat '+sty;label.textContent=(key==='nw'?'╲ ':key==='ne'?'╱ ':'')+name;read.textContent=p+' / '+n+' · '+(100*p/n).toFixed(1)+'%';
   bar.max=n;bar.value=p;bar.setAttribute('aria-label',name+': '+p+' prime squares out of '+n);
   row.append(label,read,bar);out.append(row);
  }
@@ -115,6 +118,7 @@ function paint(){
   const x=(c.x-spiral.lo)*u,y=(spiral.hi-c.y)*u;
   ctx.fillStyle=dx&&c.nw&&c.ne?'#6a4e65':dx&&c.nw?'#4b3154':dx&&c.ne?'#51432b':showingAll&&((c.x+c.y)&1)?GRID:BG;
   ctx.fillRect(x,y,u,u);
+  if(dx&&(c.nw||c.ne)){ctx.strokeStyle='#a1afbe';ctx.lineWidth=Math.max(.6,u*.06);ctx.beginPath();if(c.nw){ctx.moveTo(x,y);ctx.lineTo(x+u,y+u);}if(c.ne){ctx.moveTo(x,y+u);ctx.lineTo(x+u,y);}ctx.stroke();}
   if(showingAll){ctx.strokeStyle='#24354c';ctx.lineWidth=0.75;ctx.strokeRect(x+.35,y+.35,u-.7,u-.7)}
   if(flags[c.n]){
    ctx.fillStyle=PRIME;

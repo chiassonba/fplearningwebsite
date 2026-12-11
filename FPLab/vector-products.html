@@ -77,7 +77,7 @@ function newProblem(){
   return [...a,...b];
  },current);
  setVectors(pair,'custom');
- $('problemStatus').textContent='New '+dims+'D problem: a = '+vec(pair.slice(0,3))+' and b = '+vec(pair.slice(3))+'.';
+ $('problemStatus').textContent='New '+dims+'D problem: a = '+vec(pair.slice(0,3))+' and b = '+vec(pair.slice(3))+'.'+(dims===2?' The inputs lie in the xy-plane (z = 0); still include all three components in any vector answer.':'');
 }
 let exploreSnapshot;
 function setLearning(on){
@@ -93,9 +93,12 @@ function setLearning(on){
   $('worked').open=saved.open&&!$('worked').hidden;
  }
 }
+let practiceKey;
 function fillPractice(data){
  const {d,hasDir,comp,p,n,ln}=data,qs=mode==='dot'?[['dot','Dot product a &middot; b',[d]],...(hasDir?[['component','Signed scalar component',[comp]],['projection','Projection vector',p]]:[])]:[['cross','Cross product a &times; b',n],['area','Parallelogram area',[ln]]];
- const box=$('questions');box.replaceChildren();
+ const key=quiz?JSON.stringify([mode,vals]):null;
+ if(key===practiceKey)return;
+ practiceKey=key;const box=$('questions');box.replaceChildren();
  if(!quiz)return;
  for(const [key,title,values] of qs){
   const form=document.createElement('form'),labels=['x','y','z'],many=values.length>1,ids=values.map((_,i)=>'guess-'+key+'-'+i);
@@ -150,6 +153,7 @@ function draw(){
  const right=[ca,sa,0],up=[-sa*se,ca*se,ce];
  const largest=Math.max(len(a),len(b),outputs&&dotMode&&p?len(p):0,1e-12);
  const drawnN=ln?scale(n,Math.min(1,largest*1.25/ln)):o;
+ if(outputs&&!dotMode&&ln>largest*1.25)$('viewIntro').textContent+=' The normal arrow is shortened to fit; its direction is accurate.';
  const refs=dotMode?(outputs?[a,b,p??o]:[a,b]):(outputs?[a,b,drawnN]:[a,b]);
  const radius=Math.max(...refs.map(len),largest,1e-12)*1.25;
  const u=153/radius;

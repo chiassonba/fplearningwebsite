@@ -18,7 +18,7 @@
 <p id="conversion" class="math"></p>
 <div id="presets" class="preset" aria-label="Common angle buttons"></div>
 <div class="row"><label for="sweep"><strong>Angle slider</strong></label><span class="dim">−3 to +3 turns</span><label><input type="checkbox" id="snap" checked> Snap near common angles when dragging</label></div>
-<input type="range" id="sweep" min="-1080" max="1080" step="1" value="30">
+<input type="range" id="sweep" aria-describedby="sweep-range-note" min="-1080" max="1080" step="1" value="30"><p id="sweep-range-note" class="dim" hidden></p>
 </section>
 <div class="board">
 <section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><p id="angle-summary" class="math selected-title"></p>
@@ -171,6 +171,7 @@ function render(keep=null){
  if(keep!=='degree')$('degree').value=String(Number(angle.toFixed(12)));
  if(keep!=='radian')$('radian').value=r.value;
  $('sweep').value=Math.max(-1080,Math.min(1080,angle));
+ const limit=Math.abs(angle)>1080;const note=$('sweep-range-note');note.hidden=!limit;note.textContent=limit?'The full angle is '+deg(angle)+'. The slider stops at '+deg(Number($('sweep').value))+'.':'';
  $('sweep').setAttribute('aria-valuetext',deg(Number($('sweep').value)));
  $('angle-summary').textContent=pair(angle);
  $('conversion').textContent=source==='radian'?'Radians × 180/π → degrees: '+r.value+' × 180/π '+(r.exact?'= ':'≈ ')+deg(angle):'Degrees × π/180 → radians: '+deg(angle)+' × π/180 '+(r.exact?'= ':'≈ ')+r.value+' rad';
@@ -203,7 +204,7 @@ $('sweep').addEventListener('input',()=>{active='degree';set(+$('sweep').value)}
 for(const m of comp){
  const card=document.createElement('div');card.className='angle';card.style.setProperty('--swatch',m.c);
  const label=document.createElement('label'),check=document.createElement('input');
- check.type='checkbox';check.id='show-'+m.id;check.checked=true;
+ check.type='checkbox';check.id='show-'+m.id;check.checked=m.id==='ref';
  label.append(check,document.createTextNode(m.name));
  const p=document.createElement('p');p.id='value-'+m.id;p.className='math';
  const note=document.createElement('p');note.className='dim';note.id='note-'+m.id;

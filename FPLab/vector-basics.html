@@ -17,6 +17,7 @@
 <h2 id="plot-title">Vector diagram</h2>
 <p class="quiet dim">Drag the coloured tips, or type the exact components in Vector controls. One horizontal and one vertical unit have the same length.</p>
 <div class="row choices" aria-label="Choose a vector operation"><button type="button" data-mode="add" aria-pressed="true">Add</button><button type="button" data-mode="subtract" aria-pressed="false">Subtract</button><button type="button" data-mode="scale" aria-pressed="false">Scale</button><button type="button" data-mode="unit" aria-pressed="false">Unit vector</button></div>
+<p id="comparison-scale-note" class="quiet dim" hidden>Axes stay fixed when you change k, so you can compare arrow lengths.</p>
 <div class="grid-shell"><svg class="graph" id="graph" viewBox="0 0 560 440" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Coordinate grid with interactive vector arrows</title><desc id="graph-desc">Use Vector controls for exact or keyboard input.</desc><defs id="defs"></defs><g id="drawing"></g><g id="handles"></g></svg></div>
 <div class="row quiet"><strong class="u">u &middot; first arrow</strong><strong class="v" id="v-legend">v &middot; second arrow</strong><strong class="result" id="result-legend">u + v &middot; result</strong></div>
 <div id="construction" class="row toggles"><label><input id="show-step" type="checkbox" checked> Show head-to-tail step</label><label><input id="show-parallel" type="checkbox"> Show parallelogram</label></div>
@@ -95,7 +96,10 @@ function render(){
  const tail=sub?scale(v,-1):v;
  const final=two?add(u,tail):mode==="scale"?scale(u,model.k):length?scale(u,1/length):null;
  const points=[u,...(two?[v,tail]:[]),...(final?[final]:[])];
- currentView=drag?.view??makeView(points);
+ // Fit the complete range of k once the input vector is known, not the individual result.
+ const comparison=mode==="scale";
+ currentView=drag?.view??makeView(comparison?[scale(u,5)]:points);
+ $("comparison-scale-note").hidden=!comparison;
  drawing.replaceChildren();drawGrid(currentView);
  if(two&&$("show-parallel").checked){line(tail,final,{stroke:colors.step,"stroke-width":2,"stroke-dasharray":"5 7",opacity:.65});line(u,final,{stroke:colors.step,"stroke-width":2,"stroke-dasharray":"5 7",opacity:.65});if(sub)arrow(zero,tail,"step",true,3,false)}
  if(sub&&$("show-step").checked&&!$("show-parallel").checked)arrow(zero,tail,"step",true,3,false);
@@ -107,7 +111,7 @@ function render(){
  const pairs=two?[["u",u],["v",v]]:[["u",u]];
  for(const [label,p] of pairs){const [x,y]=px(p);handleNodes[label].setAttribute("transform","translate("+x+" "+y+")");const o=label==="u"?[11,-10]:[11,19];text(x+o[0],y+o[1],label,{fill:colors[label],class:"graflabel","font-size":18})}
  handleNodes.v.style.display=two?"":"none";
- if(final){const [x,y]=px(final);text(x+12,y+32,"result",{fill:colors.r,class:"graflabel","font-size":15})}
+ if(final){const [x,y]=px(final);const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];const label=same(final,u)?"result overlaps u":two&&same(final,v)?"result overlaps v":"result";text(x>380?x-12:x+12,y+32,label,{fill:colors.r,class:"graflabel","font-size":15,"text-anchor":x>380?"end":"start"})}
  if(sub&&($("show-step").checked||$("show-parallel").checked)&&len(v)){const [x,y]=px(tail);text(x-12,y-10,"−v",{fill:colors.step,class:"graflabel","font-size":15,"text-anchor":"end"})}
  $("construction").hidden=!two;$("second").hidden=!two;$("v-fact").hidden=!two;$("v-legend").hidden=!two;$("scale-controls").hidden=mode!=="scale";
  const name={add:"u + v",subtract:"u − v",scale:"k · u",unit:"unit(u)"}[mode];$("result-legend").textContent=name+" · result";
@@ -129,14 +133,16 @@ function render(){
  for(const button of document.querySelectorAll("[data-mode]"))button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
 }
 function checkInputs(){
- for(const id of ids){
+ const active=model.mode==="scale"?["ux","uy","k"]:model.mode==="unit"?["ux","uy"]:["ux","uy","vx","vy"];
+ for(const id of ids)if(!active.includes(id))$(id).removeAttribute("aria-invalid");
+ for(const id of active){
   const input=$(id);const val=input.valueAsNumber;
   if(!Number.isFinite(val)||!input.validity.valid){input.setAttribute("aria-invalid","true");$("input-message").textContent=id==="k"?"Enter a scale factor between −5 and 5.":"Enter a component between −20 and 20. The diagram keeps the last valid value.";return}
  }
  $("input-message").textContent="Enter components between −20 and 20.";
 }
 for(const id of ids){const input=$(id);input.addEventListener("input",()=>{if(input.validity.valid&&Number.isFinite(input.valueAsNumber)){model[id]=input.valueAsNumber;input.removeAttribute("aria-invalid");render()}checkInputs()});input.addEventListener("blur",()=>{if(!input.validity.valid||!Number.isFinite(input.valueAsNumber)){input.value=model[id];input.removeAttribute("aria-invalid");checkInputs()}})}
-function choose(mode){model.mode=mode;render()}
+function choose(mode){model.mode=mode;checkInputs();render()}
 for(const button of document.querySelectorAll("[data-mode]"))button.addEventListener("click",()=>choose(button.dataset.mode));
 for(const toggle of ["show-step","show-parallel"])$(toggle).addEventListener("change",render);
 $("toggle-grid").addEventListener("click",()=>{model.grid=!model.grid;$("toggle-grid").setAttribute("aria-pressed",String(model.grid));render()});

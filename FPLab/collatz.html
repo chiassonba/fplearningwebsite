@@ -29,10 +29,10 @@
 <button type="submit" class="primary">Calculate trajectory</button>
 </form>
 <div class="orbits"><h3 id="headingA">Trajectory</h3><div class="stats">
-<div class="stat"><strong>Steps</strong><output id="steps"></output></div><div class="stat"><strong>Highest value</strong><output id="peak"></output></div>
+<div class="stat"><strong>Steps</strong><output id="steps"></output></div><div class="stat"><strong>Highest value</strong><output id="peak"></output> <button type="button" id="peak-jump">Go to peak</button></div>
 </div><p class="status" id="status"></p></div>
 <div class="orbits" id="resultsB" hidden><h3 class="secondary" id="headingB"></h3><div class="stats">
-<div class="stat"><strong>Steps</strong><output id="stepsB"></output></div><div class="stat"><strong>Highest value</strong><output id="peakB"></output></div></div>
+<div class="stat"><strong>Steps</strong><output id="stepsB"></output></div><div class="stat"><strong>Highest value</strong><output id="peakB"></output> <button type="button" id="peak-jumpB">Go to peak</button></div></div>
 <p class="status" id="statusB"></p><p id="join"></p></div>
 </section>
 <section class="panel" aria-labelledby="graphHead">
@@ -160,16 +160,17 @@ function outcome(r){
 }
 function report(r,suffix){
  $('steps'+suffix).textContent=format(steps(r));
- $('peak'+suffix).textContent=format(r.peak);
- $('peak'+suffix).title='First reached at step '+r.atPeak;
+ $('peak'+suffix).textContent=format(r.peak)+' at step '+format(r.atPeak);
+ $('peak-jump'+suffix).onclick=()=>jump(r.atPeak);
  $('status'+suffix).textContent=outcome(r);
  $('status'+suffix).classList.toggle('limit',r.reason!=='one');
 }
-function prepare(){
+function prepare(keepCursor=false){
  let u,v;
  try{u=parseSeed($('seed').value);v=$('compareToggle').checked?parseSeed($('seedB').value):null;}
  catch(error){msg('error',error.message+' The displayed trajectory is unchanged.');return false;}
- stop();msg('error','');a=trajectory(u);b=v===null?null:trajectory(v);cursor=0;
+ const previous=keepCursor&&a?.values[0]===u?Math.min(cursor,steps(a)):0;
+ stop();msg('error','');a=trajectory(u);b=v===null?null:trajectory(v);cursor=previous;
  $('seed').value=u.toString();if(v!==null)$('seedB').value=v.toString();
  $('headingA').textContent='Start '+format(u);
  report(a,'');$('resultsB').hidden=!b;$('compareLegend').hidden=!b;$('tableB').hidden=!b;$('equationB').hidden=!b;
@@ -232,7 +233,7 @@ function schedule(){
  },seconds*1000);
 }
 $('seedForm').addEventListener('submit',e=>{e.preventDefault();prepare()});
-$('compareToggle').addEventListener('change',()=>{$('compareFields').hidden=!$('compareToggle').checked;prepare()});
+$('compareToggle').addEventListener('change',()=>{$('compareFields').hidden=!$('compareToggle').checked;prepare(true)});
 document.querySelectorAll('[data-seed]').forEach(button=>button.addEventListener('click',()=>{$('seed').value=button.dataset.seed;prepare()}));
 $('new-example').addEventListener('click',()=>{
  const same=Number($('seed').value);

@@ -15,7 +15,7 @@
 <svg class="stage" id="board" viewBox="0 0 530 377" role="img" aria-label="Composite geometry figure"></svg>
 <div class="row key" id="key" aria-label="Highlight a piece"></div>
 <p class="dim" id="caption"></p>
-<div class="row"><label class="inline"><input type="checkbox" id="grid" checked> Unit grid</label><button id="reset" type="button">Reset dimensions</button><button type="button" id="fresh-example">New example</button></div></section>
+<p id="dimension-adjustment" class="dim" role="status"></p><div class="row"><label class="inline"><input type="checkbox" id="grid"> Unit grid</label><button id="reset" type="button">Reset dimensions</button><button type="button" id="fresh-example">New example</button></div></section>
 <section id="area-answer-panel" class="panel answer"><h2>Check your answer</h2><p class="dim" id="answerHelp">Hide the worked solution first. Round to two decimal places when needed.</p><form id="check" class="row"><label for="answer">Area</label><input id="answer" type="number" min="0" step="any" required><span id="unitAnswer">cm²</span><button class="primary">Check</button></form><p id="feedback" role="status"></p></section>
 
 <section class="panel" id="investigation"><details><summary>Try an investigation</summary><ol><li>Compare all three methods for the L shape. Which needs the fewest measurements?</li><li>Use a rectangular frame. Hold its outside dimensions fixed and increase the opening. What changes in your calculation?</li><li>Compare the rounded extension and round cutout. What happens if the diameter doubles but the rectangle stays the same size?</li><li>Compare the circle and circular ring. If both radii double, how much larger is the ring’s area?</li><li>Predict what doubling every dimension does to area. Test it on the house-shaped figure.</li></ol></details></section></div>
@@ -117,11 +117,12 @@ function areaMode(on){
 function mount(values){
  const def=selected();active=-1;options($('method'),def.methods.map((n,i)=>[i,n]));
  $('sizes').innerHTML=def.fields.map(([label,val,lo,hi],i)=>`<label for="d${i}"><span>${label}</span><output for="d${i}"></output><input type="range" id="d${i}" min="${lo}" max="${hi}" value="${Array.isArray(values)?values[i]:val}" step="1"></label>`).join('');
- $('caption').textContent=def.caption;$('answer').value='';$('feedback').textContent='';if(quiz){$('figureTitle').textContent=def.name;$('areaReference').textContent=areaRef[$('shape').value]}render();
+ $('caption').textContent=def.caption;$('dimension-adjustment').textContent='';$('answer').value='';$('feedback').textContent='';if(quiz){$('figureTitle').textContent=def.name;$('areaReference').textContent=areaRef[$('shape').value]}render();
 }
 function render(){
  const id=$('shape').value, def=selected(), u=$('unit').value, inputs=[...$('sizes').querySelectorAll('input')], limits=caps(id,inputs.map(x=>x.valueAsNumber));
- inputs.forEach((s,i)=>{const old=s.valueAsNumber;s.max=limits[i]??def.fields[i][3];s.value=Math.min(old,+s.max); s.previousElementSibling.textContent=s.value+' '+u});
+ const adjusted=[];inputs.forEach((s,i)=>{const old=s.valueAsNumber;s.max=limits[i]??def.fields[i][3];s.value=Math.min(old,+s.max);s.previousElementSibling.textContent=s.value+' '+u;if(s.valueAsNumber!==old)adjusted.push(def.fields[i][0]+' reduced to '+s.value+' '+u)});
+ if(adjusted.length)$('dimension-adjustment').textContent=adjusted.join('; ')+' to keep the figure valid.';
  const W=quiz?revealed:$('work').checked, m=+ $('method').value, g=def.model(inputs.map(x=>x.valueAsNumber),m);
  if(active>=g.ps.length)active=-1;
  $('areaMethod').hidden=quiz&&!revealed;$('key').hidden=quiz&&!revealed;
@@ -146,7 +147,7 @@ function render(){
 $('quizMode').addEventListener('click',()=>areaMode(true));$('exploreMode').addEventListener('click',()=>areaMode(false));$('newProblem').addEventListener('click',newArea);$('quizScope').addEventListener('change',newArea);
 $('shape').addEventListener('change',mount);$('reset').addEventListener('click',mount);
 for(const id of ['unit','method','grid','work']) $(id).addEventListener('change',()=>{active=-1;render()});
-$('sizes').addEventListener('input',render);
+$('sizes').addEventListener('input',()=>{$('dimension-adjustment').textContent='';render()});
 $('key').addEventListener('click',e=>{const b=e.target.closest('button[data-piece]');if(!b)return;const n=+b.dataset.piece;active=active===n?-1:n;render();$('key').querySelectorAll('button')[n].focus()});
 $('check').addEventListener('submit',e=>{e.preventDefault();const gap=Math.abs($('answer').valueAsNumber-total), ok=gap<=.00500000001; if(quiz&&Number.isFinite($('answer').valueAsNumber))globalThis.FPLTrackCheck?.($('shape').value.toLowerCase(),[...$('sizes').querySelectorAll('input')].map(x=>x.value).concat($('unit').value),ok,{prompt:'Find the total area of the '+selected().name+'. '+Array.from($('quizMeasure').querySelectorAll('li')).map(x=>x.textContent).join('; '),formula:$('areaReference').textContent,answer:$('answer').value,correctAnswer:$('total').textContent,solution:globalThis.FPLReadWork?.("#steps",".step"),figure:['board','figure']});
  if(quiz){revealed=true;render()} $('feedback').className=ok?'right':'wrong'; $('feedback').textContent=ok?(quiz?'Correct. Compare your work with the steps below.':'Correct. Now try finding the same area a different way.'):$('answer').valueAsNumber>total?(quiz?'Too high. See which pieces belong in the steps below.':'A little too high. Did you count any missing area?'):(quiz?'Too low. Compare your work with the steps below.':'Too low. Check whether you left out a piece.')});

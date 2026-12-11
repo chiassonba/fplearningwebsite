@@ -19,7 +19,7 @@
 <div class="group"><button class="primary" type="submit">Find all solutions</button><button id="cancel" type="button" hidden>Stop search</button></div><p id="error" role="status" hidden></p>
 </form>
 <p class="notice" id="status" role="status"></p><progress id="progress" hidden aria-label="First-denominator search progress" max="1" value="0"></progress>
-<div class="stats"><div class="stat"><strong>Distinct triples</strong><output id="count">—</output></div><div class="stat"><strong>First denominator</strong><output id="bounds">—</output></div></div>
+<div class="stats"><div class="stat"><strong>Distinct triples</strong><output id="count">—</output> <span id="result-label"></span></div><div class="stat"><strong>First denominator</strong><output id="bounds">—</output></div></div>
 <p class="muted">Each solution is listed once, with <var>x</var> ≤ <var>y</var> ≤ <var>z</var>. Repeated denominators are allowed.</p>
 </section>
 <section class="panel" aria-labelledby="plotHead"><div class="group chartTitle"><h2 id="plotHead">Map of solutions</h2><label><input type="checkbox" id="logScale"> Log <var>y</var> scale</label></div>
@@ -141,7 +141,7 @@ function resetDisplay(){triples=[];active=0;pickKey='';$('count').textContent='�
 function draw(){
  plotState=plot(triples,active,$('logScale').checked);
  $('graph').innerHTML=plotState.html;
- $('plotHint').textContent=triples.length>MAX_PLOT?'Showing a sampled scatter plot. The slider selects every solution.':'Click any point to select its exact solution. Each point is a pair (x, y); the remaining fraction fixes z.';
+ $('plotHint').textContent=triples.length>MAX_PLOT?'Showing a sampled scatter plot. The slider covers every exact solution; press End on it to select the last one.':'Click any point to select its exact solution. Each point is a pair (x, y); the remaining fraction fixes z.';
 }
 function selection(index){
  if(!triples.length)return;
@@ -169,10 +169,12 @@ function selection(index){
 function updateProgress(){
  const p=job.progress();
  $('progress').max=p.total;$('progress').value=p.done;
- notice('Searching n = '+ord(currentN)+': '+ord(p.checked)+' second denominators checked so far.');
+ notice('Searching n = '+ord(Number($('n').dataset.activeSearch))+': '+ord(p.checked)+' second denominators checked so far.');
 }
 function finish(){
  const checks=job.progress().checked;
+ currentN=Number($('n').dataset.activeSearch);
+ active=0;pickKey='';$('result-label').textContent='for n = '+ord(currentN);
  triples=job.triples;job=null;timer=null;
  $('progress').hidden=true;$('cancel').hidden=true;
  $('count').textContent=ord(triples.length);$('selector').hidden=!triples.length;$('solution').hidden=!triples.length;
@@ -183,7 +185,7 @@ function finish(){
 function stop(clearMsg=false){
  if(timer!==null){clearTimeout(timer);timer=null;}
  job=null;$('progress').hidden=true;$('cancel').hidden=true;
- if(clearMsg)notice('Search stopped early. No conclusion for this denominator.',true);
+ if(clearMsg){notice('Search for n = '+ord(Number($('n').dataset.activeSearch))+' stopped early. No conclusion for this denominator.'+($('result-label').textContent?' Previous completed results remain below.':''),true);const x=xBounds(currentN);$('bounds').textContent=$('result-label').textContent?ord(x.min)+'–'+ord(x.max):'—';}
 }
 function advance(){
  timer=null;
@@ -194,8 +196,8 @@ function advance(){
 function start(){
  let n;
  try{n=parseN($('n').value);}catch(error){msg('error',error.message+' The current search or result is unchanged.');return false;}
- stop();msg('error','');resetDisplay();
- currentN=n;$('n').value=n;
+ stop();msg('error','');
+ $('n').dataset.activeSearch=String(n);$('n').value=n;
  const x=xBounds(n);
  $('bounds').textContent=ord(x.min)+'–'+ord(x.max);
  job=createSearch(n);$('cancel').hidden=false;$('progress').hidden=false;

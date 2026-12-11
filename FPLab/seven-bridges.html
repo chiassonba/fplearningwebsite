@@ -92,8 +92,10 @@ function cross(id){
  steps.push({id,to:e.a===here?e.b:e.a});render();
 }
 function switchMode(on){
- removed=on?Number($('remove').value):null;
- steps=[];render();
+ const next=on?Number($('remove').value):null;
+ if(next===removed)return;
+ if(steps.length&&!confirm('Change bridge rules and reset your route?')){if(removed!==null)$('remove').value=String(removed);return;}
+ removed=next;steps=[];render();
 }
 function render(message=''){
  const here=where(),list=liveEdges(),available=list.filter(e=>!used(e.id)&&(e.a===here||e.b===here));
@@ -106,7 +108,7 @@ function render(message=''){
   const {path,badge,btn}=edgeViews.get(e.id),state=e.id===removed?'removed':used(e.id)?'done':available.includes(e)?'ready':'';
   path.setAttribute('class','edge '+state);badge.setAttribute('class','badge '+state);btn.className=state;
   btn.disabled=state==='removed'||state==='done';
-  btn.textContent=e.id+' · '+describe(e)+(state==='removed'?' (closed)':state==='done'?' (crossed)':'');
+  btn.textContent=e.id+' · '+describe(e)+(state==='removed'?' (closed)':state==='done'?' (crossed)':state==='ready'?' (available)':' (too far from your current location)');
  }
  $('original').setAttribute('aria-pressed',String(removed===null));$('variant').setAttribute('aria-pressed',String(removed!==null));
  $('closure').hidden=removed===null;$('undo').disabled=!steps.length;

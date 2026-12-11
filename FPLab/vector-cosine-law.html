@@ -21,7 +21,7 @@
 <div id="lengths" hidden><label>Length |a|<input id="a" type="number" step="any" min="0" value="5"></label><label>Length |b|<input id="b" type="number" step="any" min="0" value="8"></label><label id="theta-label">Included angle (degrees)<input id="theta" type="number" step="any" min="0" max="180" value="60"></label><label id="d-label" hidden>Distance between the tips<input id="d" type="number" step="any" min="0" value="7"></label></div>
 <div class="example"><label for="example">Try a worked example</label><select id="example"><option value="">Choose an example</option><option value="acute">Components: acute angle</option><option value="right">Components: perpendicular</option><option value="zero">Components: zero vector</option><option value="d60">Distance: lengths 5 and 8 at 60&deg;</option><option value="d120">Distance: lengths 4 and 7 at 120&deg;</option><option value="d0">Distance: same direction</option><option value="a60">Angle: sides 5, 8 and 7</option><option value="a180">Angle: opposite directions</option><option value="invalid">Angle: impossible lengths</option></select></div>
 <details><summary>Quick prediction</summary><p>Both arrows have length 4. What is the tip distance when they point (a) in the same direction, (b) at right angles, (c) in opposite directions?</p><details><summary>Check your prediction</summary><p>(a) 0, (b) 4&radic;2 &asymp; 5.657, (c) 8. Try all three with Find a distance.</p></details></details></section>
-<div class="stack"><section class="panel"><h2>Tail-to-tail diagram</h2><p id="diagram-note" class="dim quiet"></p>
+<div class="stack"><section class="panel"><h2>Tail-to-tail diagram</h2><p id="diagram-note" class="dim quiet"></p><p id="problem-change" class="dim quiet" role="status"></p>
 <svg id="chart" class="chart" viewBox="0 0 560 380" role="group" aria-label="Two vector arrows from a common tail, joined at their tips">
 <defs><marker id="A" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#8be9cf"/></marker><marker id="B" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#99caff"/></marker><marker id="D" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#ffd487"/></marker></defs>
 <g id="graphics"></g><g id="tips"><circle id="tip-a" class="tip" r="18" fill="transparent" tabindex="0" role="button" aria-label="Vector a tip. Use arrow keys to move it."/><circle id="tip-b" class="tip" r="18" fill="transparent" tabindex="0" role="button" aria-label="Vector b tip. Use arrow keys to move it."/></g></svg>
@@ -94,6 +94,12 @@ function quizFields(entries){
   });
  }
 }
+function givensChanged(){
+ if(!quiz)return;
+ const hasDraft=[...$('answer-fields').querySelectorAll('input')].some(x=>x.value!=='');
+ if(hasDraft)$('problem-change').textContent='The givens changed. Enter a new answer for the values now shown.';
+ $('worked').open=false;clearQuiz();
+}
 function clearQuiz(){
  $('practice').reset();$('quiz-feedback').textContent='';$('quiz-feedback').className='';
  for(const field of $('answer-fields').querySelectorAll('input'))field.removeAttribute('aria-invalid');
@@ -124,14 +130,14 @@ function generate(){
   return [a,b,mode==='distance'?rnd(12,168):rnd(Math.abs(a-b)+1,a+b-1)];
  },inputs.map(id=>$(id).valueAsNumber));
  inputs.forEach((id,i)=>$(id).value=values[i]);
- $('example').value='';$('worked').open=false;clearQuiz();draw();
+ $('example').value='';$('problem-change').textContent='';$('worked').open=false;clearQuiz();draw();
 }
 let exploreSnapshot;
 function setQuiz(enabled){
  if(quiz===enabled)return;
  if(enabled)exploreSnapshot={mode,open:$('worked').open,
   fields:FPLExploreState.controls(['example',...componentIds,'a','b','theta','d'])};
- quiz=enabled;$('explore').setAttribute('aria-pressed',String(!quiz));$('quiz-mode').setAttribute('aria-pressed',String(quiz));$('new-problem').textContent=quiz?'New problem':'New example';
+ quiz=enabled;$('problem-change').textContent='';$('explore').setAttribute('aria-pressed',String(!quiz));$('quiz-mode').setAttribute('aria-pressed',String(quiz));$('new-problem').textContent=quiz?'New problem':'New example';
  $('worked').open=false;clearQuiz();
  if(quiz)generate();
  else{
@@ -160,8 +166,8 @@ function draw(){
   const [a,b,degrees]=v,t=degrees*rad,valid=a>0&&b>0,d=Math.hypot(a-b,2*Math.sqrt(a)*Math.sqrt(b)*Math.sin(t/2));
   diagram([a,0],pt(b,t),t,valid);$('result').textContent='Tip distance ≈ '+f(d)+' units';
   if(valid){
-   step('Substitute your lengths and angle','c² = ('+f(a)+')² + ('+f(b)+')² − 2('+f(a)+')('+f(b)+') cos '+f(degrees)+'° ≈ '+f(d*d));
-   step('Take the non-negative square root','c ≈ √('+f(d*d)+') ≈ '+f(d)+' units');
+   step('Substitute your lengths and angle','d² = c² = ('+f(a)+')² + ('+f(b)+')² − 2('+f(a)+')('+f(b)+') cos '+f(degrees)+'° ≈ '+f(d*d));
+   step('Take the non-negative square root','d ≈ √('+f(d*d)+') ≈ '+f(d)+' units');
    if(degrees===0||degrees===180)warn('The two arrows form a flat triangle. The cosine law still gives the distance.');
   }else{warn('Zero has no direction, so the angle input does not affect the distance.');step('One tip is the shared tail','d = |a| + |b| = '+f(d)+' units');}
   quizFields([['Tip distance',d]]);
@@ -181,14 +187,14 @@ function switchMode(m){
  $('components').hidden=m!=='components';$('lengths').hidden=m==='components';$('theta-label').hidden=m!=='distance';$('d-label').hidden=m!=='angle';$('input-note').textContent=note[m];$('diagram-note').textContent=m==='components'?'Drag a tip or focus it and use the arrow keys. Hold Shift to move one whole unit per key press.':'The diagram puts a along the positive x-axis; only the angle between the arrows matters.';draw();
 }
 for(const m of modes)$(m+'-mode').addEventListener('click',()=>{$('example').value='';switchMode(m);if(quiz)generate();});
-for(const id of [...componentIds,'a','b','theta','d'])$(id).addEventListener('input',()=>{$('example').value='';$('worked').open=false;clearQuiz();draw();});
+for(const id of [...componentIds,'a','b','theta','d'])$(id).addEventListener('input',()=>{$('example').value='';givensChanged();draw();});
 $('example').addEventListener('change',e=>{const set=examples[e.target.value];if(!set)return;const [m,...v]=set,keys=m==='components'?componentIds:['a','b',m==='distance'?'theta':'d'];keys.forEach((k,i)=>$(k).value=v[i]);switchMode(m);});
 tips.forEach((tip,i)=>{
  const keys=componentIds.slice(2*i,2*i+2);
  tip.addEventListener('pointerdown',e=>{if(e.button!==0||mode!=='components')return;e.preventDefault();drag={id:e.pointerId,i};tip.setPointerCapture(e.pointerId);});
- tip.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.i!==i)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse()),{ox,oy,k}=map,unit=k>500?1/k:.1;[(q.x-ox)/k,(oy-q.y)/k].forEach((x,j)=>$(keys[j]).value=cl(Number((Math.round(x/unit)*unit).toPrecision(12)),-2e6,2e6));$('example').value='';if(quiz){$('worked').open=false;clearQuiz();}draw();});
+ tip.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.i!==i)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse()),{ox,oy,k}=map,unit=k>500?1/k:.1;[(q.x-ox)/k,(oy-q.y)/k].forEach((x,j)=>$(keys[j]).value=cl(Number((Math.round(x/unit)*unit).toPrecision(12)),-2e6,2e6));$('example').value='';givensChanged();draw();});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])tip.addEventListener(event,e=>{if(drag?.id===e.pointerId){drag=null;draw();}});
- tip.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();keys.forEach((key,j)=>$(key).value=cl(Number((($(key).valueAsNumber||0)+(e.shiftKey?1:.1)*d[j]).toFixed(10)),-2e6,2e6));$('example').value='';if(quiz){$('worked').open=false;clearQuiz();}draw();});
+ tip.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();keys.forEach((key,j)=>$(key).value=cl(Number((($(key).valueAsNumber||0)+(e.shiftKey?1:.1)*d[j]).toFixed(10)),-2e6,2e6));$('example').value='';givensChanged();draw();});
 });
 switchMode('components');generate();
 })();

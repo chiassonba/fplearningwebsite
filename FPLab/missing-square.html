@@ -100,7 +100,11 @@ function status(){
  $('status').textContent=challenge
    ? (!checked?'Challenge '+target+': assemble the outline, then check your arrangement.':solved?(target==='A'?'Solved! The four pieces fill A with no gap.':'Solved! B leaves exactly one empty square.'):'Not quite. Check that the outside edges line up and the pieces do not overlap.')
    : solved?(target==='A'?'A is assembled. Can you make B with the same pieces?':'B is assembled. Can you see the empty square?'):(count+' of 4 pieces in position for '+target+'.');
- $('overlay').toggleAttribute('hidden',!revealed||!solved||(challenge&&!checked));
+ const explainNow=revealed&&solved&&(!challenge||checked);
+ $('overlay').toggleAttribute('hidden',!explainNow);
+ $('answer').hidden=!explainNow;
+ $('reveal').setAttribute('aria-expanded',String(explainNow));
+ if(revealed&&!explainNow)$('status').textContent+=' Assemble this outline to see the explanation and its bend marker.';
  $('bend').setAttribute('cx',target==='A'?8:5);
  $('bend').setAttribute('cy',target==='A'?3:2);
 }
@@ -160,6 +164,7 @@ function restartChallenge(){
 }
 $('challenge-mode').onclick=()=>{
  if(drag)return;
+ if(!confirm('Switch puzzle mode and reset the piece positions?'))return;
  challenge=!challenge;
  $('challenge-mode').setAttribute('aria-pressed',String(challenge));
  for(const id of ['guides','assemble'])$(id).hidden=challenge;

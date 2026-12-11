@@ -22,8 +22,8 @@
 <div class="games" id="games"></div><p class="error" id="error" role="status"></p>
 </section>
 <section class="panel" aria-labelledby="predict"><h2 id="predict">Make a prediction</h2><p>When you pool the shots from both games, who ends up with the higher shooting percentage?</p>
-<div class="controls" role="group" aria-label="Prediction"><button type="button" data-guess="A" aria-pressed="false">Player A</button><button type="button" data-guess="B" aria-pressed="false">Player B</button><button type="button" id="results" class="primary" aria-expanded="false" aria-controls="combined">Reveal pooled result</button></div>
-<p class="note">If you expect a tie, or just want to see the numbers, reveal without choosing.</p>
+<div class="controls" role="group" aria-label="Prediction"><button type="button" data-guess="A" aria-pressed="false">Player A</button><button type="button" data-guess="B" aria-pressed="false">Player B</button><button type="button" data-guess="tie" aria-pressed="false">Tie</button><button type="button" id="results" class="primary" aria-expanded="false" aria-controls="combined">Reveal pooled result</button></div>
+<p class="note">You can also reveal the pooled result without choosing.</p>
 <div id="combined" hidden><h3>Both games pooled</h3><div id="totalBars"></div><p id="totalVerdict" class="verdict"></p><p id="checkGuess" aria-live="polite"></p>
 <button type="button" id="whyButton" aria-expanded="false" aria-controls="explain">Show why</button>
 <div id="explain" hidden><h3>Attempts supply the weights</h3><p id="reversal"></p><div class="legend"><span><i class="mix1"></i>Game 1 share of attempts</span><span><i class="mix2"></i>Game 2 share of attempts</span></div><div class="weights" id="weights"></div>
@@ -72,18 +72,19 @@ function numberField(el){
  return valid?el.valueAsNumber:null;
 }
 function read(){
- let bad=false;
- const games=[0,1].map(g=>players.map((_,p)=>{
+ const problems=[];
+ const games=[0,1].map(g=>players.map((player,p)=>{
   const fields=[0,1].map(j=>$(fieldId(g,p,j))), pair=fields.map(numberField);
-  if(pair.includes(null))bad=true;
-  else if(pair[0]>pair[1]){fields[0].setAttribute('aria-invalid','true');bad=true;}
+  const prefix='Game '+(g+1)+', '+names[player]+': ';
+  pair.forEach((v,j)=>{if(v===null)problems.push(prefix+(j?'attempts':'makes')+' must be a whole number from 0 to 10,000.');});
+  if(!pair.includes(null)&&pair[0]>pair[1]){fields[0].setAttribute('aria-invalid','true');pair[0]=null;problems.push(prefix+'makes cannot exceed attempts.');}
   return pair;
  }));
- return bad?null:games;
+ return {games,problems};
 }
 function render(){
- const data=read(), reveal=$('results'), why=$('whyButton');
- $('error').textContent=data?'':'Use whole numbers from 0 to 10,000. Makes can’t exceed attempts.';
+ const {games,problems}=read(), data=problems.length?null:games, reveal=$('results'), why=$('whyButton');
+ $('error').textContent=problems.join(' ');
  reveal.disabled=!data;
  $('combined').hidden=!state.show||!data;
  $('explain').hidden=!state.explain;
@@ -91,19 +92,17 @@ function render(){
  reveal.setAttribute('aria-expanded',String(state.show&&!!data));
  why.textContent=state.explain?'Hide explanation':'Show why';
  why.setAttribute('aria-expanded',String(state.explain));
- if(!data){
-  for(const g of [0,1]){$('gb'+g).innerHTML='';$('gv'+g).textContent='';}
-  return;
- }
- const winners=data.map((g,i)=>{
+ const winners=games.map((g,i)=>{
+  if(g.some(pair=>pair.includes(null))){$('gb'+i).replaceChildren();$('gv'+i).textContent='Correct the counts shown above for this game.';return null;}
   $('gb'+i).innerHTML=players.map((p,j)=>meter(p,g[j])).join('');
   const w=compare(...g);$('gv'+i).textContent=verdict(w);return w;
  });
+ if(!data)return;
  const total=players.map((_,j)=>[data[0][j][0]+data[1][j][0],data[0][j][1]+data[1][j][1]]);
  const winner=compare(...total), reversal=winner!==null&&winner!==0&&winners.every(w=>w===-winner);
  $('totalBars').innerHTML=players.map((p,j)=>meter(p,total[j])).join('');
  $('totalVerdict').textContent=verdict(winner);
- $('checkGuess').textContent=state.guess?(winner===null?'No comparison is possible yet.':winner===0?'Neither player wins: the pooled rates tie.':state.guess===(winner>0?'A':'B')?'Your prediction matches the result.':'Your prediction and the result differ. See why below.'):'';
+ $('checkGuess').textContent=state.guess?(winner===null?'No comparison is possible yet.':state.guess===(winner===0?'tie':winner>0?'A':'B')?'Your prediction matches the result.':'Your prediction and the result differ. See why below.'):'';
  if(reversal){const g=winner>0?'B':'A', o=winner>0?'A':'B';$('reversal').textContent='That’s the reversal: '+names[g]+' leads within each game, but '+names[o]+' leads overall. Each player’s pooled rate is pulled toward the game where they took more shots.';}
  else $('reversal').textContent='No reversal for these counts. To produce one, the same player must lead in both games while the other player leads overall.';
  $('weights').innerHTML=players.map((p,j)=>mix(p,[data[0][j],data[1][j]],total[j])).join('');
@@ -126,7 +125,7 @@ const cases=Object.fromEntries(rates.flatMap(([ap,bp,aq,bq],i)=>high.flatMap(h=>
  return [[i+'-'+h+'-'+l+'-'+swap,swap?record.slice().reverse():record]];
  })).flat())));
 $('new-example').addEventListener('click',()=>{
- const base=JSON.stringify(read());
+ const base=JSON.stringify(read().games);
  const current=Object.keys(cases).find(k=>JSON.stringify(cases[k])===base);
  setRecords(cases[FPLConjectureExamples.next('simpson-records',Object.keys(cases),current)]);
 });

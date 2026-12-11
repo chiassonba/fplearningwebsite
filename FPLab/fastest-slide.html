@@ -20,12 +20,12 @@
 <defs><pattern id="grid" x="51" y="57" width="53" height="53" patternUnits="userSpaceOnUse"><path d="M53 0H0V53" fill="none" stroke="#34506e" stroke-width="1.5"/></pattern></defs>
 <rect x="51" y="57" width="530" height="371" fill="url(#grid)" stroke="#34506e"/><text x="51" y="33">Start</text><text x="581" y="244" text-anchor="end">Finish</text><text x="566" y="462" text-anchor="end">10 m across</text><text x="44" y="426" text-anchor="end">7 m</text>
 <g id="paths"></g><g id="markers"></g><g id="handles" aria-hidden="true"></g></svg>
-<div class="summary" aria-label="Finish times"><section><strong class="blue">Straight</strong><span id="time0">—</span></section><section><strong class="gold">Cycloid</strong><span id="time1">—</span></section><section><strong class="green">Custom A</strong><span id="time2">—</span></section><section><strong class="violet">Custom B</strong><span id="time3">—</span></section></div>
+<div class="summary" aria-label="Finish times"><section><strong class="blue"><span aria-hidden="true">━ </span>Straight</strong><span id="time0">—</span></section><section><strong class="gold"><span aria-hidden="true">╍ </span>Cycloid</strong><span id="time1">—</span></section><section><strong class="green"><span aria-hidden="true">··· </span>Custom A</strong><span id="time2">—</span></section><section><strong class="violet"><span aria-hidden="true">━· </span>Custom B</strong><span id="time3">—</span></section></div>
 <p id="clock" class="note">Race clock: 0.00 s</p><p class="banner" id="message" role="status">Make a prediction, then start the race.</p></section>
 <div><section class="panel" aria-labelledby="build-title"><h2 id="build-title">Build two tracks</h2><p class="note">Pick a track to edit. Drag its handles or adjust its depth sliders, then race both against the benchmarks.</p>
 <div class="flex edit-tabs" role="group" aria-label="Custom track to edit"><button type="button" id="editA" class="green" aria-pressed="true">Edit Custom A</button><button type="button" id="editB" class="violet" aria-pressed="false">Edit Custom B</button></div><p class="note" id="editorNote" aria-live="polite"></p>
 <div id="sliders"></div><div class="flex"><button type="button" id="early">Drop early</button><button type="button" id="late">Drop late</button><button type="button" id="straight">Match the ramp</button></div>
-<p class="note">Depth is measured down from the start. The presets change only the selected track. Changing a track puts the racers back at the start.</p></section>
+<p class="note">Depth is measured down from the start. The presets change only the selected track. Tracks are locked while a race is active or paused. Reset the race to edit them again.</p></section>
 <section class="panel"><details><summary>Why can the longer track win?</summary><p>Starting from rest, a racer gains speed as it loses height. The cycloid drops steeply at first, so the racer travels much of the distance at high speed. It can even climb a little near the finish and still win.</p><p>For a straight segment with length <span class="math">L</span>, the time is <span class="math">2L/(v₀ + v₁)</span>, where each endpoint speed is <span class="math">v = √(2gh)</span>. The cycloid uses its exact travel time. The model is a bead held to a frictionless track: no rolling, drag or mass effect.</p></details></section></div></div></main>
 <script>
 'use strict';
@@ -61,7 +61,7 @@ function cycloid(){
 const tracks=[polyline([start,end]),cycloid(),null,null];
 const lines=[], marks=[], handles=[], sliders=[], depthLabels=[];
 for(let i=0;i<4;i++){
- lines.push(make('polyline',{stroke:color[i],class:'path','stroke-dasharray':['','7 4','','3 5'][i]}));$('paths').append(lines[i]);
+ lines.push(make('polyline',{stroke:color[i],class:'path','stroke-dasharray':['','9 4','2 5','12 4 2 4'][i]}));$('paths').append(lines[i]);
  marks.push(make('circle',{r:[7,10,13,16][i],fill:'#0d1929','fill-opacity':.7,stroke:color[i],'stroke-width':3}));$('markers').prepend(marks[i]);
 }
 for(let i=0;i<3;i++){
@@ -99,10 +99,11 @@ function draw(){
  $('editA').setAttribute('aria-pressed',String(active===0));
  $('editB').setAttribute('aria-pressed',String(active===1));
 }
-function stop(){running=false;last=null;cancelAnimationFrame(request);$('pause').disabled=true;$('pause').textContent='Pause';}
+function lockRace(locked){$('race').disabled=locked;for(const s of sliders)s.disabled=locked;for(const id of ['early','late','straight'])$(id).disabled=locked;}
+function stop(){lockRace(false);running=false;last=null;cancelAnimationFrame(request);$('pause').disabled=true;$('pause').textContent='Pause';}
 function reset(message='Make a prediction, then start the race.'){stop();elapsed=0;display();$('message').textContent=message;}
 function setDepth(i,value){
- if(designs[active][i]===value)return;
+ if($('race').disabled||designs[active][i]===value)return;
  designs[active][i]=value;draw();
  reset(Number.isFinite(tracks[2+active].time)?names[2+active]+' changed. Ready to race.':names[2+active]+' starts flat. Released from rest, it will not move without a drop.');
 }
@@ -123,7 +124,7 @@ function step(now){
  display();request=requestAnimationFrame(step);
 }
 $('race').addEventListener('click',()=>{
- stop();elapsed=0;running=true;display();$('pause').disabled=false;$('message').textContent='Racing…';request=requestAnimationFrame(step);
+ if($('race').disabled)return;stop();lockRace(true);elapsed=0;running=true;display();$('pause').disabled=false;$('message').textContent='Racing…';request=requestAnimationFrame(step);
 });
 $('pause').addEventListener('click',()=>{
  if(running){running=false;last=null;cancelAnimationFrame(request);$('pause').textContent='Resume';$('message').textContent='Paused.';}

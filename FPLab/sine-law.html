@@ -158,7 +158,7 @@ function shape(t) {
 }
 function draw() {
   const solutions = calculation?.solutions || [];
-  const scaled = !quiz && solutions.length > 0, input = calculation?.known || {};
+  const scaled = (!quiz || $('worked').open) && solutions.length > 0, input = calculation?.known || {};
   const points = scaled ? shape(solutions[variant] || solutions[0]) : [[0,0],[.95,0],[.32,.62]];
   const lx = Math.min(...points.map(x=>x[0])), rx = Math.max(...points.map(x=>x[0])), top = Math.max(...points.map(x=>x[1]));
   const k = Math.min(325 / Math.max(rx-lx, .0001), 167 / Math.max(top, .0001));
@@ -347,6 +347,7 @@ $('example').addEventListener('change',e=>{if(e.target.value!=='')loadExample(Nu
 $('count').addEventListener('change',()=>{$('guess-1').value=$('guess-2').value='';feedback('');guesses();});
 ['guess-1','guess-2'].forEach(id=>$(id).addEventListener('input',()=>feedback('')));
 ['one','two'].forEach((id,i)=>$(id).addEventListener('click',()=>{variant=i;draw();}));
+$('worked').addEventListener('toggle',draw);
 $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if (!quiz||calculation.error) return;
@@ -361,8 +362,8 @@ return feedback(msg,correct?'good':'bad');};
   }
   if ($('count').value==='') return feedback('Choose how many triangles you found.','bad');
   const count=Number($('count').value);
-  if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether A + B is less than 180\u00b0.');
   if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter every angle B that you found.','bad');
+  if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether A + B is less than 180\u00b0.');
   if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return grade(true,'Correct. Your answer matches.');
   return grade(false,'The number of triangles is right. Check your angle values and degree mode.');
 });

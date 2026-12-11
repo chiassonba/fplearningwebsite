@@ -160,6 +160,7 @@ function updateOrientation(){
  get('angled').setAttribute('aria-pressed',az.value==='-25'&&tilt.value==='47');
  get('azv').value=az.value+'°';get('tiv').value=tilt.value+'°';
 }
+let fitCache;
 function render(){
  const m=solid.value, q=Number(fold.value)/100, data=model(m,q);
  const {f,terms,method,question,total}=data;
@@ -170,9 +171,14 @@ function render(){
  const aa=Number(az.value)*Math.PI/180, tt=Number(tilt.value)*Math.PI/180;
  const ca=Math.cos(aa),sa=Math.sin(aa),ct=Math.cos(tt),st=Math.sin(tt);
  const raw=([x,y,z])=>{const p=sa*x+ca*y;return [ca*x-sa*y,p*ct-z*st,p*st+z*ct]};
- const ps=f.map(({p})=>p.map(raw)), vertices=ps.flat();
- const [xmin,ymin]=[Math.min(...vertices.map(p=>p[0])),Math.min(...vertices.map(p=>p[1]))];
- const [xmax,ymax]=[Math.max(...vertices.map(p=>p[0])),Math.max(...vertices.map(p=>p[1]))];
+ const ps=f.map(({p})=>p.map(raw));
+ // Fit a fixed camera frame for the whole sweep, rather than zooming as each face folds.
+ const fitKey=JSON.stringify([m,v,aa,tt]);
+ if(fitCache?.key!==fitKey){
+  const fit=Array.from({length:17},(_,i)=>model(m,i/16).f.flatMap(({p})=>p.map(raw))).flat();
+  fitCache={key:fitKey,bounds:[Math.min(...fit.map(p=>p[0])),Math.min(...fit.map(p=>p[1])),Math.max(...fit.map(p=>p[0])),Math.max(...fit.map(p=>p[1]))]};
+ }
+ const [xmin,ymin,xmax,ymax]=fitCache.bounds;
  const reference= m==='cylinder'?Math.max(v.H+2*v.R,Math.PI*v.R*1.7):m==='strip'?4*v.S:m==='pyramid'?v.S+Math.hypot(v.S/2,v.H):(v.L??v.S)+2*(v.H??v.S);
  const scale=Math.min(650/Math.max(1,xmax-xmin),375/Math.max(1,ymax-ymin),490/Math.max(1,reference));
  const project=([x,y])=>[(x-(xmin+xmax)/2)*scale+370,(y-(ymin+ymax)/2)*scale+230];

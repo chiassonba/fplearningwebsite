@@ -151,6 +151,7 @@ function showReadout(){
  $('extra-proof').textContent=selected===3?'Use the ab face diagonal and edge c as perpendicular legs: d² = dₐᵦ² + c².':'Use the two perpendicular edges as legs. The face diagonal is the hypotenuse.';
  $('diagram-note').textContent=selected===3?'Space diagonal: opposite vertices, through the interior. The blue legs are the ab face diagonal and edge c.':
   'Face '+['ab','ac','bc'][selected]+': the amber line sits on the highlighted face. The blue legs meet at a right angle.';
+ $('diagram-note').textContent+=' Perpendicular legs: '+(selected===3?'dₐᵦ = √'+int(square(edges[0])+square(edges[1]))+' and c = '+int(edges[2]):r.axes.map(i=>names[i]+' = '+int(edges[i])).join(' and '))+'.';
 }
 function select(i){
  selected=i;
@@ -261,7 +262,7 @@ function find(limit){
 }
 function search(){
  const n=$('max-edge').valueAsNumber;
- if(!Number.isInteger(n)||n<1||n>1000){$('search-result').textContent='Choose a whole-number maximum from 1 to 1,000.';return;}
+ if(!Number.isInteger(n)||n<1||n>1000){$('matches').replaceChildren();$('search-result').textContent='Choose a whole-number maximum from 1 to 1,000.';return;}
  const {hits,perfect}=find(n), list=document.createDocumentFragment();
  for(const hit of hits.slice(0,60)){
   const li=make('li'), button=make('button',hit.edges.join(' × ')+(hit.whole?' · all four diagonal tests pass':''));

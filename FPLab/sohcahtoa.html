@@ -71,7 +71,8 @@ const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:fal
 const f=x=>x!==0&&Math.abs(x)<.0001?x.toExponential(3):fmt.format(x);
 const display=(k,v)=>f(v)+(k==='T'?DEG:'');
 const ordered=['O','A','H','T'];
-let quiz=false,expected=null;
+let quiz=false,expected=null,exploreChoice=null;
+const exploreGivens=new Map();
 let defaults={O:'H',A:'H',H:'O',T:'OH'};
 const field=$('task');ordered.forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k==='T'?'Find the reference angle':'Find the '+roles[k].toLowerCase();field.append(o)});
 function plans(preferred){
@@ -163,6 +164,7 @@ function render(){
 let exploreSnapshot;
 function setMode(yes){
  if(yes===quiz)return;
+ if(yes)rememberExplore();
  if(yes)exploreSnapshot={task:field.value,plan:$('plan').value,defaults:{...defaults},open:$('work').open,
    fields:FPLExploreState.controls(['first','second','reference'])};
  quiz=yes;$('quiz').setAttribute('aria-pressed',String(quiz));$('explore').setAttribute('aria-pressed',String(!quiz));
@@ -183,18 +185,28 @@ function randomProblem(){
  },before);
  $('first').value=a;$('second').value=b;resetQuiz();render();
 }
+function rememberExplore(){
+ if(!quiz&&exploreChoice)exploreGivens.set(exploreChoice,[$('first').value,$('second').value]);
+}
+function showExploreGivens(){
+ exploreChoice=field.value+':'+$('plan').value;
+ const values=exploreGivens.get(exploreChoice);
+ if(!values){randomProblem();return;}
+ $('first').value=values[0];$('second').value=values[1];resetQuiz();render();
+}
 function newExample(){
+ rememberExplore();
  const t=examples.pick('sohcahtoa-task',ordered,field.value);
  const k=examples.pick('sohcahtoa-plan:'+t,Object.keys(configs[t]));
- field.value=t;plans(k);defaults[t]=k;randomProblem();
+ field.value=t;plans(k);defaults[t]=k;exploreChoice=t+':'+k;randomProblem();
 }
 $('next').addEventListener('click',()=>quiz?randomProblem():newExample());
 
 $('quiz').addEventListener('click',()=>setMode(true));$('explore').addEventListener('click',()=>setMode(false));
-field.addEventListener('change',()=>{const t=field.value;plans();randomProblem()});
-$('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz)randomProblem();else{resetQuiz();render()}});
+field.addEventListener('change',()=>{rememberExplore();plans();if(quiz)randomProblem();else showExploreGivens();});
+$('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz)randomProblem();else{rememberExplore();showExploreGivens();}});
 for(const id of ['first','second'])$(id).addEventListener('input',()=>{resetQuiz();render()});
-$('reference').addEventListener('change',()=>{resetQuiz();render()});
+$('reference').addEventListener('change',render);
 $('guess').addEventListener('input',clearFeedback);
 $('entry').addEventListener('submit',e=>{
  e.preventDefault();if(expected===null||!quiz)return;
