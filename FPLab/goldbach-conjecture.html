@@ -24,6 +24,7 @@
 <form class="formline" id="form"><label for="target">Even number</label><input id="target" type="text" inputmode="numeric" value="28" autocomplete="off" aria-describedby="status"><button class="primary" type="submit">Find crossings</button><button id="prev" type="button" aria-label="Previous even number">−2</button><button id="next" type="button" aria-label="Next even number">+2</button></form>
 <div class="examples">Try <button data-n="10">10</button><button data-n="100">100</button><button data-n="10000">10,000</button><button data-n="1000000">1,000,000</button><button data-n="20000000">20,000,000</button><button type="button" id="new-example">New example</button></div>
 <details class="trace"><summary>Trace two specific primes</summary><form class="formline" id="trace"><label for="primeL" class="left">Left prime</label><input id="primeL" inputmode="numeric" autocomplete="off" placeholder="e.g. 13"><label for="primeR" class="right">Right prime</label><input id="primeR" inputmode="numeric" autocomplete="off" placeholder="e.g. 17"><button type="submit">Show where they cross</button></form></details>
+<button type="button" id="cancel-search" hidden>Cancel search</button>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 </section>
 <div class="layout">
@@ -43,7 +44,7 @@
 'use strict';
 const MAX=20_000_000, PAGE=18, fmt=n=>n.toLocaleString('en-CA');
 const $=id=>document.getElementById(id);
-let table=null, current=28, pairs=[], page=0, chosen=null, mode='full', cutoff=44, job=0;
+let table=null, current=28, pairs=[], page=0, chosen=null, mode='full', cutoff=44, worker=null;
 function sieve(n){
  const a=new Uint8Array(n+1);a[0]=1;a[1]=1;
  for(let p=2;p*p<=n;p++)if(!a[p])for(let k=p*p;k<=n;k+=p)a[k]=1;
@@ -138,9 +139,11 @@ function draw(){
  $('caption').textContent=full?(current>cutoff?'This overview shows sums through '+cutoff+'. Choose a pair to see the large sum in the zoom.':'The slopes use true prime gaps. Green marks are sum '+fmt(current)+'. Tap a crossing to inspect it.'): 'A crop of the same lattice at true prime spacing. The slopes are outside this view for large numbers. Faint rays show nearby primes; the dotted row is your target sum.';
 }
 function drawPairs(){
+ const former=$('pairs').contains(document.activeElement)?document.activeElement.dataset.index:null;
  $('equation').innerHTML=chosen?'<span class="left">'+fmt(chosen[0])+'</span> + <span class="right">'+fmt(chosen[1])+'</span> = <span class="selected">'+fmt(current)+'</span>':'No pair found';
  const start=page*PAGE, end=Math.min(pairs.length,start+PAGE);
  $('pairs').innerHTML=pairs.slice(start,end).map(([p,q],i)=>'<button class="pair" data-index="'+(start+i)+'" aria-pressed="'+(pairIndex===start+i)+'">'+fmt(p)+' + '+fmt(q)+'</button>').join('');
+ if(former!=null){const replacement=$('pairs').querySelector('[data-index="'+former+'"]');(replacement||$('target')).focus({preventScroll:true});}
  $('pagination').classList.toggle('hide',pairs.length<=PAGE);$('backPage').disabled=!page;$('nextPage').disabled=end>=pairs.length;
  $('pageLabel').textContent=fmt(start+1)+'–'+fmt(end);
 }
@@ -152,9 +155,9 @@ function usePair(index,fromList,orientation){
  else if(fromList&&current>cutoff)mode='zoom';
  drawPairs();draw();
 }
-function apply(n,selected){
+function apply(n,selected,solved){
  const exploring=mode==='explore',initial=!ready;
- current=n;pairs=goldbach(n,ensure(n));page=0;
+ current=n;pairs=solved??goldbach(n,ensure(n));page=0;
  const idx=selected?pairs.findIndex(([p,q])=>p===Math.min(...selected)&&q===Math.max(...selected)):-1;
  if(n>cutoff&&n<=128)cutoff=n<=80?80:128;
  mode=exploring?'explore':n>cutoff?'zoom':'full';
@@ -166,25 +169,46 @@ function apply(n,selected){
  if(pairs.length){usePair(Math.max(0,idx),false,idx>=0?selected:null);if(exploring&&!initial)keepPairVisible(chosen);}else{chosen=null;pairIndex=-1;drawPairs();draw();}
 }
 function parse(raw){const z=String(raw).trim().replace(/[ ,\u00a0\u202f]/g,'');return /^\d+$/.test(z)?Number(z):NaN;}
+function stopSearch(){
+ if(worker){worker.terminate();worker=null;}
+ $('cancel-search').hidden=true;
+}
+function searchError(message){$('status').className='status err';$('status').textContent=message;}
 function submit(raw,selected){
- const token=++job,n=parse(raw);
- if(!Number.isSafeInteger(n)||n<4||n>MAX||n%2){$('status').className='status err';$('status').textContent='Enter an even whole number from 4 to '+fmt(MAX)+'.';return;}
+ stopSearch();
+ const n=parse(raw);
+ if(!Number.isSafeInteger(n)||n<4||n>MAX||n%2){searchError('Enter an even whole number from 4 to '+fmt(MAX)+'.');return;}
+ if(n<100000){apply(n,selected);return;}
  $('status').className='status';$('status').textContent='Checking prime pairs for '+fmt(n)+'…';
- setTimeout(()=>{if(token===job)apply(n,selected);},20);
+ const fail=()=>{stopSearch();searchError('Could not run the large search. The last result is unchanged; try a smaller target.');};
+ try{
+  const task=new Worker('./fplab-assets/goldbach-search.js?v=1');worker=task;$('cancel-search').hidden=false;
+  task.onmessage=({data})=>{
+   if(worker!==task)return;
+   const restoreFocus=document.activeElement===$('cancel-search');
+   stopSearch();
+   if(!table||data.composite.length>table.length)table=data.composite;
+   apply(n,selected,data.pairs);
+   if(restoreFocus)$('target').focus();
+  };
+  task.onerror=()=>{if(worker===task)fail();};
+  task.postMessage({target:n});
+ }catch{fail();}
+}
+$('cancel-search').onclick=()=>{stopSearch();$('status').className='status';$('status').textContent='Search cancelled. The last result is unchanged.';$('target').focus();};
+function prime(n){
+ if(n<2||n%2===0)return n===2;
+ for(let k=3;k*k<=n;k+=2)if(n%k===0)return false;
+ return true;
 }
 $('trace').addEventListener('submit',e=>{
- e.preventDefault(); const p=parse($('primeL').value),q=parse($('primeR').value),n=p+q;
- const token=++job;
- const error=msg=>{$('status').className='status err';$('status').textContent=msg;};
- if(!Number.isSafeInteger(p)||!Number.isSafeInteger(q)||p<2||q<2||n>MAX){error('Enter two primes with a sum no greater than '+fmt(MAX)+'.');return;}
- $('status').className='status';$('status').textContent='Checking those two numbers…';
- setTimeout(()=>{
-  if(token!==job)return;
-  const a=ensure(n);
-  if(a[p]||a[q]){error((a[p]&&a[q]?'Neither number is prime.':fmt(a[p]?p:q)+' is not prime.'));return;}
-  if(n%2){error(fmt(p)+' + '+fmt(q)+' = '+fmt(n)+', an odd sum. This explorer only plots even sums.');return;}
-  apply(n,[p,q]);
- },20);
+ e.preventDefault();stopSearch();
+ const p=parse($('primeL').value),q=parse($('primeR').value),n=p+q;
+ if(!Number.isSafeInteger(p)||!Number.isSafeInteger(q)||p<2||q<2||n>MAX){searchError('Enter two primes with a sum no greater than '+fmt(MAX)+'.');return;}
+ const pp=prime(p),qp=prime(q);
+ if(!pp||!qp){searchError(!pp&&!qp?'Neither number is prime.':fmt(!pp?p:q)+' is not prime.');return;}
+ if(n%2){searchError(fmt(p)+' + '+fmt(q)+' = '+fmt(n)+', an odd sum. This explorer only plots even sums.');return;}
+ submit(n,[p,q]);
 });
 $('form').addEventListener('submit',e=>{e.preventDefault();submit($('target').value);});
 document.querySelector('.examples').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)submit(b.dataset.n);});

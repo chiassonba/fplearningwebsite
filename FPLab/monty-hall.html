@@ -26,10 +26,10 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 </div>
 <header><p class="tag">FPLAB · CONJECTURES &amp; PUZZLES</p><h1>Monty Hall Lab</h1><p class="fpl-motto" style="margin:.32rem 0 .62rem;color:var(--accent,var(--mint,inherit));font-size:clamp(.88rem,2.2vw,1rem);font-weight:700;line-height:1.35;letter-spacing:.01em">From A, B, C to <span style="white-space:nowrap">dy/dt!</span></p><p class="note">One prize. Lots of goats. Is switching better, or does it depend on what the host knows? Make a prediction, then test it.</p></header>
 <section class="panel" aria-labelledby="settings-title"><h2 id="settings-title">1. Set the rules</h2>
-<div class="settings"><label>Number of doors <select id="door-count"></select></label><label>What does the host do?
-<select id="host-rule" aria-describedby="rule-note"><option value="knowing">Knows where the prize is</option><option value="random">Opens doors at random</option><option value="selective">Offers a switch only if you picked the prize</option></select></label></div>
+<div class="settings"><label>Number of doors <select id="door-count" aria-describedby="reset-rule-note"></select></label><label>What does the host do?
+<select id="host-rule" aria-describedby="rule-note reset-rule-note"><option value="knowing">Knows where the prize is</option><option value="random">Opens doors at random</option><option value="selective">Offers a switch only if you picked the prize</option></select></label></div>
 <p id="rule-note" class="note"></p>
-<p class="minimal">Changing the doors or the host starts a fresh game and clears both sets of results, so results from different rules are never mixed.</p>
+<p class="minimal" id="reset-rule-note">Changing the doors or the host starts a fresh game and clears both sets of results, so results from different rules are never mixed.</p>
 <label for="prediction">If the host offers a switch, which strategy wins more often?</label>
 <div class="controls"><select id="prediction"><option value="">Choose a prediction</option><option value="stay">Stay</option><option value="switch">Switch</option><option value="same">They tie</option></select><button id="check-prediction" type="button">Check prediction</button></div>
 <p id="prediction-result" class="note" role="status"></p>
@@ -51,6 +51,7 @@ select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.settings{
 <div aria-live="polite"><div class="stat-grid">
 <p>Total rounds <strong id="rounds">0</strong></p><p>Switch offered <strong id="eligible">0</strong></p><p>Prize exposed <strong id="exposed">0</strong></p><p>Host declined <strong id="declined">0</strong></p>
 </div>
+<p id="offer-basis" class="note"><strong>Win rates among rounds where switching was offered</strong></p>
 <div class="meter"><div class="meter-label"><strong>Always stay</strong><span id="stayRate"></span></div><div class="track" aria-hidden="true"><div class="bar" id="stayBar"></div></div></div>
 <div class="meter"><div class="meter-label"><strong>Always switch</strong><span id="switchRate"></span></div><div class="track" aria-hidden="true"><div class="bar" id="switchBar"></div></div></div></div></section>
 <section class="panel" aria-labelledby="explanation"><h2 id="explanation">5. Explain the results</h2><details><summary>Show exact probabilities for these rules</summary>
@@ -97,7 +98,7 @@ function showCounts(){
  for(const k of ['rounds','eligible','exposed','declined'])$(k).textContent=simulations[k].toLocaleString('en-CA');
  for(const k of ['stay','switch']){
   const observed=simulations.eligible, wins=simulations[k], pct=observed?100*wins/observed:0;
-  $(k+'Rate').textContent=observed?wins.toLocaleString('en-CA')+' / '+observed.toLocaleString('en-CA')+' wins · '+pct.toFixed(1)+'%':'No offers yet';
+  $(k+'Rate').textContent=observed?wins.toLocaleString('en-CA')+' / '+observed.toLocaleString('en-CA')+' offered rounds won · '+pct.toFixed(1)+'%':'No offers yet';
   $(k+'Bar').style.width=pct+'%';
  }
 }
