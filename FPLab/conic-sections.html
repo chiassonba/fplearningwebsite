@@ -28,9 +28,10 @@
 <section class="panel"><h2>Read the geometry</h2><div id="equation" class="eq"></div><div id="coordinates" class="dim small"></div><dl id="facts" class="data"></dl></section></div>
 </div>
 <div id="coneMode" class="layout" hidden>
-<section class="panel"><h2>Make a cross-section</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone" aria-describedby="orbit-tip"></svg>
+<section class="panel"><h2>Make a cross-section</h2><svg id="cone" class="stage cone" viewBox="0 0 560 414" role="img" aria-label="A plane slicing both halves of a double cone" aria-describedby="orbit-tip slice-crop"></svg>
 <div class="row"><p id="orbit-tip" class="dim small">Drag the diagram to turn or tilt the view. The cut stays fixed.</p><button id="resetView" type="button">Reset view</button></div>
 <p class="dim">The amber plane cuts the blue double cone. The mint curve is their intersection, clipped to the visible portion of the cone.</p>
+<p class="dim" id="slice-crop" role="status" hidden></p>
 <div class="row preset" aria-label="Slice presets"><button data-slope="0">Circle</button><button data-slope=".55">Ellipse</button><button data-slope="1">Parabola</button><button data-slope="1.6">Hyperbola</button></div></section>
 <section class="panel"><h2>Adjust the slice</h2><div id="slice" class="controls"></div><dl id="sliceFacts" class="data"></dl><p class="dim small">The cone has a 45° half-angle. A plane parallel to a straight side of the cone makes a parabola. The plane stays off the tip so the section does not degenerate.</p></section>
 </div>
@@ -193,6 +194,21 @@ function slice(updateFacts=true){
  if(!updateFacts)return;
  const type=m===0?"Circle":m<1?"Ellipse":m===1?"Parabola":"Hyperbola";
  const reason={Circle:"The slice is perpendicular to the cone axis.",Ellipse:"The plane cuts just one half and is less steep than the cone side.",Parabola:"The plane is parallel to a cone side.",Hyperbola:"The plane is steeper than a cone side and cuts both halves."};
+ const crop=$("slice-crop");
+ let note="";
+ if(m>1){
+  const lowerStart=d/(m-1);
+  note=lowerStart>Z+1e-9
+   ?"Only the upper branch is visible. The lower branch starts beyond this drawing (|z| ≈ "+f(lowerStart)+"; displayed to "+Z+"). The full cut is still a hyperbola."
+   :Math.abs(lowerStart-Z)<1e-9
+   ?"The lower branch just reaches the rim of the drawn cone. Both branches continue beyond the drawing."
+   :"Both hyperbola branches are visible in part. They continue beyond the rims of the drawn cone.";
+ }else if(m===1){
+  note="The parabola continues beyond the rim of the drawn cone.";
+ }else if(d/(1-m)>Z+1e-9){
+  note="Only part of the "+type.toLowerCase()+" is visible. The full curve closes beyond the rim of the drawn cone.";
+ }
+ crop.textContent=note;crop.hidden=!note;
  addFacts("sliceFacts",[["Cross-section",type],["Tilt to horizontal",f(Math.atan(m)*180/Math.PI)+"°"],["Why?",reason[type]],["Slicing plane","z = "+f(d)+(m?" + "+f(m)+"x":"")]]);
 }
 function initSlice(){
