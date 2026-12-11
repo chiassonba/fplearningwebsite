@@ -98,7 +98,7 @@ function problem(type){
  else {g.between(A,B,C,d(a),'a',36,84);g.between(B,C,A,iso?'x':d(b),'b',36,83);g.between(C,A,B,iso?'y':'x','c',31,64);}
  if(iso){g.tick(A,C);g.tick(B,C);}
  title=right?'Right triangle with algebra':iso?'Isosceles triangle':'Triangle angle sum';
- prompt=right?'The angle at B is x°. Solve for x, then find the measure of the other acute angle, at C.':iso?'Find the measures of the angle at B (x°) and the angle at C (y°).':'Find the measure of the angle at C, labelled x°.';
+ prompt=right?'∠B is x°. Solve for x, then find the measure of ∠C, the other acute angle.':iso?'Find the measures of ∠B (x°, the interior angle at B) and ∠C (y°, the interior angle at C).':'Find the measure of ∠C, the interior angle at C labelled x°.';
  key=iso?'iso':'triangle';hint=iso?'Look for the angles opposite the matching side ticks.':'The three inside angles share 180°.';
  vals=right?[answer('x',b),answer('Other acute angle',c)]:iso?[answer('x',a),answer('y',c)]:[answer('x',c)];
  steps=right?[mk('90 + x + ('+term+') = 180 because the three interior angles add to 180°.',['b','c']),mk((m+1)+'x = '+((m+1)*b)+', so x = '+d(b)+'. Substituting into '+term+' gives '+d(c)+'.',['b','c'])]:iso?[mk('AC = BC, so the base angles are equal. x = '+d(a)+'.',['a','b']),mk('y = 180° − 2 × '+d(a)+' = '+d(c)+'.',['a','b','c'])]:[mk(d(a)+' + '+d(b)+' + x = 180°.',['a','b','c']),mk('x = 180° − '+d(a+b)+' = '+d(c)+'.',['c'])];break;
@@ -119,7 +119,7 @@ function problem(type){
   vals=[answer('x',x,false)];steps=[mk('The three exterior angles sum to 360°: ('+algebra(mm,ta)+') + ('+algebra(nn,tb)+') + ('+algebra(pp,tc)+') = 360.',['a','b','c']),mk('Combine like terms: '+algebra(mm+nn+pp,ta+tb+tc)+' = 360.',['a','b','c']),mk((mm+nn+pp)+'x = '+((mm+nn+pp)*x)+', so x = '+x+'. The exterior angles are '+d(ea)+', '+d(e)+' and '+d(ec)+'.',['a','b','c'])];
  }else{
   g.between(A,B,C,alg?wrap(aa):'x','a',34,102);g.between(C,A,B,alg?wrap(bb):d(c),'c',31,71);g.between(B,C,D,alg?wrap(ee):d(e),'e',35,82);
-  title=alg?'Algebra with a triangle exterior angle':'Interior and exterior angles';prompt=alg?'Solve for x, then give the measure of the exterior angle at B.':'Find the interior angle at A (x°) and the interior angle at B.';key='exterior';hint='The marked angle outside B equals the two inside angles that are not at B.';
+  title=alg?'Algebra with a triangle exterior angle':'Interior and exterior angles';prompt=alg?'Solve for x, then give the measure of the exterior angle at B.':'Find the measures of ∠A (x°) and ∠B, the interior angles at A and B.';key='exterior';hint='The marked angle outside B equals the two inside angles that are not at B.';
   vals=alg?[answer('x',x,false),answer('Exterior B',e)]:[answer('x',a),answer('Interior B',b)];
   steps=alg?[mk(ee+' = ('+aa+') + ('+bb+') because the exterior angle equals the two non-adjacent interior angles.',['a','c','e']),mk((me-ma-mb)+'x = '+((me-ma-mb)*x)+', so x = '+x+'.',['a','c','e']),mk('Substitute x = '+x+' into '+ee+' to get '+d(e)+'.',['e'])]:[mk('The exterior angle equals the two far interior angles: '+d(e)+' = x + '+d(c)+'.',['a','c','e']),mk('x = '+d(e)+' − '+d(c)+' = '+d(a)+'.',['a']),mk('Interior B = 180° − '+d(e)+' = '+d(b)+'.',['e'])];
  }break;

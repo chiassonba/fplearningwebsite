@@ -22,7 +22,7 @@ function nested(i,iso=false){
  const A=[iso?270:176,37],B=[69,289],C=[471,289],D=between(A,B,.48),E=between(A,C,.48);
  const prompt=iso?'In isosceles △ABC, AB = AC. Draw DE ∥ BC with D on AB and E on AC. AD = '+a+' cm, DE = '+b+' cm, and BC = '+c+' cm. Find the length of AC, labelled x.':'In △ABC, D lies on AB and E on AC. DE ∥ BC. AD = '+a+' cm, DE = '+b+' cm, and BC = '+c+' cm. Find the length of AB, labelled x.';
  return numeric(x,iso?'AD/AB = DE/BC; AB = AC':'AD/AB = DE/BC',[
- ['Prove the triangles similar','∠A is shared. DE ∥ BC gives equal corresponding angles, so △ADE ~ △ABC by AA.'],
+ ['Prove the triangles similar','∠DAE and ∠BAC are the same angle at A. Since DE ∥ BC, ∠ADE = ∠ABC. Two matching angles give △ADE ~ △ABC by AA.'],
  ['Match the side pairs','AD ↔ AB and DE ↔ BC. Use small ÷ large in both ratios: '+a+'/AB = '+b+'/'+c+'.'],
  ['Find the whole side','AB = '+a+' × '+c+' ÷ '+b+' ≈ '+f(x)+' cm.'+(iso?' Since AB = AC, AC ≈ '+f(x)+' cm.':'')]
  ],prompt,()=>{
@@ -35,7 +35,7 @@ function nested(i,iso=false){
 function hourglass(i){
  const {a,b,c}=i,x=a*c/b,A=[78,65],B=[420,65],O=[253,172],C=between(O,A,-88/107),D=between(O,B,-88/107);
  return numeric(x,'AB/CD = AO/CO',[
- ['Prove the triangles similar','∠AOB = ∠COD (vertical angles). AB ∥ CD gives another matching angle, so △AOB ~ △COD by AA.'],
+ ['Prove the triangles similar','At the crossing O, ∠AOB and ∠COD are vertically opposite, so they are equal. AB ∥ CD gives ∠OAB = ∠OCD by alternate interior angles. Therefore △AOB ~ △COD by AA.'],
  ['Match the scales','AB ↔ CD and AO ↔ CO. '+b+'/'+c+' = '+a+'/CO.'],
  ['Solve for CO','CO = '+a+' × '+c+' ÷ '+b+' ≈ '+f(x)+' cm.']
  ],'AB ∥ CD, and diagonals AC and BD intersect at O. AB = '+b+' cm, CD = '+c+' cm, and AO = '+a+' cm. Find the length of CO, labelled x.',()=>{
@@ -47,7 +47,7 @@ function hourglass(i){
 function rotated(i){
  const {a,b,c}=i,x=a*c/b,A=[65,248],B=[224,248],C=[65,130],D=[350,245],E=[350,55],F=[491,245];
  return numeric(x,'AB/CA = DE/FD',[
- ['Use the marked angles','∠A and ∠D are right angles; ∠B and ∠E are marked equal. Therefore △ABC ~ △DEF by AA.'],
+ ['Use the marked angles','∠A and ∠D are right angles. The matching marks show that ∠ABC (∠B) equals ∠DEF (∠E). Therefore △ABC ~ △DEF by AA.'],
  ['Match the flipped layout','A ↔ D, B ↔ E, C ↔ F. The bottom side AB corresponds to upright DE; upright CA corresponds to bottom FD.'],
  ['Solve for FD','FD = CA × DE ÷ AB = '+a+' × '+c+' ÷ '+b+' ≈ '+f(x)+' cm.']
  ],'∠A = ∠D = 90° and ∠B = ∠E. AB = '+b+' cm, CA = '+a+' cm, and DE = '+c+' cm. Find the length of FD, labelled x.',()=>{
@@ -59,7 +59,7 @@ function rotated(i){
 function altitude(i){
  const {a,b}=i,x=Math.sqrt(a*b),A=[57,260],D=[57+426*a/(a+b),260],B=[483,260],C=[D[0],260-426*x/(a+b)];
  return numeric(x,'AD/CD = CD/DB',[
- ['Prove the small triangles similar','Each small triangle has a right angle at D. Because ∠ACB is 90°, ∠CAD = ∠DCB (both are complementary to ∠ABC). Thus △ADC ~ △CDB by AA.'],
+ ['Prove the small triangles similar','At the split corner D, ∠ADC and ∠CDB are both right angles. Because ∠ACB is 90°, ∠CAD = ∠DCB: each adds to 90° with ∠ABC. Thus △ADC ~ △CDB by AA.'],
  ['Use the geometric mean','AD ↔ CD and CD ↔ DB. So AD/CD = CD/DB, or CD² = AD × DB.'],
  ['Take the positive length','CD = √('+a+' × '+b+') = '+f(x)+' cm.']
  ],'△ABC has a right angle at C. The altitude CD meets hypotenuse AB at D. AD = '+a+' cm and DB = '+b+' cm. Find the length of CD, labelled x.',()=>{
@@ -91,7 +91,7 @@ function criteria(i){
  ][mode];
  const reason=[
  'Two angles match, so the third angle must also match.',
- 'AB/DE = AC/DF = 1/'+k+', and the equal angles A and D lie between those two side pairs.',
+ 'AB/DE = AC/DF = 1/'+k+', and the equal angles ∠A and ∠D lie between those two side pairs.',
  'AB/DE = AC/DF = BC/EF = 1/'+k+'. All three corresponding side pairs are proportional.',
  'Two proportional side pairs alone are insufficient: the included angles can differ. An equal included angle would supply SAS; a third proportional side pair would supply SSS.'
  ][mode];
@@ -100,7 +100,7 @@ function criteria(i){
  givens+' Which criterion proves △ABC ~ △DEF, if any?',()=>{
   tri([A,B,C]);tri([D,E,F],true);
   for(const [p,s,dx,dy] of [[A,'A',-15,18],[B,'B',15,18],[C,'C',0,-12],[D,'D',-15,18],[E,'E',15,18],[F,'F',0,-12]])text([p[0]+dx,p[1]+dy],s);
-  if(mode<=1){angle(A,B,C,25);angle(D,E,F,25)}if(mode===0){angle(B,C,A,22);angle(B,C,A,28);angle(E,F,D,22);angle(E,F,D,28);text([72,279],u+'°','size');text([200,279],v+'°','size');text([329,279],u+'°','size');text([460,279],v+'°','size');}
+  if(mode<=1){angle(A,B,C,25);angle(D,E,F,25)}if(mode===0){angle(B,C,A,22);angle(B,C,A,28);angle(E,F,D,22);angle(E,F,D,28);text([72,279],'∠A = '+u+'°','size');text([200,279],'∠B = '+v+'°','size');text([329,279],'∠D = '+u+'°','size');text([460,279],'∠E = '+v+'°','size');}
   if(mode>=1){side(String(b),A,B,0,23);side(String(a),A,C,-19,0);side(String(k*b),D,E,0,23);side(String(k*a),D,F,-19,0);}
   if(mode===2){side(String(c),B,C,20,0);side(String(k*c),E,F,19,0);}
  },'Two separate triangles labelled A B C and D E F. Only the given angles and lengths are marked.','');

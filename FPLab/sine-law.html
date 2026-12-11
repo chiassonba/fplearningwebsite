@@ -57,8 +57,8 @@ select{white-space:normal}
       <select id="example"></select>
     </label>
     <div class="inputs" id="givens">
-      <label for="A">Angle A (&deg;)<input id="A" type="number" step="any" inputmode="decimal" value="30"></label>
-      <label for="B" id="given-B">Angle B (&deg;)<input id="B" type="number" step="any" inputmode="decimal" value="60"></label>
+      <label for="A">Measure of ∠A (&deg;)<input id="A" type="number" step="any" inputmode="decimal" value="30"></label>
+      <label for="B" id="given-B">Measure of ∠B (&deg;)<input id="B" type="number" step="any" inputmode="decimal" value="60"></label>
       <label for="a" id="given-a">Side a<input id="a" type="number" step="any" inputmode="decimal" value="7"></label>
       <label for="b" id="given-b" hidden>Side b<input id="b" type="number" step="any" inputmode="decimal" value="12"></label>
       <label for="c" id="given-c" hidden>Side c<input id="c" type="number" step="any" inputmode="decimal" value="10"></label>
@@ -77,7 +77,7 @@ select{white-space:normal}
       </label>
       <div class="inputs">
         <label for="guess-1" id="guess-1-row"><span id="guess-label">Side b</span><input id="guess-1" type="number" step="any" inputmode="decimal"></label>
-        <label for="guess-2" id="guess-2-row" hidden>Second angle B (&deg;)<input id="guess-2" type="number" step="any" inputmode="decimal"></label>
+        <label for="guess-2" id="guess-2-row" hidden>Second possible measure of ∠B (&deg;)<input id="guess-2" type="number" step="any" inputmode="decimal"></label>
       </div>
       <button class="primary" type="submit">Check answer</button>
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
@@ -88,7 +88,7 @@ select{white-space:normal}
 <div class="stack">
   <section class="panel" aria-labelledby="triangle-title">
     <h2 id="triangle-title">Read the triangle</h2>
-    <p class="dim">Each lowercase side is opposite its matching uppercase angle.</p>
+    <p class="dim">The middle letter names the corner: ∠ABC is at B, so ∠ABC and ∠B name the same angle here. Side b is AC, opposite ∠B.</p>
     <svg id="triangle" viewBox="0 0 520 302" role="img" aria-label="Triangle showing which sides are opposite which angles"></svg>
     <p id="diagram-label" class="dim" aria-live="polite"></p>
     <div id="variant" class="row" hidden>
@@ -99,7 +99,7 @@ select{white-space:normal}
 
 
   <section class="panel" aria-labelledby="formulas-title">
-    <h2 id="formulas-title">Formulas to follow</h2>
+    <h2 id="formulas-title">Formulas to follow</h2><p class="dim">In these equations, A, B and C are the measures of ∠A, ∠B and ∠C in degrees. Lowercase a, b and c are the lengths of the sides opposite those angles.</p>
     <div class="formula-set">
       <p class="equation">a / sin A = b / sin B = c / sin C</p>
       <div id="formula-side">
@@ -135,8 +135,8 @@ const trim = x => Math.round((x + EPS * Math.max(1, Math.abs(x))) * 100) / 100;
 const agrees = (x, result) => Number.isFinite(x) && x >= 0 && (Math.abs(x - trim(result)) <= 1e-10 || Math.abs(x - result) <= .005 + EPS * Math.max(1, Math.abs(result)));
 const advice = {
   aas: 'Find side b. You know two angles and side a, which is not between the given angles.',
-  asa: 'Find side b. You know two angles and side c, which lies between A and B.',
-  ssa: 'Find every possible angle B. You know two sides and angle A, which is opposite side a.'
+  asa: 'Find side b. You know two angles and side c (AB), which joins the vertices of ∠A and ∠B.',
+  ssa: 'Find every possible measure of ∠ABC (∠B). You know two side lengths and the measure of ∠A, the angle across from side a.'
 };
 const presets = {
   aas: [['30\u00b0, 60\u00b0 and side a = 7',30,60,7],['38\u00b0, 72\u00b0 and side a = 9',38,72,9],['68\u00b0, 35\u00b0 and side a = 12',68,35,12]],
@@ -179,7 +179,7 @@ function draw() {
     add('line',{x1:u[0],y1:u[1],x2:v[0],y2:v[1],stroke:colour,'stroke-width':3});
     add('circle',{cx:p[0],cy:p[1],r:4,fill:colour});
     add('text',{x,y:y+5,'text-anchor':'middle','font-size':17,fill:colour},side+(Number.isFinite(input[side])?' = '+fmt(input[side]):''));
-    add('text',{x:ax,y:ay+5,'text-anchor':'middle','font-size':17,fill:colour},angle+(Number.isFinite(input[angle])?' = '+dv(input[angle]):''));
+    add('text',{x:ax,y:ay+5,'text-anchor':'middle','font-size':17,fill:colour},(Number.isFinite(input[angle])?'∠'+angle+' = '+dv(input[angle]):angle));
   });
   if (!scaled) $('diagram-label').textContent = quiz ? 'Reference sketch only. Not to scale.' : calculation?.kind === 'no-fit' ? 'Reference sketch only. No triangle fits these givens.' : 'Reference sketch only. Not to scale.';
   else if (solutions.length === 2) $('diagram-label').textContent = 'Triangle '+(variant+1)+' of 2. Try the other triangle to compare.';
@@ -226,25 +226,25 @@ function worked() {
   const k = c.known;
   if (c.kind==='side'){
     const t=c.solutions[0], inc=mode==='asa';
-    step('Find the third angle','C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(k.B)+' = '+dv(t.C));
+    step('Find the measure of the third angle, ∠C','C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(k.B)+' = '+dv(t.C));
     step('Substitute into the rearranged sine law','b = '+fmt(inc?k.c:k.a)+' sin('+dv(k.B)+') / sin('+dv(inc?t.C:k.A)+')');
     result.textContent='Side b \u2248 '+fmt(t.b)+' units.';
     return;
   }
   step('Substitute the known opposite pair','sin B = '+fmt(k.b)+' sin('+dv(k.A)+') / '+fmt(k.a)+' \u2248 '+fmt(c.s));
   if (!c.candidates.length){
-    step('Check the sine range','The unrounded ratio is greater than 1, so no angle B is possible.');
+    step('Check the sine range','The unrounded ratio is greater than 1, so no measure of ∠B is possible.');
     result.textContent='No triangle fits.';
     return;
   }
-  step('Find the first candidate','B\u2081 = sin\u207B\u00b9('+fmt(c.s)+') \u2248 '+dv(c.candidates[0]));
+  step('Find the first possible measure of ∠B','B\u2081 = sin\u207B\u00b9('+fmt(c.s)+') \u2248 '+dv(c.candidates[0]));
   if (c.candidates.length===2) step('Try the other possible angle by subtracting the first from 180°','B\u2082 = 180\u00b0 \u2212 '+dv(c.candidates[0])+' \u2248 '+dv(c.candidates[1]));
   else step('Count the right angle once','The supplementary angle of 90\u00b0 is the same angle.');
   c.candidates.forEach((B,i) => {
     const C=180-k.A-B, accepted=C > 1e-12;
     step('Check candidate '+(i+1),'C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(B)+' \u2248 '+dv(C)+'. '+(accepted?'This makes a triangle.':'Reject: the remaining angle must be positive.'));
   });
-  result.textContent=c.solutions.length ? c.solutions.length+' possible '+(c.solutions.length===1?'triangle':'triangles')+': B \u2248 '+c.solutions.map(t=>dv(t.B)).join(' or ')+'.' : 'No triangle fits.';
+  result.textContent=c.solutions.length ? c.solutions.length+' possible '+(c.solutions.length===1?'triangle':'triangles')+': the measure of ∠B is approximately '+c.solutions.map(t=>dv(t.B)).join(' or ')+'.' : 'No triangle fits.';
 }
 function feedback(message,klass='') {
   $('feedback').className='feedback'+(klass?' '+klass:'');
@@ -254,7 +254,7 @@ function guesses() {
   const count=$('count').value;
   $('guess-1-row').hidden=mode==='ssa'&&(count===''||count==='0');
   $('guess-2-row').hidden=mode!=='ssa'||count!=='2';
-  $('guess-label').textContent=mode==='ssa'?(count==='2'?'First angle B (\u00b0)':'Angle B (\u00b0)'):'Length of side b (same units as the given side)';
+  $('guess-label').textContent=mode==='ssa'?(count==='2'?'First possible measure of ∠B (\u00b0)':'Measure of ∠B (\u00b0)'):'Length of side b (same units as the given side)';
 }
 function clearAnswer() {
   $('count').value=$('guess-1').value=$('guess-2').value='';
@@ -268,8 +268,8 @@ function refresh(reset=true) {
   $('worked').hidden=!!calculation.error;
   $('practice').hidden=!quiz||!!calculation.error;
   $('prompt').textContent=mode==='ssa'
-    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of angle B for each triangle that fits. Use degrees and round to the nearest hundredth if needed.'
-    : 'Find the length of side b, across from angle B. Round to the nearest hundredth if needed.';
+    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of ∠ABC (∠B) for each triangle that fits. Use degrees and round to the nearest hundredth if needed.'
+    : 'Find the length of side b (AC), across from ∠ABC (∠B). Round to the nearest hundredth if needed.';
   $('count-row').hidden=mode!=='ssa';
   draw(); worked();
 }
@@ -352,7 +352,7 @@ $('answer-form').addEventListener('submit',e=>{
   e.preventDefault();
   if (!quiz||calculation.error) return;
   const sols=calculation.solutions, x=num('guess-1'), y=num('guess-2');
-  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit the given measurements? For each, find the measure of angle B in degrees. Angle A = '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find the length of side b, across from angle B. Angle A = '+$('A').value+' degrees; '+(mode==='asa'?'B = '+$('B').value+' degrees; c = '+$('c').value:'B = '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...(Number.isFinite(x)?['B: '+$('guess-1').value]:[]),...(Number.isFinite(y)?['Second B: '+$('guess-2').value]:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
+  const grade=(correct,msg)=>{globalThis.FPLTrackCheck?.(mode,(mode==='ssa'?['A','a','b']:['A','B',mode==='asa'?'c':'a']).map(num),correct,{prompt:mode==='ssa'?'How many triangles fit the given measurements? For each, find the measure of ∠ABC (∠B) in degrees. ∠A measures '+$('A').value+' degrees, a = '+$('a').value+', b = '+$('b').value+'.':'Find the length of side b (AC), across from ∠ABC (∠B). ∠A measures '+$('A').value+' degrees; '+(mode==='asa'?'∠B measures '+$('B').value+' degrees; c = '+$('c').value:'∠B measures '+$('B').value+' degrees; a = '+$('a').value)+'.',formula:globalThis.FPLMathText?.(mode==='ssa'?'#formula-angle':'#formula-side')??'',answer:mode==='ssa'?['Number of triangles: '+$('count').value,...(Number.isFinite(x)?['First measure of ∠B: '+$('guess-1').value+'°']:[]),...(Number.isFinite(y)?['Second measure of ∠B: '+$('guess-2').value+'°']:[])]:$('guess-1').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['triangle','triangle']});
 return feedback(msg,correct?'good':'bad');};
   if (mode!=='ssa'){
     if (!Number.isFinite(x)) return feedback('Enter a length for side b.','bad');
@@ -362,8 +362,8 @@ return feedback(msg,correct?'good':'bad');};
   }
   if ($('count').value==='') return feedback('Choose how many triangles you found.','bad');
   const count=Number($('count').value);
-  if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter the measure of angle B for each triangle you selected.','bad');
-  if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether A + B is less than 180\u00b0.');
+  if ((count>0&&!Number.isFinite(x))||(count===2&&!Number.isFinite(y))) return feedback('Enter the measure of ∠B for each triangle you selected.','bad');
+  if (count!==sols.length) return grade(false,'Not quite. Check both candidates and whether the measures of ∠A and ∠B add to less than 180\u00b0.');
   if (count===0 || (count===1 && agrees(x,sols[0].B)) || (count===2 && (agrees(x,sols[0].B)&&agrees(y,sols[1].B)||agrees(y,sols[0].B)&&agrees(x,sols[1].B)))) return grade(true,'Correct. Your answer matches.');
   return grade(false,'The number of triangles is right. Check your angle values and degree mode.');
 });

@@ -64,7 +64,7 @@
 <div id="angleControls" hidden>
 <h2>Choose a signed angle</h2><p class="formula" aria-label="e to the power i theta">e<sup>iθ</sup></p>
 <div class="field"><label for="theta">θ in turns</label><input id="theta" type="range" min="-2" max="2" step=".001" value=".125"><div class="btnrow"><button data-angle="-.25">−π/2</button><button data-angle="0">0</button><button data-angle=".25">π/2</button><button data-angle=".5">π</button><button data-angle="1">2π</button></div></div>
-<div class="rule"><p id="thetaRead" class="value"></p><p class="note">Positive angles go counterclockwise; negative angles go clockwise. Drag on the circle or move the slider. A whole turn changes the angle but not the point.</p></div>
+<div class="rule"><p id="thetaRead" class="value"></p><p class="note">The angle starts at 1 on the positive real axis. Turn counterclockwise for positive angles and clockwise for negative angles. Drag on the circle or move the slider. A whole turn changes the angle but not the point.</p></div>
 </div>
 <div class="rule"><p class="formula" id="euler" aria-label="e to the power i theta equals cosine theta plus i sine theta">cos θ + i sin θ</p><div class="readout" aria-live="off"><span id="re" class="real value"></span><span id="im" class="imag value"></span><span id="mod" class="value">|z| = 1</span></div></div>
 <details class="details"><summary>Why the difference between rational and irrational?</summary><p>Two steps land at the same point only if their step difference times α is an integer. For α = a/b in lowest terms, the smallest positive step difference that works is b. For irrational α none works. Its infinite orbit is dense on the circle; the finite dots you see illustrate, but do not prove, this.</p></details>

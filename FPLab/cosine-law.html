@@ -39,14 +39,14 @@
 <section class="panel"><h2>Set the givens</h2><p id="input-note" class="dim"></p>
 <label><span>Side length <i>a</i></span><input id="a" type="number" min="0" step="any" value="5"></label>
 <label><span>Side length <i>b</i></span><input id="b" type="number" min="0" step="any" value="8"></label>
-<label id="given-angle"><span>Included angle <i>C</i> (degrees)</span><input id="C" type="number" min="0" max="180" step="any" value="60"></label>
+<label id="given-angle"><span>Included angle ∠ACB (degrees)</span><input id="C" type="number" min="0" max="180" step="any" value="60"></label>
 <label id="given-side" hidden><span>Opposite side length <i>c</i></span><input id="c" type="number" min="0" step="any" value="7"></label>
-<label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute C (60&deg;)</option><option value="right">Right C (90&deg;)</option><option value="obtuse">Obtuse C (&gt; 90&deg;)</option></select></label><button id="fresh-example" type="button">New example</button>
+<label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute ∠C (60&deg;)</option><option value="right">Right ∠C (90&deg;)</option><option value="obtuse">Obtuse ∠C (&gt; 90&deg;)</option></select></label><button id="fresh-example" type="button">New example</button>
 <p id="warning" class="cos-warn" role="status" hidden></p></section>
 <div class="stack">
 <section class="panel"><h2>Triangle diagram</h2><p id="diagram-note" class="dim"></p>
-<svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c"></svg>
-<p class="dim">The uppercase letters name the angles. Lowercase <i>a</i>, <i>b</i>, and <i>c</i> name the opposite sides.</p>
+<svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c. The highlighted angle is ∠ACB at vertex C."></svg>
+<p class="dim"><strong>∠ACB</strong> is the angle between CA and CB. The middle letter, <strong>C</strong>, names the vertex. Here you can also call it <strong>∠C</strong>. Lowercase <i>a</i>, <i>b</i>, and <i>c</i> label the sides across from ∠A, ∠B, and ∠C, respectively.</p>
 </section>
 <section class="panel" aria-label="Quiz"><form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
 <label for="answer" id="answer-label"></label>
@@ -56,17 +56,17 @@
 
 <section class="panel" aria-labelledby="formula-title">
 <h2 id="formula-title">Cosine law</h2>
-<p class="formula-line" id="base-formula"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos <i>C</i></p>
-<p class="formula-line" id="side-formula"><i>c</i> = &radic;(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos <i>C</i>)</p>
+<p class="formula-line" id="base-formula"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos(∠C)</p>
+<p class="formula-line" id="side-formula"><i>c</i> = &radic;(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos(∠C))</p>
 <div id="angle-formula" hidden>
-<p class="formula-line">cos <i>C</i> = (<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)</p>
-<p class="formula-line"><i>C</i> = cos<sup>&minus;1</sup>[(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)]</p>
+<p class="formula-line">cos(∠C) = (<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)</p>
+<p class="formula-line">∠C = cos<sup>&minus;1</sup>[(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; <i>c</i><sup>2</sup>) / (2<i>ab</i>)]</p>
 </div>
 <p class="dim" id="calculation-note"></p>
 
 <details id="solution"><summary>Worked solution</summary><ol id="work"></ol><p id="result" class="readout"></p></details>
 </section></div></div>
-<section class="panel"><h2>When to use it</h2><p><strong>SAS:</strong> the known angle must be between the two known sides. <strong>SSS:</strong> all three side lengths must form a triangle. To find angle <i>A</i> or <i>B</i>, relabel the triangle so the target angle plays the role of <i>C</i> and its opposite side is <i>c</i>.</p><p class="dim">At <i>C</i> = 90&deg;, cos <i>C</i> = 0, so the cosine law reduces to the Pythagorean theorem.</p></section>
+<section class="panel"><h2>When to use it</h2><p><strong>SAS:</strong> the known angle must be between the two known sides. <strong>SSS:</strong> all three side lengths must form a triangle. To find ∠A or ∠B, use the same pattern: pair the target angle with the side across from it (side <i>a</i> for ∠A or side <i>b</i> for ∠B).</p><p class="dim">At ∠C = 90&deg;, cos(∠C) = 0, so the cosine law reduces to the Pythagorean theorem.</p></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
 <script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{
@@ -127,7 +127,7 @@ function resetFeedback(){
 }
 function showQuiz(){
  $('quiz').hidden=!quiz||expected===null;
- $('answer-label').textContent=mode==='side'?'Length of side c':'Measure of angle C (degrees)';
+ $('answer-label').textContent=mode==='side'?'Length of side c':'Measure of ∠ACB (degrees)';
 }
 function invalid(message){
  issue(message);svgNode('text',{x:240,y:150,fill:'#c2d2e4','font-size':18,'text-anchor':'middle'},'Edit the givens to make a triangle.');
@@ -138,11 +138,11 @@ function update(){
  const a=$('a').valueAsNumber,b=$('b').valueAsNumber,n=$(mode==='side'?'C':'c').valueAsNumber, length=x=>Number.isFinite(x)&&x>=0.0001&&x<=1000000;
  if(!length(a)||!length(b)||(mode==='angle'&&!length(n))){invalid('Enter side lengths from 0.0001 through 1,000,000.');return;}
  if(mode==='side'){
-  if(!Number.isFinite(n)||n<=0||n>=180){invalid('The included angle must be strictly between 0\u00b0 and 180\u00b0.');return;}
+  if(!Number.isFinite(n)||n<=0||n>=180){invalid('The included angle ∠ACB must be strictly between 0\u00b0 and 180\u00b0.');return;}
   const theta=n*rad,d=Math.hypot(a-b,2*Math.sqrt(a*b)*Math.sin(theta/2));
   draw(a,b,theta);expected=d;
-  step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos C');
-  step('Substitute the two lengths and included angle','c\u00b2 = ('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 2('+f(a)+')('+f(b)+') cos('+f(n)+'\u00b0)');
+  step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos(∠C)');
+  step('Substitute the lengths of sides a and b and the measure of ∠ACB','c\u00b2 = ('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 2('+f(a)+')('+f(b)+') cos('+f(n)+'\u00b0)');
   step('Take the positive square root','c \u2248 \u221a('+f(d*d)+') \u2248 '+f(d));
   $('result').textContent='Side c \u2248 '+f(d)+' units';
  }else{
@@ -153,11 +153,11 @@ function update(){
   }
   const theta=2*Math.atan2(Math.sqrt((n-lo)*(n+lo)),Math.sqrt((hi-n)*(hi+n)));
   draw(a,b,theta);expected=theta/rad;
-  step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos C');
-  step('Isolate cos C','cos C = (a\u00b2 + b\u00b2 \u2212 c\u00b2) / (2ab)');
-  step('Substitute the three lengths','cos C = [('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 ('+f(n)+')\u00b2] / [2('+f(a)+')('+f(b)+')] \u2248 '+f(Math.cos(theta)));
-  step('Take the inverse cosine in degree mode','C \u2248 '+f(expected)+'\u00b0');
-  $('result').textContent='Angle C \u2248 '+f(expected)+'\u00b0';
+  step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos(∠C)');
+  step('Isolate cos(∠C)','cos(∠C) = (a\u00b2 + b\u00b2 \u2212 c\u00b2) / (2ab)');
+  step('Substitute the three lengths','cos(∠C) = [('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 ('+f(n)+')\u00b2] / [2('+f(a)+')('+f(b)+')] \u2248 '+f(Math.cos(theta)));
+  step('Use inverse cosine in degree mode to find ∠ACB','∠C \u2248 '+f(expected)+'\u00b0');
+  $('result').textContent='∠C \u2248 '+f(expected)+'\u00b0';
  }
  $('solution').hidden=false;showQuiz();
 }
@@ -174,8 +174,8 @@ function newProblem(){
 function switchMode(next,recalculate=true){
  mode=next;$('side-mode').setAttribute('aria-pressed',String(mode==='side'));$('angle-mode').setAttribute('aria-pressed',String(mode==='angle'));
  $('given-angle').hidden=$('side-formula').hidden=mode==='angle';$('given-side').hidden=$('angle-formula').hidden=mode==='side';
- $('input-note').textContent=mode==='side'?'Angle C is measured in degrees and sits between sides a and b. Find c, the length of the side across from angle C, in the same units as a and b.':'Enter all three side lengths in the same units. Find the measure of angle C in degrees. It sits across from side c.';
- $('diagram-note').textContent=mode==='side'?'Look for side c opposite the included angle C.':'Look for angle C opposite the given side c.';
+ $('input-note').textContent=mode==='side'?'∠ACB is between sides a and b. Enter its measure in degrees, then find c, the length of the side across from ∠C. Use the same units for all lengths.':'Enter all three side lengths in the same units. Find the measure of ∠ACB in degrees. It is at vertex C, across from side c.';
+ $('diagram-note').textContent=mode==='side'?'The purple mark shows ∠ACB at vertex C. Side c is across from that angle.':'Find ∠ACB, the purple angle at vertex C across from side c.';
  $('calculation-note').textContent=mode==='side'?'Use degree mode for cosine and take the positive square root.':'Set your calculator to degrees, then use inverse cosine (cos⁻¹) to find the angle.';
  if(recalculate){if(quiz)newProblem();else update();}
 }
@@ -209,9 +209,9 @@ $('quiz').addEventListener('submit',e=>{
   out.dataset.level='error';out.textContent=mode==='side'?'Enter a non-negative side length.':'Enter an angle from 0 to 180 degrees.';return;
  }
  const correct=Math.abs(val-expected)<=.005+Number.EPSILON*Math.max(1,expected);
-globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:mode==='side'?'Find the length of side c, opposite the given angle C. Side a = '+$('a').value+', b = '+$('b').value+', C = '+$('C').value+' degrees.':'Find the measure of angle C in degrees. This angle is opposite side c. Side a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos C':'C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
+globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:mode==='side'?'Find the length of side c, across from the given angle ∠ACB at vertex C. Side a = '+$('a').value+', b = '+$('b').value+', ∠ACB = '+$('C').value+' degrees.':'Find the measure of ∠ACB in degrees. Vertex C is the middle letter, and side c is across from the angle. Side a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos(∠C)':'∠C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
  out.dataset.level=correct?'success':'error';
- out.textContent=correct?'Correct. Nice work.':'Not quite. Check that you matched side c with its opposite angle C, and that your calculator is in degree mode.';
+ out.textContent=correct?'Correct. Nice work.':'Not quite. Check that you paired side c with the angle across from it, ∠ACB, and that your calculator is in degree mode.';
 });
 switchMode('side');newProblem();
 })();
