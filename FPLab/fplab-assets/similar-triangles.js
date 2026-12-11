@@ -114,7 +114,7 @@ const decks={
  shadows:['Post and tree shadows',shadows],
  criteria:['Which criterion: AA, SAS, SSS or not enough?',criteria]
 };
-const names=Object.keys(decks);let mode=false,id='parallel',idx,problem,attemptKey,explore=null;
+const names=Object.keys(decks);let mode=false,id='parallel',idx,problem,attemptKey,explore=null,familyChoice='mixed',familyBag=[];
 const recent=new Map();let previousCriterion=-1;
 function randomValues(family){
  if(family==='criteria'){
@@ -133,11 +133,12 @@ function pick(family){
  recent.set(family,[key,...shown].slice(0,20));
  return next;
 }
+$('family').append(new Option('Mixed practice','mixed'));
 for(const key of names){const o=document.createElement('option');o.value=key;o.textContent=decks[key][0];$('family').append(o)}
 function clear(){const m=$('feedback');m.textContent='';delete m.dataset.state;}
 function render(open=!mode){
  problem=decks[id][1](idx);attemptKey=Date.now()+'-'+Math.random().toString(36).slice(2);
- $('family').value=id;$('problem').textContent=problem.prompt;$('diagram-desc').textContent=problem.desc;drawing.replaceChildren();problem.sketch();
+ $('family').value=familyChoice;$('problem').textContent=problem.prompt;$('diagram-desc').textContent=problem.desc;drawing.replaceChildren();problem.sketch();
  const numeric=typeof problem.answer==='number';
  $('practice').hidden=!mode;$('answer').hidden=$('numeric-label').hidden=$('units').hidden=!numeric;$('proof').hidden=$('proof-label').hidden=numeric;
  $('units').textContent=problem.unit;$('rounding').hidden=!numeric;$('answer').value=$('proof').value='';
@@ -149,12 +150,20 @@ function render(open=!mode){
 }
 function goQuiz(yes){
  if(mode===yes)return;
- if(yes)explore={id,idx,open:$('worked').open};
+ if(yes)explore={id,idx,familyChoice,open:$('worked').open};
  mode=yes;$('explore').setAttribute('aria-pressed',String(!yes));$('quiz').setAttribute('aria-pressed',String(yes));$('next').textContent=yes?'New problem':'New example';
- if(yes){idx=pick(id);render(false)}else{({id,idx}=explore);render(explore.open);}
+ if(yes){familyChoice='mixed';fresh(false);}else{({id,idx,familyChoice}=explore);render(explore.open);}
 }
 $('explore').addEventListener('click',()=>goQuiz(false));$('quiz').addEventListener('click',()=>goQuiz(true));
-$('family').addEventListener('change',()=>{id=$('family').value;idx=pick(id);render()});$('next').addEventListener('click',()=>{idx=pick(id);render()});
+function fresh(open=!mode){
+ if(familyChoice==='mixed'){
+  if(!familyBag.length)familyBag=names.slice();
+  const eligible=familyBag.filter(key=>key!==id),pool=eligible.length?eligible:familyBag;
+  id=pool[Math.floor(Math.random()*pool.length)];familyBag.splice(familyBag.indexOf(id),1);
+ }else id=familyChoice;
+ idx=pick(id);render(open);
+}
+$('family').addEventListener('change',()=>{familyChoice=$('family').value;fresh()});$('next').addEventListener('click',()=>fresh());
 $('answer').addEventListener('input',clear);$('proof').addEventListener('change',clear);
 $('submit').addEventListener('submit',e=>{
  e.preventDefault();if(!mode)return;
@@ -165,5 +174,5 @@ $('submit').addEventListener('submit',e=>{
  globalThis.FPLTrackCheck?.(id,[idx,attemptKey],correct,{prompt:problem.prompt,formula:problem.formula,answer:numeric?raw+' '+problem.unit:raw,correctAnswer:numeric?f(problem.answer)+' '+problem.unit:problem.answer,solution:problem.steps.map(a=>a.join(': ')),figure:['triangle-diagram','triangle']});
  m.dataset.state=correct?'right':'wrong';m.textContent=correct?'Correct. Open Worked solution to compare steps.':numeric?'Not quite. Check which sides correspond, then try again.':'Not quite. Check what the givens establish, then try again.';
 });
-idx=pick(id);render();
+fresh();
 })();

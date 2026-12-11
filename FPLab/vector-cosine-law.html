@@ -14,7 +14,7 @@
 </div>
 <header><div class="eyebrow">FPLaboratory &middot; Calculus and Vectors</div><h1>Vector Cosine Law Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="dim">Put two vectors tail to tail. The cosine law connects the angle at their common tail to the distance between their tips.</p></header>
 <div class="row learn-mode" role="group" aria-label="Learning mode"><button id="explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quiz-mode" type="button" aria-pressed="false">Quiz mode</button><button id="new-problem" type="button">New example</button></div>
-<nav class="row mode" aria-label="Choose what you know"><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find distance between tips</button><button id="angle-mode" aria-pressed="false">Find angle between arrows</button></nav>
+<nav class="row mode" aria-label="Choose what you know"><label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find distance between tips</button><button id="angle-mode" aria-pressed="false">Find angle between arrows</button></nav>
 <div class="workspace">
 <section class="panel"><h2>Build the triangle</h2><p id="input-note" class="dim quiet"></p>
 <div id="components"><fieldset><legend>Vector a</legend><div class="fields"><label>x component<input id="ax" type="number" step="any" value="5"></label><label>y component<input id="ay" type="number" step="any" value="1"></label></div></fieldset><fieldset><legend>Vector b</legend><div class="fields"><label>x component<input id="bx" type="number" step="any" value="2"></label><label>y component<input id="by" type="number" step="any" value="4"></label></div></fieldset></div>
@@ -132,6 +132,10 @@ function generate(){
  inputs.forEach((id,i)=>$(id).value=values[i]);
  $('example').value='';$('problem-change').textContent='';$('worked').open=false;clearQuiz();draw();
 }
+function nextQuizProblem(){
+ if(quiz&&$('mix-quiz').checked)switchMode(globalThis.FPLMathExample.pick('vector-cosine-law-quiz-types',modes,mode));
+ generate();
+}
 let exploreSnapshot;
 function setQuiz(enabled){
  if(quiz===enabled)return;
@@ -139,7 +143,8 @@ function setQuiz(enabled){
   fields:FPLExploreState.controls(['example',...componentIds,'a','b','theta','d'])};
  quiz=enabled;$('problem-change').textContent='';$('explore').setAttribute('aria-pressed',String(!quiz));$('quiz-mode').setAttribute('aria-pressed',String(quiz));$('new-problem').textContent=quiz?'New problem':'New example';
  $('worked').open=false;clearQuiz();
- if(quiz)generate();
+ $('mix-quiz-setting').hidden=!quiz;
+ if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;drag=null;saved.fields();switchMode(saved.mode);
   $('worked').open=saved.open&&!$('worked').hidden;
@@ -147,7 +152,8 @@ function setQuiz(enabled){
 }
 $('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});
 $('quiz-mode').addEventListener('click',()=>{if(!quiz)setQuiz(true);});
-$('new-problem').addEventListener('click',generate);
+$('new-problem').addEventListener('click',nextQuizProblem);
+$('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizProblem();});
 function draw(){
  g.replaceChildren();$('steps').replaceChildren();warn('');$('practice').hidden=true;$('worked').hidden=true;
  $('component-formulas').hidden=mode!=='components';$('angle-formula').hidden=mode==='distance';
@@ -186,7 +192,7 @@ function switchMode(m){
  mode=m;$('worked').open=false;clearQuiz();for(const x of modes)$(x+'-mode').setAttribute('aria-pressed',String(m===x));
  $('components').hidden=m!=='components';$('lengths').hidden=m==='components';$('theta-label').hidden=m!=='distance';$('d-label').hidden=m!=='angle';$('input-note').textContent=note[m];$('diagram-note').textContent=m==='components'?'Drag a tip or focus it and use the arrow keys. Hold Shift to move one whole unit per key press.':'The diagram puts a along the positive x-axis; only the angle between the arrows matters.';draw();
 }
-for(const m of modes)$(m+'-mode').addEventListener('click',()=>{$('example').value='';switchMode(m);if(quiz)generate();});
+for(const m of modes)$(m+'-mode').addEventListener('click',()=>{$('example').value='';if(quiz)$('mix-quiz').checked=false;switchMode(m);if(quiz)generate();});
 for(const id of [...componentIds,'a','b','theta','d'])$(id).addEventListener('input',()=>{$('example').value='';givensChanged();draw();});
 $('example').addEventListener('change',e=>{const set=examples[e.target.value];if(!set)return;const [m,...v]=set,keys=m==='components'?componentIds:['a','b',m==='distance'?'theta':'d'];keys.forEach((k,i)=>$(k).value=v[i]);switchMode(m);});
 tips.forEach((tip,i)=>{

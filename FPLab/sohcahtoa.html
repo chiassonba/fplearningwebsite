@@ -16,6 +16,7 @@
 <div class="layout">
 <section class="panel"><h2>Build the problem</h2>
 <div class="controls">
+<label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label>
 <label>What are you finding?<select id="task"></select></label>
 <label id="plan-label">What is given?<select id="plan"></select></label>
 <label>Reference angle<select id="reference"><option value="left">∠QPR at P (lower left)</option><option value="top">∠PRQ at R (upper right)</option></select></label>
@@ -180,7 +181,8 @@ function setMode(yes){
    fields:FPLExploreState.controls(['first','second','reference'])};
  quiz=yes;$('quiz').setAttribute('aria-pressed',String(quiz));$('explore').setAttribute('aria-pressed',String(!quiz));
  $('next').textContent=quiz?'New problem':'Try another example';
- if(quiz)randomProblem();
+ $('mix-quiz-setting').hidden=!quiz;
+ if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;defaults=saved.defaults;field.value=saved.task;plans(saved.plan);
   saved.fields();resetQuiz();render();$('work').open=saved.open&&!$('work').hidden;
@@ -211,11 +213,19 @@ function newExample(){
  const k=examples.pick('sohcahtoa-plan:'+t,Object.keys(configs[t]));
  field.value=t;plans(k);defaults[t]=k;exploreChoice=t+':'+k;randomProblem();
 }
-$('next').addEventListener('click',()=>quiz?randomProblem():newExample());
+function nextQuizProblem(){
+ if($('mix-quiz').checked){
+  const t=examples.pick('sohcahtoa-quiz-type',ordered,field.value),k=examples.pick('sohcahtoa-quiz-plan:'+t,Object.keys(configs[t]));
+  field.value=t;plans(k);
+ }
+ randomProblem();
+}
+$('next').addEventListener('click',()=>quiz?nextQuizProblem():newExample());
+$('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizProblem();});
 
 $('quiz').addEventListener('click',()=>setMode(true));$('explore').addEventListener('click',()=>setMode(false));
-field.addEventListener('change',()=>{rememberExplore();plans();if(quiz)randomProblem();else showExploreGivens();});
-$('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz)randomProblem();else{rememberExplore();showExploreGivens();}});
+field.addEventListener('change',()=>{rememberExplore();plans();if(quiz){$('mix-quiz').checked=false;randomProblem();}else showExploreGivens();});
+$('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz){$('mix-quiz').checked=false;randomProblem();}else{rememberExplore();showExploreGivens();}});
 for(const id of ['first','second'])$(id).addEventListener('input',()=>{resetQuiz();render()});
 $('reference').addEventListener('change',render);
 $('guess').addEventListener('input',clearFeedback);

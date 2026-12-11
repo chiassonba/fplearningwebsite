@@ -27,6 +27,7 @@
 <header><div class="eyebrow">FPLaboratory &middot; Mathematics &middot; Trigonometry</div><h1>Cosine Law Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="dim">Use two sides and their included angle to find the third side, or use all three sides to find an angle.</p></header>
 <div class="cos-group" role="group" aria-label="Choose a task">
 <span class="state-label" aria-hidden="true">Choose a task</span>
+<label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label>
 <button type="button" id="side-mode" aria-pressed="true">Find a side (SAS)</button>
 <button type="button" id="angle-mode" aria-pressed="false">Find an angle (SSS)</button>
 </div>
@@ -179,12 +180,17 @@ function switchMode(next,recalculate=true){
  $('calculation-note').textContent=mode==='side'?'Use degree mode for cosine and take the positive square root.':'Set your calculator to degrees, then use inverse cosine (cos⁻¹) to find the angle.';
  if(recalculate){if(quiz)newProblem();else update();}
 }
+function nextQuizProblem(){
+ if($('mix-quiz').checked)switchMode(globalThis.FPLMathExample.pick('cosine-law-quiz-types',['side','angle'],mode),false);
+ newProblem();
+}
 let exploreSnapshot;
 function switchQuiz(next){
  if(quiz===next)return;
  if(next)exploreSnapshot={mode,open:$('solution').open,fields:FPLExploreState.controls(['example','a','b','C','c'])};
  quiz=next;
- if(quiz)newProblem();
+ $('mix-quiz-setting').hidden=!quiz;
+ if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;switchMode(saved.mode,false);
   saved.fields();update();$('solution').open=saved.open&&!$('solution').hidden;
@@ -192,9 +198,10 @@ function switchQuiz(next){
  $('fresh-example').hidden=quiz;
  $('quiz-mode').setAttribute('aria-pressed',String(quiz));$('explore-mode').setAttribute('aria-pressed',String(!quiz));
 }
-for(const m of ['side','angle'])$(m+'-mode').addEventListener('click',()=>{$('example').value='';switchMode(m)});
+for(const m of ['side','angle'])$(m+'-mode').addEventListener('click',()=>{$('example').value='';if(quiz)$('mix-quiz').checked=false;switchMode(m)});
 $('explore-mode').addEventListener('click',()=>switchQuiz(false));$('quiz-mode').addEventListener('click',()=>switchQuiz(true));
-$('new-problem').addEventListener('click',()=>{newProblem();$('answer').focus()});
+$('new-problem').addEventListener('click',()=>{nextQuizProblem();$('answer').focus()});
+$('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizProblem();});
 $('fresh-example').addEventListener('click',newProblem);
 for(const x of ['a','b','C','c'])$(x).addEventListener('input',()=>{$('example').value='';update()});
 $('example').addEventListener('change',e=>{

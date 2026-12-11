@@ -51,6 +51,7 @@ select{white-space:normal}
         <option value="ssa">Find all possible angles &middot; SSA</option>
       </select>
     </label>
+    <label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label>
     <p id="problem-note"></p>
     <p id="generate-row"><button class="primary" type="button" id="generate">New example</button></p>
     <label class="problem-select" for="example">Try an example
@@ -322,6 +323,13 @@ function freshProblem() {
   relevant.forEach((id,i)=>$(id).value=vals[i]);
   $('example').value=''; refresh();
 }
+function nextQuizProblem(){
+ if(quiz&&$('mix-quiz').checked){
+  $('problem').value=globalThis.FPLMathExample.pick('sine-law-quiz-types',Object.keys(presets),mode);
+  configureMode();
+ }
+ freshProblem();
+}
 let exploreSnapshot;
 function setQuiz(value) {
   if(quiz===value)return;
@@ -331,7 +339,8 @@ function setQuiz(value) {
   $('explore').setAttribute('aria-pressed',String(!value));
   $('quiz').setAttribute('aria-pressed',String(value));
   $('generate').textContent=value?'New problem':'New example';
-  if(value)freshProblem();
+  $('mix-quiz-setting').hidden=!quiz;
+  if(value){$('mix-quiz').checked=true;nextQuizProblem();}
   else{
     const saved=exploreSnapshot;exploreSnapshot=null;
     $('problem').value=saved.problem;configureMode();saved.fields();clearAnswer();variant=saved.variant;
@@ -340,8 +349,9 @@ function setQuiz(value) {
 }
 $('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});
 $('quiz').addEventListener('click',()=>{if(!quiz)setQuiz(true);});
-$('generate').addEventListener('click',freshProblem);
-$('problem').addEventListener('change',selectMode);
+$('generate').addEventListener('click',nextQuizProblem);
+$('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizProblem();});
+$('problem').addEventListener('change',()=>{if(quiz)$('mix-quiz').checked=false;selectMode();});
 $('example').addEventListener('change',e=>{if(e.target.value!=='')loadExample(Number(e.target.value));});
 ['A','B','a','b','c'].forEach(id=>$(id).addEventListener('input',()=>{$('example').value='';refresh();}));
 $('count').addEventListener('change',()=>{$('guess-1').value=$('guess-2').value='';feedback('');guesses();});

@@ -38,10 +38,11 @@
 <header><div class="kicker">First Principles Learning · Data Management</div><h1>How should we graph it?</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><div class="student-number-toolbar" style="display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .6rem;margin:.55rem 0 .8rem" aria-label="Student number"><label>Student number (optional) <input id="analysis-student-code" type="text" maxlength="12" size="12" autocomplete="off" spellcheck="false"></label></div><p class="muted">Change the data, find the centre and outlier fences, then compare two pictures of the same observations.</p></header>
 <section class="panel" aria-labelledby="dataHead"><h2 id="dataHead">1. Set the data</h2>
 <div class="controls">
-<div class="field"><label for="preset">Example</label><select id="preset"><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="study">Practice time and quiz score (paired)</option><option value="arc">Height over time (paired)</option><option value="custom">Custom data</option></select></div>
+<div class="field"><label for="preset">Example</label><select id="preset"><option value="random" selected>Random sample (10 observations)</option><option value="times">Travel times (one outlier)</option><option value="fences">Values on both fences</option><option value="temps">Temperatures through the day</option><option value="preferences">Favourite activities</option><option value="study">Practice time and quiz score (paired)</option><option value="arc">Height over time (paired)</option><option value="custom">Custom data</option></select></div>
 <div class="field"><label for="kind">What do the values represent?</label><select id="kind"><option value="numbers">Measurements or scores</option><option value="ordered">Measurements in time/order</option><option value="labels">Categories (one entry per observation)</option><option value="pairs">Ordered pairs (x, y)</option></select></div>
 <div class="field"><label for="bins">Number of equal-width intervals in the histogram</label><select id="bins"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></div>
 </div>
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .75rem;margin:.65rem 0"><button id="new-data-sample" type="button">Generate new sample set</button><span class="muted" id="data-sample-note" role="status"></span></div>
 <form id="fpl-analysis-submit" style="display:flex;align-items:end;flex-wrap:wrap;gap:.55rem;margin:.75rem 0" autocomplete="off"><button type="submit">Submit analysis</button><p id="analysis-status" role="status" style="flex-basis:100%;margin:0">You can explore without submitting. Use a dataset without personal information.</p></form><p class="muted" id="analysis-model-link" hidden><a href="#analysis-model-decision">Choose and explain a regression model in Section 4</a>, or submit without choosing one.</p><label for="data" class="dataLabel">Observations</label><textarea id="data" spellcheck="false" aria-describedby="inputHelp"></textarea><small id="inputHelp"></small>
 <div class="pair-tools" id="pairTools" hidden>
 <label for="column">Summarise <select id="column"><option value="0">x values</option><option value="1" selected>y values</option></select></label>
@@ -60,6 +61,49 @@
 const $=id=>document.getElementById(id);
 const charts={box:'Box and whisker plot',hist:'Histogram',pie:'Pie chart',dot:'Dot plot',bar:'Frequency bar chart',line:'Line graph',stem:'Stem and leaf plot',table:'Frequency table'};
 const samples={times:{kind:'numbers',text:'9, 10, 10, 11, 12, 12, 13, 14, 15, 34',left:'pie'},fences:{kind:'numbers',text:'0, 3, 3, 4, 4, 5, 5, 8',left:'box'},temps:{kind:'ordered',text:'−2, −1, 0, 3, 6, 8, 7, 4, 1, −1',left:'hist'},preferences:{kind:'labels',text:'Hiking, Reading, Gaming, Hiking, Reading, Hiking, Drawing, Gaming, Hiking, Reading',left:'hist'},study:{kind:'pairs',text:'(1, 48), (2, 56), (2, 61), (3, 65), (4, 72), (5, 79), (6, 86), (7, 84)',left:'scatter'},arc:{kind:'pairs',text:'(0, 1), (1, 8), (2, 11), (3, 12), (4, 10), (5, 7), (6, 1)',left:'scatter'}};
+// Rotate representations without repeating a type at the boundary of a cycle.
+const sampleTypes=['numbers','ordered','labels','pairs'];
+const sampleHistory='fpl-data-management-samples';
+let recentSample='';
+let typeHistory={remaining:[],last:''};
+try{
+ const state=JSON.parse(sessionStorage.getItem(sampleHistory));
+ if(state&&Array.isArray(state.remaining)){
+  typeHistory={remaining:[...new Set(state.remaining.filter(k=>sampleTypes.includes(k)))],last:sampleTypes.includes(state.last)?state.last:''};
+ }
+}catch{}
+const int=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[int(0,a.length-1)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function nextSampleType(){
+ if(!typeHistory.remaining.length)typeHistory.remaining=sampleTypes.slice();
+ const eligible=typeHistory.remaining.filter(k=>k!==typeHistory.last);
+ const kind=pick(eligible.length?eligible:typeHistory.remaining);
+ typeHistory.remaining=typeHistory.remaining.filter(k=>k!==kind);
+ typeHistory.last=kind;
+ try{sessionStorage.setItem(sampleHistory,JSON.stringify(typeHistory));}catch{}
+ return kind;
+}
+function generatedSample(kind){
+ const make=f=>Array.from({length:10},(_,i)=>f(i));
+ if(kind==='numbers'){
+  const start=int(9,32),spread=int(3,9),outlier=int(0,2)===0?int(0,9):-1;
+  return {kind,left:'hist',description:'Travel times in minutes',text:make(i=>start+int(0,spread)+(i===outlier?3*spread:0)).join(', ')};
+ }
+ if(kind==='ordered'){
+  const start=int(-6,15),pace=int(1,4),peak=int(4,7);
+  return {kind,left:'line',description:'Hourly temperatures in °C, in time order',text:make(i=>start+pace*(i<=peak?i:2*peak-i)+int(-1,1)).join(', ')};
+ }
+ if(kind==='labels'){
+  const labels=pick([['Hiking','Reading','Gaming','Drawing'],['Bus','Bike','Walk','Train'],['Apple','Orange','Pear','Peach']]);
+  return {kind,left:'bar',description:'Responses to a fictional survey',text:shuffle(make(i=>i<3?labels[i]:pick(labels))).join(', ')};
+ }
+ const curved=int(0,1)===0,start=int(0,4),step=int(1,3);
+ const peak=int(4,6),height=int(34,48),bend=int(4,8)/10;
+ const base=int(25,43),slope=int(3,5);
+ return {kind,left:'scatter',description:curved?'Pairs (seconds, height in metres)':'Pairs (practice sessions, quiz score out of 100)',
+  text:make(i=>'('+(curved?i:start+step*i)+', '+(curved?Math.round(height-bend*(i-peak)**2+int(-2,2)):base+slope*i+int(-4,4))+')').join(', ')};
+}
 const colours=['#8be5cf','#86b3ff','#ffbd8b','#daa4ff','#ffe087','#f6a7c0','#a5dc89','#85d9f7'];
 const fmt=x=>Number.isInteger(x)?String(x):Number(x.toPrecision(15)).toString();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -465,20 +509,36 @@ function update(){
  };
 
 }
+function applySample(sample,{fit=false}={}){
+ $('fit').checked=$('fitQuadratic').checked=fit;
+ $('kind').value=sample.kind;$('data').value=sample.text;$('left').value=sample.left;$('right').value='auto';
+ $('analysis-model-choice').value='';$('analysis-model-reason').value='';
+ update();
+}
+function randomSample(){
+ const kind=nextSampleType();let sample=generatedSample(kind);
+ for(let tries=0;sample.text===recentSample&&tries<4;tries++)sample=generatedSample(kind);
+ recentSample=sample.text;
+ $('preset').value='random';
+ $('data-sample-note').textContent=sample.description+' · 10 observations.';
+ applySample(sample);
+}
 function preset(){
- const sample=samples[$('preset').value];
- if(!sample)return;
- $('fit').checked=$('fitQuadratic').checked=$('preset').value==='arc';
- $('kind').value=sample.kind;$('data').value=sample.text;$('left').value=sample.left;$('right').value='auto';update();
+ const choice=$('preset').value;
+ if(choice==='random'){randomSample();return;}
+ $('data-sample-note').textContent='';
+ const sample=samples[choice];
+ if(sample)applySample(sample,{fit:choice==='arc'});
 }
 const opts=Object.entries({...charts,scatter:'Scatter plot (ordered pairs)',pairsTable:'Ordered-pair table'}).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
 $('left').innerHTML=opts;$('right').innerHTML='<option value="auto">Suggested comparison</option>'+opts;
 $('preset').addEventListener('change',preset);
-$('data').addEventListener('input',()=>{$('preset').value='custom';update()});
-$('kind').addEventListener('change',()=>{$('preset').value='custom';update()});
+$('new-data-sample').addEventListener('click',randomSample);
+$('data').addEventListener('input',()=>{$('preset').value='custom';$('data-sample-note').textContent='';update()});
+$('kind').addEventListener('change',()=>{$('preset').value='custom';$('data-sample-note').textContent='';update()});
 for(const id of ['bins','left','right','column','fit','fitQuadratic'])$(id).addEventListener('change',update);
 
-preset();
+randomSample();
 $('fpl-analysis-submit').addEventListener('submit',async event=>{
  event.preventDefault();
  const form=event.currentTarget, buttons=[...form.elements].filter(el=>el.type==='submit');
