@@ -396,10 +396,10 @@ function playWalk(side){
  },1300);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const side of ['A','B'])stopWalk(side);});
-function sphereGuide(ctx,cx,cy,r,primary,active=false){
+function sphereGuide(ctx,cx,cy,r,primary,active=false,build=false){
  if(r<.40)return;
- ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fillStyle=active?'rgba(54,109,239,.16)':primary?'rgba(170,240,216,.12)':'rgba(170,240,216,.015)';ctx.fill();
- ctx.strokeStyle=active?'#6594ff':primary?'#c8f6e2':'rgba(167,232,209,.46)';ctx.lineWidth=active?2.45:primary?1.45:1;ctx.setLineDash([4,3]);ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fillStyle=active?'rgba(54,109,239,.16)':build?(primary?'rgba(170,240,216,.065)':'rgba(170,240,216,.008)'):primary?'rgba(170,240,216,.12)':'rgba(170,240,216,.015)';ctx.fill();
+ ctx.strokeStyle=active?'#6594ff':build?(primary?'rgba(200,246,226,.68)':'rgba(167,232,209,.28)'):primary?'#c8f6e2':'rgba(167,232,209,.46)';ctx.lineWidth=active?2.45:primary?1.45:1;ctx.setLineDash([4,3]);ctx.stroke();
  if(primary&&r>10){
   ctx.globalAlpha=.40;
   ctx.beginPath();ctx.ellipse(cx,cy,r,r*.35,0,0,2*Math.PI);ctx.stroke();
@@ -453,7 +453,7 @@ function paintShape(side){
   ctx.globalAlpha=f.alpha;ctx.beginPath();ctx.moveTo(...v[0]);ctx.lineTo(...v[1]);ctx.lineTo(...v[2]);ctx.closePath();ctx.fillStyle=f.fill;ctx.strokeStyle=f.fill;ctx.fill();if(f.alpha===1)ctx.stroke();
  }
  ctx.globalAlpha=1;
- for(const layer of layers.spheres)sphereGuide(ctx,cx,cy,zoom*layer.scale,layer.primary,layer.active);
+ for(const layer of layers.spheres)sphereGuide(ctx,cx,cy,zoom*layer.scale,layer.primary,layer.active,layers.build);
  ctx.fillStyle='#c9ddf0';ctx.font='600 '+Math.round(w*12/321)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
  for(const [name,pos] of arrows)if(Math.hypot(pos[0]-cx,pos[1]-cy)>.75*s)ctx.fillText('+'+name,pos[0],pos[1]);
  if(layers.meshes.every(x=>x.scale*zoom>3)&&layers.spheres.every(x=>x.scale*zoom>3)){ctx.beginPath();ctx.fillStyle='#ffe0a4';ctx.arc(cx,cy,2,0,2*Math.PI);ctx.fill();}
@@ -508,7 +508,7 @@ function drawAtom(atom,o,side,plane,radius,shape,build,scaleMode,shared){
  const isCurrent=q=>!!build&&q.n===main.n&&q.mode===main.mode;
  viewLayers[side]={
   build:!!build,fit:!shared&&scaleMode!=='equal',
-  meshes:[...prior.map(model=>({model,scale:ratio(model),alpha:.23})),...(solid?[{model:solid,scale:ratio(solid),alpha:1,active:isCurrent(solid)}]:[])],
+  meshes:[...prior.map(model=>({model,scale:ratio(model),alpha:.12})),...(solid?[{model:solid,scale:ratio(solid),alpha:1,active:isCurrent(solid)}]:[])],
   spheres:globes.map((model,i)=>({scale:ratio(model),primary:i===globes.length-1,active:isCurrent(model)}))
  };
  viewOrbitals[side]=solid;
