@@ -210,11 +210,13 @@ function setup(svg,q,d){
 }
 function freeBody(name,arrows){
  const fig=document.createElement('figure'),s=svgNode(fig,'svg',{viewBox:'0 0 230 142',role:'img','aria-label':name+': '+arrows.map(([a,down])=>a+' '+(down?'downward':'upward')).join('; ')});
- const rects=arrows.length<=2?[101,129]:[83,116,149];
- svgNode(s,'circle',{cx:116,cy:73,r:6,fill:'#f6faff'});
- arrows.forEach(([name,down],i)=>{
-  const x=rects[i], y=down?113:34, c=down?'#ffd17f':'#91eed6';
-  svgNode(s,'polyline',{points:`116,73 ${x},${y} ${x-5},${y+(down?-8:8)} ${x},${y} ${x+5},${y+(down?-8:8)}`,fill:'none',stroke:c,'stroke-width':2.7,'stroke-linejoin':'round'});
+ const sides={false:arrows.filter(x=>!x[1]).length,true:arrows.filter(x=>x[1]).length}, taken={false:0,true:0};
+ const wide=sides.false>1||sides.true>1;
+ if(wide)svgNode(s,'rect',{x:88,y:69,width:56,height:8,rx:4,fill:'#f6faff'});
+ else svgNode(s,'circle',{cx:116,cy:73,r:6,fill:'#f6faff'});
+ arrows.forEach(([name,down])=>{
+  const x=116+44*(taken[down]++-(sides[down]-1)/2), y=down?113:34, c=down?'#ffd17f':'#91eed6';
+  svgNode(s,'polyline',{class:'force-vector',points:`${x},73 ${x},${y} ${x-5},${y+(down?-8:8)} ${x},${y} ${x+5},${y+(down?-8:8)}`,fill:'none',stroke:c,'stroke-width':2.7,'stroke-linejoin':'round'});
   svgNode(s,'text',{x,y:y+(down?18:-13),fill:'#f3f7ff','text-anchor':'middle','font-size':17},name);
  });
  const cap=document.createElement('figcaption');cap.textContent=name;fig.append(cap);return fig;
