@@ -16,12 +16,12 @@
 <form id="equationForm"><div class="field"><label for="equationInput">Or type an equation</label><div class="reaction-entry"><input id="equationInput" type="text" maxlength="240" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="syntax"><button type="button" id="insertArrow" aria-label="Insert reaction arrow">Insert →</button></div><small id="syntax">Type the reactants, select Insert →, then type the products. Separate formulas on each side with +. You can also type -&gt;. Capitalisation matters; subscripts and state labels such as (aq) are accepted.</small></div><div class="group"><button type="submit" class="primary">Load equation</button></div><p id="parseError" class="warning" role="status" hidden></p></form>
 </section>
 <div class="work">
-<section class="panel" aria-labelledby="coeffHead"><h2 id="coeffHead">Adjust the coefficients</h2><p id="equation" class="equation"></p><div class="sides" id="coefficients"></div>
-<div class="group actions"><button type="button" class="primary" id="check">Check my balance</button><button type="button" id="hint">Give me a hint</button><button type="button" id="smallest">Show smallest balance</button><button type="button" id="reduce" disabled>Reduce common factor</button><button type="button" id="reset">Reset coefficients</button></div>
+<section class="panel" aria-labelledby="coeffHead"><h2 id="coeffHead">Adjust the coefficients</h2><p id="equation" class="equation"></p><div class="sides" id="coefficients"></div><h3>Current atom totals</h3><div id="counts" class="tableWrap"></div><p id="countStatus" class="muted counts"></p>
+
+<div class="group actions"><button type="button" class="primary" id="check">Check my balance</button><button type="button" id="hint">Give me a hint</button></div>
 <p id="feedback" class="notice" role="status">Try changing a coefficient, then check your balance.</p><p id="hintText" class="muted" hidden></p>
-</section>
-<section class="panel" aria-labelledby="countHead"><h2 id="countHead">Count the atoms</h2><p class="muted">Multiply each formula’s atom count by its coefficient, then add across that side.</p>
-<div id="counts" class="tableWrap"></div><p id="countStatus" class="muted counts"></p>
+<details><summary>Reveal or reset</summary><div class="group actions"><button type="button" id="smallest">Show smallest balance</button><button type="button" id="reduce" disabled>Reduce common factor</button><button type="button" id="reset">Reset coefficients</button></div></details></section>
+<section class="panel" aria-labelledby="countHead"><h2 id="countHead">How to count atoms</h2><p class="muted">Multiply each formula’s atom count by its coefficient, then add across that side.</p>
 <details><summary>Where do the counts come from?</summary><p>For example, 2 Ca(OH)₂ contains 2 Ca atoms, 4 O atoms and 4 H atoms. The subscript outside the parentheses multiplies both O and H before the outside coefficient multiplies the whole formula.</p></details>
 </section></div>
 <section class="panel" aria-labelledby="methodHead"><h2 id="methodHead">What “balanced” means</h2><ol class="guide"><li>Track each element separately. Atoms of that element must match on both sides.</li><li>Start with an element appearing in just one formula per side. If oxygen or hydrogen appears in several formulas, leave it until later.</li><li>Use the smallest whole-number coefficients. If all the coefficients share a common factor, divide them all by it.</li></ol>
@@ -212,7 +212,7 @@ function check(){
  message('hintText','');
  if(!update()){feedback('Enter a positive whole-number coefficient in every box.','warn');return;}
  if(!balanced(rows)){
-  feedback('Not balanced yet. Check '+rows.filter(r=>r.diff!==0n).map(r=>r.el).join(', ')+'.','neutral');return;
+  feedback('Not balanced yet. '+rows.filter(r=>r.diff!==0n).map(r=>r.el+': '+r.left+' on the left, '+r.right+' on the right').join('; ')+'.','neutral');return;
  }
  if(common>1n){feedback('Balanced, but all coefficients share a factor of '+ord(common)+'. Divide them all by '+ord(common)+' to simplify this ratio.','neutral');return;}
  feedback('Balanced. Every element matches, and the coefficients have no common factor.');

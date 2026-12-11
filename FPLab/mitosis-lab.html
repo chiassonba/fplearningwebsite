@@ -16,7 +16,7 @@
 <div class="row"><h2 id="viewHeading">Watch the cell divide</h2><span id="clock"></span></div>
 <svg id="scene" class="stage" viewBox="0 0 560 354" role="img" aria-label="Diagram of an animal cell dividing" aria-describedby="phaseText">
 <defs><radialGradient id="cyto"><stop stop-color="#28415c"/><stop offset="1" stop-color="#1a2d45"/></radialGradient><radialGradient id="nuc"><stop stop-color="#624571" stop-opacity=".62"/><stop offset="1" stop-color="#51375c" stop-opacity=".35"/></radialGradient></defs>
-<g id="drawing" aria-hidden="true"></g></svg>
+<g id="drawing" aria-hidden="true"></g></svg><p class="dim" id="animation-context"></p>
 <div class="row controls"><button id="play" class="primary" type="button">Play</button><button id="prev" type="button">Previous phase</button><button id="next" type="button">Next phase</button><button id="restart" type="button">Restart</button><label for="speed">Speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
 <label for="scrub">Timeline</label><input id="scrub" type="range" min="0" max="52" step=".05" value="0">
 <div class="phases row" id="phaseButtons" aria-label="Jump to a phase"></div>
@@ -30,12 +30,12 @@
 <p>Predict the counts for one snapshot. A joined sister pair counts as <strong>one chromosome</strong> but contains <strong>two DNA molecules</strong>. Once sisters separate, each is counted as a chromosome.</p>
 <p class="dim">Each chromatid contains one DNA molecule. We use completed snapshots rather than asking you to count mid-replication.</p>
 <div class="checkpoint-control"><label for="cp-phase">Snapshot</label><select id="cp-phase"></select><button type="button" id="cp-jump">View snapshot in animation</button></div>
-<div class="checkpoint-control"><label for="cp-scope">Count within</label><select id="cp-scope"></select></div>
+<div class="checkpoint-control"><label for="cp-scope">Count within this part of the snapshot</label><select id="cp-scope"></select></div>
 <form id="cp-form"><div class="checkpoint-fields"><label>Chromosomes<input type="number" min="0" step="1" required inputmode="numeric" id="cp-chrom"></label><label>DNA molecules<input type="number" min="0" step="1" required inputmode="numeric" id="cp-dna"></label></div><button type="submit" class="primary">Check counts</button></form>
 <p id="cp-feedback" role="status" aria-live="polite"></p>
 <details><summary>Compare the completed snapshots</summary><div class="checkpoint-table" tabindex="0" role="region" aria-label="Chromosome count comparison"><table><caption>Same animal cell, counted within the region shown</caption><thead><tr><th scope="col">Snapshot and region</th><th scope="col">Chromosomes</th><th scope="col">DNA molecules</th></tr></thead><tbody id="cp-table"></tbody></table></div></details>
 </section>
-<section class="panel" id="quiz" aria-labelledby="quizHeading"><h2 id="quizHeading">Quiz the steps</h2><p class="dim" id="qProgress"></p><h3 id="question"></h3><div id="options"></div><p id="feedback" role="status" aria-live="polite"></p><div class="row quiz-tools"><button id="seePhase" type="button" hidden>See it in the model</button><button id="nextQ" class="primary" type="button" hidden>Next question</button><button id="resetQ" type="button" hidden>Try again</button></div></section>
+<section class="panel" id="quiz" aria-labelledby="quizHeading"><h2 id="quizHeading">Practice: identify phases in the animation</h2><p class="dim" id="qProgress"></p><h3 id="question"></h3><div id="options"></div><p id="feedback" role="status" aria-live="polite"></p><div class="row quiz-tools"><button id="seePhase" type="button" hidden>See it in the model</button><button id="nextQ" class="primary" type="button" hidden>Next question</button><button id="resetQ" type="button" hidden>Try again</button></div></section>
 </div></div>
 <footer>Building Understanding. Developing Independence.</footer>
 </main><script>
@@ -131,7 +131,7 @@ function show(t){
  const j=phaseIndex(time), p=phases[j];
  if(current!==j){
   current=j;
-  $("phaseName").textContent=p.name;$("phaseGroup").textContent=p.group;
+  $("phaseName").textContent=p.name;$("animation-context").textContent="Animation: "+p.name+". The diagram shows the whole model cell.";$("phaseGroup").textContent=p.group;
   $("phaseText").textContent=p.text;$("count").textContent=p.count;$("watch").textContent=p.watch;
   [...$("phaseButtons").children].forEach((b,k)=>b.setAttribute("aria-pressed",k===j));
   $("scene").setAttribute("aria-label","Animal cell diagram: "+p.name);
@@ -235,6 +235,6 @@ const checkpoints=[
 }
 
 show(0);newQuiz();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1&amp;deck=1" data-quiz="mitosis-lab"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1" data-quiz="mitosis-lab" data-quiz-label="Quiz mode: mitosis concepts"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

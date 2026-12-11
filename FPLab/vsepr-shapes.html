@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 @media(max-width:790px){.layout{grid-template-columns:1fr}.stack{display:contents}.model{grid-row:2}}@media(max-width:385px){.rotate{grid-template-columns:1fr 1fr}.rotate button{grid-column:span 2;justify-self:start}dl{grid-template-columns:minmax(6.7rem,7.35rem) minmax(0,1fr)}}
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=2">
-</head>
+<style>@media (any-pointer:coarse){#plot{touch-action:pan-y pinch-zoom}}</style></head>
 <body>
 <main>
 <div class="fpl-applet-masthead">
@@ -50,10 +50,11 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 <button type="button" id="reset-view">Reset view</button>
 </div>
 <div class="row"><label><input type="checkbox" id="lone" checked> Show lone pairs</label><label><input type="checkbox" id="guides" checked> Show axial / equatorial guides</label></div>
-<p class="hint">Drag the model or use the turn and tilt sliders. With the model focused, arrow keys rotate it.</p>
+<p class="hint">Use the Turn and Tilt sliders on touch screens. With a mouse you can drag the model; when focused, arrow keys rotate it.</p>
 <figure><svg id="plot" viewBox="0 0 600 430" role="img" tabindex="0" aria-labelledby="plot-title plot-description"></svg>
 <figcaption class="legend"><span class="bonded">━━ Bonded atom</span><span class="lone">•• Lone pair</span><span>Dashed bond: farther away</span></figcaption></figure>
-<p id="guide-note" class="hint"></p>
+<dl aria-live="polite"><dt>Electron-domain geometry</dt><dd id="domain-shape"></dd>
+<dt>Molecular shape</dt><dd id="molecule-shape"></dd></dl><p id="guide-note" class="hint"></p>
 </section>
 <div class="stack">
 <section class="panel" aria-labelledby="domains-heading">
@@ -75,8 +76,7 @@ footer{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}
 <p class="readout" id="notation"></p>
 <dl>
 <dt>Central atom</dt><dd id="central"></dd>
-<dt>Electron-domain geometry</dt><dd id="domain-shape"></dd>
-<dt>Molecular shape</dt><dd id="molecule-shape"></dd>
+
 <dt>Ideal bond angles</dt><dd id="angles"></dd>
 </dl>
 <p id="placement" class="hint hint-note"></p>
@@ -273,7 +273,7 @@ $('reset-view').addEventListener('click',()=>rotate(32,25));
 for(const id of ['lone','guides'])$(id).addEventListener('change',()=>draw());
 const modelPlot=$('plot');
 modelPlot.addEventListener('pointerdown',e=>{
- if(drag||e.button!==0)return;
+ if(drag||e.button!==0||e.pointerType==='touch')return;
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};modelPlot.setPointerCapture(e.pointerId);
 });
 modelPlot.addEventListener('pointermove',e=>{

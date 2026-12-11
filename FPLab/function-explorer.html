@@ -67,7 +67,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 <label class="field" for="probe"><span>Exact x</span><input type="number" step="any" id="probe" value="0" aria-describedby="probe-result tangent-readout"></label>
 </div>
 <label class="tangent-toggle"><input id="show-tangent" type="checkbox" checked> Show tangent line</label>
-<p class="probe-output" id="probe-result"></p>
+<p class="probe-output" id="probe-result"></p><button type="button" id="centre-probe" disabled>Centre graph on probe</button>
 <p class="tangent-readout" id="tangent-readout"></p>
 <p class="hint" id="tangent-note"></p>
 </div>
@@ -760,6 +760,7 @@ function updateProbe(syncSlider=true){
  const x=$('probe').valueAsNumber,y=Number.isFinite(x)?current.evaluate(x):NaN;
  const within=Number.isFinite(y)&&x>=x0&&x<=x1&&y>=y0&&y<=y1;
  const slider=$('tangent-position');
+ $('centre-probe').disabled=!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e9||Math.abs(y)>1e9;
  if(syncSlider&&Number.isFinite(x))slider.value=String(Math.round(1000*Math.max(0,Math.min(1,(x-x0)/(x1-x0)))));
  slider.setAttribute('aria-valuetext',Number.isFinite(x)?'x = '+fmt(x):'Choose an x-value');
  $('probe-result').textContent=!Number.isFinite(x)?'Enter an x-value.':'f('+fmt(x)+') = '+fmt(y)+(Number.isFinite(y)&&!within?' (outside this window)':'');
@@ -859,6 +860,11 @@ $('fit').addEventListener('click',()=>{if(current)fit();});
 $('reset').addEventListener('click',()=>setWindow(home.length===4?home:defaultWindow));
 $('zoom-in').addEventListener('click',()=>zoom(.65));$('zoom-out').addEventListener('click',()=>zoom(1/.65));
 $('probe').addEventListener('input',()=>updateProbe());
+$('centre-probe').addEventListener('click',()=>{
+ const x=$('probe').valueAsNumber,y=current.evaluate(x),limit=1e9;
+ const centre=(v,width)=>{const lo=Math.max(-limit,Math.min(v-width/2,limit-width));return [lo,lo+width];};
+ if(Number.isFinite(x)&&Number.isFinite(y))setWindow([...centre(x,view[1]-view[0]),...centre(y,view[3]-view[2])]);
+});
 $('show-tangent').addEventListener('change',()=>updateProbe());
 $('tangent-position').addEventListener('input',()=>{
  const [lo,hi]=view,x=lo+(hi-lo)*Number($('tangent-position').value)/1000;

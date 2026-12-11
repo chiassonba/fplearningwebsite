@@ -22,7 +22,7 @@
 <div class="bar"><button id="lewisTab" aria-pressed="true">Lewis structure</button><button id="bohrTab" aria-pressed="false">Isolated atom (Bohr)</button></div>
 <div id="lewis">
 <div class="bar"><label for="drawOrder">Bond handle action</label><select id="drawOrder"><option value="1">Single</option><option value="2">Double</option><option value="3">Triple</option><option value="0">Remove bond</option></select></div>
-<p id="pickHint" class="muted">Drag any atom to move it. Drag its gold + handle to another atom to connect them. Click an atom to edit lone pairs; arrow keys move a focused atom.</p><p id="canvasStatus" class="muted" role="status"></p>
+<p id="pickHint" class="muted">Select atom names below the diagram; choose two to set a bond or one to edit lone pairs. Drag an atom or use arrow keys to move it; drag the gold + handle to connect atoms.</p><p id="canvasStatus" class="muted" role="status"></p>
 <svg id="diagram" viewBox="0 0 600 420" role="group" aria-label="Lewis structure; choose an atom to edit"></svg>
 <div id="atomList" class="bar" aria-label="Atom selectors"></div>
 <p class="legend">A line is one shared electron pair. Two dots are one lone pair. Positions show connectivity in 2D, not the molecule’s actual 3D shape.</p>
@@ -33,7 +33,7 @@
 <p id="bohrCaption"></p><p class="muted">This is a simplified shell diagram for a single neutral, unbonded atom. Rings are schematic, not electron paths.</p>
 </div>
 </section>
-<section class="panel audit" aria-labelledby="auditHeading"><h2 id="auditHeading">Electron check</h2><p id="result" role="status">Choose Check structure to count electrons in the drawing.</p><div id="auditTable"></div></section>
+
 </div>
 <div><section class="panel" id="editing"><h2>Build a Lewis structure</h2>
 <div class="bar"><label for="element">Element</label><select id="element"></select><button id="add">Add atom</button></div>
@@ -43,7 +43,7 @@
 <div class="bar"><button data-order="1">Single</button><button data-order="2">Double</button><button data-order="3">Triple</button><button data-order="0">Remove bond</button><button id="clear">Clear selection</button></div>
 <div class="bar"><button class="primary" id="check">Check structure</button><button id="shapeLink" type="button" aria-describedby="shapeHint">See predicted 3D shape</button></div>
 <p class="muted" id="shapeHint">Choose the centre atom first. For a diatomic molecule either atom works. In a larger example, the app can choose the first atom with two or more neighbours.</p><p id="shapeStatus" role="status"></p></section>
-<section class="panel"><h2>What the check means</h2><p>For a neutral drawing, the number of electrons used should equal the sum of the atoms’ valence electrons. Each bond counts once toward that total, but its shared electrons count around both atoms.</p><p class="muted">This tool checks a simple model: connected, neutral covalent Lewis drawings for H, C, N, O and F. It excludes ions, radicals, resonance and octet exceptions. Passing the checks does not prove a molecule exists or is stable.</p></section></div>
+<section class="panel audit" aria-labelledby="auditHeading"><h2 id="auditHeading">Electron check</h2><p id="result" role="status">Choose Check structure to count electrons in the drawing.</p><div id="auditTable"></div></section><section class="panel"><h2>What the check means</h2><p>For a neutral drawing, the number of electrons used should equal the sum of the atoms’ valence electrons. Each bond counts once toward that total, but its shared electrons count around both atoms.</p><p class="muted">This tool checks a simple model: connected, neutral covalent Lewis drawings for H, C, N, O and F. It excludes ions, radicals, resonance and octet exceptions. Passing the checks does not prove a molecule exists or is stable.</p></section></div>
 </div></main>
 <script>
 'use strict';
@@ -272,6 +272,8 @@ function openShape(){
 function showCheck(){
  const {available,used,rows,issues}=audit();
  $('result').textContent=available+' valence electrons available · '+used+' drawn. '+(issues.join(' ')||'Passes this bookkeeping check; this does not prove stability.');
+ const first=rows.find(r=>r.around!==r.target||r.charge!==0);
+ if(issues.length&&first) $('result').textContent+=' First atom to inspect: '+named(first.a)+'.';
  $('result').className=issues.length?'warn':'good';
  const host=$('auditTable');host.replaceChildren();
  if(!rows.length)return;
@@ -282,6 +284,7 @@ function showCheck(){
  const body=t.createTBody();
  for(const {a,shared,around,target,charge} of rows){
   const row=body.insertRow();
+  if(around!==target||charge!==0) row.className='warn';
   for(const v of [named(a),a.pairs,shared,around,target,charge>0?'+'+charge:charge])row.insertCell().textContent=v;
  }
  host.append(t);

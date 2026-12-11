@@ -468,7 +468,7 @@ function update(){
 function preset(){
  const sample=samples[$('preset').value];
  if(!sample)return;
- if($('preset').value==='arc'){$('fit').checked=true;$('fitQuadratic').checked=true;}
+ $('fit').checked=$('fitQuadratic').checked=$('preset').value==='arc';
  $('kind').value=sample.kind;$('data').value=sample.text;$('left').value=sample.left;$('right').value='auto';update();
 }
 const opts=Object.entries({...charts,scatter:'Scatter plot (ordered pairs)',pairsTable:'Ordered-pair table'}).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');

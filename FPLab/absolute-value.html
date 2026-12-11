@@ -76,7 +76,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}sv
 <div class="legend"><span class="parent-key">┄┄ Parent: y = |x|</span><span class="main-key">━━ Transformation</span><span class="intercept-key">● Intercepts</span></div>
 <div class="bar graph-toggles"><label><input type="checkbox" id="parentLine" checked> Show parent</label><label><input type="checkbox" id="axisLine" checked> Show symmetry axis</label><button id="fit" type="button">Fit marked points</button><button id="resetZoom" type="button">Reset view</button></div>
 <figure><svg id="plot" viewBox="0 0 500 500" role="img" aria-labelledby="svg-title svg-desc"></svg><figcaption class="hint" id="viewNote"></figcaption></figure>
-<div class="table-wrap"><table aria-label="Sample values near the vertex"><thead><tr><th scope="col">Position</th><th scope="col">x</th><th scope="col">Parent |x|</th><th scope="col">Transformed y</th></tr></thead><tbody id="values"></tbody></table></div>
+<div class="table-wrap"><table aria-label="Sample values near the vertex"><thead><tr><th scope="col">Position</th><th scope="col">x</th><th scope="col">Parent |x|</th><th scope="col">Inside the transformation |x − h|</th><th scope="col">Transformed y</th></tr></thead><tbody id="values"></tbody></table></div>
 </section>
 </div>
 </main>
@@ -257,7 +257,7 @@ function render(){
  for(let d=-2;d<=2;d++){
   const x=h+d, tr=document.createElement('tr');
   if(d===0&&a!==0)tr.className='vertex-row';
-  const fields=[d===0?'h':'h'+lastTerm(d),fmt(x),fmt(Math.abs(x)),fmt(a*Math.abs(d)+k)];
+  const fields=[d===0?'h':'h'+lastTerm(d),fmt(x),fmt(Math.abs(x)),fmt(Math.abs(d)),fmt(a*Math.abs(d)+k)];
   fields.forEach((value,i)=>{const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=value;tr.append(cell);});
   rows.append(tr);
  }

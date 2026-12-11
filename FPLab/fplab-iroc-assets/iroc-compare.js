@@ -186,7 +186,7 @@ function makeUI(){
  form.addEventListener('submit',e=>{
   e.preventDefault();
   const svg=current(), s=svg&&stateOf(svg), api=window.FPLIROC;
-  if(!s||!api)return;
+  if(!s||!api){status.textContent='Curve A is not ready yet. Plot Curve A, then try Plot B again.';return;}
   try{
    const candidate=parse(field.value,s,api);
    parsed=candidate;parsedAngle=s.angleUnit;
@@ -207,11 +207,11 @@ function report(result,v){
   overlap:'Parts of the curves overlap at sampled points; isolated intersections are listed separately.'
  };
  const xs='x '+rangeLabel(v)+'.';
- if(!hits.length)main=known[kind]||('No intersections found for '+xs);
+ if(!hits.length)main=known[kind]||('No intersections detected for '+xs);
  else {
   const outside=hits.filter(([,y])=>y<v.yMin||y>v.yMax).length;
   main=(known[kind]?known[kind]+' ':'')+(limited?'At least ':'')+hits.length+' approximate intersection'+(hits.length===1?'':'s')+' for '+xs;
-  if(outside)main+=' '+outside+' outside the visible y-range.';
+  if(outside)main+=' '+outside+' outside the visible y-range. Zoom out to reveal them.';
  }
  if(kind==='scan'||kind==='overlap')main+=' A numerical search can miss closely spaced intersections.';
  ui.status.textContent=main;

@@ -19,9 +19,9 @@
 </select><button id="load">Load example</button></div></section>
 <div class="grid"><div><section class="panel" aria-labelledby="canvasTitle"><h2 id="canvasTitle">Carbon skeleton</h2>
 <div class="viewport" tabindex="0" aria-label="Scrollable carbon diagram"><svg id="diagram" role="group" aria-label="Carbon skeleton; choose a carbon to edit"></svg></div>
-<p class="key">Mint bonds and numbered badges mark the parent chain. C labels are stable editing IDs, not position numbers. Hydrogen counts fill each carbon’s four bonds. Drag carbon nodes to rearrange the whiteboard. Use Place loose carbon to add a node on blank space, then choose two carbons and connect them. This is a connectivity diagram, not a 3D or stereochemical drawing.</p>
-<div class="bar" id="choices" aria-label="Select carbon by ID"></div></section>
-<section class="panel"><h2>How the name was chosen</h2><div id="verdict"><p id="name" class="answer"></p><p id="formula"></p></div><ol id="explanation"></ol></section></div>
+<p class="key"><strong>C labels</strong> identify atoms while editing. <strong>Mint badges</strong> give positions in the name; the numbers may differ. Hydrogen counts fill each carbon’s four bonds. Drag carbon nodes to rearrange the whiteboard. Use Place loose carbon to add a node on blank space, then choose two carbons and connect them. This is a connectivity diagram, not a 3D or stereochemical drawing.</p>
+<div id="verdict"><p id="name" class="answer"></p><p id="formula"></p></div><div class="bar" id="choices" aria-label="Select carbon by ID"></div></section>
+</div>
 <div><section class="panel"><h2>Build your molecule</h2><p id="selected" role="status"></p>
 <div class="bar"><button id="add" class="primary">Add carbon here</button><button id="remove">Remove selected leaf</button></div>
 <p class="muted">Choose a carbon to build from. Choose a second carbon to connect them or change their bond. Only leaf or loose carbons can be removed.</p>
@@ -31,7 +31,7 @@
 <p class="muted">Each selected carbon supports one group. Formyl and carboxyl each attach one additional carbon.</p>
 <p id="notice" role="status"></p><div class="bar"><button id="reset">Reset to one carbon</button></div></section>
 <section class="panel"><h2>What this app names</h2><p>Open carbon chains of up to 20 carbons. For alkanes, each branch off the parent must be a straight alkyl group. For alkenes and alkynes, only an unbranched chain with one double or triple bond is supported. The app also names straight saturated chains bearing one hydroxyl, chloro, bromo, formyl or carboxyl group. Other combinations can be drawn but aren’t named.</p><p class="muted">No rings or stereochemical descriptors. An alkene name describes connectivity only; possible E/Z configurations are not assigned. A name does not establish stability or safety.</p><p><a href="https://iupac.qmul.ac.uk/BlueBook/P4.html">IUPAC Blue Book: parent selection and numbering</a><br><a href="https://iupac.qmul.ac.uk/BlueBook/P3.html">IUPAC Blue Book: unsaturation and alkyl prefixes</a></p></section></div></div>
-</main><script>
+<section class="panel"><h2>How the name was chosen</h2><ol id="explanation"></ol></section></main><script>
 'use strict';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',limit=20;
 const stems=['','meth','eth','prop','but','pent','hex','hept','oct','non','dec','undec','dodec','tridec','tetradec','pentadec','hexadec','heptadec','octadec','nonadec','eicos'];
@@ -236,7 +236,7 @@ function status(msg){$('notice').textContent=msg;$('notice').className=msg?'warn
 function render(){
  const data=naming(atoms,bonds,groups),id=picked.at(-1),adj=data.adj||adjacency(atoms,bonds);
  draw(data);
- $('name').textContent=data.name||'Outside naming scope';$('name').className=data.error?'answer warn':'answer';
+ $('name').textContent=data.name||(/must be connected|Invalid carbon bond|Duplicate carbon bond|more than four bonds/i.test(data.error||'')?'Check the structure':'Outside naming scope');$('name').className=data.error?'answer warn':'answer';
  $('formula').textContent=data.formula?'Molecular formula: '+data.formula.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]):'';
  const ol=$('explanation');ol.replaceChildren();
  for(const t of data.reasons||[data.error]){const li=document.createElement('li');li.textContent=t;ol.append(li);}

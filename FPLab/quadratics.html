@@ -21,8 +21,8 @@
 
 <div class="split"></div><h2 id="primary-params-heading">Adjust the parameters</h2><div class="row" aria-label="Edit form" id="tabs"><button data-mode="standard" aria-pressed="true">Standard</button><button data-mode="vertex" aria-pressed="false">Vertex</button><button data-mode="factored" aria-pressed="false">Factored</button></div>
 <p class="muted caption" id="meaning"></p><div id="params"></div><div class="row presets" id="presets"><button data-eq="x^2 - x - 6">Two roots</button><button data-eq="-(x-2)^2">Double root</button><button data-eq="14t^2+820t+42000">No real roots</button><button type="button" id="fresh-example">New example</button></div><div id="compare-parameters" class="compare-parameters" hidden><h2 class="curve-b">Adjust Curve B</h2><p class="muted caption" id="meaning2"></p><div id="params2"></div><p class="muted caption">Use the typed field to switch between a quadratic and a line.</p></div></div>
-<div class="panel graph-panel" id="graphPanel"><div class="row graphbar"><h2>Graph</h2><div class="row"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit graph</button><button id="full">Full screen</button></div></div>
-<div class="viewport" id="viewport"><canvas id="canvas" role="img" aria-label="Graph of the parabola" tabindex="0"></canvas></div><div class="facts" id="facts"></div><div class="compare-results" id="comparison" hidden><p id="curve2-facts" class="curve-b"></p><p id="intersections" aria-live="polite"></p></div><small>Drag to pan. Scroll to zoom, or use + and −.</small></div>
+<style>#graphPanel.is-expanded{grid-column:1/-1} #graphPanel.is-expanded .viewport{height:min(76vh,54rem)}</style><div class="panel graph-panel" id="graphPanel"><div class="row graphbar"><h2>Graph</h2><div class="row"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fit">Fit graph</button><button id="full">Full screen</button></div></div>
+<p id="graph-expand-status" class="muted" role="status" hidden></p><div class="viewport" id="viewport"><canvas id="canvas" role="img" aria-label="Graph of the parabola" tabindex="0"></canvas></div><div class="facts" id="facts"></div><div class="compare-results" id="comparison" hidden><p id="curve2-facts" class="curve-b"></p><p id="intersections" aria-live="polite"></p></div><small>Drag to pan. Scroll to zoom, or use + and −.</small></div>
 </section>
 <section class="forms" id="forms" aria-label="Equivalent forms and discriminant"></section><p class="muted caption">Display values are rounded when needed. The plots and discriminants use the unrounded coefficients.</p>
 </main><script src="./fplab-assets/math-examples.js?v=1"></script><script>
@@ -472,8 +472,24 @@ function draw(){
 document.addEventListener('fpl-quiz-answer-visibility',()=>{renderAnswers();draw();});
 function zoom(f){manual=true;camera.rx*=f;camera.ry*=f;draw();}
 $('zoomIn').onclick=()=>zoom(.75);$('zoomOut').onclick=()=>zoom(4/3);$('fit').onclick=()=>{manual=false;fit();};
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('graphPanel').requestFullscreen();}catch(e){error('Full screen is unavailable in this browser.');}};
-document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen';draw();});
+const graphPanel=$('graphPanel'), expandStatus=$('graph-expand-status');
+function syncExpanded(){
+ const full=document.fullscreenElement===graphPanel, inline=graphPanel.classList.contains('is-expanded');
+ $('full').textContent=full?'Exit full screen':inline?'Restore graph':'Full screen';
+ $('full').setAttribute('aria-pressed',String(full||inline));draw();
+}
+$('full').onclick=async()=>{
+ if(graphPanel.classList.contains('is-expanded')){
+  graphPanel.classList.remove('is-expanded');expandStatus.hidden=true;syncExpanded();return;
+ }
+ try{
+  if(document.fullscreenElement===graphPanel)await document.exitFullscreen();
+  else await graphPanel.requestFullscreen();
+ }catch{
+  graphPanel.classList.add('is-expanded');expandStatus.textContent='Full screen is unavailable. The graph is enlarged on this page.';expandStatus.hidden=false;syncExpanded();graphPanel.scrollIntoView({block:'nearest'});
+ }
+};
+document.addEventListener('fullscreenchange',syncExpanded);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.88:1.14);},{passive:false});
 let drag;
 cv.addEventListener('pointerdown',e=>{if(e.button!==0)return;cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:camera.cx,cy:camera.cy};});

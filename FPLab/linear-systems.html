@@ -104,7 +104,7 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 <div class="legend" aria-label="Line legend"><span class="s1key">━━ Line 1</span><span class="s2key">┄┄ Line 2</span><span>● intercepts</span><span>◎ intersection</span></div>
 <div class="options"><label><input type="checkbox" id="rise" checked> Show slope steps</label><button id="fit" type="button">Fit both lines</button><button id="reset" type="button">Reset view</button></div>
 <div class="chart"><svg id="graph" viewBox="0 0 490 490" role="img" aria-labelledby="graph-svg-title graph-svg-description"></svg></div>
-<p class="note graph-note" id="graph-note"></p><p class="note">A slope step uses a run of 1: the signed rise is <em>m</em>. Each axis uses the same scale.</p>
+<p class="note graph-note" id="graph-note"></p><p class="note" id="slope-fallback" role="status" hidden></p><p class="note">A slope step uses a run of 1: the signed rise is <em>m</em>. Each axis uses the same scale.</p>
 </section>
 </div>
 </main>
@@ -343,6 +343,7 @@ globalThis.FPLLinearReportGraph=(equations)=>{
 };
 
 function render(){
+  const fallback=$("slope-fallback");fallback.hidden=true;
   const fields=keys.map(id=>$(id));
   const vals=fields.map(input=>input.valueAsNumber);
   if(fields.some((input,i)=>!Number.isFinite(vals[i])||Math.abs(vals[i])>1000)){
@@ -366,6 +367,12 @@ function render(){
   updateSolution(...vals,s,...vertical);
   const g=graphMarkup(...vals,s,mode==='fit',$('rise').checked,...vertical,document.documentElement.dataset.fplQuizAnswers==='hidden');
   $('graph').innerHTML=g.markup;
+  if($('rise').checked){
+    const missing=[[m1,b1],[m2,b2]].map(([m,b],i)=>
+      !vertical[i]&&(Math.abs(b)>g.extent||Math.abs(b+m)>g.extent||HALF/g.extent<9)
+      ?'Line '+(i+1)+': rise '+fmt(m)+', run 1.':'').filter(Boolean);
+    if(missing.length){fallback.textContent='The slope steps do not all fit at this scale. '+missing.join(' ');fallback.hidden=false;}
+  }
   $('graph-note').textContent=s.kind==='unique'&&!g.visible&&mode==='default'?'The crossing is outside this view. Select Fit both lines to see it.':
     mode==='fit'?'Fit view: each axis runs from '+fmt(-g.extent)+' to '+fmt(g.extent)+'.':'Default view: each axis runs from −10 to 10.';
 }

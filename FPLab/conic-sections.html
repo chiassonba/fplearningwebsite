@@ -155,8 +155,11 @@ function graph(){
  if($("features").checked){for(const P of vs)dot(P,"#8ebfff");for(const P of fs)dot(P,"#fbd279",5);}
  if($("distances").checked){
   for(const F of fs)seg(F,probe,"#fbd279","",.9);
-  let caption=fs.map((F,i)=>"PF"+(fs.length>1?(i===0?"₁":"₂"):"")+" = "+f(Math.hypot(probe[0]-F[0],probe[1]-F[1]))).join("; ");
-  if(type==="parabola"){seg([-p,probe[1]],probe,"#ffb4cf","",.9);caption+="; distance to directrix = "+f(probe[0]+p)}
+  const measure=F=>Math.hypot(probe[0]-F[0],probe[1]-F[1]);const measured=fs.map(measure);
+ let caption=measured.map((d,i)=>"PF"+(fs.length>1?(i===0?"₁":"₂"):"")+" = "+f(d)).join("; ");
+ if(type==="ellipse")caption+="; distance sum = "+f(measured[0]+(measured[1]??measured[0]));
+ if(type==="hyperbola")caption+="; absolute distance difference = "+f(Math.abs(measured[0]-measured[1]));
+  if(type==="parabola"){seg([-p,probe[1]],probe,"#ffb4cf","",.9);caption+="; distance to directrix = "+f(probe[0]+p)+" (equals PF)"}
   dot(probe,"#fff");
   const [x,y]=to(probe);if(x>28&&x<500&&y>35&&y<515)text(x+7,y-8,"P","#fff",16);
   rows.push(["Measured point "+where([probe]),caption]);

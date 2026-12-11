@@ -35,7 +35,7 @@
     '.work{display:grid;gap:.75rem;min-width:0}.work>*{min-width:0}@container (min-width:720px){.work{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:1.6rem;align-items:start}}.tools-note{margin:.25rem 0 .55rem}',
     '[hidden]{display:none!important}'
   ].join('\n'));
-  const launch = btn('Quiz mode');
+  const launch = btn(document.currentScript?.dataset.quizLabel || 'Quiz mode');
   launch.setAttribute('aria-expanded','false');
   launch.id = 'launch';
 

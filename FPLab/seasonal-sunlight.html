@@ -46,7 +46,7 @@ figure svg{display:block;width:100%;height:auto;border-radius:.65rem;background:
 @media(max-width:470px){.ray-globe-pair{grid-template-columns:1fr}.ray-globe svg{max-height:320px}.ray-globe+.ray-globe{margin-top:.3rem}}
 header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px solid var(--mint); border-radius: 0; padding: .85rem 0 0; }
 </style>
-</head>
+<style>.dates>.presets{grid-column:1/-1}</style></head>
 <body>
 <main>
 
@@ -58,11 +58,11 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
 <div class="orbit-row">
 <section class="panel" aria-labelledby="orbit-title"><div class="figure-tools"><h2 id="orbit-title">Earth around the Sun</h2><button type="button" data-zoom="orbit" aria-label="Enlarge orbit">⛶ Enlarge</button></div><figure data-image="orbit"><svg id="orbit" viewBox="0 0 540 278" role="img" aria-label="Two dates on Earth’s orbit with the axis keeping the same orientation"></svg><figcaption>Orbit view is schematic. Earth’s 23.44° tilt keeps pointing the same way as Earth moves around the Sun. Sizes and distances are not to scale.</figcaption></figure></section>
 <section class="panel" aria-labelledby="controls-title"><h2 id="controls-title">Set the comparison</h2>
-<div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4" data-lon="-75.7">Ottawa</button><button type="button" data-lat="0" data-lon="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
+
 <div class="control"><div class="labelrow"><label for="shell">Model atmosphere thickness</label><output id="shell-out" for="shell"></output></div><input id="shell" type="range" min="5" max="150" step="1" value="40"><small>The calculation uses this thickness. The drawn atmosphere is exaggerated separately so you can see the ray.</small></div>
-<div class="presets"><button type="button" id="solstices">Compare solstices</button><button type="button" id="equinox">Compare equinoxes</button><button type="button" id="swap">Swap dates</button></div>
+
 </section></div>
-<div class="dates">
+<div class="dates"><div class="presets"><button type="button" id="solstices">Compare solstices</button><button type="button" id="equinox">Compare equinoxes</button><button type="button" id="swap">Swap dates</button></div>
 <section class="panel date-control a"><div class="labelrow"><label for="a"><span class="tag">A</span>First date</label><output id="a-out" for="a"></output></div><input id="a" type="range" min="0" max="364" value="171" aria-label="Date A"></section>
 <section class="panel date-control b"><div class="labelrow"><label for="b"><span class="tag">B</span>Second date</label><output id="b-out" for="b"></output></div><input id="b" type="range" min="0" max="364" value="354" aria-label="Date B"></section>
 </div>
@@ -86,6 +86,7 @@ header.fpl-sunlight-open { background: transparent; border: 0; border-top: 3px s
   </svg>
   <figcaption class="map-caption"><strong data-site-coords></strong><span>Approximate coordinates · Natural Earth map</span></figcaption>
  </figure>
+<div class="control"><div class="labelrow"><label for="lat">Latitude</label><output id="lat-out" for="lat"></output></div><input id="lat" type="range" min="-90" max="90" step=".1" value="45.4"><small>Both dates use the same latitude. Positive is north.</small><div class="presets"><button type="button" data-lat="45.4" data-lon="-75.7">Ottawa</button><button type="button" data-lat="0" data-lon="0">Equator</button><button type="button" data-lat="-45.4">45.4° S</button><button type="button" data-lat="70">70° N</button></div></div>
  <div class="map-entry"><label for="lon-entry">Longitude</label><input id="lon-entry" type="number" min="-180" max="180" step=".1" inputmode="decimal" aria-describedby="lon-help"><span id="lon-help">Negative is west.</span></div>
  <p class="location-note">Longitude locates your pin and changes when local solar noon occurs. At solar noon on the same date, places at the same latitude have the same angle and air-path length in this model.</p>
 </section>
@@ -146,8 +147,8 @@ function section(v,h,col){
 }
 function footprint(v,col,scale){
   if(!v.above)return '<svg viewBox="0 0 430 114" role="img" aria-label="No finite ground footprint"><text x="215" y="53" text-anchor="middle" class="svgBig">'+(v.horizon?"Grazing beam at the horizon":"No direct beam")+'</text><text x="215" y="76" text-anchor="middle" class="svgSmall">'+(v.horizon?"The flat-ground footprint has no finite area.":"No ground footprint to draw.")+'</text></svg>';
-  const rx=scale*v.area,capped=rx>100;
-  return '<svg viewBox="0 0 430 114" role="img" aria-label="A one square metre circular beam makes a ground footprint of '+round(v.area,2)+' square metres."><text x="76" y="22" text-anchor="middle" class="svgSmall">Beam cross-section</text><circle cx="76" cy="61" r="'+scale+'" fill="'+col+'" fill-opacity=".24" stroke="'+col+'" stroke-width="2"/><text x="76" y="104" text-anchor="middle" class="svgSmall">1 m²</text><text x="150" y="67" text-anchor="middle" class="svgBig">→</text><text x="303" y="22" text-anchor="middle" class="svgSmall">Footprint on level ground</text><ellipse cx="303" cy="61" rx="'+Math.min(100,rx)+'" ry="'+scale+'" fill="'+col+'" fill-opacity=".24" stroke="'+col+'" stroke-width="2"'+(capped?' stroke-dasharray="4 3"':'')+'/><text x="303" y="104" text-anchor="middle" class="svgSmall">'+(capped?"Drawing capped · ":"")+round(v.area,2)+' m²</text></svg>';
+  const rx=scale*v.area;
+  return '<svg viewBox="0 0 430 114" role="img" aria-label="A one square metre circular beam makes a ground footprint of '+round(v.area,2)+' square metres."><text x="76" y="22" text-anchor="middle" class="svgSmall">Beam cross-section</text><circle cx="76" cy="61" r="'+scale+'" fill="'+col+'" fill-opacity=".24" stroke="'+col+'" stroke-width="2"/><text x="76" y="104" text-anchor="middle" class="svgSmall">1 m²</text><text x="150" y="67" text-anchor="middle" class="svgBig">→</text><text x="303" y="22" text-anchor="middle" class="svgSmall">Footprint on level ground</text><ellipse cx="303" cy="61" rx="'+rx+'" ry="'+scale+'" fill="'+col+'" fill-opacity=".24" stroke="'+col+'" stroke-width="2"' + '/><text x="303" y="104" text-anchor="middle" class="svgSmall">'+round(v.area,2)+' m²</text></svg>';
 }
 const stat=(label,value)=>'<div class="stat"><span>'+label+'</span><strong>'+value+'</strong></div>';
 function card(v,label,h,scale){
@@ -165,7 +166,7 @@ function render(){
   markOrbit(a,b);
   site.draw({latitude:lat,longitude,thickness:h,dates:[a,b],formatDate:date,formatNumber:round});
   const max=Math.max(a.area||1,b.area||1);
-  const scale=Math.max(13,Math.min(22,92/max));
+  const scale=Math.min(22,92/max);
   $("comparison").innerHTML=card(a,"A",h,scale)+card(b,"B",h,scale);
   let msg="";
   if(a.above&&b.above){

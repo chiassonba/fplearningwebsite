@@ -95,10 +95,8 @@ function render(){
  $('original').hidden=!v;$('units').disabled=!v;$('reveal').disabled=!v;
  $('preview-a').innerHTML=ids.slice(0,2).every(id=>$(id).getAttribute('aria-invalid')==='false')?frac($('an').valueAsNumber,$('ad').valueAsNumber):'';
  $('preview-b').innerHTML=ids.slice(2).every(id=>$(id).getAttribute('aria-invalid')==='false')?frac($('bn').valueAsNumber,$('bd').valueAsNumber):'';
- if(!v){
-  toggle('common','units',false,'Show common units','Hide common units');
-  toggle('answer','reveal',false,'Reveal the result','Hide the result');return;
- }
+ for(const id of ['common','answer'])$(id).style.display=v?'':'none';
+ if(!v)return;
  const {a,b,c,d,unit,A,B}=fractions(...v);
  const count=Math.max(1,Math.ceil(a/b),Math.ceil(c/d),op==='add'?Math.ceil((A+B)/unit):0);
  $('original-bars').replaceChildren(renderRow('A',a,b,count,'a'),renderRow('B',c,d,count,'b'));
@@ -132,7 +130,12 @@ document.querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>{
 function freshExample(){
  const {int:r,next}=globalThis.FPLMathExample,op=$('op').value;
  const values=next('fraction-lab:'+op,()=>{
-  const b=r(2,10),d=r(2,10);return [r(1,b+1),b,r(1,d+1),d];
+  const b=r(2,10),d=r(2,10),j=r(1,6);
+  if(j===1)return [0,b,r(1,d),d];
+  if(j===2){const s=r(2,6),n=r(1,s),m=r(1,2),k=m===1?2:1;return [n*m,s*m,n*k,s*k];}
+  if(j===3)return [b+r(1,b),b,r(1,d),d];
+  if(j===4&&op==='subtract')return [r(0,b),b,d+r(1,d),d];
+  return [r(1,b),b,r(1,d),d];
  },ids.map(id=>$(id).valueAsNumber));
  ids.forEach((id,i)=>$(id).value=values[i]);hide();render();
 }
