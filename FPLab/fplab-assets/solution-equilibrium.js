@@ -122,7 +122,16 @@
    prompt='At the plateau, what is true about the forward and reverse reaction rates?';answer='They are equal and nonzero';choices=['They are equal and nonzero','Both rates are zero','The forward rate is larger','The reverse rate is larger'];revealOnly=false;
    work=[{text:'The concentrations are constant because the forward and reverse rates are equal. The reaction has not stopped and the concentrations need not be equal.'}];
   }
-  const givens=['Model reaction: '+f.rx,...(id==='constant'?['Measured equilibrium concentrations: '+given(f.end)]:[initial,...(id==='ice'?['Measured equilibrium ['+f.names[0]+'] = '+fmt(f.end[0])+' mol/L.']:['coefficient','graph'].includes(id)?[]:[kc])])];
+  const givens=['Model reaction: '+f.rx,...(id==='constant'?[initial,'Measured equilibrium concentrations: '+given(f.end)]:[initial,...(id==='ice'?['Measured equilibrium ['+f.names[0]+'] = '+fmt(f.end[0])+' mol/L.']:['coefficient','graph'].includes(id)?[]:[kc])])];
+  if(!['ice','acid','reverse','quadratic'].includes(id)){
+   const note={
+    constant:'Compare the two sets of measurements. The change for each species is its equilibrium concentration minus its initial concentration.',
+    coefficient:'The symbolic row shows the two-to-one ratio. Here it is with the actual changes and final concentrations from this model example.',
+    direction:'The completed table shows the predicted outcome after the shift. Opposite signs on opposite sides of the reaction show which direction the mixture moved.',
+    graph:'Compare the initial and plateau values in the completed table. The concentrations do not have to be equal for the rates to be equal.'
+   }[id];
+   work.push({text:note,table:()=>table(f,true)});
+  }
   const formula=f.kind==='acid'?'Kc = [H⁺][A⁻]/[HA]':f.kind==='dimer'?'Kc = [A₂]/[A]²':'Kc = [AB]/([A][B])';
   const solution=[...work.map(s=>s.text), ...(typeof answer==='number'?['Result: '+fmt(answer)+(unitName?' '+unitName:'')]:['Result: '+answer])];
   return {prompt,answer,choices,unit:unitName,givens,work,solution,formula,figure:f,revealOnly,id,practice:['ice','acid','reverse','quadratic','coefficient'].includes(id)?()=>practiceTable(f):null};
