@@ -3,11 +3,11 @@
  const $=id=>document.getElementById(id);
  const el=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n;};
  const m=(tag,t)=>'<'+tag+'>'+t+'</'+tag+'>';
- const mi=t=>m('mi',t), mn=t=>m('mn',String(t).replace(/^-/, '−')), mo=t=>m('mo',t), mt=t=>m('mtext',t);
+ const mi=t=>m('mi',t), mn=t=>m('mn',String(t).replace(/^-/, '−')), mo=t=>m('mo',t), mt=t=>m('mtext',t.replace(/^ /,'&#160;').replace(/ $/,'&#160;'));
  const seq=(...x)=>m('mrow',x.join('')), frac=(a,b)=>m('mfrac',seq(a)+seq(b)), sup=(a,b)=>m('msup',seq(a)+seq(b)), sub=(a,b)=>m('msub',seq(a)+seq(b)), root=a=>m('msqrt',a), par=a=>mo('(')+a+mo(')');
  const fmt=n=>String(Number(n.toPrecision(6)));
  const num=n=>{const [a,b]=fmt(n).split('e');return b===undefined?mn(a):mn(a)+mo('×')+sup(mn(10),mn(Number(b)));};
- const block=(lines)=>'<math display="block"><mtable columnalign="left">'+lines.map((t,i)=>m('mtr',m('mtd',(i?mo(i===lines.length-1&&t.startsWith('~')?'≈':'='):'')+t.replace(/^~/,'')))).join('')+'</mtable></math>';
+ const block=(lines)=>lines.map((t,i)=>'<div class="chem-equation-line"><math displaystyle="true">'+seq((i?mo(i===lines.length-1&&t.startsWith('~')?'≈':'='):'')+t.replace(/^~/,''))+'</math></div>').join('');
  const wrap=(html,cls)=>{const n=el('div');if(cls)n.className=cls;n.innerHTML=html;return n;};
  const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
  const pick=a=>a[rnd(0,a.length-1)];

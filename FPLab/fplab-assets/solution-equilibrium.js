@@ -21,10 +21,10 @@
  }
  function table(f,numeric,signed=false){
   const t=document.createElement('table');t.className='chem-table';t.createCaption().textContent='ICE table (mol/L)';
-  function row(title,cells,head=false){const tr=t.insertRow();[title,...cells].forEach((v,i)=>{const cell=document.createElement(i===0||head?'th':'td');if(i===0||head){cell.scope=head?'col':'row';cell.textContent=v;}else cell.innerHTML='<math>'+v+'</math>';tr.append(cell);});}
+  function row(title,cells,head=false){const tr=t.insertRow();[title,...cells].forEach((v,i)=>{const cell=document.createElement(i===0||head?'th':'td');if(i===0||head){cell.scope=head?'col':'row';cell.textContent=v;}else cell.innerHTML='<div class="chem-cell-math"><math><mrow>'+v+'</mrow></math></div>';tr.append(cell);});}
   const coeff=(n)=> (n<0?minus:plus)+(Math.abs(n)===1?'':mn(Math.abs(n)))+X;
   const change=f.slope.map(v=>v*(signed?1:Math.sign(f.signed)));
-  row('Stage',f.names,true);row('Initial',f.ini.map(num));row('Change',change.map(coeff));row('Equilibrium',numeric?f.end.map(num):f.ini.map((v,i)=>v===0&&change[i]>0?(change[i]===1?X:mn(change[i])+X):num(v)+coeff(change[i])));
+  row('Stage',f.names,true);row('Initial',f.ini.map(num));row('Change',numeric?f.slope.map(v=>{const d=v*f.signed;return (d>0?plus:'')+num(d);}):change.map(coeff));row('Equilibrium',numeric?f.end.map(num):f.ini.map((v,i)=>v===0&&change[i]>0?(change[i]===1?X:mn(change[i])+X):num(v)+coeff(change[i])));
   return t;
  }
  function practiceTable(f){

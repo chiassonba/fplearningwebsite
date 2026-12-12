@@ -22,5 +22,7 @@
 .template-main .chem-table{table-layout:fixed;overflow-wrap:anywhere}
 .chem-table th:first-child{width:28%}
 .chem-table td{overflow:hidden}
-.chem-table td math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+.chem-cell-math{overflow-x:auto;max-width:100%;white-space:nowrap}
+.chem-equation-line{text-align:left;min-height:1.5em;white-space:nowrap}
+.chem-equation-line math{vertical-align:middle}
 .chem-math,#chem-example-work li,#lab-work li{min-width:0;max-width:100%}
