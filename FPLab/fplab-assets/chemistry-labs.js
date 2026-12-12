@@ -26,7 +26,7 @@
   const select=$('chem-example'),details=$('chem-example-details'),svg=$('chem-example-svg');
   types.forEach(t=>select.add(new Option(t.label,t.id)));
   let q;
-  function generate(){const t=types.find(t=>t.id===select.value);q=t.make();$('chem-example-copy').replaceChildren(el('h3',q.prompt),...q.givens.map(g=>el('p',g)));if(q.practice)$('chem-example-copy').append(q.practice());details.open=false;renderWork($('chem-example-work'),q);draw(svg,q,false);}
+  function generate(){const t=types.find(t=>t.id===select.value);q=t.make();$('chem-example-copy').replaceChildren(el('h3',q.prompt),...q.givens.map(g=>el('p',g)));if(q.practice)$('chem-example-copy').append(q.practice(()=>draw(svg,q,details.open)));details.open=false;renderWork($('chem-example-work'),q);draw(svg,q,false);}
   select.addEventListener('change',generate);$('chem-next').addEventListener('click',generate);details.addEventListener('toggle',()=>draw(svg,q,details.open));
   function legend(target,labels,note){target.replaceChildren();const key=el('div');key.className='chem-legend';labels.forEach((l,i)=>{const n=el('span');n.className='chem-key';const sw=el('i');sw.style.color=colour[i];sw.ariaHidden='true';n.append(sw,el('span',l));key.append(n);});if(labels.length)target.append(key);target.append(el('p',note));}
   const plot=draw;
