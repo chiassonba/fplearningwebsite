@@ -54,7 +54,7 @@ function setup(svg,p,fmt){
  const label=(x,y,s,extra={})=>add('text',{x,y,'font-size':16,'text-anchor':'middle',fill:'#183447',...extra},s);
  const box=(x,y,w,h,s,transform='')=>{add('rect',{x,y,width:w,height:h,rx:5,fill:'#a2eacb',stroke:'#115754','stroke-width':2,transform});label(x+w/2,y+h/2+5,s,{'font-weight':700,transform});};
  const pulley=(x,y)=>{add('circle',{'data-pulley':'rim',cx:x,cy:y,r:17,fill:'#e8eff8',stroke:'#354f68','stroke-width':3});add('circle',{cx:x,cy:y,r:4,fill:'#354f68'});};
- const rope={stroke:'#27405b','stroke-width':2};
+ const rope=mode==='friction'?{stroke:'#ffe1a0','stroke-width':3}:{stroke:'#27405b','stroke-width':2};
  const defs=add('defs',{}),marker=svgNode(defs,'marker',{id:'pull-tip',viewBox:'0 0 12 12',refX:10,refY:6,markerWidth:8,markerHeight:8,orient:'auto-start-reverse'});
  svgNode(marker,'path',{d:'M1 1L11 6L1 11Z',fill:'#175c9d'});
  const arrow=(x1,y1,x2,y2)=>line(x1,y1,x2,y2,{stroke:'#175c9d','stroke-width':3,'marker-end':'url(#pull-tip)'});
@@ -78,6 +78,7 @@ function setup(svg,p,fmt){
   const anchor=pos(171,39), tangent=pos(len,39);
   line(b[0],b[1],px,py);
   pulley(px,py);
+  if(mode==='friction')label(px+27,py-17,'Pulley',{'text-anchor':'start',fill:'#ffe1a0'});
   add('path',{'data-rope':'continuous',d:'M'+anchor.join(' ')+' L'+tangent.join(' ')+' A17 17 0 0 1 '+hx+' '+py+' V'+hy,fill:'none',...rope});
   box(hx-32,hy,64,42,'B');
   label(hx,hy+64,fmt(p.h)+' kg');
