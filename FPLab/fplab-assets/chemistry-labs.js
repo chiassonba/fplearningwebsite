@@ -7,12 +7,19 @@
  const seq=(...x)=>m('mrow',x.join('')), frac=(a,b)=>m('mfrac',seq(a)+seq(b)), sup=(a,b)=>m('msup',seq(a)+seq(b)), sub=(a,b)=>m('msub',seq(a)+seq(b)), root=a=>m('msqrt',a), par=a=>mo('(')+a+mo(')');
  const fmt=n=>String(Number(n.toPrecision(6)));
  const num=n=>{const [a,b]=fmt(n).split('e');return b===undefined?mn(a):mn(a)+mo('×')+sup(mn(10),mn(Number(b)));};
- const block=(lines)=>lines.map((t,i)=>'<div class="chem-equation-line"><math displaystyle="true">'+seq((i?mo(i===lines.length-1&&t.startsWith('~')?'≈':'='):'')+t.replace(/^~/,''))+'</math></div>').join('');
+ const block=(lines)=>{
+  const anchor=lines.length>1?lines[0]:'';
+  return (anchor?lines.slice(1):lines).map((t,i)=>{
+   const left=anchor?(i?m('mphantom',seq(anchor)):anchor):'';
+   const symbol=anchor?mo(t.startsWith('~')?'≈':'='):'';
+   return '<div class="chem-equation-line"><math displaystyle="true">'+seq(left+symbol+t.replace(/^~/,''))+'</math></div>';
+  }).join('');
+ };
  const wrap=(html,cls)=>{const n=el('div');if(cls)n.className=cls;n.innerHTML=html;return n;};
  const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
  const pick=a=>a[rnd(0,a.length-1)];
- const colour=['#8be9cf','#ffd484','#a6c9ff'];
- const dash=['','9 5','3 5'];
+ const colour=['#8be9cf','#ffd484','#a6c9ff','#edadd9'];
+ const dash=['','9 5','3 5','12 5 2 5'];
  function svgKit(svg){
   svg.replaceChildren(); const add=(tag,attrs,t)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(t!=null)n.textContent=t;svg.append(n);return n;};
   const line=(x1,y1,x2,y2,s='#a9c3df',w=1.5,d='')=>add('line',{x1,y1,x2,y2,stroke:s,'stroke-width':w,'stroke-dasharray':d});

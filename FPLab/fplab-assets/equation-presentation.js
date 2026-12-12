@@ -124,7 +124,7 @@ function topRelations(source){
  return positions;
 }
 function chainContext(p){
- if(p.closest(workedZone))return true;
+ if(p.closest(workedZone)||p.closest(formulaZone))return true;
  const d=p.closest('details');
  if(d&&d.querySelector(':scope > summary')?.textContent.match(/work|solution|explanation/i))return true;
  return false;
@@ -136,7 +136,7 @@ function render(source,stack){
  const cuts=stack?topRelations(source):[];
  if(cuts.length>1){
   span.classList.add('fpl-equality-chain');
-  const offsets=[0,...cuts,source.length];
+  const offsets=[0,...cuts.slice(1),source.length];
   for(let i=0;i<offsets.length-1;i++){
    const line=document.createElement('span');
    line.className='fpl-equality-row';

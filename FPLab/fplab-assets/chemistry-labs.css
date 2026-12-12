@@ -26,3 +26,5 @@
 .chem-equation-line{text-align:left;min-height:1.5em;white-space:nowrap}
 .chem-equation-line math{vertical-align:middle}
 .chem-math,#chem-example-work li,#lab-work li{min-width:0;max-width:100%}
+
+.chem-key:nth-child(4) i{border-top-style:dashed}

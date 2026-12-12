@@ -3,27 +3,27 @@
  const C=FPLChem,{mi,mn,mo,mt,frac,sup,sub,root,par,num,fmt,rnd,pick,colour,dash,svgKit}=C;
  const eq=mo('='), plus=mo('+'), minus=mo('−'), X=mi('x'), K=sub(mi('K'),mi('c')), Q=sub(mi('Q'),mi('c'));
  const unit=mt(' mol/L'), sq=v=>sup(v,mn(2)), bracket=s=>mo('[')+mi(s)+mo(']');
- const acid=['HA','H⁺','A⁻'], binding=['A','B','AB'], dimer=['A','A₂'];
+ const acid=['HA','H⁺','A⁻'], binding=['A','B','AB'], dimer=['A','A₂'], exchange=['C','D','A','B'];
  const positive=(lo,hi)=>rnd(lo,hi)/1000;
  function model(kind,reverse=false){
   const x=kind==='acid'?positive(5,32):positive(20,70);
-  const slope=kind==='acid'?[-1,1,1]:kind==='dimer'?[-2,1]:[-1,-1,1];
-  const names=kind==='acid'?acid:kind==='dimer'?dimer:binding;
-  const ini=kind==='acid'?[x+positive(30,200),0,0]:kind==='dimer'?[2*x+positive(40,200),positive(0,15)]:reverse?[positive(5,22),positive(35,90),x+positive(30,140)]:[x+positive(30,140),x+positive(40,200),positive(0,17)];
+  const slope=kind==='exchange'?[-1,-1,1,1]:kind==='acid'?[-1,1,1]:kind==='dimer'?[-2,1]:[-1,-1,1];
+  const names=kind==='exchange'?exchange:kind==='acid'?acid:kind==='dimer'?dimer:binding;
+  const ini=kind==='exchange'?[x+positive(35,125),x+positive(35,170),positive(0,15),positive(16,30)]:kind==='acid'?[x+positive(30,200),0,0]:kind==='dimer'?[2*x+positive(40,200),positive(0,15)]:reverse?[positive(5,22),positive(35,90),x+positive(30,140)]:[x+positive(30,140),x+positive(40,200),positive(0,17)];
   const signed=reverse?-x:x;
   const end=ini.map((v,i)=>v+slope[i]*signed);
-  const quotient=v=>kind==='acid'?v[1]*v[2]/v[0]:kind==='dimer'?v[1]/(v[0]*v[0]):v[2]/(v[0]*v[1]);
+  const quotient=v=>kind==='exchange'?v[2]*v[3]/(v[0]*v[1]):kind==='acid'?v[1]*v[2]/v[0]:kind==='dimer'?v[1]/(v[0]*v[0]):v[2]/(v[0]*v[1]);
   const symbol=names.map(bracket);
-  const expr=kind==='acid'?frac(symbol[1]+symbol[2],symbol[0]):kind==='dimer'?frac(symbol[1],sq(symbol[0])):frac(symbol[2],symbol[0]+symbol[1]);
-  const calc=(a,b,c)=>kind==='acid'?frac(a[1]+mo('×')+a[2],a[0]):kind==='dimer'?frac(a[1],sq(par(a[0]))):frac(a[2],par(a[0])+par(a[1]));
-  const rx=kind==='acid'?'HA(aq) ⇌ H⁺(aq) + A⁻(aq)':kind==='dimer'?'2 A(aq) ⇌ A₂(aq)':'A(aq) + B(aq) ⇌ AB(aq)';
+  const expr=kind==='exchange'?frac(symbol[2]+symbol[3],symbol[0]+symbol[1]):kind==='acid'?frac(symbol[1]+symbol[2],symbol[0]):kind==='dimer'?frac(symbol[1],sq(symbol[0])):frac(symbol[2],symbol[0]+symbol[1]);
+  const calc=a=>kind==='exchange'?frac(par(a[2])+par(a[3]),par(a[0])+par(a[1])):kind==='acid'?frac(a[1]+mo('×')+a[2],a[0]):kind==='dimer'?frac(a[1],sq(par(a[0]))):frac(a[2],par(a[0])+par(a[1]));
+  const rx=kind==='exchange'?'C(aq) + D(aq) ⇌ A(aq) + B(aq)':kind==='acid'?'HA(aq) ⇌ H⁺(aq) + A⁻(aq)':kind==='dimer'?'2 A(aq) ⇌ A₂(aq)':'A(aq) + B(aq) ⇌ AB(aq)';
   return {kind,names,slope,ini,end,x,signed,expr,calc,rx,k:quotient(end),q:quotient(ini)};
  }
  const signedNumber=d=>(d<0?minus:plus)+num(Math.abs(d));
  const displacement=(f,i)=>f.slope[i]*f.signed;
  const numericUpdate=(f,i,v)=>v+signedNumber(displacement(f,i));
  function table(f,numeric,signed=false,measured=false){
-  const t=document.createElement('table');t.className='chem-table';
+  const t=document.createElement('table');t.className='chem-table'+(f.names.length>3?' ice-four-species':'');
   t.createCaption().textContent='ICE table (mol/L)'+(measured?' · x is the initial value in each column':'');
   const math=v=>'<div class="chem-cell-math"><math><mrow>'+v.replaceAll('<mo>','<mo lspace="0em" rspace="0em">')+'</mrow></math></div>';
   function row(title,cells,head=false){
@@ -119,7 +119,7 @@
  function question(id){
   let kind=pick(['binding','dimer','acid']),rev=false;
   if(id==='acid')kind='acid';
-  if(id==='ice-k')kind='binding';
+  if(id==='ice-k')kind='exchange';
   if(id==='reverse'){kind='binding';rev=true;}
   if(id==='coefficient')kind='dimer';
   if(id==='quadratic')kind=pick(['binding','dimer']);
@@ -135,10 +135,10 @@
   if(id==='constant'){prompt='Calculate the equilibrium constant, Kc.';answer=f.k;work=[kStep];}
   const measuredK={text:'Put the parenthesised expressions into K. The subscripts on x identify the starting concentration of each species.',lines:[K,f.expr,f.calc(f.ini.map((_,i)=>numericUpdate(f,i,sub(X,mt(f.names[i]))))),f.calc(f.ini.map((n,i)=>numericUpdate(f,i,num(n)))),f.calc(f.end.map(num)),'~'+num(f.k)]};
   if(id==='ice-k'){
-   prompt='Use the measured equilibrium concentration of A to complete the ICE table and calculate Kc.';
+   prompt='Use the measured equilibrium concentration of '+f.names[0]+' to complete the ICE table and calculate Kc.';
    answer=f.k;
    work=[
-    {text:'Find the signed change in the measured concentration. One mole of A and one mole of B are consumed for each mole of AB formed.',lines:[mo('Δ')+bracket('A'),num(f.end[0])+minus+num(f.ini[0]),num(displacement(f,0))+unit]},
+    {text:'Find the signed change in the measured concentration. The coefficients are all one, so the changes have the same magnitude, and reactants and products have opposite signs.',lines:[mo('Δ')+bracket(f.names[0]),sub(bracket(f.names[0]),mt('eq'))+minus+sub(bracket(f.names[0]),mt('initial')),num(f.end[0])+minus+num(f.ini[0]),num(displacement(f,0))+unit]},
     {text:'In each column, let x be that substance’s initial concentration. The parenthesised binomial in the Change row shows what to do to x. Evaluate it to get the equilibrium concentration.',table:()=>table(f,true,false,true)},
     measuredK
    ];
@@ -148,7 +148,7 @@
   if(id==='coefficient'){prompt='Write the change in [A] if [A₂] increases by x mol/L.';answer='−2x';choices=['−2x','−x','+x','+2x'];work=[{text:'Two units of A are consumed for each unit of A₂ produced.',lines:[mo('Δ')+bracket('A'),minus+mn(2)+X],table:()=>table(f,false)}];}
   if(id==='direction'){
    const start=f.ini;prompt='Which direction is favoured from this starting mixture?';answer=f.q<f.k?'Forward, toward products':'Reverse, toward reactants';choices=['Forward, toward products','Reverse, toward reactants','No net change'];
-   work=[{text:'Compare the initial reaction quotient with the equilibrium constant.',lines:[Q,f.calc(start.map(num)),'~'+num(f.q)]},{text:f.q<f.k?'Q is smaller than K, so the net change is forward.':'Q is larger than K, so the net change is reverse.'}];
+   work=[{text:'Compare the initial reaction quotient with the equilibrium constant.',lines:[Q,f.expr,f.calc(start.map(num)),'~'+num(f.q)]},{text:f.q<f.k?'Q is smaller than K, so the net change is forward.':'Q is larger than K, so the net change is reverse.'}];
   }
   if(id==='graph'){
    prompt='At the plateau, what is true about the forward and reverse reaction rates?';answer='They are equal and nonzero';choices=['They are equal and nonzero','Both rates are zero','The forward rate is larger','The reverse rate is larger'];revealOnly=false;
@@ -164,7 +164,7 @@
    }[id];
    work.push({text:note,table:()=>table(f,true)});
   }
-  const formula=f.kind==='acid'?'Kc = [H⁺][A⁻]/[HA]':f.kind==='dimer'?'Kc = [A₂]/[A]²':'Kc = [AB]/([A][B])';
+  const formula=f.kind==='exchange'?'Kc = [A][B]/([C][D])':f.kind==='acid'?'Kc = [H⁺][A⁻]/[HA]':f.kind==='dimer'?'Kc = [A₂]/[A]²':'Kc = [AB]/([A][B])';
   const solution=[...work.map(s=>s.text), ...(typeof answer==='number'?['Result: '+fmt(answer)+(unitName?' '+unitName:'')]:['Result: '+answer])];
   return {prompt,answer,choices,unit:unitName,givens,work,solution,formula,figure:f,revealOnly,id,practice:['ice','ice-k','acid','reverse','quadratic','coefficient'].includes(id)?()=>practiceTable(f,['ice','ice-k'].includes(id)):null};
  }

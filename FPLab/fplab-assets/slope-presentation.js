@@ -32,10 +32,11 @@
     const block = document.createElement("div");
     block.className = "fpl-slope-calculation";
     block.style.cssText = "font-size:1.25rem;line-height:1.45;margin:.3rem 0 .55rem";
-    for (const [i,line] of step.lines.entries()) {
+    const anchor=step.lines[0];
+    for (const [i,line] of step.lines.slice(1).entries()) {
       const row = document.createElement("div");
       const terms = Array.isArray(line) ? line : [line];
-      row.append(node("math", node("mstyle", node("mrow", ...(i ? [node("mo","=")] : []), ...terms.map(mathToken)))));
+      row.append(node("math", node("mstyle", node("mrow", i?node("mphantom",mathToken(anchor)):mathToken(anchor), node("mo","="), ...terms.map(mathToken)))));
       row.firstChild.firstChild.setAttribute("displaystyle", "true");
       block.append(row);
     }
@@ -50,8 +51,8 @@
   const printable = atom => typeof atom === "object"
     ? atom.parts.map(value => { const text = printable(value); return typeof value === "object" || /\s/.test(text) ? "(" + text + ")" : text; }).join("/")
     : atom;
-  const plain = step => typeof step === "string" ? step : step.lines.map((line,i) =>
-    (i ? "= " : "") + (Array.isArray(line) ? line.map(printable).join(" ") : line)).concat(step.note || []).join("\n");
+  const plain = step => typeof step === "string" ? step : step.lines.slice(1).map((line,i) =>
+    (i ? "= " : printable(step.lines[0])+" = ") + (Array.isArray(line) ? line.map(printable).join(" ") : line)).concat(step.note || []).join("\n");
   function arrows(x1,y1,x2,y2) {
     const length = Math.hypot(x2-x1,y2-y1);
     if (length < 1) return [];
