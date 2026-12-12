@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), Ω=' Ω', ns='http://www.w3.org/2000/svg';
+const drillsOnly=document.currentScript?.dataset.drillsOnly==='true';
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const n=x=>Number(x.toFixed(3)).toString();
@@ -166,17 +167,20 @@ function fresh(){
  $('dc-steps').replaceChildren(...current.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
 }
 $('dc-quiz-toggle').addEventListener('click',()=>{
+ if(drillsOnly){$('dc-quiz-title').focus();return;}
  const open=$('dc-quiz').hidden;$('dc-quiz').hidden=!open;$('dc-quiz-toggle').setAttribute('aria-pressed',String(open));
  if(open&&!current)fresh();
 });
 $('dc-next').addEventListener('click',fresh);
 $('dc-topic').addEventListener('change',()=>{deck=[];fresh();});
-$('dc-level').addEventListener('change',()=>{
+function resetCourse(){
  const is4=$('dc-level').value==='4U';
  $('dc-kirchhoff-reference').hidden=!is4;
  for(const opt of $('dc-topic').options){const unavailable=is4?opt.value==='basics':['networks','kirchhoff'].includes(opt.value);opt.hidden=opt.disabled=unavailable;}
  $('dc-topic').value='mixed';deck=[];fresh();
-});
+}
+$('dc-level').addEventListener('change',resetCourse);
+if(drillsOnly)resetCourse();
 $('dc-answer').addEventListener('submit',ev=>{
  ev.preventDefault();if(!current||$('dc-quiz').hidden)return;
  const value=current.choices?$('dc-options').value:$('dc-response').value.trim().replace(/−/g,'-');
