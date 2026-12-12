@@ -55,7 +55,10 @@
   const fields = el('div');
   const submit = el('button', 'Check answer', { type: 'submit', class: 'primary' });
   const feedback = el('p', null, { id: 'feedback', role: 'status' });
-  form.append(fields, submit, feedback);
+  const answerActions=el('div',null,{class:'row fpl-answer-actions'});
+  const newByAnswer=el('button','New problem',{'type':'button','data-fpl-next-by-answer':'shared','data-generator':'[data-fpl-original-new]'});
+  answerActions.append(submit,newByAnswer);
+  form.append(fields, answerActions, feedback);
   const reveal = el('details');
   function updateCoordinateVisibility(){
     const root=document.documentElement;
@@ -71,6 +74,8 @@
   const prev = btn('Previous');
   const next = btn('Next saved');
   const generate = btn('New problem', 'primary');
+  generate.setAttribute('data-fpl-original-new','');
+  newByAnswer.addEventListener('click',()=>generate.click());
   const restart = btn('Restart');
   const bottom = el('nav', null, { class: 'row', 'aria-label': 'Quiz questions' });
   bottom.append(generate, prev, next, restart);
