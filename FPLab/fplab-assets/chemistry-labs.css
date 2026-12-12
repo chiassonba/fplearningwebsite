@@ -1,0 +1,26 @@
+.chem-diagram{display:block;width:100%;background:#0c1829;border:1px solid #4c6580;border-radius:.55rem}
+.chem-math{font-size:clamp(1.16rem,2.4vw,1.5rem);margin:.55rem 0;overflow-x:auto;padding:.2rem .1rem}
+.chem-math math{margin-inline:0;text-align:left}
+#chem-reference{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem 1rem}
+#chem-reference > section{border-left:2px solid #4c6580;padding:.15rem .75rem}
+#chem-reference h3{margin:0;font-size:1rem}
+.chem-legend{display:flex;gap:.25rem .85rem;flex-wrap:wrap;margin:.4rem 0}
+.chem-key{display:inline-flex;align-items:center;gap:.4rem}
+.chem-key i{width:1.25rem;border-top:3px solid currentColor}
+.chem-key:nth-child(2) i{border-top-style:dashed}
+.chem-key:nth-child(3) i{border-top-style:dotted}
+.chem-table{border-collapse:collapse;margin:.6rem 0;width:100%}
+.chem-table th,.chem-table td{padding:.35rem;border:1px solid #4c6580;text-align:center}
+.chem-table th{background:#172841}
+.chem-table td math,.chem-table th math{font-size:1.08rem}
+#lab-work,#chem-example-work{padding-inline-start:1.35rem}
+#lab-work>li,#chem-example-work>li{margin-block:.85rem}
+.chem-ice-practice .chem-table{table-layout:fixed}
+.chem-ice-practice .chem-table th:first-child{width:29%}
+.chem-ice-practice input{width:100%;min-width:0;border-radius:.3rem;border:1px solid #7993b4;padding:.36rem .2rem;font:inherit;text-align:center}
+.chem-ice-practice input[aria-invalid="true"]{outline:2px solid #ffbbb9;border-color:transparent}
+.template-main .chem-table{table-layout:fixed;overflow-wrap:anywhere}
+.chem-table th:first-child{width:28%}
+.chem-table td{overflow:hidden}
+.chem-table td math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+.chem-math,#chem-example-work li,#lab-work li{min-width:0;max-width:100%}

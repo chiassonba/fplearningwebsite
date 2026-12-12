@@ -7,7 +7,7 @@
   const s=value.trim().replace(/−/g,'-');
   return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)?Number(s):NaN;
  };
- function mount({types,draw}) {
+ function mount({types,draw,renderWork}) {
   const buttons={explore:$('lab-explore-mode'),quiz:$('lab-quiz-mode')};
   const focus=$('lab-focus'),given=$('lab-givens'),choices=$('lab-choices'),entry=$('lab-response'),status=$('lab-result');
   const panel=$('lab-quiz-panel'),explore=$('lab-explore-panel'),work=$('lab-solution');
@@ -42,7 +42,8 @@
    $('lab-unit').textContent=question.unit||'';
    $('lab-answer-label').htmlFor=question.choices?'lab-choices':'lab-response';
    work.hidden=true;work.open=false;status.textContent='';delete status.dataset.result;
-   $('lab-work').replaceChildren(...question.solution.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+   if(renderWork)renderWork($('lab-work'),question);
+   else $('lab-work').replaceChildren(...question.solution.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
    draw?.($('lab-figure'),question,false);
   }
   function activate(quiz) {
@@ -65,12 +66,12 @@
    if(question.figure&&draw)draw($('lab-figure'),question,true);
    globalThis.FPLTrackCheck?.('quiz',question,correct,{
     prompt:[...(question.givens||[]),question.prompt].join('\n'),
-    answer:response,correctAnswer:String(question.answer)+(question.unit?' '+question.unit:''),
+    formula:question.formula,answer:response,correctAnswer:String(question.answer)+(question.unit?' '+question.unit:''),
     solution:question.solution,figure:question.figure?['lab-figure','figure',true]:undefined
    });
    if(question.figure&&draw)draw($('lab-figure'),question,false);
-   work.hidden=false;work.open=correct;
-   if(correct)draw?.($('lab-figure'),question,true);
+   work.hidden=false;work.open=correct&&!renderWork;
+   if(correct&&!renderWork)draw?.($('lab-figure'),question,true);
   });
   work.addEventListener('toggle',()=>{if(question)draw?.($('lab-figure'),question,work.open);});
   if(draw){
