@@ -207,7 +207,7 @@ function work(q,c){
  $('ds-work').innerHTML=math(th+eq+ftheta,eq+fn('arctan',frac(n(q.y)+mt(' m'),n(c.L)+mt(' m'))),ap+geom,delta+eq+fpath,ap+n(q.path*1e9)+mt(' nm'),frac(delta,lam)+eq+n(q.steps/2),...(lambdaGuess?[lam+eq+frac(mn(2)+delta,K),lambdaGuess]:[]));
  const s=q.y/c.L,as=Math.abs(s-q.angle);
  const pitch=c.L*c.lambda/c.sep;
- $('ds-approx').textContent='Small-angle model: bright-to-bright spacing ≈ '+f(pitch*1000,4)+' mm; bright-to-adjacent-dark ≈ '+f(pitch*500,4)+' mm. At the probe, y/L differs from the exact geometric angle by '+f(as*rad2deg,7)+'°.';
+ $('ds-approx').textContent='Small-angle model: bright-to-bright spacing ≈ '+f(pitch*1000,4)+' mm; bright-to-adjacent-dark ≈ '+f(pitch*500,4)+' mm. At the probe, the small-angle estimate differs from the exact geometric angle by '+f(as*rad2deg,7)+'°.';
  const rp=Math.hypot(c.L,q.y+c.sep/2),rm=Math.hypot(c.L,q.y-c.sep/2);
  const exact=2*q.y*c.sep/(rp+rm);
  const rBottom=sub(mi('r'),mt('bottom')),rTop=sub(mi('r'),mt('top'));

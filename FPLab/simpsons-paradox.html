@@ -9,7 +9,7 @@
 </style>
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style>
 <link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
-<script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head><body><main>
 
 <div class="fpl-applet-masthead">
@@ -62,7 +62,7 @@ function verdict(compareValue){
 }
 function meter(p,r){
  const q=ratio(r),pc=p.toLowerCase();
- return '<div class="meterrow"><div class="metertext"><strong class="'+pc+'">'+names[p]+'</strong><span>'+r[0]+' / '+r[1]+' · '+(q===null?'no rate':fmt.format(q)+'%')+'</span></div><div class="track" aria-hidden="true"><div class="bar '+pc+'" style="width:'+(q??0)+'%"></div></div></div>';
+ return '<div class="meterrow"><div class="metertext"><strong class="'+pc+'">'+names[p]+'</strong><span data-fpl-fractions>'+r[0]+' / '+r[1]+' · '+(q===null?'no rate':fmt.format(q)+'%')+'</span></div><div class="track" aria-hidden="true"><div class="bar '+pc+'" style="width:'+(q??0)+'%"></div></div></div>';
 }
 function mix(p,split,total){
  const a=total[1]?split[0][1]/total[1]*100:0,b=total[1]?100-a:0;
@@ -143,7 +143,7 @@ function renderLab(){
  const totals=players.map((name,p)=>fixedMakes[p].reduce((t,m,g)=>{
   const slider=$(labId(p,g)), n=Number(slider.value);
   const made=m*n, attempts=10*n;
-  $(labId(p,g)+'Output').textContent=made+' makes / '+attempts+' attempts';
+  $(labId(p,g)+'Output').textContent=made+' makes in '+attempts+' attempts';
   slider.setAttribute('aria-valuetext',n+' '+(n===1?'batch':'batches')+', '+attempts+' attempts');
   return [t[0]+made,t[1]+attempts];
  },[0,0]));

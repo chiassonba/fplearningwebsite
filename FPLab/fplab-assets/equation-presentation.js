@@ -3,7 +3,7 @@
 // Display only: keep the source characters, grading inputs, and report text unchanged.
 const skip='svg, math, .katex, mjx-container, input, select, textarea, button, label, script, style, noscript, pre, code, [contenteditable], .fpl-motto, .fpl-equation, .fpl-equation-existing, [role="status"], .iroc-applet-frame #root';
 const scope='main, header, section, article, aside, figure, .formula, .work, [role="region"]';
-const formulaZone='.formula,.formula-line,[id="formula"],[id*="-formula"],[id*="-reference"],[class*="-reference"],.kin-equations,.kin-formula-list,.kin-components,.kin-derived,.mt-formulas,[id$="-work"],[id$="-steps"],[id$="-worked"],[id="work"],[id="worked"],.kin-worked';
+const formulaZone='.formula,.formula-line,[id="formula"],[id*="-formula"],[id*="-reference"],[class*="-reference"],.kin-equations,.kin-formula-list,.kin-components,.kin-derived,.mt-formulas,[id$="-work"],[id$="-steps"],[id$="-worked"],[id="work"],[id="worked"],.kin-worked,[data-fpl-fractions],.formulae,.equation';
 const workedZone='[id*="work"],[id*="solution"],[id$="-steps"],[id="steps"],[class*="worked"],[class*="solution"],.equation-step,#elimination,#substitution,#addition,.principle .math';
 const pretty={css:`
 .fpl-equation{font-family:"Cambria Math","STIX Two Math","DejaVu Serif",serif!important;font-size:max(1.2rem,1em)!important;font-variant-numeric:lining-nums tabular-nums;font-weight:600;color:inherit!important;line-height:1.48;overflow-wrap:anywhere}
@@ -52,7 +52,7 @@ function ranges(source,inZone){
    if(i===0||i===candidate.length-1)return;
    if(!/[\p{L}\d\p{N}]/u.test(candidate.slice(0,i))||!/[\p{L}\d\p{N}]/u.test(candidate.slice(i+1)))return;
   }else if(!(inZone||/[√÷²³⁴⁵⁶⁷⁸⁹]/u.test(candidate))||!hasMotion.test(candidate)||!/[\p{L}0-9]/u.test(candidate))return;
-  if(!relations.test(candidate)&&/^(?:[A-Za-z]+\/?)+[²³]?$/.test(candidate)&&candidate.includes('/'))return;
+
   // A scientific unit or single dimension in prose is not an equation.
   if(!relations.test(candidate)&&!/\d.*[+−×÷√^]|[a-zA-Zα-ω)]\s*[+−×÷√*/^].*[a-zA-Zα-ω0-9]|√[ (\p{L}0-9]/u.test(candidate))return;
   groups.push([a,b]);
@@ -96,19 +96,97 @@ function plainTokens(source,span){
  }
  if(i<source.length)span.append(source.slice(i));
 }
-const units=new Set(['m/s','km/h','rad/s','N/m','J/kg','mol/L','g/mol','kg/m','N/kg','cm/s','mm/s']);
-function mathTokens(source,span){
+// Units are read as unit symbols, not as a second algebraic operation.
+const unit=/^(?:[kMmcµn]?(?:m|s|g|J|W|A|V|Pa|N|Hz|L|F|C)|h|min|mol|rad|atm|Ω|°C|person|cycle)(?:[²³⁻¹⁴0-9]+)?$/u;
+const fun=/^(?:sin|cos|tan|arcsin|arccos|arctan|atan2?|sqrt|log|ln|exp|abs|ceil|floor|min|max)(?:⁻¹)?$/;
+const atom=/^(?:\d[\d,]*(?:\.\d+)?(?:[eE][+−-]?\d+)?|\.\d+|[\p{L}∞][\p{L}\p{M}_₀-₉ₐ-ₜ′″]*\d*|°[CF]?|[%])$/u;
+const postfix=/^(?:[²³⁰¹⁴⁵⁶⁷⁸⁹⁺⁻]+|\^[+−-]?\d+)$/u;
+const opening='([{⌊⌈', closing=')]}⌋⌉';
+const notation=/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?(?:[eE][+−-]?\d+)?|\.\d+|[\p{L}∞][\p{L}\p{M}_₀-₉ₐ-ₜ′″]*\d*(?:⁻¹(?=\s*\())?|[²³⁰¹⁴⁵⁶⁷⁸⁹⁺⁻]+|\^[+−-]?\d+|°[CF]?|divided by|[^\s]/gu;
+function divisionRanges(source,context){
+ if(!/[\/÷∕⁄]|divided by/.test(source))return [];
+ const tokens=[...source.matchAll(notation)], t=i=>tokens[i]?.[0]||'';
+ const end=i=>tokens[i].index+t(i).length, adjacent=(a,b)=>end(a)===tokens[b].index;
+ const operandEnd=i=>{
+  if(opening.includes(t(i))&&t(i)){
+   const close=closing[opening.indexOf(t(i))];let depth=1;
+   for(let j=i+1;j<tokens.length;j++){
+    if(t(j)===t(i))depth++;
+    if(t(j)===close&&!--depth)return j;
+   }
+   return -1;
+  }
+  if(t(i)==='√')return operandEnd(i+1);
+  if(!atom.test(t(i))&&!fun.test(t(i)))return -1;
+  if(fun.test(t(i))&&t(i+1)&&opening.includes(t(i+1)))return operandEnd(i+1);
+  if(/^(?:sin|cos|tan)$/.test(t(i))&&(/^(?:[A-Za-zθφ]|Δ[xyz]|∠)$/.test(t(i+1))||/^\d/.test(t(i+1))))return i+1;
+  return i;
+ };
+ const operandStart=i=>{
+  if(closing.includes(t(i))&&t(i)){
+   const open=opening[closing.indexOf(t(i))];let depth=1;
+   for(let j=i-1;j>=0;j--){
+    if(t(j)===t(i))depth++;
+    if(t(j)===open&&!--depth)return fun.test(t(j-1))||t(j-1)==='√'?j-1:j;
+   }
+   return -1;
+  }
+  return atom.test(t(i))?i:-1;
+ };
+ const pairs=[];
+ for(let j=0;j<tokens.length;j++){
+  const symbol=t(j);
+  if(!/^(?:[\/÷∕⁄]|divided by)$/.test(symbol))continue;
+  let q=j-1;
+  while(q>=0&&postfix.test(t(q)))q--;
+  let a=operandStart(q), d=j+1;
+  if(t(a-1)&&/^(?:sin|cos|tan)$/.test(t(a-1))&&(/^[A-Za-zθφ]$/.test(t(a))||/^\d/.test(t(a))))a--;
+  if(/^(?:sin|cos|tan)$/.test(t(a))&&(/^(?:[A-Za-z]|\d+(?:\.\d+)?)$/.test(t(a-1))))a--;
+  if(/^total$/i.test(t(a-1))&&/^Δ/u.test(t(a)))a--;
+  if(t(a-1)==='√')a--;
+  if(a<0)continue;
+  if(/^[+−-]$/.test(t(d)))d++;
+  let b=operandEnd(d);
+  if(b<0)continue;
+  // Horizontal unit labels and keyboard input examples are intentionally unchanged.
+  const numerator=t(q)+(/^[²³⁻¹⁴]+$/.test(t(q+1))?t(q+1):'');
+  if(symbol==='/'&&(unit.test(numerator)&&unit.test(t(d))||unit.test(numerator)&&/^[([]$/.test(t(d))&&unit.test(t(d+1))))continue;
+  if(symbol==='/'&&/^(?:[a-z]{3,})$/i.test(t(q))&&/^(?:[a-z]{3,})$/i.test(t(d))&&!relations.test(source)&&!context)continue;
+  if(symbol==='/'&&((t(q)==='AM'&&t(d)==='PM')||(t(q)==='input'&&t(d)==='output')))continue;
+  // Numeric values with their units and tightly joined monomial factors.
+  if(a>0&&atom.test(t(a-1))&&((unit.test(t(a))&&/^\d/.test(t(a-1)))||(adjacent(a-1,a)&&/^\d/.test(t(a-1)))))a--;
+  while(a>0&&adjacent(a-1,a)&&(closing.includes(t(a-1))||postfix.test(t(a-1))||(/^\d/.test(t(a-1))&&opening.includes(t(a))))){let z=a-1;while(z>=0&&postfix.test(t(z)))z--;const prior=operandStart(z);if(prior<0)break;a=prior;}
+  while(postfix.test(t(b+1)))b++;
+  if(/^[\d.]/.test(t(d))&&t(b+1)&&((unit.test(t(b+1)))||(adjacent(b,b+1)&&(atom.test(t(b+1))||opening.includes(t(b+1)))))){
+   let following=operandEnd(b+1);if(following>=0)b=following;
+   while(t(b+1)&&adjacent(b,b+1)&&opening.includes(t(b+1))){following=operandEnd(b+1);if(following<0)break;b=following;}
+  }
+  while(postfix.test(t(b+1)))b++;
+  // Don't consume a word immediately following an exponent as a denominator.
+  if(!relations.test(source)&&!context&&symbol==='/'&&t(q).length>2&&t(d).length>2)continue;
+  const start=tokens[a].index, stop=end(b);
+  // A later outer operator can enclose already discovered numerator quotients.
+  while(pairs.length&&pairs.at(-1).start>=start&&pairs.at(-1).stop<=tokens[j].index)pairs.pop();
+  const previous=pairs.at(-1);
+  if(previous&&previous.stop>start){
+   if(stop<=previous.stop)continue; // Nested quotient inside a grouped denominator.
+   if(previous.stop<=tokens[j].index&&previous.start<=start){pairs.pop();pairs.push({start:previous.start,numEnd:previous.stop,denStart:tokens[j+1].index,stop});}
+   continue;
+  }
+  pairs.push({start,numEnd:end(j-1),denStart:tokens[j+1].index,stop});
+ }
+ return pairs;
+}
+function mathTokens(source,span,depth=0,context=true){
  let i=0;
- // Stack only simple, unambiguous quotients; keep compound slash notation intact.
- const quot=/(?<![\p{L}\p{N}_.\/])((?:\d+(?:\.\d+)?|[\p{L}][₀-₉ₐ-ₜ]?))\/((?:\d+(?:\.\d+)?|[\p{L}][₀-₉ₐ-ₜ]?))(?![\p{L}\p{N}_.^/])/gu;
- for(const m of source.matchAll(quot)){
-  if(units.has(m[0])||source[m.index-1]==='^')continue;
-  plainTokens(source.slice(i,m.index),span);
+ if(depth<12)for(const q of divisionRanges(source,context)){
+  plainTokens(source.slice(i,q.start),span);
   const ratio=document.createElement('span');ratio.className='fpl-ratio';
   const numerator=document.createElement('span'), denominator=document.createElement('span');
-  const slash=document.createElement('span');slash.className='fpl-script-marker';slash.textContent='/';
-  plainTokens(m[1],numerator);plainTokens(m[2],denominator);
-  ratio.append(numerator,slash,denominator);span.append(ratio);i=m.index+m[0].length;
+  const slash=document.createElement('span');slash.className='fpl-script-marker';slash.textContent=source.slice(q.numEnd,q.denStart);
+  mathTokens(source.slice(q.start,q.numEnd),numerator,depth+1,context);
+  mathTokens(source.slice(q.denStart,q.stop),denominator,depth+1,context);
+  ratio.append(numerator,slash,denominator);span.append(ratio);i=q.stop;
  }
  if(i<source.length)plainTokens(source.slice(i),span);
 }
@@ -151,7 +229,19 @@ function textNode(node){
  const p=node.parentElement;if(!p||p.closest(skip)||p.closest('#root')&&location.pathname.endsWith('/iroc-first-principles.html')||(!p.closest(scope)&&!(p.getRootNode() instanceof ShadowRoot)))return;
  if(p.isContentEditable)return;
  const source=node.nodeValue||'';if(!source.trim())return;
- const parts=ranges(source,!!p.closest(formulaZone));
+ const context=!!p.closest(formulaZone)||chainContext(p);
+ const parts=ranges(source,context);
+ // Include isolated quotients outside the main ranges, but never input instructions.
+ if((context||(/[=≈≤≥÷]/.test(source)&&!p.closest('[role="button"]')))&&!p.matches('.fplq-answer-help')&&!/fraction such as|type .*\/|format [^:]*\//i.test(source)){
+  for(const q of divisionRanges(source,context)){
+   let start=q.start,end=q.stop;
+   const overlaps=parts.filter(([a,b])=>a<end&&b>start);
+   if(overlaps.length===1&&overlaps[0][0]<=start&&overlaps[0][1]>=end)continue;
+   for(const pair of overlaps){start=Math.min(start,pair[0]);end=Math.max(end,pair[1]);parts.splice(parts.indexOf(pair),1)}
+   parts.push([start,end]);
+  }
+  parts.sort((a,b)=>a[0]-b[0]);
+ }
  if(!parts.length)return;
  const frag=document.createDocumentFragment();let last=0;
  const stack=chainContext(p);

@@ -23,7 +23,7 @@ main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.2rem)}header{border
 .swatch.chosen{border-radius:50%}
 [hidden]{display:none!important}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
-<script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head>
 <body><main>
 <div class="fpl-applet-masthead">
@@ -125,7 +125,7 @@ function stats(){
  const data=tally(spiral.cells,flags), out=$('counts');out.replaceChildren();
  for(const [key,name,sty] of [['whole','All squares',''],['nw','NW ↔ SE','nwrow'],['ne','NE ↔ SW','nerow']]){
   const [p,n]=data[key],row=document.createElement('div'),label=document.createElement('span'),read=document.createElement('strong'),bar=document.createElement('progress');
-  row.className='stat '+sty;label.textContent=(key==='nw'?'╲ ':key==='ne'?'╱ ':'')+name;read.textContent=p+' / '+n+' · '+(100*p/n).toFixed(1)+'%';
+  row.className='stat '+sty;read.setAttribute('data-fpl-fractions','');label.textContent=(key==='nw'?'╲ ':key==='ne'?'╱ ':'')+name;read.textContent=p+' / '+n+' · '+(100*p/n).toFixed(1)+'%';
   bar.max=n;bar.value=p;bar.setAttribute('aria-label',name+': '+p+' prime squares out of '+n);
   row.append(label,read,bar);out.append(row);
  }
