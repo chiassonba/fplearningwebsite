@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organic Namer | FPLaboratory</title>
 <style>
-:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#435772;--fg:#ecf4fc;--dim:#c0cddd;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1160px;margin:auto;padding:1rem clamp(1rem,3vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.1;margin:.3rem 0}h2{margin:0 0 .55rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.15em;font-size:.74rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.muted{color:var(--dim)}button,select{max-width:100%;background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.48}.primary,button[aria-pressed=true]{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}button:hover:not(:disabled){border-color:var(--accent)}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}.viewport{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px;background:#131e2d}svg{display:block;min-width:100%;height:auto;touch-action:pan-x pan-y}.atom{touch-action:none} [hidden]{display:none!important}.atom{cursor:pointer}.atom:focus-visible circle{stroke:var(--warm);stroke-width:5}.atom text{pointer-events:none}.key{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.answer{font-size:clamp(1.3rem,4vw,2.2rem);font-weight:750;color:var(--accent);overflow-wrap:anywhere}.warn{color:var(--warm)}ol{padding-left:1.3rem}li{margin:.35rem 0}@media(max-width:790px){.grid{display:block}}
+:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#435772;--fg:#ecf4fc;--dim:#c0cddd;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1160px;margin:auto;padding:1rem clamp(1rem,3vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.1;margin:.3rem 0}h2{margin:0 0 .55rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.15em;font-size:.74rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(16rem,1fr);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.muted{color:var(--dim)}button,select{max-width:100%;background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.48}.primary,button[aria-pressed=true]{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}button:hover:not(:disabled){border-color:var(--accent)}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}.viewport{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#131e2d}#diagram{display:block;width:100%;height:clamp(235px,45vh,430px);touch-action:pan-x pan-y}.atom{touch-action:none} [hidden]{display:none!important}.atom{cursor:pointer}.atom:focus-visible circle{stroke:var(--warm);stroke-width:5}.atom text{pointer-events:none}.key{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.answer{font-size:clamp(1.3rem,4vw,2.2rem);font-weight:750;color:var(--accent);overflow-wrap:anywhere}.warn{color:var(--warm)}ol{padding-left:1.3rem}li{margin:.35rem 0}@media(max-width:790px){.grid{display:block}}
 </style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=1"></script>
 </head>
@@ -19,8 +19,8 @@
 <option value="start">Start from a three-carbon chain</option><option value="isobutane">One methyl branch</option><option value="dimethyl">Two methyl branches</option><option value="ethyl">One ethyl and one methyl branch</option><option value="tie">Numbering tie · different branches</option><option value="ene">Double bond at an end</option><option value="yne">Triple bond inside a chain</option><option value="alcohol">Hydroxyl on a middle carbon</option><option value="chloro">Chloro substituent</option><option value="aldehyde">Aldehyde</option><option value="acid">Carboxylic acid</option><option value="methane">Methane · fresh start</option>
 </select><button id="load">Load example</button><button id="random">New random example</button></div></section>
 <div class="grid"><div><section class="panel" aria-labelledby="canvasTitle"><h2 id="canvasTitle">Carbon skeleton</h2>
-<p id="diagramHint" class="muted">Choose a carbon on the diagram or use a C-number button. The last carbon you choose is where new atoms and groups go.</p><div class="bar"><button id="numbering" aria-pressed="true">Show parent numbering</button><button id="reveal" aria-pressed="true">Show name and steps</button></div><div class="viewport" tabindex="0" aria-label="Scrollable carbon diagram"><svg id="diagram" role="group" aria-label="Carbon skeleton; choose a carbon to edit"></svg></div>
-<p class="key"><strong>C labels</strong> are editing IDs. <strong>Mint badges</strong> show positions in the name. Hydrogen counts complete each carbon’s four bonds. Drag atoms to make space. This is a connectivity drawing, not a 3D shape.</p>
+<p id="diagramHint" class="muted">Choose a carbon on the diagram or use a C-number button. The last carbon you choose is where new atoms and groups go.</p><div class="bar"><button id="numbering" aria-pressed="true">Show parent numbering</button><button id="reveal" aria-pressed="true">Show name and steps</button></div><div class="viewport" tabindex="0" aria-label="Carbon diagram that fits the whole structure"><svg id="diagram" role="group" aria-label="Carbon skeleton; choose a carbon to edit"></svg></div>
+<p class="key"><strong>C labels</strong> are editing IDs. <strong>Mint badges</strong> show positions in the name. Hydrogen counts complete each carbon’s four bonds. Drag atoms to make space. The board fits the whole molecule after each edit. This is a connectivity drawing, not a 3D shape.</p>
 <div id="verdict"><p id="name" class="answer"></p><p id="formula"></p></div><div class="bar" id="choices" aria-label="Select carbon by ID"></div></section>
 </div>
 <div><section class="panel"><h2>Build your molecule</h2><div class="bar"><button id="undo" aria-keyshortcuts="Control+Z Meta+Z">Undo edit</button><button id="redo">Redo edit</button><button id="clear">Clear selection</button></div><p id="selected" role="status"></p>
@@ -187,12 +187,12 @@ function txt(root,x,y,t,attrs={}){return svg(root,'text',{x,y,fill:'#ecf4fc','fo
 function layout(adj,path){
  // Put the parent on a horizontal spine; reserve a row below for each generation of branches.
  const spine=path.length?path:[...adj.keys()].slice(0,1),set=new Set(spine),nodes=new Map(),step=84;
- let columns=0,levels=0,x0=42;
+ let columns=0,x0=42;
  function tree(id,parent,y){
   const rest=adj.get(id).filter(e=>e.to!==parent&&!set.has(e.to));
   const xs=rest.map(e=>tree(e.to,id,y+1));
   const x=xs.length?(xs[0]+xs.at(-1))/2:columns++;
-  levels=Math.max(levels,y);nodes.set(id,[x0+x*step,54+y*94]);return x;
+  nodes.set(id,[x0+x*step,54+y*94]);return x;
  }
  for(const id of spine){
   const rest=adj.get(id).filter(e=>!set.has(e.to));
@@ -202,43 +202,55 @@ function layout(adj,path){
  }
  for(const id of adj.keys())if(!nodes.has(id))tree(id,null,0);
  for(const [id,xy] of manual)if(nodes.has(id))nodes.set(id,xy);
- return {nodes,w:Math.max(520,...[...nodes.values()].map(a=>a[0]+76)),h:Math.max(290,...[...nodes.values()].map(a=>a[1]+100))};
+ return nodes;
+}
+function fitDiagram(){
+ if(drag?.moved)return;
+ const root=$('diagram'), drawing=root.querySelector('[data-molecule-drawing]');
+ if(!drawing)return;
+ const bounds=drawing.getBBox(),padding=22;
+ const w=Math.max(Math.min(450,root.clientWidth||450),bounds.width+2*padding);
+ const h=Math.max(Math.min(225,root.clientHeight||225),bounds.height+2*padding);
+ root.setAttribute('viewBox',[bounds.x+(bounds.width-w)/2,bounds.y+(bounds.height-h)/2,w,h].join(' '));
 }
 function draw(data){
- const root=$('diagram');root.replaceChildren();
+ const diagram=$('diagram');diagram.replaceChildren();
+ const root=svg(diagram,'g',{'data-molecule-drawing':''});
  const adj=data.adj,path=data.path??[],nums=new Map((showNumbers?path:[]).map((id,i)=>[id,i+(data.extraParent?2:1)]));
  if(!adj)return;
- const {nodes,w,h}=layout(adj,path);
- root.setAttribute('viewBox','0 0 '+Math.max(292,w)+' '+h);
- root.setAttribute('width',Math.max(292,w));root.setAttribute('height',h);
- const shift=Math.max(0,(292-w)/2);
+ const nodes=layout(adj,path);
  for(const e of bonds){
   const pairA=nodes.get(e.a),pairB=nodes.get(e.b);if(!pairA||!pairB)continue;
   const [x,y]=pairA,[u,v]=pairB,dx=u-x,dy=v-y,d=Math.hypot(dx,dy),parent=nums.has(e.a)&&nums.has(e.b);if(d<1)continue;
   const selected=picked.length===2&&matches(e,...picked);
   for(let k=0;k<e.order;k++){
    const off=(k-(e.order-1)/2)*6;
-   svg(root,'line',{x1:x+shift-dy/d*off,y1:y+dx/d*off,x2:u+shift-dy/d*off,y2:v+dx/d*off,stroke:selected?'#ffcf87':parent?'#88ead7':'#9baec6','stroke-width':parent?3.5:2.5});
+   svg(root,'line',{x1:x-dy/d*off,y1:y+dx/d*off,x2:u-dy/d*off,y2:v+dx/d*off,stroke:selected?'#ffcf87':parent?'#88ead7':'#9baec6','stroke-width':parent?3.5:2.5});
   }
  }
  for(const [id,[x,y]] of nodes){
   const h=4-bondSum(adj,id)-(groups.has(id)?1:0),sel=picked.includes(id),num=nums.get(id);
   const g=svg(root,'g',{class:'atom',role:'button',tabindex:'0','aria-pressed':sel,'aria-label':'Carbon '+id+', '+h+' hydrogens'+(num?', parent position '+num:''),'data-atom':id});
-  svg(g,'circle',{cx:x+shift,cy:y,r:22,fill:'#1d3045',stroke:sel?'#ffcf87':num?'#88ead7':'#92a7bd','stroke-width':sel?4:2});
-  txt(g,x+shift,y,'C'+id,{'font-weight':800});
-  txt(g,x+shift,y+34,h?'H × '+h:'no H',{'font-size':13,fill:'#c0cddd'});
-  if(num){svg(g,'rect',{x:x+shift-13,y:y-45,width:26,height:18,rx:8,fill:'#88ead7'});txt(g,x+shift,y-36,num,{fill:'#122725','font-size':12,'font-weight':800});}
+  svg(g,'circle',{cx:x,cy:y,r:22,fill:'#1d3045',stroke:sel?'#ffcf87':num?'#88ead7':'#92a7bd','stroke-width':sel?4:2});
+  txt(g,x,y,'C'+id,{'font-weight':800});
+  txt(g,x,y+34,h?'H × '+h:'no H',{'font-size':13,fill:'#c0cddd'});
+  if(num){svg(g,'rect',{x:x-13,y:y-45,width:26,height:18,rx:8,fill:'#88ead7'});txt(g,x,y-36,num,{fill:'#122725','font-size':12,'font-weight':800});}
   if(groups.has(id)){
    const type=groups.get(id); const tag='−'+type;
-   const gx=x+shift+41,gy=y-28;
+   const gx=x+41,gy=y-28;
    // Show the attachment; terminal aldehyde/acid groups supply parent position 1.
-   svg(g,'line',{x1:x+shift+16,y1:y-15,x2:gx-9,y2:gy+7,stroke:'#ffcf87','stroke-width':2});
+   svg(g,'line',{x1:x+16,y1:y-15,x2:gx-9,y2:gy+7,stroke:'#ffcf87','stroke-width':2});
    svg(g,'rect',{x:gx-28,y:gy-9,width:56,height:18,rx:8,fill:'#324152',stroke:'#ffcf87'});
    txt(g,gx,gy,tag+(showNumbers&&data.extraParent?' (1)':''),{'font-size':11,fill:'#ffcf87'});
   }
-  g.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id,x:e.clientX,y:e.clientY,start:[x,y],moved:false,before:snapshot()};});
+  g.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   const transform=diagram.getScreenCTM()?.inverse();
+   if(transform)drag={id,x:e.clientX,y:e.clientY,start:[x,y],transform,moved:false,before:snapshot()};
+  });
   g.addEventListener('click',()=>{if(Date.now()>suppressClick)choose(id,true);});g.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();choose(id,true);}});
  }
+ fitDiagram();
 }
 function choose(id,inSvg=false){
  const previous=picked.at(-1);
@@ -348,13 +360,13 @@ $('setGroup').onclick=()=>{
 $('removeGroup').onclick=()=>{groups.delete(picked.at(-1));status('');render();};
 $('arrange').onclick=()=>{manual.clear();placing=false;status('');render();};
 $('loose').onclick=()=>{placing=!placing;status(placing?'Click empty diagram space to place a carbon. To place one by keyboard, focus the diagram frame and press Enter.':'');render();};
-function svgPoint(x,y){
- const el=$('diagram'),pt=el.createSVGPoint();pt.x=x;pt.y=y;
- return pt.matrixTransform(el.getScreenCTM().inverse());
+function svgPoint(x,y,transform=$('diagram').getScreenCTM()?.inverse()){
+ const pt=$('diagram').createSVGPoint();pt.x=x;pt.y=y;
+ return transform?pt.matrixTransform(transform):pt;
 }
 function placeLoose(x,y){
  if(!placing||atoms.length>=limit)return;
- const before=snapshot(),id=nextId++;atoms.push(id);picked=[id];manual.set(id,[Math.max(32,x),Math.max(76,y)]);placing=false;status('');render();record(before);
+ const before=snapshot(),id=nextId++;atoms.push(id);picked=[id];manual.set(id,[x,y]);placing=false;status('');render();record(before);
 }
 $('diagram').addEventListener('click',e=>{
  if(!placing||Date.now()<=suppressClick||e.target.closest?.('.atom'))return;
@@ -368,12 +380,14 @@ window.addEventListener('pointermove',e=>{
  if(!drag)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
  drag.moved=true;
- const from=svgPoint(drag.x,drag.y),to=svgPoint(e.clientX,e.clientY);
- manual.set(drag.id,[Math.max(32,drag.start[0]+to.x-from.x),Math.max(76,drag.start[1]+to.y-from.y)]);render();
+ const from=svgPoint(drag.x,drag.y,drag.transform),to=svgPoint(e.clientX,e.clientY,drag.transform);
+ manual.set(drag.id,[drag.start[0]+to.x-from.x,drag.start[1]+to.y-from.y]);
+ draw(naming(atoms,bonds,groups));
 });
 function endDrag(){
- if(drag?.moved){suppressClick=Date.now()+320;record(drag.before);}
+ const moved=drag?.moved,before=drag?.before;
  drag=null;
+ if(moved){suppressClick=Date.now()+320;fitDiagram();record(before);}
 }
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 for(const button of document.querySelectorAll('#load,#reset,#random,#add,#remove,#disconnect,#setGroup,#removeGroup,#arrange,[data-order]')){
@@ -381,6 +395,7 @@ for(const button of document.querySelectorAll('#load,#reset,#random,#add,#remove
  button.onclick=()=>{const before=snapshot();handler();record(before);};
 }
 load('start');
+new ResizeObserver(fitDiagram).observe($('diagram'));
 </script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1&amp;toolbar=2" data-quiz="organic-namer"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1&amp;toolbar=1&amp;view-label=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
