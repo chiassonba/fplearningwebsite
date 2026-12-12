@@ -16,7 +16,7 @@
  function create(candidate){
   const sample=pick([20,25,30]),titrant=rnd(8,15)/100,eq=round(rnd(130,310)/10,1);
   const conc=titrant*eq/sample;
-  return {candidate,sample,titrant,eq,conc,titrantName:candidate.acid?'NaOH':'HCl',max:Math.ceil(eq*1.65/5)*5};
+  return {candidate,sample,titrant,eq,conc,titrantName:candidate.acid?'NaOH':'HCl',max:Math.min(50,Math.ceil(eq*1.65/5)*5)};
  }
  function calc(f,v){
   const total=f.sample+v, analytical=f.conc*f.sample/total, added=f.titrant*v/total;
@@ -36,18 +36,125 @@
   }
   return f.candidate.acid?-Math.log10(z):14+Math.log10(z);
  }
+ const indicators={
+  none:{name:'No indicator',colours:['#bedce4'],words:['Clear (no indicator)']},
+  btb:{name:'Bromothymol blue',low:6.0,high:7.6,colours:['#ffe36a','#5bd293','#3895f4'],words:['Yellow','Green','Blue']},
+  phenol:{name:'Phenolphthalein',low:8.3,high:10.0,colours:['#bedce4','#f8a8d1','#e83288'],words:['Colourless','Pale pink','Pink']},
+  orange:{name:'Methyl orange',low:3.1,high:4.4,colours:['#f04f67','#ff9d45','#ffe56a'],words:['Red','Orange','Yellow']},
+  red:{name:'Methyl red',low:4.4,high:6.2,colours:['#ee4061','#ff9449','#ffe56b'],words:['Red','Orange','Yellow']}
+ };
+ function mix(a,b,t){
+  const aa=Number.parseInt(a.slice(1),16),bb=Number.parseInt(b.slice(1),16);
+  return '#'+[16,8,0].map(n=>Math.round(((aa>>n)&255)*(1-t)+((bb>>n)&255)*t).toString(16).padStart(2,'0')).join('');
+ }
+ function indicatorState(id,pH){
+  const d=indicators[id]??indicators.none;
+  if(id==='none'||d.low==null)return {colour:d.colours[0],word:d.words[0],phase:'none'};
+  if(pH<=d.low)return {colour:d.colours[0],word:d.words[0],phase:'low'};
+  if(pH>=d.high)return {colour:d.colours[2],word:d.words[2],phase:'high'};
+  const t=(pH-d.low)/(d.high-d.low);
+  return {colour:t<.5?mix(d.colours[0],d.colours[1],2*t):mix(d.colours[1],d.colours[2],2*t-1),word:d.words[1]+' (transition)',phase:'transition'};
+ }
  function virtual(q,redraw){
-  const container=document.createElement('div'), row=document.createElement('div'), log=document.createElement('ol'), status=document.createElement('p');
-  const label=document.createElement('label'), slider=document.createElement('input');
+  const make=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
+  const container=make('div'), row=make('div'), selector=make('div'), readings=make('div'), log=make('ol');
+  const status=make('p'),colourStatus=make('p'),band=make('p'),readingLabel=make('h4','Recorded readings');
+  const rangeLabel=make('label','Set volume directly (mL)'), slider=make('input');
+  const indicatorLabel=make('label','Indicator'), choose=make('select');
   const f=q.figure;
-  row.className='template-row';slider.type='range';slider.id='titration-added';slider.min=0;slider.max=f.max;slider.step=.1;slider.value=0;
-  label.htmlFor=slider.id;label.textContent='Added titrant (mL)';
-  const button=(t,cb)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',cb);return b;};
-  function update(v){q.added=round(Math.max(0,Math.min(f.max,v)),1);slider.value=q.added;status.textContent='Burette: '+q.added.toFixed(1)+' mL added · pH meter: '+calc(f,q.added).toFixed(2);redraw();}
-  slider.addEventListener('input',()=>update(Number(slider.value)));
-  row.append(label,slider,button('Add 1.0 mL',()=>update(q.added+1)),button('Add 0.1 mL',()=>update(q.added+.1)),button('Reset',()=>{q.points=[];log.replaceChildren();update(0);}));
-  const record=button('Record reading',()=>{if(q.points.includes(q.added))return;q.points.push(q.added);const li=document.createElement('li');li.textContent=q.added.toFixed(1)+' mL: pH '+calc(f,q.added).toFixed(2);log.append(li);redraw();});
-  container.append(row,status,record,log);q.added=0;q.points=[];status.textContent='Burette: 0.0 mL added · pH meter: '+calc(f,0).toFixed(2);return container;
+  container.className='titration-bench';row.className='template-row';selector.className='template-row';
+  status.id='titration-reading';status.setAttribute('aria-live','polite');
+  colourStatus.id='titration-colour';band.className='muted';
+  slider.type='range';slider.id='titration-added';slider.min=0;slider.max=f.max;slider.step=.1;
+  rangeLabel.htmlFor=slider.id;choose.id='titration-indicator';indicatorLabel.htmlFor=choose.id;
+  for(const [k,d] of Object.entries(indicators))choose.add(new Option(d.name,k));
+  choose.value='btb';q.indicator=choose.value;
+  const figure=make('figure');
+  const bench=document.createElementNS('http://www.w3.org/2000/svg','svg');bench.setAttribute('viewBox','0 0 350 350');
+  bench.setAttribute('class','chem-diagram titration-apparatus');bench.setAttribute('role','img');
+  bench.innerHTML=
+   '<title>Virtual burette and Erlenmeyer flask</title>'+
+   '<defs><clipPath id="titration-flask-mask"><path d="M130 223H164V245L211 318Q217 333 201 336H94Q78 333 84 318L130 245Z"/></clipPath>'+
+   '<linearGradient id="titration-glass-glow" x1="0" x2="1"><stop stop-color="#5fb7d7" stop-opacity=".21"/><stop offset=".5" stop-color="#5fb7d7" stop-opacity=".04"/><stop offset="1" stop-color="#aee4f8" stop-opacity=".18"/></linearGradient></defs>'+
+   '<path d="M43 324 H234 M61 323 V27 M61 95 H132" stroke="#6a849c" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+   '<path d="M136 21H158V149L153 164V185L147 199L141 185V164L136 149Z" fill="url(#titration-glass-glow)" stroke="#b9d6e9" stroke-width="2"/>'+
+   '<rect id="titration-burette-liquid" x="140" y="30" width="14" height="116" fill="#7ee7fa" opacity=".66"/>'+
+   '<ellipse id="titration-meniscus" cx="147" cy="30" rx="7" ry="2.1" fill="#d7f8ff"/>'+
+   '<path d="M135 22H160 M135 167H171" stroke="#cae5f3" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+   '<rect x="157" y="162" width="16" height="10" rx="3" fill="#7ee0d1" stroke="#dbf8f1"/>'+
+   '<path d="M128 220H166M130 221V245L84 318Q78 333 94 336H201Q217 333 211 318L164 245V221" fill="url(#titration-glass-glow)" stroke="#b9d6e9" stroke-width="2.4" stroke-linejoin="round"/>'+
+   '<g clip-path="url(#titration-flask-mask)"><rect id="titration-flask-liquid" x="79" y="306" width="138" height="33" fill="#bedce4" opacity=".91"/>'+
+   '<ellipse id="titration-surface" cx="147" cy="306" rx="60" ry="2" fill="#eaf8ff" opacity=".65"/></g>'+
+   '<path d="M136 239V248L105 294" fill="none" stroke="#e1f5ff" opacity=".5" stroke-width="2" stroke-linecap="round"/>'+
+   '<g stroke="#a5bfd2" stroke-width="1" opacity=".75"><path d="M191 301h9 M182 287h8 M174 272h8" fill="none"/></g>'+
+   '<path id="titration-drop" d="M0 -8 C2 -3 5 0 5 4 C5 10 -5 10 -5 4 C-5 0 -2 -3 0 -8Z" fill="#95edff" stroke="#defaff" stroke-width="1" visibility="hidden"/>'+
+   '<g fill="#e8f5ff" font-family="system-ui,sans-serif"><text x="187" y="44" font-size="17">Burette</text><text x="108" y="19" font-size="10" fill="#a9cddd">mL</text><text id="titration-svg-titrant" x="187" y="65" font-size="14" fill="#a9cddd"></text>'+
+   '<text x="200" y="241" font-size="16">Erlenmeyer flask</text><text id="titration-svg-volume" x="200" y="263" font-size="14" fill="#a9cddd"></text></g>';
+  const svgq=id=>bench.querySelector('#'+id);
+  svgq('titration-svg-titrant').textContent=f.titrantName+' titrant';
+  for(let i=0;i<=25;i++){
+   const y=30+i*4.64,major=i%5===0;
+   const tick=document.createElementNS(bench.namespaceURI,'line');
+   for(const [k,v] of Object.entries({x1:major?120:126,y1:y,x2:135,y2:y,stroke:'#aec9dd','stroke-width':major?1.4:1}))tick.setAttribute(k,v);
+   bench.append(tick);
+   if(major){const t=document.createElementNS(bench.namespaceURI,'text');t.setAttribute('x','114');t.setAttribute('y',String(y+4));t.setAttribute('text-anchor','end');t.setAttribute('font-size','10');t.setAttribute('fill','#c0d8e8');t.textContent=i*2;bench.append(t);}
+  }
+  figure.append(bench,make('figcaption','The burette scale increases as titrant is delivered. Glassware and drop sizes are schematic.'));
+  const fluidY=v=>319-(f.sample+v)*.64;
+  function update(v){
+   q.added=round(Math.max(0,Math.min(f.max,v)),1);slider.value=q.added;
+   const ph=calc(f,q.added), chosen=indicators[q.indicator], tint=indicatorState(q.indicator,ph);
+   const y=fluidY(q.added),level=30+116*q.added/50;
+   svgq('titration-flask-liquid').setAttribute('y',String(y));svgq('titration-flask-liquid').setAttribute('height',String(340-y));
+   svgq('titration-flask-liquid').setAttribute('fill',tint.colour);svgq('titration-surface').setAttribute('cy',String(y));
+   svgq('titration-burette-liquid').setAttribute('y',String(level));svgq('titration-burette-liquid').setAttribute('height',String(146-level));
+   svgq('titration-meniscus').setAttribute('cy',String(level));
+   svgq('titration-svg-volume').textContent=(f.sample+q.added).toFixed(1)+' mL in flask';
+   bench.dataset.indicatorPhase=tint.phase;
+   bench.setAttribute('aria-label','Burette: '+q.added.toFixed(1)+' mL delivered. Flask pH '+ph.toFixed(2)+'. Indicator: '+tint.word+'.');
+   status.textContent=q.added.toFixed(1)+' mL delivered · pH '+ph.toFixed(2);
+   colourStatus.textContent='Flask: '+tint.word;
+   colourStatus.style.setProperty('--indicator-swatch',tint.colour);
+   band.textContent=chosen.low==null?'No indicator is added. The pH meter still reads the solution.':'Transition: pH '+chosen.low.toFixed(1)+' to '+chosen.high.toFixed(1)+'. An indicator’s colour change is not always at equivalence.';
+   redraw();
+  }
+  const button=(text,fn)=>{const b=make('button',text);b.type='button';b.addEventListener('click',fn);return b;};
+  let generation=0;
+  const drop=svgq('titration-drop'),single=button('Add 0.1 mL',()=>dose(1)),bulk=button('Add 1.0 mL',()=>dose(10));
+  const record=button('Record reading',()=>{
+   if(q.points.includes(q.added))return;q.points.push(q.added);
+   log.append(make('li',q.added.toFixed(1)+' mL: pH '+calc(f,q.added).toFixed(2)+' · '+indicatorState(q.indicator,calc(f,q.added)).word));redraw();
+  });
+  function waiting(on){single.disabled=bulk.disabled=record.disabled=on;container.toggleAttribute('data-dosing',on);}
+  function cancel(){generation++;drop.setAttribute('visibility','hidden');waiting(false);}
+  function dose(n){
+   const start=Math.round(q.added*10),end=Math.min(Math.round(f.max*10),start+n);
+   if(end<=start)return;
+   const token=++generation;
+   if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){update(end/10);return;}
+   waiting(true);
+   let delivered=start;
+   function fall(){
+    const starting=performance.now(),surface=fluidY(delivered/10);
+    drop.setAttribute('visibility','visible');drop.setAttribute('transform','translate(147 200)');
+    function frame(time){
+     if(token!==generation)return;
+     if(!container.isConnected||document.getElementById('lab-explore-panel')?.hidden){drop.setAttribute('visibility','hidden');waiting(false);return;}
+     const t=Math.min(1,(time-starting)/(n===1?310:125));
+     drop.setAttribute('transform','translate(147 '+(200+(surface-200)*t*t)+')');
+     if(t<1){requestAnimationFrame(frame);return;}
+     drop.setAttribute('visibility','hidden');update(++delivered/10);
+     if(delivered<end)requestAnimationFrame(fall);else waiting(false);
+    }
+    requestAnimationFrame(frame);
+   }
+   fall();
+  }
+  slider.addEventListener('input',()=>{cancel();update(Number(slider.value));});
+  choose.addEventListener('change',()=>{q.indicator=choose.value;update(q.added);});
+  row.append(single,bulk,button('Reset',()=>{cancel();q.points=[];log.replaceChildren();update(0);}));
+  selector.append(indicatorLabel,choose);readings.append(status,colourStatus,band,record,readingLabel,log);
+  container.append(figure,row,rangeLabel,slider,selector,readings);q.points=[];update(0);return container;
  }
  function question(id){
   const f=create(id==='strongph'?pick(candidates.filter(a=>!a.k)):id==='half'?pick(candidates.filter(a=>a.k)):pick(candidates));
@@ -99,6 +206,8 @@
   const x=v=>55+377*v/f.max,y=p=>233-190*p/14;
   svg.setAttribute('aria-label','Titration curve: pH versus added titrant volume in millilitres.');
   label(53,26,'pH');line(55,233,433,233);line(55,233,55,42);label(243,272,'Titrant added (mL)','middle');
+  const chosen=indicators[q.indicator];
+  if(chosen?.low!=null)add('rect',{x:55,y:y(chosen.high),width:378,height:y(chosen.low)-y(chosen.high),fill:chosen.colours[1],opacity:.14});
   for(let i=0;i<=14;i+=2){line(55,y(i),433,y(i),'#3b556a',1);label(47,y(i)+4,i,'end',{'font-size':14});}
   for(let i=0;i<=5;i++){const v=f.max*i/5;label(x(v),253,fmt(v),'middle',{'font-size':13});}
   const explored=Number.isFinite(q.added),end=explored&&!reveal?q.added:q.id==='volume'&&!reveal?0:f.max;
@@ -110,7 +219,7 @@
   const read=explored?q.added:q.targetVolume;
   if(Number.isFinite(read)){line(x(read),y(calc(f,read)),x(read),233,'#7c9bc4',1,'3 5');add('circle',{cx:x(read),cy:y(calc(f,read)),r:4,fill:'#ffd484'});}
   for(const v of q.points||[])add('circle',{cx:x(v),cy:y(calc(f,v)),r:4,fill:'#eaf5ff',stroke:'#162537'});
-  return {labels:['pH curve'],note:explored?'Add titrant to trace the curve and record pH readings. The solution reveals the equivalence volume.':'The steep region helps locate equivalence. At 25 °C, equivalence is not necessarily at pH 7.'};
+  return {labels:['pH curve'],note:explored?'Add titrant to trace the curve. The shaded band, when shown, is the indicator transition range. The worked solution reveals equivalence.':'The steep region helps locate equivalence. At 25 °C, equivalence is not necessarily at pH 7.'};
  }
  C.mount({types,draw,reference:[
   {title:'At 1:1 equivalence',lines:[cs+vs,ct+ve],note:'Both volumes must use the same units.'},

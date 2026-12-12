@@ -11,12 +11,20 @@
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
 <link rel="stylesheet" href="./fplab-assets/chemistry-labs.css?v=4">
+<style>
+.titration-bench{margin-top:.7rem}
+.titration-apparatus{max-height:355px}
+.titration-bench input[type=range]{display:block;width:min(100%,26rem);margin:.2rem 0 .7rem}
+.titration-bench button:disabled{opacity:.62}
+.titration-bench #titration-colour::before{content:"";display:inline-block;width:1rem;height:1rem;vertical-align:-.15rem;background:var(--indicator-swatch);border:1px solid #e8f5ff;border-radius:50%;margin-inline-end:.45rem}
+.titration-bench #titration-reading{font-weight:700}
+</style>
 </head>
 <body class="fpl-template-page"><main class="template-main">
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p>FPLaboratory · Under Construction</p><h1>Acid–Base Titration Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <div class="template-row template-toolbar" role="group" aria-label="Learning mode"><button id="lab-explore-mode" type="button" aria-pressed="true">Explore</button><button id="lab-quiz-mode" class="fpl-native-quiz" type="button" aria-pressed="false">Quiz mode</button></div>
-<section class="panel" aria-labelledby="chem-reference-title"><h2 id="chem-reference-title">Formula reference</h2><p>Read energy barriers, compare catalysed pathways, and connect rates to equilibrium.</p><div id="chem-reference"></div></section>
+<section class="panel" aria-labelledby="chem-reference-title"><h2 id="chem-reference-title">Formula reference</h2><p>Dispense titrant, watch the indicator, and use the pH curve to identify an unknown sample and its concentration.</p><div id="chem-reference"></div></section>
 <section id="lab-explore-panel" class="panel" aria-labelledby="lab-explore-heading">
 <h2 id="lab-explore-heading">Explore an example</h2>
 <div class="template-row"><label for="chem-example">Example type</label><select id="chem-example"></select><button type="button" id="chem-next">New example</button></div>
@@ -31,7 +39,7 @@
 <details id="lab-solution" hidden><summary>Worked solution for this instance</summary><ol id="lab-work"></ol></details></div>
 <figure><div class="template-diagram-heading"><h3>Graph</h3><button id="lab-enlarge" type="button" aria-haspopup="dialog" aria-controls="lab-viewer">Enlarge graph</button></div><svg id="lab-figure" viewBox="0 0 460 285" role="img" aria-label="Chalkboard diagram for the current question"></svg><figcaption id="chem-quiz-caption"></figcaption></figure></div>
 </section>
-<p class="muted">Reference: <a href="https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations" target="_blank" rel="noopener noreferrer">OpenStax Chemistry 2e</a></p>
+<p class="muted">Reference: <a href="https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations" target="_blank" rel="noopener noreferrer">OpenStax Chemistry 2e</a> · <a href="https://www.merckmillipore.com/deepweb/assets/sigmaaldrich/product/documents/426/392/merc150366-general-methods-tests-de-mk.pdf#page=54" target="_blank" rel="noopener noreferrer">Indicator transition ranges</a></p>
 </main>
 <dialog id="lab-viewer" aria-labelledby="lab-viewer-title">
 <div id="lab-viewer-screen">
@@ -43,6 +51,6 @@
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="lab-quiz-mode" data-code-label="true"></script>
 <script defer src="./fplab-assets/lab-template.js?v=chem-1&amp;reveal=1"></script>
 <script defer src="./fplab-assets/chemistry-labs.js?v=4"></script>
-<script defer src="./fplab-assets/acid-base-titration.js?v=1"></script>
+<script defer src="./fplab-assets/acid-base-titration.js?v=2"></script>
 </body>
 </html>
