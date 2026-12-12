@@ -165,19 +165,20 @@ function standardMarker(a){
  const exact=el('g',{class:'uc-exact'});
  const axis=a%90===0;
  const degG=el('g',{transform:axis?'translate('+(pt(a,123)[0]+(a===90||a===270?27:0))+' '+(pt(a,123)[1]+(a===180||a===0?-13:0))+')':radial(a,119)});
- degG.append(el('rect',{x:-27,y:-13,width:54,height:26,class:'uc-hit'}),svgText(deg(a),0,6,{class:'uc-degree',fill:blue,'font-size':20,'font-weight':750}));
+ degG.append(el('rect',{x:-27,y:-13,width:54,height:26,class:'uc-hit'}),svgText(deg(a),0,6,{class:'uc-degree',fill:blue,'font-size':16,'font-weight':540}));
  const radPrimary=el('g',{class:'uc-rad-primary',transform:degG.getAttribute('transform')});
  const radG=el('g',{class:'uc-rad-secondary',transform:axis?'translate('+(pt(a,169)[0]+(a===90||a===270?20:0))+' '+(pt(a,169)[1]+(a===180||a===0?-13:0))+')':radial(a,169)});
  const pair=el('g',{transform:axis?'translate('+(pt(a,259)[0]+(a===90||a===270?33:0))+' '+(pt(a,259)[1]+(a===0||a===180?-8:0))+')':radial(a,253)});
  const commaWidth=8,cxw=mathWidth(cx),cyw=mathWidth(cy),width=cxw+cyw+commaWidth;
  const left=-width/2,right=left+cxw+commaWidth;
  mathSVG(radPrimary,rad,0,0,blue);
+ for(const label of radPrimary.querySelectorAll('text'))label.setAttribute('font-size','16');
  mathSVG(radG,rad,0,0,blue);
  mathSVG(pair,cx,left+cxw/2,0,'#ffe093');mathSVG(pair,cy,right+cyw/2,0,'#a5f3bc');
  pair.append(svgText('(',left-7,7,{fill:ink,'font-size':24}),svgText(',',left+cxw+4,7,{fill:ink,'font-size':17}),svgText(')',right+cyw+7,7,{fill:ink,'font-size':24}));
  exact.append(radG,pair);
  if(a===0)exact.append(svgText('360° = 2π',594,368,{class:'uc-fullturn',fill:blue,'font-size':15}));
- g.append(degG,radPrimary,exact,el('circle',{cx:px,cy:py,r:4.1,fill:blue,class:'uc-tick-point'}),el('circle',{cx:px,cy:py,r:10,class:'uc-hit'}));
+ g.append(degG,radPrimary,exact,el('circle',{cx:px,cy:py,r:3.5,fill:blue,class:'uc-tick-point'}),el('circle',{cx:px,cy:py,r:10,class:'uc-hit'}));
  if(!axis)$('base').append(line(C,C,px,py,{class:'uc-ray',stroke:'#42607c','stroke-width':.85}));
  $('std-points').append(g);
 }
