@@ -11,7 +11,9 @@
 #be-form #be-input{width:100%;min-width:0}#be-form #be-power{width:4.5rem}
 #be-message{margin:.55rem 0}#be-message:empty{display:none}
 .be-final{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.28rem;row-gap:.4rem;overflow-wrap:anywhere;padding:.65rem;background:#0b1828;border:1px solid var(--line,#476078);border-radius:.4rem}
-.be-final math,.be-term math{font-size:1.12rem}.be-final math{max-width:100%;overflow:auto}
+/* Keep formula geometry intact. Only the result panel scrolls for exceptional terms. */
+.be-final{overflow-x:auto;overscroll-behavior-x:contain}
+.be-final math,.be-term math{font-size:1.12rem;overflow:visible}.be-final math{flex:none}
 .be-row{overflow-wrap:anywhere}
 .be-steps{padding-inline-start:1.6rem}.be-steps li{padding:.42rem 0;border-bottom:1px solid var(--line,#476078)}
 .be-term{overflow-x:auto;padding:.3rem 0}.be-steps strong{font-size:.88rem;color:var(--aqua,#a5e8d6)}
