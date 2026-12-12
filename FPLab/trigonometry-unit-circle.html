@@ -17,9 +17,9 @@
 @media(min-width:831px){.board{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.plot{max-width:none}}
 #circle-key{margin:.4rem 0 .55rem} #circle-key math{font-size:1.22rem}
 #std-points .uc-callout{pointer-events:auto;cursor:pointer}
-#std-points .uc-callout rect{fill:#13263b;stroke:#5b7997;stroke-width:1}
-#std-points .uc-callout.active rect,#std-points .uc-callout:hover rect{stroke:#72e2ff;stroke-width:2;fill:#1b3850}
-#std-points .uc-leader{stroke:#708eaa;stroke-width:1.2}
+#std-points .uc-hit{fill:transparent;stroke:none}
+#std-points .uc-callout:is(.active,:hover) .uc-degree,#std-points .uc-callout.active .uc-tick-point{fill:#72e2ff}
+#std-points .uc-ray{stroke:#42607c;stroke-width:.85}
 #std-points text{font-family:system-ui,sans-serif}
 #std-points .uc-exact text{font-family:"Cambria Math","STIX Two Math",Georgia,serif}
 html[data-fpl-quiz-answers="hidden"] #std-points .uc-exact,
@@ -47,7 +47,7 @@ html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
 <section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><p id="angle-summary" data-fpl-fractions class="math selected-title"></p>
 <p id="circle-key"><math displaystyle="true"><mrow><mi>P</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>,</mo><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo></mrow></math></p>
 <div id="circle-home"><div class="plot" id="circle-plot"><svg id="circle" viewBox="0 0 680 680" role="img" aria-label="Interactive unit circle" aria-describedby="plot-help graph-text"><defs><marker id="turn-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7Z" fill="#72e2ff"/></marker></defs><g id="base"></g><g id="arms"></g><g id="std-points"></g></svg></div></div><button type="button" id="circle-enlarge">Enlarge circle</button><dialog id="circle-dialog" aria-label="Enlarged unit circle"><button type="button" id="circle-close">Close enlarged circle</button></dialog>
-<p id="plot-help" class="dim"><small>Tap a standard angle or drag the terminal arm. In Explore, each marker includes exact radians and its ordered pair. The exact values are hidden while a quiz question is active.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
+<p id="plot-help" class="dim"><small>Tap a standard angle or drag the terminal arm. In Explore, degrees sit inside, exact radians nearer the rim, and the ordered pairs outside. The exact values are hidden while a quiz question is active.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
 <p id="point" data-fpl-fractions class="math"></p><div class="readings"><div><strong class="gold">cos θ = x</strong><span class="math" id="cos" data-fpl-fractions></span></div><div><strong class="green">sin θ = y</strong><span class="math" id="sin" data-fpl-fractions></span></div><div><strong><math displaystyle="true"><mrow><mi mathvariant="normal">tan</mi><mo>&#x2061;</mo><mi>θ</mi><mo>=</mo><mfrac><mi>y</mi><mi>x</mi></mfrac></mrow></math></strong><span class="math" id="tan" data-fpl-fractions></span></div></div>
 <p class="dim" id="signs"></p>
 </section>
@@ -135,7 +135,7 @@ function el(type,at={},txt=''){
  if(txt)e.textContent=txt;
  return e;
 }
-const C=340,R=192;
+const C=340,R=205;
 function pt(d,r=R){
  const a=mod(d)*pi/180;
  return [C+r*Math.cos(a),C-r*Math.sin(a)];
@@ -151,32 +151,36 @@ function mathSVG(g,s,x,y,color=ink){
  const width=mathWidth(s)-1;
  g.append(svgText(num,x,y-4,{fill:color,'font-size':17}),line(x-width/2,y,x+width/2,y,{stroke:color,'stroke-width':1.25}),svgText(den,x,y+14,{fill:color,'font-size':16}));
 }
-function standardMarker(a,anchor){
- const [x,y]=anchor,[px,py]=pt(a), g=el('g',{class:'uc-callout','data-angle':a});
- const [cx,cy]=analyze(a).display;const rad=fmtRad(a).value;
- const exact=el('g',{class:'uc-exact'}),pair=el('g');
+function radial(a,r,offset=0){
+ const [x,y]=pt(a,r),t=(a>90&&a<270?180-a:a===270?90:-a);
+ return 'translate('+x+' '+(y+offset)+') rotate('+t+')';
+}
+function standardMarker(a){
+ const [px,py]=pt(a);
+ const g=el('g',{class:'uc-callout','data-angle':a});
+ const [cx,cy]=analyze(a).display,rad=fmtRad(a).value;
+ const exact=el('g',{class:'uc-exact'});
+ const axis=a%90===0;
+ const degG=el('g',{transform:axis?'translate('+(pt(a,123)[0]+(a===90||a===270?27:0))+' '+(pt(a,123)[1]+(a===180||a===0?-13:0))+')':radial(a,119)});
+ degG.append(el('rect',{x:-27,y:-13,width:54,height:26,class:'uc-hit'}),svgText(deg(a),0,6,{class:'uc-degree',fill:blue,'font-size':20,'font-weight':750}));
+ const radG=el('g',{transform:axis?'translate('+(pt(a,169)[0]+(a===90||a===270?20:0))+' '+(pt(a,169)[1]+(a===180||a===0?-13:0))+')':radial(a,169)});
+ const pair=el('g',{transform:axis?'translate('+(pt(a,259)[0]+(a===90||a===270?33:0))+' '+(pt(a,259)[1]+(a===0||a===180?-8:0))+')':radial(a,253)});
  const commaWidth=8,cxw=mathWidth(cx),cyw=mathWidth(cy),width=cxw+cyw+commaWidth;
  const left=-width/2,right=left+cxw+commaWidth;
- g.setAttribute('transform','translate('+x+' '+y+')');
- const rect=el('rect',{x:-55,y:-30,width:110,height:a===0?76:60,rx:7});
- const title=el('title',{},deg(a)+(a===0?' and 360 degrees':''));
- g.append(title,rect,svgText(deg(a),-23,-9,{fill:blue,'font-size':18,'font-weight':750}));
- mathSVG(exact,rad,24,-16,blue);
- mathSVG(pair,cx,left+cxw/2,14,'#ffe093');mathSVG(pair,cy,right+cyw/2,14,'#a5f3bc');
- pair.append(svgText('(',left-7,21,{fill:ink,'font-size':24}),svgText(',',left+cxw+4,21,{fill:ink,'font-size':17}),svgText(')',right+cyw+7,21,{fill:ink,'font-size':24}));
- exact.append(pair);
- if(a===0)exact.append(svgText('360° = 2π',0,40,{fill:blue,'font-size':14}));
- g.append(exact);
- $('std-points').append(line(px,py,x,y,{class:'uc-leader'}),el('circle',{cx:px,cy:py,r:3.7,fill:blue}),g);
+ mathSVG(radG,rad,0,0,blue);
+ mathSVG(pair,cx,left+cxw/2,0,'#ffe093');mathSVG(pair,cy,right+cyw/2,0,'#a5f3bc');
+ pair.append(svgText('(',left-7,7,{fill:ink,'font-size':24}),svgText(',',left+cxw+4,7,{fill:ink,'font-size':17}),svgText(')',right+cyw+7,7,{fill:ink,'font-size':24}));
+ exact.append(radG,pair);
+ if(a===0)exact.append(svgText('360° = 2π',594,368,{fill:blue,'font-size':15}));
+ g.append(degG,exact,el('circle',{cx:px,cy:py,r:4.1,fill:blue,class:'uc-tick-point'}),el('circle',{cx:px,cy:py,r:10,class:'uc-hit'}));
+ if(!axis)$('base').append(line(C,C,px,py,{class:'uc-ray',stroke:'#42607c','stroke-width':.85}));
+ $('std-points').append(g);
 }
 function initPlot(){
  const base=$('base');
  base.append(el('circle',{cx:C,cy:C,r:R,fill:'#101f32',stroke:'#8aa6bf','stroke-width':1.7}));
- for(const k of [43,86,129])base.append(el('circle',{cx:C,cy:C,r:k,fill:'none',stroke:'#29425b','stroke-width':1}));
- base.append(line(126,C,554,C,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),line(C,88,C,592,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),svgText('x = cos θ',513,C-17,{fill:'#ffe093','font-size':19,'font-weight':750}),svgText('y = sin θ',C-65,140,{fill:'#a5f3bc','font-size':19,'font-weight':750}));
- [45,135,225,315].forEach((d,i)=>{const [x,y]=pt(d,135);base.append(svgText(['I','II','III','IV'][i],x,y+5,{fill:'#b2c7dc','font-size':19}));});
- const positions=[[617,340],[607,220],[536,146],[461,73],[340,48],[219,73],[144,146],[73,220],[63,340],[73,460],[144,534],[219,607],[340,632],[461,607],[536,534],[607,460]];
- angles.slice(0,-1).forEach((a,i)=>standardMarker(a,positions[i]));
+ base.append(line(40,C,640,C,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),line(C,40,C,640,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),svgText('x = cos θ',615,C+68,{fill:'#ffe093','font-size':19,'font-weight':750}),svgText('y = sin θ',C+59,49,{fill:'#a5f3bc','font-size':19,'font-weight':750}));
+ angles.slice(0,-1).forEach(standardMarker);
 }
 function uMathValue(value){
  const neg=value.startsWith('−'),s=neg?value.slice(1):value;
@@ -232,6 +236,7 @@ function render(keep=null){
  $('sweep').setAttribute('aria-valuetext',deg(Number($('sweep').value)));
  $('angle-summary').textContent=pair(angle);
  document.querySelectorAll('.uc-callout').forEach(e=>e.classList.toggle('active',+e.dataset.angle===mod(angle)));
+
  $('conversion').textContent=source==='radian'?'Radians × 180/π → degrees: '+r.value+' × 180/π '+(r.exact?'= ':'≈ ')+deg(angle):'Degrees × π/180 → radians: '+deg(angle)+' × π/180 '+(r.exact?'= ':'≈ ')+r.value+' rad';
  const [x,y,t]=info.display;
  $('point').textContent='P '+(x.startsWith('≈')?'≈ ':'= ')+'('+x.replace('≈ ','')+', '+y.replace('≈ ','')+')';
