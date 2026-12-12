@@ -61,7 +61,7 @@
   }
   const form=document.createElement('form'), copy=document.createElement('p'), grid=document.createElement('table'), check=document.createElement('button'), status=document.createElement('p');
   form.className='chem-ice-practice';grid.className='chem-table';grid.createCaption().textContent='Build the ICE table (mol/L)';
-  copy.textContent=measured?'Let x be the initial concentration in each column. In the Change row write the update in parentheses, such as (x − 0.02). In Equilibrium, enter the calculated concentration.':'Let x be the signed forward change. Fill the Change and Equilibrium rows with expressions, such as −x or 0.20 − x.';
+  copy.textContent=measured?'Let x be the initial concentration in each column. In the Change row enter the update, such as (x − 0.02), x − 0.02, or −0.02. In Equilibrium, enter the calculated concentration.':'Let x be the signed forward change. Fill the Change and Equilibrium rows with expressions, such as −x or 0.20 − x.';
   const inputs=[];
   for(const [j,title] of ['Stage','Initial','Change','Equilibrium'].entries()){
    const tr=grid.insertRow();
@@ -82,9 +82,9 @@
   }
   check.type='submit';check.textContent='Check ICE table';status.setAttribute('role','status');
   form.addEventListener('submit',e=>{
-   e.preventDefault();const misses=inputs.filter(({entry,constant,slope})=>{const a=linear(entry.value),ok=!!a&&Math.abs(constant-a[0])<1e-8&&Math.abs(slope-a[1])<1e-8;entry.setAttribute('aria-invalid',String(!ok));return !ok;});
+   e.preventDefault();const misses=inputs.filter(({entry,j,constant,slope})=>{const a=linear(entry.value),ok=!!a&&Math.abs(constant-a[0])<1e-8&&(Math.abs(slope-a[1])<1e-8||(measured&&j===2&&Math.abs(a[1])<1e-8));entry.setAttribute('aria-invalid',String(!ok));return !ok;});
    status.dataset.result=misses.length?'incorrect':'correct';
-   status.textContent=misses.length?(misses.some(z=>z.j===2)?(measured?'Check each update in the Change row. Start with x and add or subtract that substance’s change.':'Check the Change row: reactants have negative coefficients, products positive ones. Use the coefficients from the balanced equation.'):'Check the Equilibrium row: add each initial concentration to its change.'):'All six cells match the balanced equation and starting concentrations.'.replace('six',String(inputs.length));
+   status.textContent=misses.length?(misses.some(z=>z.j===2)?(measured?'Check each signed change. Use the correct sign whether you enter the number alone or write an expression with x.':'Check the Change row: reactants have negative coefficients, products positive ones. Use the coefficients from the balanced equation.'):'Check the Equilibrium row: add each initial concentration to its change.'):'All six cells match the balanced equation and starting concentrations.'.replace('six',String(inputs.length));
   });
   form.append(copy,grid,check,status);return form;
  }
