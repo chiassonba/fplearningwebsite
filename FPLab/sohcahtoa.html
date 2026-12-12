@@ -2,7 +2,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>SOHCAHTOA Lab | FPLaboratory</title><style>
 :root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
-.panel[aria-label="Quiz"]:has(#entry[hidden]){display:none}
+#quiz-actions{margin-top:.65rem}.formulae math{font-size:1.14rem}
 </style>
 <style>
 [hidden]{display:none!important}.switch{margin:.9rem 0}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.controls{display:grid;gap:.6rem}.controls label,.entry label{display:grid;gap:.18rem;min-width:0}.controls input,.controls select{width:100%;min-width:0}svg{display:block;width:100%;height:auto;background:#0b1729;border:1px solid var(--line);border-radius:.55rem;user-select:none}svg text{font-weight:700;fill:#f4f8ff;paint-order:stroke;stroke:#0b1729;stroke-width:4px;stroke-linejoin:round}.roles{display:flex;flex-wrap:wrap;gap:.45em 1.1em;padding:0;list-style:none;color:var(--muted)}.roles strong{color:var(--ink)}.formulae{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.55em 0}.formulae p{padding:.38rem .47rem;margin:0;border:1px solid var(--line);border-radius:.4rem;overflow-wrap:anywhere}.formulae p.active{color:var(--mint);border-color:var(--mint);font-weight:750}.formula-target{color:var(--mint);font-weight:730;overflow-wrap:anywhere}.work{border:1px solid var(--line);border-radius:.5rem;margin-top:.8rem;padding:.62rem .8rem}.work summary{font-weight:750;color:var(--mint)}.work ol{overflow-wrap:anywhere}.answer{color:var(--mint);font-weight:770}.status{margin:.45rem 0;color:var(--amber)}.entry{padding-top:.75rem;border-top:1px solid var(--line);margin-top:.75rem}.entry input{max-width:11rem;width:100%}.entry .row{align-items:end}.feedback{min-height:1.5em;margin:.35rem 0;color:var(--amber)}.feedback.good{color:var(--mint)}@media(max-width:740px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:360px){.formulae{grid-template-columns:minmax(0,1fr)}}
@@ -15,9 +15,11 @@
 <header><div class="eyebrow">FPLaboratory &middot; Trigonometry</div><h1>SOHCAHTOA Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="dim">Choose an acute angle in a right triangle, identify the sides relative to it, and find a missing length or angle.</p></header>
 <nav class="row switch" aria-label="Lab activity"><button type="button" id="explore" aria-pressed="true">Explore</button><button class="fpl-native-quiz" type="button" id="quiz" aria-pressed="false">Quiz mode</button></nav>
 <div class="layout">
-<section class="panel"><h2>Build the problem</h2>
+<div class="stack">
+<section class="panel" aria-labelledby="problem-heading">
+<h2 id="problem-heading">Build the problem</h2>
+<div id="problem-builder">
 <div class="controls">
-<label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label>
 <label>What are you finding?<select id="task"></select></label>
 <label id="plan-label">What is given?<select id="plan"></select></label>
 <label>Reference angle<select id="reference"><option value="left">∠QPR at P (lower left)</option><option value="top">∠PRQ at R (upper right)</option></select></label>
@@ -25,10 +27,23 @@
 <label><span id="second-label"></span><input type="number" id="second" step="any" min=".01"></label>
 </div>
 <p class="dim">Opposite faces the reference angle. Adjacent touches it and is not the hypotenuse. The hypotenuse always faces the right angle.</p>
-<button type="button" id="next">Try another example</button>
+<button type="button" id="explore-next">Try another example</button>
+</div>
 <p id="problem" aria-live="polite"></p><p id="scenario" class="dim" hidden></p><p id="status" class="status" role="status" hidden></p>
+<form id="entry" class="entry" hidden>
+<div id="role-check" class="row" hidden><label>Opposite leg <select id="label-opposite"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label><label>Adjacent leg <select id="label-adjacent"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label></div>
+<div class="row"><label><span id="guess-label">Your answer</span><input id="guess" type="number" step="any" inputmode="decimal" autocomplete="off" aria-describedby="round-note"></label><button id="check" type="submit">Check answer</button></div>
+<p class="dim" id="round-note">Use degrees for angles. Round to two decimal places if needed.</p><p id="feedback" class="feedback" role="status"></p>
+</form>
+<div id="quiz-actions" class="row" hidden><button type="button" id="next">New problem</button></div>
 </section>
-<div class="stack">
+<section class="panel"><h2>Formulas</h2>
+<div class="formulae"><p id="ratio-sin"><math displaystyle="true"><mrow><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>&theta;</mi><mo>=</mo><mfrac><mi>O</mi><mi>H</mi></mfrac></mrow></math></p><p id="ratio-cos"><math displaystyle="true"><mrow><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>&theta;</mi><mo>=</mo><mfrac><mi>A</mi><mi>H</mi></mfrac></mrow></math></p><p id="ratio-tan"><math displaystyle="true"><mrow><mi mathvariant="normal">tan</mi><mo>&#x2061;</mo><mi>&theta;</mi><mo>=</mo><mfrac><mi>O</mi><mi>A</mi></mfrac></mrow></math></p></div>
+<p id="formula" class="formula-target"></p>
+
+<details id="work" class="work" hidden><summary>Show worked solution</summary><ol id="steps"></ol><p id="answer" class="answer"></p></details>
+</section>
+</div>
 <section class="panel"><h2>Right triangle</h2>
 <svg id="diagram" viewBox="0 0 520 300" role="img" aria-labelledby="svg-title">
 <title id="svg-title">Right triangle with opposite, adjacent, and hypotenuse</title>
@@ -46,18 +61,7 @@
 <p id="angle-notation" class="dim"></p>
 <p id="scale-note" class="dim"></p>
 </section>
-<section class="panel" aria-label="Quiz"><form id="entry" class="entry" hidden>
-<div id="role-check" class="row" hidden><label>Opposite leg <select id="label-opposite"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label><label>Adjacent leg <select id="label-adjacent"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label></div>
-<div class="row"><label><span id="guess-label">Your answer</span><input id="guess" type="number" step="any" inputmode="decimal" autocomplete="off" aria-describedby="round-note"></label><button id="check" type="submit">Check answer</button></div>
-<p class="dim" id="round-note">Use degrees for angles. Round to two decimal places if needed.</p><p id="feedback" class="feedback" role="status"></p>
-</form></section>
-
-<section class="panel"><h2>Formulas</h2>
-<div class="formulae"><p id="ratio-sin">sin &theta; = O/H</p><p id="ratio-cos">cos &theta; = A/H</p><p id="ratio-tan">tan &theta; = O/A</p></div>
-<p id="formula" class="formula-target"></p>
-
-<details id="work" class="work" hidden><summary>Show worked solution</summary><ol id="steps"></ol><p id="answer" class="answer"></p></details>
-</section></div></div>
+</div>
 <footer>Building Understanding. Developing Independence.</footer></main>
 <script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{'use strict';
@@ -204,9 +208,10 @@ function setMode(yes){
  if(yes)exploreSnapshot={task:field.value,plan:$('plan').value,defaults:{...defaults},open:$('work').open,
    fields:FPLExploreState.controls(['first','second','reference'])};
  quiz=yes;$('quiz').setAttribute('aria-pressed',String(quiz));$('explore').setAttribute('aria-pressed',String(!quiz));
- $('next').textContent=quiz?'New problem':'Try another example';
- $('mix-quiz-setting').hidden=!quiz;
- if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
+ $('problem-heading').textContent=quiz?'Quiz':'Build the problem';
+ $('problem-builder').hidden=quiz;
+ $('quiz-actions').hidden=!quiz;
+ if(quiz)nextQuizProblem();
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;defaults=saved.defaults;field.value=saved.task;plans(saved.plan);
   saved.fields();identification=mirror=false;resetQuiz();render();$('work').open=saved.open&&!$('work').hidden;
@@ -242,20 +247,18 @@ function nextQuizProblem(){
  identification=chooseIdentification;
  mirror=Boolean(examples.int(0,1));
  $('reference').value=examples.int(0,1)?'left':'top';
- if($('mix-quiz').checked){
-  const t=examples.pick('sohcahtoa-quiz-type',ordered,field.value),k=examples.pick('sohcahtoa-quiz-plan:'+t,Object.keys(configs[t]));
-  field.value=t;plans(k);
- }
+ const t=examples.pick('sohcahtoa-quiz-type',ordered,field.value),k=examples.pick('sohcahtoa-quiz-plan:'+t,Object.keys(configs[t]));
+ field.value=t;plans(k);
  randomProblem();
 }
-$('next').addEventListener('click',()=>quiz?nextQuizProblem():newExample());
-$('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizProblem();});
+$('next').addEventListener('click',()=>{if(quiz)nextQuizProblem();});
+$('explore-next').addEventListener('click',()=>{if(!quiz)newExample();});
 
 $('quiz').addEventListener('click',()=>setMode(true));$('explore').addEventListener('click',()=>setMode(false));
-field.addEventListener('change',()=>{rememberExplore();plans();if(quiz){$('mix-quiz').checked=false;randomProblem();}else showExploreGivens();});
-$('plan').addEventListener('change',()=>{defaults[field.value]=$('plan').value;if(quiz){$('mix-quiz').checked=false;randomProblem();}else{rememberExplore();showExploreGivens();}});
-for(const id of ['first','second'])$(id).addEventListener('input',()=>{resetQuiz();render()});
-$('reference').addEventListener('change',render);
+field.addEventListener('change',()=>{if(quiz)return;rememberExplore();plans();showExploreGivens();});
+$('plan').addEventListener('change',()=>{if(quiz)return;defaults[field.value]=$('plan').value;rememberExplore();showExploreGivens();});
+for(const id of ['first','second'])$(id).addEventListener('input',()=>{if(!quiz){resetQuiz();render();}});
+$('reference').addEventListener('change',()=>{if(!quiz)render();});
 $('guess').addEventListener('input',clearFeedback);
 for(const id of ['label-opposite','label-adjacent'])$(id).addEventListener('change',clearFeedback);
 $('entry').addEventListener('submit',e=>{
