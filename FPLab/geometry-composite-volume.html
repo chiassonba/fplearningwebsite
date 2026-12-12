@@ -14,10 +14,10 @@
 <ul class="measurements" id="quizMeasure" hidden></ul><form id="dimensions-form"><div class="dimensions" id="dimensions"></div><div class="row"><button class="primary">Apply dimensions</button><button type="button" id="reset">Reset</button><button type="button" id="fresh-example">New example</button></div><p id="input-error" role="alert"></p><p id="pending-dimensions" class="muted" role="status" hidden>The diagram still shows the last applied dimensions. Apply your edits before checking the volume.</p></form>
 <label for="separate">Separate the parts</label><input type="range" id="separate" min="0" max="100" value="0"><label for="rotate">Turn the model</label><input type="range" aria-describedby="model-rotate-help" id="rotate" min="-180" max="180" value="-35"><small>Use the sliders or their arrow keys. Drag the model to rotate it.</small></section>
 <section class="panel" aria-labelledby="view-title"><h2 id="view-title">Solid model</h2><p id="model-rotate-help" class="dim">Use the Turn the model slider to rotate the solid. With a mouse, you can also drag the model.</p><svg id="model" viewBox="0 0 640 370" role="img" aria-label="Rotatable drawing of the selected composite solid"></svg><p id="legend" class="legend"></p><p id="prompt" class="muted"></p><div class="row" id="mode-row" hidden><label for="method">Find the volume by</label><select id="method" style="width:auto"><option value="add">Adding two prisms</option><option value="subtract">Subtracting a corner</option></select></div></section>
-<section class="panel" aria-label="Try it yourself"><form class="challenge" id="check"><label for="guess">Total volume of the solid (cm³)</label><div class="row"><input type="number" id="guess" min="0" step="any" required><button>Check volume</button></div><p class="muted">Decimals are accepted within 0.01 cm³. In Quiz mode, Check shows the worked solution.</p><p id="feedback" role="status"></p></form></section>
+<section class="panel" aria-label="Try it yourself"><form class="challenge" id="check"><label for="guess">Total volume of the solid (cm³)</label><div class="row"><input type="number" id="guess" min="0" step="any" required><button>Check volume</button></div><p class="muted">Decimals are accepted within 0.01 cm³. In Quiz mode, open Worked solution if you want the steps.</p><p id="feedback" role="status"></p></form></section>
 </div>
 <section class="panel output"><h2 id="volumeTitle">Find the volume</h2><label class="row" id="showLabel"><input type="checkbox" id="show" checked> Show worked calculation</label><p id="quizReference" class="math" hidden></p>
-<div id="calculation"><h3 id="quizWorkTitle" hidden>Worked solution</h3><p id="formula" class="math"></p><p id="workings" class="math"></p><p id="answer" class="math result"></p></div>
+<div id="calculation"><p id="formula" class="math"></p><p id="workings" class="math"></p><p id="answer" class="math result"></p></div><details id="volume-solution" hidden><summary>Worked solution</summary></details>
 </section>
 </main><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
@@ -30,7 +30,8 @@ const presets={
   tower:{fields:[['r','Shared radius',3],['H','Cylinder height',7],['h','Cone height',4]],prompt:'The cylinder and cone have the same circular base. Use the vertical height, not the slanted side of the cone.'}
 };
 let kind='stack', dims={}, total=0;
-let quiz=false,revealed=false,bag=[];
+let quiz=false,bag=[];
+const volumeSolution=$('volume-solution');
 const randint=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
 function nextKind(keys,current){if(!bag.length)bag=keys.slice();const pool=bag.filter(k=>k!==current),list=pool.length?pool:bag,k=list[randint(0,list.length-1)];bag=bag.filter(x=>x!==k);return k}
 function fresh(id,make){const current=id===kind?dims:null;return globalThis.FPLMathExample.next('composite-volume:'+id,make,current);}
@@ -49,7 +50,7 @@ function newVolume(){
   if(id==='cylinder')return {r:randint(2,12),H};
   return {r:randint(2,10),H,h:randint(2,10)};
  });
- revealed=false;$('solid').value=id;select(id,v);$('quizStatus').textContent='New problem: '+solidOptions.find(o=>o.value===id).textContent+'.';
+ volumeSolution.open=false;$('solid').value=id;select(id,v);$('quizStatus').textContent='New problem: '+solidOptions.find(o=>o.value===id).textContent+'.';
 }
 let exploreVolume=null;
 function volumeMode(on){
@@ -57,12 +58,12 @@ function volumeMode(on){
  if(on)exploreVolume={kind,dims:{...dims},
   fields:FPLExploreState.controls(['method','rotate','separate','show','guess',...presets[kind].fields.map(([key])=>'dim-'+key)]),
   messages:FPLExploreState.text(['input-error','feedback'],['data-correct'])};
- quiz=on;revealed=false;document.querySelector('main').classList.toggle('volume-quiz',on);
+ quiz=on;volumeSolution.open=false;volumeSolution.hidden=!on;document.querySelector('main').classList.toggle('volume-quiz',on);
  $('exploreMode').setAttribute('aria-pressed',String(!on));$('quizMode').setAttribute('aria-pressed',String(on));
- for(const x of ['quizToolbar','quizStatus','quizMeasure','quizReference','quizWorkTitle'])$(x).hidden=!on;
+ for(const x of ['quizToolbar','quizStatus','quizMeasure','quizReference'])$(x).hidden=!on;
  for(const x of ['solidLabel','solid','dimensions-form','showLabel'])$(x).hidden=on;
  $('volumeTitle').textContent=on?'Check your answer':'Find the volume';
- if(on){$('calculation').after($('check'));$('check').after($('calculation'));newVolume()}
+ if(on){$('calculation').after($('check'));$('check').after(volumeSolution);volumeSolution.append($('calculation'));newVolume()}
  else{
   const saved=exploreVolume;exploreVolume=null;$('check').before($('calculation'));
   $('solid').value=saved.kind;select(saved.kind,saved.dims);saved.fields();syncDimensionDraft();updateMath();draw();saved.messages();
@@ -80,7 +81,8 @@ function updateMath(){
  if(kind==='tower'){a=r*r*H;b=r*r*h;total=pi*(a+b/3);formula='V = πr²H + ⅓πr²h';middle=['π × '+fmt(r)+'² × '+fmt(H),'⅓ × π × '+fmt(r)+'² × '+fmt(h),'+'];const n=3*a+b; exact=n%3===0?fmt(n/3)+'π':'('+fmt(n)+'/3)π';keys=['Cylinder','Cone'];}
  $('formula').textContent=formula;
  $('quizReference').textContent='Formula: '+formula;
- $('calculation').hidden=quiz?!revealed:!$('show').checked;
+ const revealed=volumeSolution.open;
+ $('calculation').hidden=!quiz&&!$('show').checked;
  $('mode-row').hidden=kind!=='step'||(quiz&&!revealed);
  if(quiz)$('quizMeasure').innerHTML=presets[kind].fields.map(([k,label])=>'<li><strong>'+label+' ('+k+'):</strong> '+fmt(dims[k])+' cm</li>').join('');
  $('workings').textContent='V = ('+middle[0]+') '+middle[2]+' ('+middle[1]+')';
@@ -106,11 +108,12 @@ $('dimensions-form').addEventListener('submit',event=>{
 function dimensionsPending(){return presets[kind].fields.some(([k])=>$('dim-'+k).valueAsNumber!==dims[k]);}
 function syncDimensionDraft(){$('pending-dimensions').hidden=!dimensionsPending();}
 $('dimensions-form').addEventListener('input',()=>{$('input-error').textContent='';syncDimensionDraft();$('feedback').textContent='';delete $('feedback').dataset.correct;});
+volumeSolution.addEventListener('toggle',()=>{if(quiz){updateMath();draw();}});
 $('quizMode').addEventListener('click',()=>volumeMode(true));$('exploreMode').addEventListener('click',()=>volumeMode(false));$('newProblem').addEventListener('click',newVolume);$('quizScope').addEventListener('change',newVolume);
 $('solid').addEventListener('change',event=>select(event.target.value));$('reset').addEventListener('click',()=>select(kind));$('method').addEventListener('change',()=>{updateMath();draw();});
 $('show').addEventListener('change',event=>{$('calculation').hidden=!event.target.checked;});
-$('check').addEventListener('submit',event=>{event.preventDefault();const g=$('guess').valueAsNumber;if(!Number.isFinite(g))return;if(!quiz&&dimensionsPending()){$('feedback').textContent='Apply your edited dimensions, or change them back, before checking the volume.';delete $('feedback').dataset.correct;return;}const correct=Math.abs(g-total)<=.00500000001;if(quiz){revealed=true;updateMath();draw()}if(quiz)globalThis.FPLTrackCheck?.(kind,dims,correct,{prompt:'Find the volume of the given figure (cm). '+Object.entries(dims).map(([k,v])=>k+' = '+v).join('; ')+'.',formula:$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:[$('workings').textContent,$('answer').textContent],figure:['model','figure']});
-$('feedback').dataset.correct=String(correct);$('feedback').textContent=correct?(quiz?'Correct. Compare your work with the steps below.':'Correct. Your volume matches the model.'):(g<total?'Your result is too small. ':'Your result is too large. ')+(quiz?'Compare your work with the steps below.':'Check which volumes to add and which to subtract.');});
+$('check').addEventListener('submit',event=>{event.preventDefault();const g=$('guess').valueAsNumber;if(!Number.isFinite(g))return;if(!quiz&&dimensionsPending()){$('feedback').textContent='Apply your edited dimensions, or change them back, before checking the volume.';delete $('feedback').dataset.correct;return;}const correct=Math.abs(g-total)<=.00500000001;if(quiz)globalThis.FPLTrackCheck?.(kind,dims,correct,{prompt:'Find the volume of the given figure (cm). '+Object.entries(dims).map(([k,v])=>k+' = '+v).join('; ')+'.',formula:$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:[$('workings').textContent,$('answer').textContent],figure:['model','figure']});
+$('feedback').dataset.correct=String(correct);$('feedback').textContent=correct?(quiz?'Correct.':'Correct. Your volume matches the model.'):(g<total?'Your result is too small. ':'Your result is too large. ')+(quiz?'Check which volumes to add and which to subtract.':'Check which volumes to add and which to subtract.');});
 $('separate').addEventListener('input',draw);$('rotate').addEventListener('input',draw);
 let drag=null;
 $('model').addEventListener('pointerdown',event=>{if(event.pointerType==='touch'||event.button!==0)return;event.preventDefault();drag=[event.clientX,+$('rotate').value];$('model').setPointerCapture(event.pointerId);});

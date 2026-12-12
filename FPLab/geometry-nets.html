@@ -321,8 +321,8 @@ function loadQuestion(){
  problem=selectQuestion();previousMode=problem.kind;
  Object.assign(values[problem.mode],problem.v);
  solid.value=problem.mode;stop();fold.value=0;setAngle(problem.turn,0);
- get('labels').checked=true;get('net-quiz-work').open=false;get('net-quiz-work').hidden=true;
- get('net-work-steps').replaceChildren();get('net-feedback').textContent='';delete get('net-feedback').dataset.result;
+ get('labels').checked=true;get('net-quiz-work').open=false;get('net-quiz-work').hidden=false;
+ get('net-work-steps').replaceChildren(...workSteps(problem).map(line=>Object.assign(document.createElement('li'),{textContent:line})));get('net-feedback').textContent='';delete get('net-feedback').dataset.result;
  const prediction=problem.prediction;
  get('net-fold-controls').hidden=prediction;
  get('net-number-field').hidden=prediction;get('net-choice-field').hidden=!prediction;
@@ -396,19 +396,19 @@ get('net-quiz-form').onsubmit=e=>{
  }
  const total=model(problem.mode,0).total;
  const correct=prediction?val===problem.answer:Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);
- out.dataset.result=correct?'correct':'retry';out.textContent=correct?'Correct. Compare your work with the solution below.':'Not quite. Use the worked solution below to see where your calculation differs.';
+ out.dataset.result=correct?'correct':'retry';out.textContent=correct?'Correct.':'Not quite. Try again or open Worked solution.';
 const state=[fold.value,az.value,tilt.value,get('labels').checked];
  if(globalThis.FPLCaptureReportFigure){fold.value=0;setAngle(problem.turn,0);get('labels').checked=true;render();}
  const snapshot=globalThis.FPLCaptureReportFigure?.('view','net');
  if(globalThis.FPLCaptureReportFigure){const [p,a,t,l]=state;fold.value=p;setAngle(a,t);get('labels').checked=l;render();}
  const named=x=>problem.kind==='opposite'?'Square '+x:x==='yes'?'Yes':'No';
  globalThis.FPLTrackCheck?.(prediction?'net-'+problem.kind:'surface-area',[problem.kind,problem.v,problem.lid,problem.turn,problem.target,problem.pair],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:get('net-reference').textContent,answer:prediction?named(val):String(val)+' cm²',correctAnswer:prediction?named(problem.answer):String(total)+' cm²',solution:workSteps(problem),diagram:snapshot,figure:['view','net']});
- const ol=get('net-work-steps');ol.replaceChildren();
- for(const line of workSteps(problem)){const li=document.createElement('li');li.textContent=line;ol.append(li);}
- get('net-quiz-work').hidden=false;
- if(prediction&&!problem.checked){get('net-fold-controls').hidden=false;foldTo(100);}
- problem.checked=true;
 };
+get('net-quiz-work').addEventListener('toggle',()=>{
+ if(!problem?.prediction)return;
+ const open=get('net-quiz-work').open;get('net-fold-controls').hidden=!open;
+ if(open)foldTo(100);else{stop();fold.value=0;setAngle(problem.turn,0);render();}
+});
 function freshExample(){
  const {int:r,next,pick}=globalThis.FPLMathExample;
  const names=['box','cube','cylinder','pyramid'];

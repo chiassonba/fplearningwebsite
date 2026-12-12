@@ -330,7 +330,7 @@ function populate(){
  $('hint-text').textContent=current.hint;
  $('rule-question').textContent=rulePrompt(current);
  $('feedback').textContent='';delete $('feedback').dataset.correct;
- $('hint').open=false;$('solution').open=false;$('solution').hidden=true;
+ $('hint').open=false;$('solution').open=false;$('solution').hidden=!quiz;
  for(const id of ['explore-steps','solution-steps'])$(id).replaceChildren(...current.steps.map(s=>Object.assign(document.createElement('li'),{textContent:s.text})));
  $('answers').hidden=!current.vals.length;
  $('answers').replaceChildren(...current.vals.map(v=>{
@@ -364,7 +364,6 @@ $('check').onsubmit=e=>{
  const correct=!wrong.length&&rightRule;
  $('feedback').dataset.correct=String(correct);
  $('feedback').textContent=correct?(fields.length?'Correct. Your values and starting rule match.':'Correct. That property explains the marked angle.'):(wrong.length?'Recheck '+wrong.map(v=>v.label).join(', ')+'. ':fields.length?'The values are correct. ':'')+(!rightRule?'Check which rule directly connects the givens to the requested angle.':'Your rule is correct.');
- $('solution').hidden=false;
  const graphic=diagram(current);
  globalThis.FPLTrackCheck?.(current.type,[signature(current),...current.vals.map(v=>v.value)],correct,{
   prompt:current.title+'. '+current.prompt+' '+rulePrompt(current),
