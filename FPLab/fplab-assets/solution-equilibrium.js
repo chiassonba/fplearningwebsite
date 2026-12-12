@@ -19,18 +19,38 @@
   const rx=kind==='acid'?'HA(aq) ⇌ H⁺(aq) + A⁻(aq)':kind==='dimer'?'2 A(aq) ⇌ A₂(aq)':'A(aq) + B(aq) ⇌ AB(aq)';
   return {kind,names,slope,ini,end,x,signed,expr,calc,rx,k:quotient(end),q:quotient(ini)};
  }
- function table(f,numeric,signed=false){
-  const t=document.createElement('table');t.className='chem-table';t.createCaption().textContent='ICE table (mol/L)';
-  function row(title,cells,head=false){const tr=t.insertRow();[title,...cells].forEach((v,i)=>{const cell=document.createElement(i===0||head?'th':'td');if(i===0||head){cell.scope=head?'col':'row';cell.textContent=v;}else cell.innerHTML='<div class="chem-cell-math"><math><mrow>'+v+'</mrow></math></div>';tr.append(cell);});}
-  const coeff=(n)=> (n<0?minus:plus)+(Math.abs(n)===1?'':mn(Math.abs(n)))+X;
+ const signedNumber=d=>(d<0?minus:plus)+num(Math.abs(d));
+ const displacement=(f,i)=>f.slope[i]*f.signed;
+ const numericUpdate=(f,i,v)=>v+signedNumber(displacement(f,i));
+ function table(f,numeric,signed=false,measured=false){
+  const t=document.createElement('table');t.className='chem-table';
+  t.createCaption().textContent='ICE table (mol/L)'+(measured?' · x is the initial value in each column':'');
+  const math=v=>'<div class="chem-cell-math"><math><mrow>'+v.replaceAll('<mo>','<mo lspace="0em" rspace="0em">')+'</mrow></math></div>';
+  function row(title,cells,head=false){
+   const tr=t.insertRow();
+   [title,...cells].forEach((v,i)=>{
+    const cell=document.createElement(i===0||head?'th':'td');
+    if(i===0||head){cell.scope=head?'col':'row';cell.textContent=v;}
+    else if(Array.isArray(v))cell.innerHTML=math(v[0])+'<small>Apply:</small>'+math(v[1]);
+    else cell.innerHTML=math(v);
+    tr.append(cell);
+   });
+  }
+  const coeff=n=>(n<0?minus:plus)+(Math.abs(n)===1?'':mn(Math.abs(n)))+X;
   const change=f.slope.map(v=>v*(signed?1:Math.sign(f.signed)));
-  row('Stage',f.names,true);row('Initial',f.ini.map(num));row('Change',numeric?f.slope.map(v=>{const d=v*f.signed;return (d>0?plus:'')+num(d);}):change.map(coeff));row('Equilibrium',numeric?f.end.map(num):f.ini.map((v,i)=>v===0&&change[i]>0?(change[i]===1?X:mn(change[i])+X):num(v)+coeff(change[i])));
-  return t;
+  const symbolic=f.ini.map((v,i)=>v===0&&change[i]>0?(change[i]===1?X:mn(change[i])+X):num(v)+coeff(change[i]));
+  row('Stage',f.names,true);
+  row('Initial',f.ini.map(num));
+  row('Change',numeric?f.ini.map((v,i)=>[
+   signedNumber(displacement(f,i)),par(numericUpdate(f,i,measured?X:num(v)))
+  ]):f.ini.map((v,i)=>[coeff(change[i]),par(num(v)+coeff(change[i]))]));
+  row('Equilibrium',numeric?f.end.map(num):symbolic);
+  const viewport=document.createElement('div');viewport.className='ice-work-viewport';viewport.append(t);return viewport;
  }
- function practiceTable(f){
+ function practiceTable(f,measured=false){
   // Parse only the linear expressions allowed in this ICE table, without evaluating code.
   function linear(input){
-   const str=input.toLowerCase().replace(/−/g,'-').replace(/\s+/g,'').replace(/\*/g,'');
+   const str=input.toLowerCase().replace(/−/g,'-').replace(/\s+/g,'').replace(/\*/g,'').replace(/^\(([^()]*)\)$/,'$1');
    if(!str)return null;
    const terms=str.match(/[+-]?[^+-]+/g);
    if(!terms||terms.join('')!==str||terms.slice(1).some(t=>!/^[-+]/.test(t)))return null;
@@ -44,7 +64,7 @@
   }
   const form=document.createElement('form'), copy=document.createElement('p'), grid=document.createElement('table'), check=document.createElement('button'), status=document.createElement('p');
   form.className='chem-ice-practice';grid.className='chem-table';grid.createCaption().textContent='Build the ICE table (mol/L)';
-  copy.textContent='Let x be the signed forward change. Fill the Change and Equilibrium rows with expressions, such as −x or 0.20 − x.';
+  copy.textContent=measured?'Let x be the initial concentration in each column. In the Change row write the update in parentheses, such as (x − 0.02). In Equilibrium, enter the calculated concentration.':'Let x be the signed forward change. Fill the Change and Equilibrium rows with expressions, such as −x or 0.20 − x.';
   const inputs=[];
   for(const [j,title] of ['Stage','Initial','Change','Equilibrium'].entries()){
    const tr=grid.insertRow();
@@ -58,7 +78,7 @@
      const entry=document.createElement('input');
      entry.type='text';entry.autocomplete='off';entry.spellcheck=false;entry.maxLength=28;entry.setAttribute('aria-label',title+' for '+f.names[i]);
      entry.addEventListener('input',()=>{entry.removeAttribute('aria-invalid');status.textContent='';delete status.dataset.result;});
-     c.append(entry);inputs.push({entry,j,i,constant:j===2?0:f.ini[i],slope:f.slope[i]});
+     c.append(entry);inputs.push({entry,j,i,constant:measured?(j===2?displacement(f,i):f.end[i]):(j===2?0:f.ini[i]),slope:measured?(j===2?1:0):f.slope[i]});
     }
     tr.append(c);
    }
@@ -67,7 +87,7 @@
   form.addEventListener('submit',e=>{
    e.preventDefault();const misses=inputs.filter(({entry,constant,slope})=>{const a=linear(entry.value),ok=!!a&&Math.abs(constant-a[0])<1e-8&&Math.abs(slope-a[1])<1e-8;entry.setAttribute('aria-invalid',String(!ok));return !ok;});
    status.dataset.result=misses.length?'incorrect':'correct';
-   status.textContent=misses.length?(misses.some(z=>z.j===2)?'Check the Change row: reactants have negative coefficients, products positive ones. Use the coefficients from the balanced equation.':'Check the Equilibrium row: add each initial concentration to its change.'):'All six cells match the balanced equation and starting concentrations.'.replace('six',String(inputs.length));
+   status.textContent=misses.length?(misses.some(z=>z.j===2)?(measured?'Check each update in the Change row. Start with x and add or subtract that substance’s change.':'Check the Change row: reactants have negative coefficients, products positive ones. Use the coefficients from the balanced equation.'):'Check the Equilibrium row: add each initial concentration to its change.'):'All six cells match the balanced equation and starting concentrations.'.replace('six',String(inputs.length));
   });
   form.append(copy,grid,check,status);return form;
  }
@@ -87,8 +107,9 @@
   const substituted=frac(num(-B)+mo('±')+root(sq(par(num(B)))+minus+mn(4)+par(num(A))+par(num(D))),mn(2)+par(num(A)));
   return [
    {text:'Let x be the signed forward change in mol/L. A negative x means the net reaction goes in reverse.',table:()=>table(f,false,true)},
-   {text:'Substitute the equilibrium expressions. In the algebra below, x is signed.',lines:[num(f.k),f.calc(terms)]},
-   {text:'Clear the denominator and collect terms. Coefficients are displayed rounded; the calculation keeps extra digits.',lines:[cleared]},{text:'Expand the brackets and move all terms to one side.',lines:[poly]},
+   {text:'Substitute the binomials from the ICE table into the equilibrium expression.',lines:[K,f.expr,f.calc(terms)]},
+   {text:'Set that expression equal to the stated K.',lines:[num(f.k),f.calc(terms)]},
+   {text:'Clear the denominator. Displayed coefficients are rounded.',lines:[cleared]},{text:'Expand the brackets and move all terms to one side.',lines:[poly]},
    {text:'Apply the quadratic formula to find both candidate roots.',lines:[X,general,substituted, '~'+num(r1)+mt(' or ')+num(r2)]},
    {text:'Reject '+fmt(rejected)+' mol/L: it puts at least one concentration outside the physically allowed range. Use the other root in the ICE table.',lines:[X,num(f.signed)+unit],table:()=>table(f,true,true)},
    {text:'Substitute the accepted root to find the requested product concentration.',lines:[bracket(f.names.at(-1)),terms.at(-1),f.kind==='acid'?num(f.signed):num(f.ini.at(-1))+plus+par(num(f.signed)),num(f.end.at(-1))+unit]},
@@ -98,6 +119,7 @@
  function question(id){
   let kind=pick(['binding','dimer','acid']),rev=false;
   if(id==='acid')kind='acid';
+  if(id==='ice-k')kind='binding';
   if(id==='reverse'){kind='binding';rev=true;}
   if(id==='coefficient')kind='dimer';
   if(id==='quadratic')kind=pick(['binding','dimer']);
@@ -111,7 +133,17 @@
   let prompt,answer,choices,unitName='',work,revealOnly=true;
   const kStep={text:'Use equilibrium concentrations. The coefficients in the balanced equation become exponents.',lines:[K,f.expr,f.calc(f.end.map(num)),'~'+num(f.k)]};
   if(id==='constant'){prompt='Calculate the equilibrium constant, Kc.';answer=f.k;work=[kStep];}
-  if(id==='ice'){prompt='A sample gives the equilibrium '+f.names[0]+' concentration. Find the equilibrium concentration of '+f.names.at(-1)+'.';answer=f.end.at(-1);unitName='mol/L';work=[{text:'Subtract the initial amount from the measured equilibrium amount. Use the balanced equation to scale the change in every column.',lines:[mo('Δ')+bracket(f.names[0]),num(f.end[0])+minus+num(f.ini[0]),num(f.end[0]-f.ini[0])+unit],table:()=>table(f,true)}];}
+  const measuredK={text:'Put the parenthesised expressions into K. The subscripts on x identify the starting concentration of each species.',lines:[K,f.expr,f.calc(f.ini.map((_,i)=>numericUpdate(f,i,sub(X,mt(f.names[i]))))),f.calc(f.ini.map((n,i)=>numericUpdate(f,i,num(n)))),f.calc(f.end.map(num)),'~'+num(f.k)]};
+  if(id==='ice-k'){
+   prompt='Use the measured equilibrium concentration of A to complete the ICE table and calculate Kc.';
+   answer=f.k;
+   work=[
+    {text:'Find the signed change in the measured concentration. One mole of A and one mole of B are consumed for each mole of AB formed.',lines:[mo('Δ')+bracket('A'),num(f.end[0])+minus+num(f.ini[0]),num(displacement(f,0))+unit]},
+    {text:'In each column, let x be that substance’s initial concentration. The parenthesised binomial in the Change row shows what to do to x. Evaluate it to get the equilibrium concentration.',table:()=>table(f,true,false,true)},
+    measuredK
+   ];
+  }
+  if(id==='ice'){prompt='A sample gives the equilibrium '+f.names[0]+' concentration. Find the equilibrium concentration of '+f.names.at(-1)+'.';answer=f.end.at(-1);unitName='mol/L';work=[{text:'Subtract the initial amount from the measured equilibrium amount. Use the balanced equation to scale the change in every column.',lines:[mo('Δ')+bracket(f.names[0]),num(f.end[0])+minus+num(f.ini[0]),num(f.end[0]-f.ini[0])+unit],table:()=>table(f,true,false,true)},measuredK];}
   if(['acid','reverse','quadratic'].includes(id)){prompt='Calculate the equilibrium concentration of '+f.names.at(-1)+' without assuming x is small.';answer=f.end.at(-1);unitName='mol/L';work=rootWork(f);}
   if(id==='coefficient'){prompt='Write the change in [A] if [A₂] increases by x mol/L.';answer='−2x';choices=['−2x','−x','+x','+2x'];work=[{text:'Two units of A are consumed for each unit of A₂ produced.',lines:[mo('Δ')+bracket('A'),minus+mn(2)+X],table:()=>table(f,false)}];}
   if(id==='direction'){
@@ -122,8 +154,8 @@
    prompt='At the plateau, what is true about the forward and reverse reaction rates?';answer='They are equal and nonzero';choices=['They are equal and nonzero','Both rates are zero','The forward rate is larger','The reverse rate is larger'];revealOnly=false;
    work=[{text:'The concentrations are constant because the forward and reverse rates are equal. The reaction has not stopped and the concentrations need not be equal.'}];
   }
-  const givens=['Model reaction: '+f.rx,...(id==='constant'?[initial,'Measured equilibrium concentrations: '+given(f.end)]:[initial,...(id==='ice'?['Measured equilibrium ['+f.names[0]+'] = '+fmt(f.end[0])+' mol/L.']:['coefficient','graph'].includes(id)?[]:[kc])])];
-  if(!['ice','acid','reverse','quadratic'].includes(id)){
+  const givens=['Model reaction: '+f.rx,...(id==='constant'?[initial,'Measured equilibrium concentrations: '+given(f.end)]:[initial,...(['ice','ice-k'].includes(id)?['Measured equilibrium ['+f.names[0]+'] = '+fmt(f.end[0])+' mol/L.']:['coefficient','graph'].includes(id)?[]:[kc])])];
+  if(!['ice','ice-k','acid','reverse','quadratic'].includes(id)){
    const note={
     constant:'Compare the two sets of measurements. The change for each species is its equilibrium concentration minus its initial concentration.',
     coefficient:'The symbolic row shows the two-to-one ratio. Here it is with the actual changes and final concentrations from this model example.',
@@ -134,10 +166,10 @@
   }
   const formula=f.kind==='acid'?'Kc = [H⁺][A⁻]/[HA]':f.kind==='dimer'?'Kc = [A₂]/[A]²':'Kc = [AB]/([A][B])';
   const solution=[...work.map(s=>s.text), ...(typeof answer==='number'?['Result: '+fmt(answer)+(unitName?' '+unitName:'')]:['Result: '+answer])];
-  return {prompt,answer,choices,unit:unitName,givens,work,solution,formula,figure:f,revealOnly,id,practice:['ice','acid','reverse','quadratic','coefficient'].includes(id)?()=>practiceTable(f):null};
+  return {prompt,answer,choices,unit:unitName,givens,work,solution,formula,figure:f,revealOnly,id,practice:['ice','ice-k','acid','reverse','quadratic','coefficient'].includes(id)?()=>practiceTable(f,['ice','ice-k'].includes(id)):null};
  }
  const types=[
-  ['ice','Complete an ICE table from a measurement','application'],['constant','Calculate K from measurements','application'],['acid','Weak acid: exact equilibrium concentrations','application'],
+  ['ice-k','Find K from a measured change','application'],['ice','Complete an ICE table from a measurement','application'],['constant','Calculate K from measurements','application'],['acid','Weak acid: exact equilibrium concentrations','application'],
   ['quadratic','Solve an equilibrium quadratic','algebra'],['reverse','Reverse shift: solve for concentration','algebra'],['coefficient','Stoichiometry in the ICE change row','algebra'],
   ['direction','Compare Q and K','theory'],['graph','Interpret an equilibrium plateau','theory']
  ].map(([id,label,category])=>({id,label,category,make:()=>question(id)}));
