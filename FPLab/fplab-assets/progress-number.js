@@ -1,6 +1,7 @@
 
 (() => {
  'use strict';
+ // A confirmed student code is shared across FPLab in this browser and stays until Clear.
  const storageKey='fpl-progress-number';
  const codeLabel=document.currentScript?.dataset.codeLabel==='true';
  const nativeButton=document.currentScript?.dataset.numberButton, numberHost=document.currentScript?.dataset.numberHost;
@@ -32,9 +33,7 @@
  const input=analysisField||el('input');
  const valid=value=>/^[0-9]{1,12}$/.test(value);
  let active='';
- try{const saved=sessionStorage.getItem(storageKey);if(valid(saved))active=saved;}catch{}
- // Do not revive a code saved persistently by older builds. Other preferences are untouched.
- try{localStorage.removeItem(storageKey);}catch{}
+ try{const saved=localStorage.getItem(storageKey);const migrated=saved===null?sessionStorage.getItem(storageKey):saved;if(valid(migrated)){active=migrated;if(saved===null)localStorage.setItem(storageKey,active);}}catch{try{const saved=sessionStorage.getItem(storageKey);if(valid(saved))active=saved;}catch{}}
  const studentNumber=()=> input.value.trim()===active ? active : '';
  let mobile;
  if(!indexHost){
@@ -71,14 +70,15 @@
   const proposed=input.value.trim();
   status.textContent=proposed!==active
     ? 'Press Enter or '+confirmation.textContent+' to confirm.'
-    : active ? 'Using student '+(codeLabel?'code ':'number ')+active+' in this tab session.' : '';
+    : active ? 'Using student '+(codeLabel?'code ':'number ')+active+' in this browser.' : '';
   confirmation.hidden=proposed===active;clear.hidden=!active;
  }
  function confirmNumber(){
   const proposed=input.value.trim();
   if(proposed&&!valid(proposed)){status.textContent='Use digits only.';return;}
   active=proposed;input.value=active;
-  try{if(active)sessionStorage.setItem(storageKey,active);else sessionStorage.removeItem(storageKey);}catch{}
+  try{if(active)localStorage.setItem(storageKey,active);else localStorage.removeItem(storageKey);}catch{}
+  try{sessionStorage.removeItem(storageKey);}catch{}
   note();
  }
  input.addEventListener('input',note);
@@ -93,9 +93,9 @@
   if(cleanInput||!active)input.value=active;
   note();
  }
- window.addEventListener('storage',event=>{if(event.storageArea===sessionStorage&&(event.key===storageKey||event.key===null))syncNumber(event.newValue);});
+ window.addEventListener('storage',event=>{if(event.storageArea===localStorage&&(event.key===storageKey||event.key===null))syncNumber(event.newValue);});
  window.addEventListener('pageshow',event=>{
-  if(event.persisted){try{syncNumber(sessionStorage.getItem(storageKey));}catch{}}
+  if(event.persisted){try{syncNumber(localStorage.getItem(storageKey));}catch{}}
  });
  if(indexHost){
   const label=el('label','Enter your student code');
@@ -103,7 +103,7 @@
   label.htmlFor=input.id;
   const row=el('div');
   row.className='fpl-index-number-row';
-  const help=el('small','Optional. Enter it once to use it as you move between applets in this tab.');
+  const help=el('small','Optional. Enter it once for all FPLab applets in this browser. It stays until you click Clear.');
   help.id='fpl-index-code-help';
   input.setAttribute('aria-describedby',help.id+' '+status.id);
   clear.setAttribute('aria-label','Clear student code');
