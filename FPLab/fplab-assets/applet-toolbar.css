@@ -9,19 +9,33 @@
     #net-explore-btn, #nf-explore-mode, #nf-quiz-mode,
     #sh-explore, #sl-explore, #sl-quiz, .learn-mode > #explore,
     .row:has(> button#quiz.fpl-native-quiz) > button#explore
-  ) {
+  ),
+  html[data-fpl-layout-lab="linear-relations"]:not([data-fpl-view="mobile"]) button#mode {
     box-sizing: border-box !important;
-    font: 700 1rem/1.4 system-ui,sans-serif !important;
+    font: 700 12px/1.4 system-ui,sans-serif !important;
     height: 36.8px !important;
     min-height: 0 !important;
     padding: .45rem .75rem !important;
     border: 0 !important;
+    border-radius: .5rem !important;
+    background: #8be9cf !important;
+    color: #062821 !important;
   }
+  html:not([data-fpl-view="mobile"]) body :is(
+    .fpl-native-quiz, [data-fpl-quiz-toggle],
+    .template-toolbar > button
+  ):is([aria-pressed="true"],[aria-expanded="true"]) {
+    box-shadow: inset 0 0 0 2px #205449;
+  }
+  html:not([data-fpl-view="mobile"]) body :is(
+    .fpl-native-quiz, [data-fpl-quiz-toggle], .template-toolbar > button
+  ):hover:not(:disabled) { background: #b2f5e5 !important; }
+  :host-context(html:not([data-fpl-view="mobile"])) #launch:hover:not(:disabled) { background:#b2f5e5; }
 
   html:not([data-fpl-view="mobile"]) body :is(.fpl-mobile-button,.fpl-code-action),
   :host-context(html:not([data-fpl-view="mobile"])) :is(.fpl-mobile-button,.fpl-code-action) {
     box-sizing: border-box !important;
-    font: 700 1rem/1.4 system-ui,sans-serif !important;
+    font: 700 12px/1.4 system-ui,sans-serif !important;
     height: 28.8px !important;
     min-height: 0 !important;
     padding: .2rem .45rem !important;
@@ -34,7 +48,7 @@
   html:not([data-fpl-view="mobile"]) body input.fpl-toolbar-code,
   :host-context(html:not([data-fpl-view="mobile"])) input.fpl-toolbar-code {
     box-sizing: border-box !important;
-    font: 400 .92rem/1.4 system-ui,sans-serif !important;
+    font: 400 12px/1.4 system-ui,sans-serif !important;
     width: 8ch !important;
     height: 27px !important;
     min-height: 0 !important;
@@ -48,7 +62,7 @@
     box-sizing: border-box;
     height: 36.8px;
     min-height: 0;
-    font: 700 1rem/1.4 system-ui,sans-serif;
+    font: 700 12px/1.4 system-ui,sans-serif;
     padding: .45rem .75rem;
     border: 0;
   }

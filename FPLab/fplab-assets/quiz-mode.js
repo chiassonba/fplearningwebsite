@@ -71,7 +71,7 @@
   const primary = document.querySelector('main');
   const navHost = el('div');
   const nav = navHost.attachShadow({mode:'open'});
-  nav.append(el('style', ':host{display:block;margin:.5rem 0 1rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}'), launch);
+  nav.append(el('style', ':host{display:block;margin:.5rem 0 1rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}'), el('link',null,{rel:'stylesheet',href:'./fplab-assets/applet-toolbar.css?v=2'}), launch);
   if (header) header.after(navHost);
   else if (primary) primary.prepend(navHost);
   else document.body.prepend(navHost);

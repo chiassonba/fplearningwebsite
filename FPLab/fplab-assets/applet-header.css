@@ -1,4 +1,4 @@
-@import url("./applet-toolbar.css?v=1");
+@import url("./applet-toolbar.css?v=2");
 
 /* Shared masthead and motto for every FPLab applet. */
 a.fpl-applet-index {
@@ -119,39 +119,24 @@ button.fpl-native-quiz:focus-visible { outline: 3px solid #fbd279; outline-offse
   html[data-fpl-view="desktop"][data-fpl-layout-lab="power-words"] { --fpl-desktop-width: 99rem; }
 }
 
-/* Match the compact Mitosis/Template toolbar without shrinking answer fields
-   or changing the controls inside an activity. Shadow toolbars already match. */
+/* Desktop masthead proportions use the approved Linear Systems visual.
+   Keep lab-specific content and all Mobile layout rules separate. */
 @media (min-width: 681px) {
-  html:not(.iroc-embed):not([data-fpl-view="mobile"]) body:not(.fpl-template-page) :is(
-    button.fpl-native-quiz, button#cg-explore, button#explore-mode,
-    button#fbd-explore-mode, button#fbd-quiz-mode, button#exploreMode,
-    button#net-explore-btn, button#nf-explore-mode, button#nf-quiz-mode,
-    button#sh-explore, button#sl-explore, button#sl-quiz,
-    .row:has(> button#quiz.fpl-native-quiz) > button#explore,
-    .learn-mode > button#explore
-  ),
-  html[data-fpl-layout-lab="linear-relations"][data-fpl-view="desktop"] button#mode {
-    box-sizing: border-box;
-    font: 700 1rem/1.4 system-ui,sans-serif !important;
-    min-height: 0 !important;
-    padding: .45rem .75rem !important;
-    border: 0 !important;
+  html:not(.iroc-embed):not([data-fpl-view="mobile"]) body:has(.fpl-applet-index) h1 {
+    font: 750 2.75rem/1.12 system-ui,sans-serif !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
   }
-  html:not([data-fpl-view="mobile"]) body:not(.fpl-template-page) .fpl-student-code-slot {
-    margin: 0 0 0 .85rem !important;
+  /* The native mode row uses the same top-aligned layout as the shared quiz bar.
+     Entering a code must not move the mode buttons down. */
+  html:not([data-fpl-view="mobile"]) body :is(:is(div,nav):has(> button.fpl-native-quiz),[data-fpl-mode-toolbar]):has(> span > div .fpl-toolbar-code) {
+    display:flex;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:.5rem .85rem;
   }
-  html:not([data-fpl-view="mobile"]) body:not(.fpl-template-page) input[inputmode="numeric"][aria-describedby="fpl-number-status"] {
-    box-sizing: border-box;
-    min-height: 0 !important;
-    height: 27px !important;
-    padding: 1px 2px;
-    font: inherit;
-  }
-  html:not([data-fpl-view="mobile"]) body:not(.fpl-template-page) :is(.fpl-mobile-button,.fpl-student-code-slot button) {
-    box-sizing: border-box;
-    height: 29px;
-    min-height: 0 !important;
-    padding: .2rem .45rem;
+  html:not([data-fpl-view="mobile"]) body :is(:is(div,nav):has(> button.fpl-native-quiz),[data-fpl-mode-toolbar]) > span:has(> div .fpl-toolbar-code) {
+    margin:0 !important;
   }
 }
 
