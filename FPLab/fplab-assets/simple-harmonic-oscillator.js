@@ -42,11 +42,11 @@ function render() {
  }
  el('spring-draw').innerHTML=markup;
  const G=Math.max(275,Math.floor(el('graph').getBoundingClientRect().width)-2||640);
- const chart=plot({m,k,A,phase,cursor:cycles},quantity,G);
+ const chart=quantity==='force'?hookePlot(k,s,G):plot({m,k,A,phase,cursor:cycles},quantity,G);
  el('graph').setAttribute('viewBox',chart.viewBox);
  set('graph-title',chart.title);set('graph-desc',chart.alt);set('graph-key',chart.key);
  el('graph-draw').innerHTML=chart.markup;
- const stats=[['Period',s.T,'s'],['Frequency',s.f,'Hz'],['Position',s.x,'m'],['Velocity',s.v,'m/s'],['Acceleration',s.a,'m/s²'],['Kinetic energy',s.K,'J'],['Spring energy',s.U,'J'],['Total energy',s.E,'J']];
+ const stats=[['Period',s.T,'s'],['Frequency',s.f,'Hz'],['Position',s.x,'m'],['Velocity',s.v,'m/s'],['Acceleration',s.a,'m/s²'],['Restoring force',s.F,'N'],['Kinetic energy',s.K,'J'],['Spring energy',s.U,'J'],['Total energy',s.E,'J']];
  if(el('explore-work').open){
   const angle=phase+360*cycles;
   const steps=['ω = √('+num(k)+' / '+num(m)+') = '+num(s.w)+' rad/s. At '+num(cycles*s.T,4)+' s, the phase angle is '+num(angle,5)+'°.',
@@ -56,6 +56,21 @@ function render() {
   el('explore-steps').replaceChildren(...steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
  }
  el('readings').innerHTML=stats.map(([label,val,u])=>'<div class="sh-control"><strong>'+label+'</strong><br>'+num(val,4)+' '+u+'</div>').join('');
+}
+function hookePlot(k,s,W){
+ const H=248,L=59,R=W-24,top=33,base=194;
+ const X=x=>L+(R-L)*(x+.4)/.8,Y=f=>base-(base-top)*(f+16)/32;
+ const line=(x1,y1,x2,y2,colour,width=1)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+colour+'" stroke-width="'+width+'"/>';
+ let markup=xy(L,22,'Spring force (N)','start',13);
+ for(const f of [-16,-8,0,8,16]){
+  markup+=line(L,Y(f),R,Y(f),f===0?'#a8c2dc':'#34516e')+xy(L-8,Y(f)+4,num(f),'end',11);
+ }
+ for(const x of [-.4,-.2,0,.2,.4]){
+  markup+=line(X(x),top,X(x),base,x===0?'#a8c2dc':'#34516e')+xy(X(x),base+20,num(x),'middle',11);
+ }
+ markup+=line(X(-s.A),Y(k*s.A),X(s.A),Y(-k*s.A),'#8cead1',3)+xy((L+R)/2,base+42,'Displacement (m)');
+ markup+='<circle cx="'+X(s.x)+'" cy="'+Y(s.F)+'" r="5" fill="#ffe096" stroke="#0c1829" stroke-width="1.4"/>';
+ return {markup,viewBox:'0 0 '+W+' '+H,title:'Restoring force versus displacement',alt:'A descending straight line through the origin. Its slope is minus the spring constant.',key:'The dot marks the current position. Increase spring stiffness to make the line steeper; the axis scales stay fixed.'};
 }
 function plot(q,type,width=480){
  const {m,k,A,phase,cursor}=q,s=state(m,k,A,phase,0), W=width,L=61,R=W-21;
