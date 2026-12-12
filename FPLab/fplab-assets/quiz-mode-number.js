@@ -4,6 +4,7 @@
   const key = document.currentScript?.dataset.quiz;
   const iroc=key==='iroc-first-principles';
   const startInQuiz=document.currentScript?.dataset.defaultMode==='quiz';
+  const quizAnchor=document.currentScript?.dataset.quizAnchor;
   const styleLink=(name)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v=1'});
   const bank = globalThis.FPLQuizBank;
   const templates = key && bank && Object.hasOwn(bank, key) && Array.isArray(bank[key]) ? bank[key] : [];
@@ -293,9 +294,10 @@
   const parked = new Map();
   const footer = Array.from(workspace.children).find(child=>child.localName==='footer');
   function placeQuiz() {
-    const visual = (visuals[key] || []).map(selector => selector.startsWith('@')
-      ? document.querySelector(selector.slice(1))?.closest('section') : document.querySelector(selector))
-      .find(node => node && node.getClientRects().length);
+    const visual = (quizAnchor && document.getElementById(quizAnchor)) ||
+      (visuals[key] || []).map(selector => selector.startsWith('@')
+        ? document.querySelector(selector.slice(1))?.closest('section') : document.querySelector(selector))
+        .find(node => node && node.getClientRects().length);
     if (visual) { if (visual.nextElementSibling !== host) visual.after(host); }
     else if (!host.isConnected) { if (footer) footer.before(host); else workspace.append(host); }
     if (!visual || host.hidden) return;
