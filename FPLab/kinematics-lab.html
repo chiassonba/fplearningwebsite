@@ -20,7 +20,7 @@
 <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header class="fpl-header-stack fpl-header-single"><h1>Kinematics Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
-<p class="intro">Follow a ball through the air. Compare constant horizontal velocity with changing vertical velocity. In 3U, the starting horizontal and vertical velocities are given separately. In 4U, solve by components using the launch speed and angle.</p>
+<p class="intro">Follow a ball through the air. Compare constant horizontal velocity with changing vertical velocity. In 3U, choose a kinematics equation and solve for the missing value. In 4U, first resolve the launch velocity into components using speed and angle.</p>
 <div class="tools"><button type="button" id="mode" class="fpl-native-quiz" data-fpl-quiz-toggle aria-pressed="false">Quiz mode</button><label>Course level <select id="level"><option value="3U">3U</option><option value="4U">4U</option></select></label><label><input id="sci" type="checkbox"> Scientific notation</label></div>
 <div class="layout">
 <section class="panel" aria-labelledby="plot-title">
@@ -41,21 +41,29 @@
 <section class="panel" aria-labelledby="work-title">
 <h2 id="work-title">Explore the motion</h2>
 <div class="fields">
-<label id="setup-label">Setup <select id="setup"><option value="mixed">Mixed practice</option><option value="horizontal">Horizontal launch</option><option value="vertical">Straight up</option><option value="angled">Angled toss</option><option value="level">Same-height catch</option><option value="catch" hidden>Elevated catch</option><option value="down" hidden>Downward toss</option><option value="below" hidden>Catch below release</option><option value="clearance" hidden>Clear a practice tape</option></select></label>
+<label id="setup-label">Setup <select id="setup"><option value="mixed">Mixed practice</option><option value="drop">Free fall from rest</option><option value="horizontal">Horizontal launch</option><option value="vertical">Straight up</option><option value="angled" hidden>Angled toss</option><option value="level" hidden>Same-height catch</option><option value="catch" hidden>Elevated catch</option><option value="down" hidden>Downward toss</option><option value="below" hidden>Catch below release</option><option value="clearance" hidden>Clear a practice tape</option></select></label>
 </div>
 <aside class="kin-reference" aria-labelledby="formula-title">
 <h3 id="formula-title">Formula reference</h3>
 <p class="kin-note">Right and up are positive. Gravity is the only acceleration: g = 9.81 m/s².</p>
-<p class="kin-note" id="component-note">Use the given horizontal and vertical starting velocities.</p>
+<div id="basic-equations">
+<p class="kin-note" id="component-note">List the givens and the unknown. Choose an equation that contains what you know and what you need. Work in one direction at a time.</p>
+<div class="kin-equations"><div class="kin-x"><strong>Constant acceleration</strong><span>v_f = v_i + at</span><span>Δd = v_i t + ½at²</span><span>v_f² = v_i² + 2aΔd</span></div>
+<div class="kin-y"><strong>Other forms</strong><span>Δd = ½(v_i + v_f)t</span><span>Δd = v_f t − ½at²</span></div></div>
+<p class="kin-note">v_i and v_f are initial and final velocity, Δd is signed displacement, a is acceleration, and t is elapsed time. Use a = −g vertically and a = 0 horizontally.</p>
+</div>
 <p class="kin-components" id="components" hidden><b>By components:</b> <span>vₓ₀ = v₀ cos θ</span> <span>vᵧ₀ = v₀ sin θ</span></p>
+<div id="component-equations" hidden>
 <div class="kin-equations">
 <div class="kin-x"><strong>Horizontal</strong><span>aₓ = 0</span><span>vₓ = vₓ₀</span><span>Δx = vₓ₀t</span></div>
 <div class="kin-y"><strong>Vertical</strong><span>aᵧ = −g</span><span>vᵧ = vᵧ₀ − gt</span><span>y = y₀ + vᵧ₀t − ½gt²</span></div>
 </div>
 <p class="kin-note">Here t is time after release, y₀ is starting height, and Δx is horizontal displacement from the launch point.</p>
 <p class="kin-note" id="derived-formulas" hidden><b>Speed:</b> √(vₓ² + vᵧ²). <b>Direction:</b> use the signs of vₓ and vᵧ; for a downward angle to the horizontal, tan φ = |vᵧ| / vₓ when vₓ &gt; 0.</p>
+</div>
 </aside>
 <div id="explore">
+<p class="kin-note" id="demo-note">These settings change the demonstration only. In Quiz mode, use the givens in the problem; the starting velocity may be what you need to find.</p>
 <div class="fields">
 <label>Starting height (m)<input id="height" type="number" min="0" max="20" step=".1" value="1.5"></label>
 <label id="given-vx">Starting horizontal velocity (m/s)<input id="vx0" type="number" min="0" max="30" step=".1" value="10"></label>
@@ -71,7 +79,7 @@
 <label>Problem mix <select id="focus"><option value="mixed">Mixed practice</option><option value="application">Applications</option><option value="algebra">Algebra</option><option value="theory">Theory</option></select></label><button type="button" id="fresh">New problem</button>
 <p id="story"></p><p id="question"></p>
 <form id="answer">
-<label for="entry">Your answer (<span id="unit"></span>)</label>
+<label for="entry">Your answer<span id="unit-wrap"> (<span id="unit"></span>)</span></label>
 <div class="answerrow"><input id="entry" type="text" inputmode="decimal" autocomplete="off" aria-label="Your numeric answer" required><select id="entry-choice" aria-label="Your answer" hidden></select><button type="submit">Check answer</button></div>
 </form>
 <output id="feedback" role="status"></output>
@@ -82,7 +90,7 @@
 </div>
 </main>
 <dialog id="kin-viewer" aria-labelledby="kin-viewer-title"><div class="kin-heading"><h2 id="kin-viewer-title">Flight diagram</h2><button type="button" id="close-viewer">Close</button></div><div id="viewer-stage"></div></dialog>
-<script src="./fplab-assets/kinematics-lab.js?v=5"></script>
+<script src="./fplab-assets/kinematics-lab.js?v=6"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="mode" data-code-label="true"></script>
 </body>
 </html>

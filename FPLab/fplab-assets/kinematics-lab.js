@@ -58,7 +58,58 @@ const contexts={
  clearance:[["A foam ball","is tossed towards a ribbon suspended across a gym lane"]],
  below:[["A softball","is lobbed to a waiting teammate below"],["A juggling ball","is tossed towards a friend on the floor below"]]
 };
+// 3U uses scalar constant-acceleration problems, not launch-vector decomposition.
+const basicSetups=["drop","vertical","horizontal"], fourOnly=["angled","level",...advanced];
+const basicFormulas="v_f = v_i + at; Δd = v_i t + ½at²; v_f² = v_i² + 2aΔd; Δd = ½(v_i + v_f)t; Δd = v_f t − ½at².";
+function makeBasicQuestion(category=practiceMix($("focus").value)){
+ const selected=$("setup").value, type=selected==="mixed"?choose(basicSetups):selected;
+ const n=value=>Number(value.toFixed(3)).toString();
+ const time=rnd(8,22)/10, initial=rnd(65,145)/10, vx=rnd(15,65)/10;
+ const drop=g*time*time/2, fallSpeed=g*time;
+ const f=type==="vertical"?model(0,0,0,0,[0,initial]):model(drop,0,0,0,[type==="horizontal"?vx:0,0]);
+ const sign="Take up as positive and use a = −9.81 m/s².";
+ const eq=type==="horizontal"?"Horizontal acceleration is zero. Gravity acts vertically.":sign;
+ const who=type==="horizontal"?choose(["A marble","A toy car"]):type==="vertical"?choose(["A tennis ball","A juggling ball"]):choose(["A small beanbag","A rubber ball"]);
+ const number=(story,text,unit,ans,work)=>({story:category==="application"?story.replace(/^(?:An object|A ball)/,who):story,text,unit,ans,work});
+ const options=type==="drop"?[
+  number("An object falls from rest for "+n(time)+" s. "+sign,"Find its vertical displacement.","m",-drop,["Start with Δd = v_i t + ½at².","Δd = 0 × "+n(time)+" + ½(−9.81)("+n(time)+")² = "+n(-drop)+" m."]),
+  number("An object falls from rest and reaches a vertical velocity of "+n(-fallSpeed)+" m/s. "+sign,"How long has it been falling?","s",time,["Start with v_f = v_i + at.","t = (v_f − v_i)/a = ("+n(-fallSpeed)+" − 0)/(−9.81) = "+n(time)+" s."]),
+  number("An object falls "+n(drop)+" m from rest. "+sign,"Find its signed vertical velocity at the end of the fall.","m/s",-fallSpeed,["Start with v_f² = v_i² + 2aΔd.","v_f² = 0² + 2(−9.81)("+n(-drop)+"). Choose the negative root because it is falling: "+n(-fallSpeed)+" m/s."])
+ ]:type==="vertical"?[
+  number("A ball rises for "+n(initial/g)+" s before reaching its highest point. "+sign,"Find its initial vertical velocity.","m/s",initial,["At the highest point v_f = 0. Start with v_f = v_i + at.","v_i = v_f − at = 0 − (−9.81)("+n(initial/g)+") ≈ "+n(initial)+" m/s."]),
+  number("A ball returns to its release height after "+n(2*initial/g)+" s. "+sign,"Find its initial vertical velocity.","m/s",initial,["The vertical displacement is zero. Use Δd = v_i t + ½at².","For the nonzero time, v_i = −½at = −½(−9.81)("+n(2*initial/g)+") ≈ "+n(initial)+" m/s."]),
+  number("A ball leaves a hand moving upward at "+n(initial)+" m/s. "+sign,"How far above the release point does the ball rise?","m",f.peak,["At the top v_f = 0. Start with v_f² = v_i² + 2aΔd.","Δd = (0² − "+n(initial)+"²)/(2 × (−9.81)) = "+n(f.peak)+" m."])
+ ]:[
+  number("An object leaves a ledge horizontally. It lands "+n(f.range)+" m from the base after "+n(time)+" s. "+eq,"Find its initial horizontal velocity.","m/s",vx,["Horizontal velocity does not change. Use Δx = v_i t horizontally.","v_i = Δx/t = "+n(f.range)+"/"+n(time)+" = "+n(vx)+" m/s."]),
+  number("An object leaves a ledge horizontally and takes "+n(time)+" s to reach the floor. "+sign,"Find the height of the ledge.","m",drop,["A horizontal launch starts with zero vertical velocity. Use Δd = v_i t + ½at² vertically.","The vertical displacement is ½(−9.81)("+n(time)+")² = "+n(-drop)+" m, so the height is "+n(drop)+" m."]),
+  number("An object leaves a ledge horizontally. It lands with a vertical velocity of "+n(-fallSpeed)+" m/s. "+sign,"How long was it in the air?","s",time,["Use v_f = v_i + at vertically. The initial vertical velocity is zero.","t = (v_f − v_i)/a = ("+n(-fallSpeed)+" − 0)/(−9.81) = "+n(time)+" s."])
+ ];
+ if(category==="theory"){
+  const [prompt,choices,ans,reason]=choose([
+   ["Which variable is absent from v_f² = v_i² + 2aΔd?",["Time","Acceleration","Displacement"],0,"Time does not appear in this equation."],
+   ["At the highest point of a throw, what is the vertical acceleration?",["Zero","9.81 m/s² upward","9.81 m/s² downward"],2,"Gravity still acts downward even when the ball stops rising."],
+   ["A marble rolls off a bench horizontally. What is its initial vertical velocity?",["Zero","9.81 m/s downward","Equal to its horizontal velocity"],0,"Immediately after release, the marble is still moving horizontally."]
+  ]);
+  return {f,type,basic:true,category,story:"Choose the best answer.",text:prompt,unit:"",ans,choice:[prompt,choices,ans,reason],work:[reason]};
+ }
+ return {f,type,basic:true,category,...choose(options)};
+}
+function showBasicQuestion(){
+ const {story,text,unit,choice,work}=question;
+ const display=s=>$("sci").checked?s.replace(/\d+(?:\.\d+)?(?=\s(?:m\/s²|m\/s|m\b|s\b))/g,x=>format(Number(x))):s;
+ $("story").textContent=display(story);
+ $("question").textContent=text;
+ $("unit").textContent=unit;
+ $("unit-wrap").hidden=!unit;
+ $("entry").hidden=!!choice;
+ $("entry").required=!choice;
+ $("entry-choice").hidden=!choice;
+ $("entry-choice").replaceChildren(new Option("Choose an answer",""),...(choice?choice[1].map((item,i)=>new Option(item,String(i))):[]));
+ renderWork($("work"),work.map(display));
+}
+
 function makeQuestion() {
+
  const setup=$("setup").value, is4=$("level").value==="4U", category=practiceMix($("focus").value);
  let f,type,fp;
  for(let attempt=0;attempt<25;attempt++){
@@ -113,6 +164,7 @@ function makeQuestion() {
  }
 }
 function quizText(){
+ if(question.basic){showBasicQuestion();return}
  const {f,type,target,targetX,targetY,unit,ans,category,scene,sample,choice}=question, fmt=n=>format(n);
  const {h,s,a,vx,vy,t,peakTime,land}=f;
  const motion={horizontal:"rolls horizontally off a ledge",vertical:"is thrown straight up",angled:"is tossed at "+fmt(a)+"° above the horizontal",catch:"is tossed at "+fmt(a)+"° above the horizontal",below:"is tossed at "+fmt(a)+"° above the horizontal",level:"is tossed at "+fmt(a)+"° above the horizontal",clearance:"is tossed at "+fmt(a)+"° above the horizontal",down:"is tossed at "+fmt(Math.abs(a))+"° below the horizontal"}[type];
@@ -128,6 +180,7 @@ function quizText(){
  $("entry-choice").replaceChildren(new Option("Choose an answer",""),...(choice?choice[1].map((item,i)=>new Option(item,String(i))):[]));
  $("question").textContent=question.text;
  $("unit").textContent=unit;
+ $("unit-wrap").hidden=!unit;
  const components=is4?"Take right and up as positive, so θ = "+fmt(a)+"°. Resolve the initial velocity: vₓ = v₀ cos θ = "+fmt(s)+" cos("+fmt(a)+"°) = "+fmt(vx)+" m/s; vᵧ₀ = v₀ sin θ = "+fmt(s)+" sin("+fmt(a)+"°) = "+fmt(vy)+" m/s. ":"Take right and up as positive. Start with vₓ = "+fmt(vx)+" m/s and vᵧ₀ = "+fmt(vy)+" m/s. ";
  const landing="Set the final height y_f = "+fmt(land)+" m. Solve y_f = y₀ + vᵧ₀t − ½gt². Use the later root for the descending crossing: t = (vᵧ₀ + √(vᵧ₀² + 2g(y₀ − y_f)))/g = ("+fmt(vy)+" + √(("+fmt(vy)+")² + 2("+fmt(g)+")("+fmt(h)+" − "+fmt(land)+")))/"+fmt(g)+" = "+fmt(t)+" s.";
  const solution={
@@ -149,7 +202,12 @@ function quizText(){
  renderWork($("work"),question.work);
 }
 function regenerate(){
- stop();question=makeQuestion();flight=question.f;fraction=0;
+ stop();
+ const basic=$("level").value==="3U";
+ const last=question?.basic?question.story+" "+question.text:"";
+ question=basic?makeBasicQuestion():makeQuestion();
+ if(basic)for(let tries=0;tries<8&&question.story+" "+question.text===last;tries++)question=makeBasicQuestion(question.category);
+ flight=question.f;fraction=0;
  $("feedback").textContent="";$("entry").value="";$("solution").open=false;
  quizText();draw();
 }
@@ -191,10 +249,10 @@ function draw(){
   const theta=Math.atan2(f.vy,f.vx);
   const x0=X(0),y0=Y(f.h);
   arrow(x0,y0,41*Math.cos(theta),-41*Math.sin(theta),palette.v,2.5);
-  const launchText=$("level").value==="4U"?"v₀ = "+format(f.s)+" m/s at "+format(f.a)+"°"
-    :"vₓ₀ = "+format(f.vx)+" m/s; vᵧ₀ = "+format(f.vy)+" m/s";
-  label(axis+3,66,launchText,"start",15,palette.v);
-  label(axis+3,85,"Release height y₀ = "+format(f.h)+" m","start",15,palette.y);
+  if(!question?.basic){
+   label(axis+3,66,"v₀ = "+format(f.s)+" m/s at "+format(f.a)+"°","start",15,palette.v);
+   label(axis+3,85,"Release height y₀ = "+format(f.h)+" m","start",15,palette.y);
+  }
  }
  if(f.land>0){
   line(axis,Y(f.land),Math.max(axis+8,X(f.range)),Y(f.land),"#a9f3d7",1.6,"5 5");
@@ -238,7 +296,7 @@ function draw(){
    : fraction>=1?"End of flight: just before contact, gravity is still acting downward."
    : Math.abs(vy)<.035?"Highest point: vertical velocity is zero; gravity still acts downward."
    : vy>0?"Rising: gravity is reducing the upward velocity."
-   :"Falling: the vertical velocity is negative and increasing in magnitude.";
+   :"Falling: the vertical velocity becomes more negative, so the ball speeds up downward.";
   const values=[["Horizontal displacement",f.xAt(t),"m"],["Height",f.yAt(t),"m"],["Horizontal velocity",f.vx,"m/s"],["Vertical velocity",vy,"m/s"],["Speed",Math.hypot(f.vx,vy),"m/s"],["Vertical acceleration",-g,"m/s²"]];
   $("measure").replaceChildren();
   for(const [name,num,unit] of values){
@@ -305,19 +363,28 @@ $("mode").addEventListener("click",()=>{
  $("catch-height").hidden=quiz||$("level").value!=="4U";
  if(quiz)regenerate();else explore();
 });
-$("level").addEventListener("change",()=>{
+function showCourse(){
  const is4=$("level").value==="4U";
+ $("basic-equations").hidden=is4;
+ $("component-equations").hidden=!is4;
+ $("demo-note").hidden=is4;
  $("components").hidden=$("derived-formulas").hidden=!is4;
  $("component-note").hidden=is4;
  $("given-vx").hidden=$("given-vy").hidden=is4;
  $("given-speed").hidden=$("given-angle").hidden=!is4;
  $("angle").min=is4?"-75":"0";if(!is4&&+$("angle").value<0)$("angle").value="0";
  $("catch-height").hidden=quiz||!is4;
- for(const option of $("setup").options){option.hidden=!is4&&advanced.includes(option.value);option.disabled=option.hidden}
+ for(const option of $("setup").options){
+  option.hidden=is4?option.value==="drop":fourOnly.includes(option.value);
+  option.disabled=option.hidden;
+ }
  if($("setup").selectedOptions[0]?.disabled)$("setup").value="mixed";
+}
+$("level").addEventListener("change",()=>{
+ showCourse();
  if(quiz)regenerate();else explore();
 });
-for(const option of $("setup").options) if(advanced.includes(option.value)) option.disabled=true;
+showCourse();
 $("sci").addEventListener("change",()=>{if(quiz)quizText();draw()});
 $("setup").addEventListener("change",()=>{if(quiz)regenerate()});
 $("focus").addEventListener("change",()=>{if(quiz)regenerate()});
@@ -357,7 +424,7 @@ $("answer").addEventListener("submit",e=>{
  if(!Number.isFinite(val)){$("feedback").textContent=question.choice?"Choose an answer.":"Enter a number, without units.";return}
  const {ans}=question, correct=question.choice?val===ans:Math.abs(val-ans)<=Math.max(0.005,Math.abs(ans)*0.008);
  const choice=question.choice;
- globalThis.FPLTrackCheck?.("quiz",question,correct,{prompt:$("story").textContent+" "+question.text,formula:($("level").value==="4U"?"vₓ₀ = v₀ cos θ; vᵧ₀ = v₀ sin θ. ":"")+"Δx = vₓ₀t; y = y₀ + vᵧ₀t − ½gt²; vᵧ = vᵧ₀ − gt.",answer:choice?choice[1][val]:$("entry").value,correctAnswer:choice?choice[1][ans]:format(ans)+" "+question.unit,solution:question.work.join("\n"),figure:["plot","figure",true]});
+ globalThis.FPLTrackCheck?.("quiz",question,correct,{prompt:$("story").textContent+" "+question.text,formula:question.basic?basicFormulas:"vₓ₀ = v₀ cos θ; vᵧ₀ = v₀ sin θ. Δx = vₓ₀t; y = y₀ + vᵧ₀t − ½gt²; vᵧ = vᵧ₀ − gt.",answer:choice?choice[1][val]:$("entry").value,correctAnswer:choice?choice[1][ans]:format(ans)+" "+question.unit,solution:question.work.join("\n"),figure:["plot","figure",true]});
  $("feedback").textContent=correct?"Correct.":choice?"Not quite. Try another answer.":"Not quite. Check your sign, units and rounding, then try again.";
 });
 $("setup-label").hidden=true;
