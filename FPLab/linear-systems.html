@@ -22,8 +22,9 @@ h2{font-size:1.25rem}.sub,.note,.muted{color:var(--muted)}
 .left{display:grid;gap:1rem;min-width:0}
 .left>#fplq-host{margin:0}
 html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="hidden"] #equation-controls,
-html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="shown"] #equation-controls,
-html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="hidden"] #algebra-panel{display:none}
+html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="shown"] #equation-controls{display:none}
+#method-hint{display:none}
+html[data-fpl-quiz-lab="linear-systems"][data-fpl-quiz-answers="hidden"] #method-hint{display:block}
 .control-group{border:1px solid var(--line);border-radius:.6rem;margin:.85rem 0 0;padding:.65rem .75rem .75rem;min-width:0}
 legend{padding:0 .35rem;font-weight:750;font-variant-numeric:tabular-nums}
 .line-one{--series:var(--blue)}.line-two{--series:var(--amber)}
@@ -104,8 +105,9 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 </section>
 <section class="panel" id="algebra-panel" aria-labelledby="solution-title">
 <h2 id="solution-title">Solve algebraically</h2>
-<div id="solution"><div class="method-buttons" role="group" aria-label="Solution method"><button type="button" id="method-substitution" aria-pressed="true">Substitution</button><button type="button" id="method-elimination" aria-pressed="false">Elimination</button></div>
-<p class="note" id="method-note"></p><div aria-live="polite"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div></div>
+<p class="note" id="method-hint">Choose a method to reveal the worked solution.</p>
+<div class="method-buttons" role="group" aria-label="Solution method"><button type="button" id="method-substitution" aria-controls="solution" aria-pressed="true">Substitution</button><button type="button" id="method-elimination" aria-controls="solution" aria-pressed="false">Elimination</button></div>
+<div id="solution"><p class="note" id="method-note"></p><div aria-live="polite"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div></div>
 </section>
 </div>
 <section class="panel" aria-labelledby="graph-title">
@@ -334,7 +336,17 @@ function updateSolution(first,second,s){
  $('meaning').textContent=s.kind==='unique'?'This point satisfies both equations.':s.kind==='same'?'The equations describe the same line.':'The equations describe parallel lines or distinct vertical lines.';
  setAlgebra((byElimination?elimination:substitution)(first,second,s));
 }
-for(const method of ['substitution','elimination'])$('method-'+method).addEventListener('click',()=>{algebraMethod=method;render();});
+for(const method of ['substitution','elimination'])$('method-'+method).addEventListener('click',()=>{
+ algebraMethod=method;
+ const root=document.documentElement.dataset;
+ if(root.fplQuizLab==='linear-systems'&&root.fplQuizAnswers==='hidden'){
+  // Open the quiz's real worked-answer control so its per-attempt reveal flag is set.
+  const summary=[...($('fplq-host')?.shadowRoot?.querySelectorAll('details > summary')??[])]
+    .find(node=>node.textContent.trim()==='Show worked answer');
+  if(summary)summary.click();
+ }
+ render();
+});
 function pointLabel(s){
  const exact='('+qfmt(s.xr)+', '+qfmt(s.yr)+')';
  return exact.length<=23?exact:'≈ ('+fmt(s.x)+', '+fmt(s.y)+')';
