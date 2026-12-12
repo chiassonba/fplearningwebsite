@@ -11,6 +11,7 @@
   const buttons={explore:$('lab-explore-mode'),quiz:$('lab-quiz-mode')};
   const focus=$('lab-focus'),given=$('lab-givens'),choices=$('lab-choices'),entry=$('lab-response'),status=$('lab-result');
   const panel=$('lab-quiz-panel'),explore=$('lab-explore-panel'),work=$('lab-solution');
+  const seenWork=new WeakSet();
   let question=null, deck=[], typeDecks=new Map(), lastPrompt='';
   const groups=['application','algebra','theory'];
   if(!groups.every(g=>types.filter(t=>t.category===g).length>=2))throw Error('Provide at least two distinct types in each quiz category.');
@@ -67,13 +68,13 @@
    globalThis.FPLTrackCheck?.('quiz',question,correct,{
     prompt:[...(question.givens||[]),question.prompt].join('\n'),
     formula:question.formula,answer:response,correctAnswer:String(question.answer)+(question.unit?' '+question.unit:''),
-    solution:question.solution,figure:question.figure?['lab-figure','figure',true]:undefined
+    solution:question.solution,solutionRevealed:seenWork.has(question)||(!work.hidden&&work.open),figure:question.figure?['lab-figure','figure',true]:undefined
    });
    if(question.figure&&draw)draw($('lab-figure'),question,false);
    work.hidden=false;work.open=correct&&!renderWork;
    if(correct&&!renderWork)draw?.($('lab-figure'),question,true);
   });
-  work.addEventListener('toggle',()=>{if(question)draw?.($('lab-figure'),question,work.open);});
+  work.addEventListener('toggle',()=>{if(question){if(work.open&&!work.hidden&&!panel.hidden)seenWork.add(question);draw?.($('lab-figure'),question,work.open);}});
   if(draw){
    const enlarge=$('lab-enlarge'),viewer=$('lab-viewer'),stage=$('lab-viewer-stage'),screen=$('lab-viewer-screen'),full=$('lab-fullscreen'),close=$('lab-viewer-close');
    enlarge.addEventListener('click',()=>{

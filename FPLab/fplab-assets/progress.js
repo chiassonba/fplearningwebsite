@@ -151,7 +151,7 @@
   const diagram=details.figure?graphic(...details.figure):undefined;
   const solution=lines(details.solution);
   const problem={prompt:clean(details.prompt,2450),formula:clean(details.formula,1050),correct_answer:clean(details.correctAnswer,780),solution:solution.length?solution:[clean(details.correctAnswer,750)],...(diagram?{diagram}:{})};
-  const payload={code:session.code,token:session.token,lab,skill,problem_id:problems.get(fingerprint),problem,event:crypto.randomUUID(),correct,answer:clean(details.answer,780)};
+  const payload={code:session.code,token:session.token,lab,skill,problem_id:problems.get(fingerprint),problem,event:crypto.randomUUID(),correct,...(globalThis.FPLSolutionHistory?.forReport(details,clean(details.answer,780))??{answer:clean(details.answer,780)})};
   request('check',payload).then(r=>{if(!r.ok&&session?.token===payload.token)paint('This check could not be recorded. You can keep practising.');}).catch(()=>{if(session?.token===payload.token)paint('This check could not be recorded. You can keep practising.');});
  };
 })();
