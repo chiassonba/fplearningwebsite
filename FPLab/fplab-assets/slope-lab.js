@@ -21,7 +21,9 @@ const pools={
  theory:['direction','steepness','reversal']
 };
 let bag=[],deck={};
-const formula='Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). A zero run means the slope is undefined.';
+const {fraction:bar,exact,reference,fromPoints,render,plain,arrows}=globalThis.FPLSlopeMath;
+el('formula').append(render({lines:reference}));
+const formula='m = (y₂ − y₁)/(x₂ − x₁). A zero run means the slope is undefined.';
 function mixedType(){
  if(!bag.length)bag=['application','application','application','application','application','algebra','algebra','algebra','theory','theory'];
  const bucket=bag.splice(rnd(0,bag.length-1),1)[0];
@@ -35,7 +37,7 @@ function generate(kind){
   const B={x,y:kind==='battery'||kind==='walk'&&rnd(0,1)?start-y:start+y},A={x:0,y:start},rise=B.y-A.y,run=x;
   const description={
    walk:'A walker follows a straight path. Their position relative to a trail marker goes from '+int(start)+' m to '+int(B.y)+' m in '+x+' s. Find the signed rate of change in metres per second.',
-   ramp:'A ramp rises '+(y*10)+' cm over a horizontal distance of '+(x*2)+' m. Find its grade as a percentage (rise ÷ run × 100).',
+   ramp:'A ramp rises '+(y*10)+' cm over a horizontal distance of '+(x*2)+' m. Find its grade as a percentage (use the same units for rise and run).',
    water:'A tank contains '+start+' L at the start of filling and '+B.y+' L after '+x+' min. Find the filling rate in litres per minute.',
    battery:'On a short measurement interval, a small battery drops from '+(start*10)+'% to '+(B.y*10)+'% in '+(x*10)+' min. Find the signed rate in percentage points per minute.'
   }[kind];
@@ -43,19 +45,22 @@ function generate(kind){
   const units={walk:['Time (s)','Position (m)','m','s',' m/s'],ramp:['Horizontal distance (m)','Rise (cm)','cm','cm','%'],water:['Time (min)','Volume (L)','L','min',' L/min'],battery:['Time (min)','Charge (%)','percentage points','min',' percentage points per minute']}[kind];
   const chart={xTitle:units[0],yTitle:units[1],xScale:kind==='ramp'?2:kind==='battery'?10:1,yScale:kind==='ramp'||kind==='battery'?10:1, xUnit:kind==='ramp'?'m':units[3],yUnit:units[2]};
   const note={walk:'Answer in m/s. Enter an exact value or round to the nearest hundredth.',ramp:'Enter the percentage without the % sign. Use an exact value or round to the nearest hundredth. Convert the run to centimetres before finding the percentage.',water:'Answer in L/min. Enter an exact value or round to the nearest hundredth.',battery:'Answer in percentage points per minute. Enter an exact value or round to the nearest hundredth. A drop has a negative rate.'}[kind];
-  const exact=fraction(factor*scaledRise,scaledRun), rate=factor*scaledRise/scaledRun;
-  const result=(kind==='ramp'&&Math.abs(rate*100-Math.round(rate*100))<1e-9?int(rate):exact)+units[4];
+  const exactValue=fraction(factor*scaledRise,scaledRun), rate=factor*scaledRise/scaledRun;
+  const result=(kind==='ramp'&&Math.abs(rate*100-Math.round(rate*100))<1e-9?int(rate):exactValue)+units[4];
   return {A,B,run,rise,missingCoordinate:'',answer:rate,result,chart,prompt:description,kind,bucket:'application',note,steps:[
     'The change in the quantity is '+int(scaledRise)+' '+units[2]+'.',
     kind==='ramp'?'Convert the run to centimetres: '+(x*2)+' m = '+scaledRun+' cm.':'The corresponding time change is '+int(scaledRun)+' '+units[3]+'.',
-    'Divide rise by run'+(kind==='ramp'?', then multiply by 100':'')+': '+int(scaledRise)+' ÷ '+scaledRun+(kind==='ramp'?' × 100':'')+' = '+result+'.']};
+    {lines:[kind==='ramp'?'Grade':'Rate',
+      [bar('rise','run'),...(kind==='ramp'?['×','100','%']:[])],
+      [bar(int(scaledRise)+' '+units[2],scaledRun+' '+units[3]),...(kind==='ramp'?['×','100','%']:[])],
+      [exact(kind==='ramp'&&Math.abs(rate*100-Math.round(rate*100))<1e-9?int(rate):exactValue),units[4]]]}]};
  }
  if(theory){
   const A={x:rnd(-7,-2),y:rnd(-5,5)}, step=rnd(2,5), delta=pick([-1,1])*rnd(1,3), B={x:A.x+step,y:A.y+delta},rise=delta,run=step;
   const m=fraction(rise,run), j=kind==='steepness'?rnd(2,4):1;
   const options=kind==='direction'?['Rises from left to right','Falls from left to right','Remains level']:kind==='steepness'?['The first line','The second line','They are equally steep']:['The slope stays the same','The slope changes sign','The slope becomes undefined'];
   const prompt=kind==='direction'?'The slope is '+m+'. What does that tell you about the line?':kind==='steepness'?'The first line has slope '+m+'. The second line has slope '+fraction(-rise*j,run)+'. Which line is steeper?':'The ordered points '+label(A)+' and '+label(B)+' give slope '+m+'. What happens to the slope if you compute rise and run from B to A instead?';
-  return {A,B,run,rise,missingCoordinate:'',answer:kind==='steepness'?2:kind==='direction'&&rise<0?2:1,prompt,kind,bucket:'theory',options,other:kind==='steepness'?{x:A.x+run,y:A.y-rise*j}:null,steps:[kind==='direction'?'The sign of the slope tells the direction. A positive slope rises; a negative slope falls.':kind==='steepness'?'Compare the magnitudes, not the signs. The magnitude of the second slope is '+j+' times larger.':'Both the rise and the run change signs. Those two signs cancel in rise ÷ run.']};
+  return {A,B,run,rise,missingCoordinate:'',answer:kind==='steepness'?2:kind==='direction'&&rise<0?2:1,prompt,kind,bucket:'theory',options,other:kind==='steepness'?{x:A.x+run,y:A.y-rise*j}:null,steps:[kind==='direction'?'The sign of the slope tells the direction. A positive slope rises; a negative slope falls.':kind==='steepness'?'Compare the magnitudes, not the signs. The magnitude of the second slope is '+j+' times larger.':'Both the rise and the run change signs. The signs cancel in the slope fraction.']};
  }
 
  const family=kind==='special'?pick(['zero','vertical']):kind==='missing'?pick(['negative','positive','zero']):pick(['negative','positive','zero','vertical','rational']);
@@ -78,10 +83,14 @@ function worked(){
  if(task.steps)return task.steps;
  const {A,B,rise,run,missingCoordinate}=task, m=fraction(rise,run);
  const deltaX=int(B.x)+' − ('+int(A.x)+') = '+int(run),deltaY=int(B.y)+' − ('+int(A.y)+') = '+int(rise);
- if(missingCoordinate==='y')return ['Subtract the x-coordinates to get run: '+deltaX+'.','Use rise = slope × run = ('+m+') × ('+int(run)+') = '+int(rise)+'.','Add rise to the y-coordinate of A: '+int(A.y)+' + ('+int(rise)+') = '+int(B.y)+'.'];
- if(missingCoordinate==='x')return ['Subtract the y-coordinates to get rise: '+deltaY+'.','Use run = rise ÷ slope = '+int(rise)+' ÷ ('+m+') = '+int(run)+'.','Add run to the x-coordinate of A: '+int(A.x)+' + ('+int(run)+') = '+int(B.x)+'.'];
+ if(missingCoordinate==='y')return [{lines:['m',[bar('rise','run')]]},'Subtract the x-coordinates to get run: '+deltaX+'.',
+  {lines:['Rise',['m','×','run'],[exact(m),'×','('+int(run)+')'],[int(rise)]]},
+  'Add rise to the y-coordinate of A: '+int(A.y)+' + ('+int(rise)+') = '+int(B.y)+'.'];
+ if(missingCoordinate==='x')return [{lines:['m',[bar('rise','run')]]},'Subtract the y-coordinates to get rise: '+deltaY+'.',
+  {lines:['Run',[bar('rise','m')],[bar(int(rise),exact(m))], [int(rise),'×',exact(fraction(run,rise))],[int(run)]]},
+  'Add run to the x-coordinate of A: '+int(A.x)+' + ('+int(run)+') = '+int(B.x)+'.'];
  if(run===0)return ['Run = '+deltaX+'.','The line is vertical. Dividing the rise by zero is undefined.'];
- return ['Rise = '+deltaY+'.','Run = '+deltaX+'.','Slope = rise ÷ run = '+int(rise)+' ÷ ('+int(run)+') = '+m+'.'];
+ return [fromPoints(A.x,A.y,B.x,B.y,m)];
 }
 const lim=8.5;
 const P=v=>35+(v+lim)*400/(2*lim);
@@ -100,6 +109,10 @@ function clipped(A,B){
   }
  }
  return vals.sort((a,b)=>a.t-b.t);
+}
+function continuing(ax,ay,bx,by,colour,dashes=''){
+ return l(ax,ay,bx,by,'stroke="'+colour+'" stroke-width="2.9" '+dashes)+arrows(ax,ay,bx,by).map(points=>
+   '<polyline points="'+points+'" fill="none" stroke="'+colour+'" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" data-line-end/>').join('');
 }
 function draw(report=false){
  let markup='';
@@ -128,10 +141,10 @@ function draw(report=false){
  }
  if(!hideB){
    const ends=clipped(A,B),first=ends[0],end=ends.at(-1);
-   if(first&&end)markup+=l(P(first.x),Q(first.y),P(end.x),Q(end.y),'stroke="#326ca3" stroke-width="2.9"');
+   if(first&&end)markup+=continuing(P(first.x),Q(first.y),P(end.x),Q(end.y),'#326ca3');
    if(isQuiz&&task.other&&found){
     const secondary=clipped(A,task.other),s0=secondary[0],s1=secondary.at(-1);
-    if(s0&&s1)markup+=l(P(s0.x),Q(s0.y),P(s1.x),Q(s1.y),'stroke="#7b3d91" stroke-width="2.9" stroke-dasharray="7 4"');
+    if(s0&&s1)markup+=continuing(P(s0.x),Q(s0.y),P(s1.x),Q(s1.y),'#7b3d91','stroke-dasharray="7 4"');
     markup+=txt(38,451,'First: solid','start','#143b64','17')+txt(420,451,'Second: dashed','end','#70398b','17');
    }
    if(run&&rise){
@@ -151,10 +164,12 @@ function draw(report=false){
  }
  el('draw').innerHTML=markup;
  set('svg-title',hideB?'Cartesian plane showing point A only':'Cartesian plane with line through A and B');
- set('svg-desc',hideB?'A '+label(A)+'. The missing point B is not plotted.':'A '+label(A)+', B '+label(B)+'.'+(!isQuiz?' Rise '+int(rise)+', run '+int(run)+'.':''));
+ set('svg-desc',hideB?'A '+label(A)+'. The missing point B is not plotted.':'A '+label(A)+', B '+label(B)+'. The line continues in both directions.'+(!isQuiz?' Rise '+int(rise)+', run '+int(run)+'.':''));
  if(!isQuiz){
   set('prompt','A '+label(A)+' and B '+label(B)+'. Measure rise and run from A to B.');
-  set('reading','Rise: '+int(rise)+' · Run: '+int(run)+' · Slope: '+fraction(rise,run));
+  el('reading').replaceChildren('Rise: '+int(rise)+' · Run: '+int(run),
+    render(run?fromPoints(A.x,A.y,B.x,B.y,fraction(rise,run)):
+     {lines:['Run',['0']],note:'The line is vertical, so its slope is undefined.'}));
  }
 }
 function drawApplication(chart,showWork){
@@ -203,7 +218,7 @@ function refresh(){
   el('answer-choice').replaceChildren(new Option('Choose an answer',''),...(task.options||[]).map((x,i)=>new Option(x,i+1)));
   set('note',task.options?'Choose one explanation.':task.note|| (task.missingCoordinate?'Enter the missing coordinate.':'Enter an integer, an exact fraction such as −2/3, or “undefined”.'));
   const details=el('worked');details.open=false;
-  el('steps').replaceChildren(...worked().map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
+  el('steps').replaceChildren(...worked().map(s=>{const li=document.createElement('li');li.append(typeof s==='string'?s:render(s));return li;}));
  }
  draw();
 }
@@ -250,7 +265,7 @@ el('form').addEventListener('submit',evt=>{
   if(globalThis.FPLTrackCheck){
    const needsDraw=!el('worked').open;
    if(needsDraw)draw(true);
-   try{globalThis.FPLTrackCheck('quiz',task,ok,{prompt:task.prompt,answer:task.options?task.options[value-1]:raw,correctAnswer:expected,solution:worked(),formula,figure:['sl-svg','figure',true]});}
+   try{globalThis.FPLTrackCheck('quiz',task,ok,{prompt:task.prompt,answer:task.options?task.options[value-1]:raw,correctAnswer:expected,solution:worked().map(plain),formula,figure:['sl-svg','figure',true]});}
    finally{if(needsDraw)draw();}
   }
  }

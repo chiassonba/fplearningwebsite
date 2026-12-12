@@ -44,6 +44,12 @@ function terms(a,b){
 function standard([a,b,c]){return terms(term(a,"x"),term(b,"y"))+" = "+fmt(c);}
 function slope(m,b){return "y = "+terms(term(m,"x"),b.n?fmt(b):"");}
 const sv="http://www.w3.org/2000/svg";
+const {fraction,exact,reference,fromPoints,render,plain:printSlope,arrows}=globalThis.FPLSlopeMath;
+$("slope-reference").append(render({lines:reference}));
+$("standard-reference").append(render({lines:["m",[fraction("−A","B")]]}),render({lines:["b",[fraction("C","B")]]}));
+function coefficientSteps(symbol,numerator,denominator,n,d,value){
+ return {lines:[symbol,[fraction(numerator,denominator)],[fraction(fmt(n),fmt(d))],[exact(fmt(value))]]};
+}
 let quiz=false, q=null, live=null, inputForm="standard", recent=[];
 function props(entries){
  const list=$("properties");
@@ -62,7 +68,7 @@ function modify(){
  }
  const {A,B,C,std,kind,m,b,x}=live;
  $("explore-steps").hidden=false;
- $("plot-note").textContent=kind==="line"||kind==="vertical"?"Marked points are the intercepts when they are unique.":kind==="all"?"Every point satisfies this equation. There is no single line.":"No point satisfies this equation.";
+ $("plot-note").textContent=kind==="line"||kind==="vertical"?"Arrows show that the line continues in both directions. Marked points are the intercepts when they are unique.":kind==="all"?"Every point satisfies this equation. There is no single line.":"No point satisfies this equation.";
  if(kind==="all"||kind==="none"){
   props([["Standard form",standard(std)],["Result",kind==="all"?"Every point on the plane":"No solutions"]]);
   $("convert").textContent=kind==="all"?"The equation says 0 = 0. No variable has been restricted.":"Both variable coefficients are zero, but the right side is not zero. A false equality cannot describe a line.";
@@ -71,7 +77,12 @@ function modify(){
   $("convert").textContent="There is no y term. Divide both sides by "+fmt(A)+" to get x = "+fmt(x)+". A vertical line does not have a finite slope or a slope-intercept form.";
  }else{
   props([["Standard form",standard(std)],["Slope-intercept",slope(m,b)],["Slope",fmt(m)],["x-intercept",A.n?"("+fmt(x)+", 0)":C.n?"None":"Every point on the x-axis"],["y-intercept","(0, "+fmt(b)+")"]]);
-  $("convert").textContent=inputForm==="slope"?"Move the x term to the left. Clear denominators, divide the coefficients by their common factor if possible, and make the first nonzero left coefficient positive: "+standard(std)+".":"Isolate the y term, then divide both sides by "+fmt(B)+". The slope is −A/B = "+fmt(m)+" and the y-intercept is b = C/B = "+fmt(b)+". So "+slope(m,b)+".";
+  const convert=$("convert");
+  if(inputForm==="slope")convert.textContent="Move the x term to the left. Clear denominators, divide the coefficients by their common factor if possible, and make the first nonzero left coefficient positive: "+standard(std)+".";
+  else convert.replaceChildren("Isolate the y term, then divide both sides by "+fmt(B)+".",
+    render(coefficientSteps("m","−A","B",neg(A),B,m)),
+    render(coefficientSteps("b","C","B",C,B,b)),
+    "So "+slope(m,b)+".");
  }
  draw();
 }
@@ -83,6 +94,11 @@ function create(tag,attrs,content){
  return n;
 }
 function graphLine(x1,y1,x2,y2,stroke,w=2){create("line",{x1,y1,x2,y2,stroke,"stroke-width":w});}
+function extendingLine(x1,y1,x2,y2,stroke,width,dashes){
+ if(Math.hypot(x2-x1,y2-y1)<1)return;
+ create("line",{x1,y1,x2,y2,stroke,"stroke-width":width,...(dashes?{"stroke-dasharray":dashes}:{})});
+ for(const points of arrows(x1,y1,x2,y2))create("polyline",{points,stroke,fill:"none","stroke-width":width,"stroke-linejoin":"round","stroke-linecap":"round","data-line-end":""});
+}
 function graphText(x,y,text,anchor="start"){create("text",{x,y,fill:"#dcf0ff","text-anchor":anchor,"font-size":"17","font-family":"system-ui,sans-serif"},text);}
 const emptyPlot="Open the worked solution to see the graph.";
 const formula="Standard form: Ax + By = C. For B ≠ 0, y = mx + b with m = −A/B and b = C/B. For B = 0 and A ≠ 0, x = C/A. Set the other variable to zero to find an intercept.";
@@ -145,24 +161,24 @@ function draw(report=false){
   }
  }
  if(visible){
-  const a=num(M.A),b=num(M.B),c=num(M.C), edges=[];
-  const addPoint=(x,y)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=range+1e-8&&Math.abs(y)<=range+1e-8&&!edges.some(([u,v])=>Math.hypot(x-u,y-v)<1e-8))edges.push([x,y]);}
-  for(const side of [-range,range]){
-   if(b)addPoint(side,(c-a*side)/b);
-   if(a)addPoint((c-b*side)/a,side);
-  }
-  if(edges.length>=2)graphLine(sx(edges[0][0]),sy(edges[0][1]),sx(edges[1][0]),sy(edges[1][1]),"#7bdeb9",4);
-  if(quiz&&q.other){
-   const m=num(q.other.m),b0=num(q.other.b), candidates=[];
-   for(const x of [-range,range])if(Math.abs(m*x+b0)<=range)candidates.push([x,m*x+b0]);
-   if(m)for(const y of [-range,range])if(Math.abs((y-b0)/m)<=range)candidates.push([(y-b0)/m,y]);
-   if(candidates.length>=2)create("line",{x1:sx(candidates[0][0]),y1:sy(candidates[0][1]),x2:sx(candidates[1][0]),y2:sy(candidates[1][1]),stroke:"#d5baff","stroke-width":3,"stroke-dasharray":"8 6"});
- }
+  const plotLine=(model,colour,width,dashes)=>{
+   const a=num(model.A),b=num(model.B),c=num(model.C),edges=[];
+   const addPoint=(x,y)=>{
+    if(Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=range+1e-8&&Math.abs(y)<=range+1e-8&&!edges.some(([u,v])=>Math.hypot(x-u,y-v)<1e-8))edges.push([x,y]);
+   };
+   for(const side of [-range,range]){
+    if(b)addPoint(side,(c-a*side)/b);
+    if(a)addPoint((c-b*side)/a,side);
+   }
+   if(edges.length>=2)extendingLine(sx(edges[0][0]),sy(edges[0][1]),sx(edges[1][0]),sy(edges[1][1]),colour,width,dashes);
+  };
+  plotLine(M,"#7bdeb9",4);
+  if(quiz&&q.other)plotLine(q.other,"#d5baff",3,"8 6");
  const marks=[];
   if(M.x&&Math.abs(num(M.x))<=range)marks.push([num(M.x),0]);
   if(M.b&&Math.abs(num(M.b))<=range&&!(marks.length&&M.b.n===0n&&M.x.n===0n))marks.push([0,num(M.b)]);
   for(const [x,y] of marks)create("circle",{cx:sx(x),cy:sy(y),r:6,fill:"#ffe092",stroke:"#0b1828","stroke-width":2});
-  svg.setAttribute("aria-label",standard(M.std)+(quiz&&q.other?". Second line: "+standard(q.other.std):"")+". Marked points show unique intercepts in view.");
+  svg.setAttribute("aria-label",standard(M.std)+(quiz&&q.other?". Second line: "+standard(q.other.std):"")+". Arrows show that each line continues in both directions. Marked points show unique intercepts in view.");
  }else{
   const caption=quiz?emptyPlot:M&&M.kind==="all"?"Every point is a solution":M&&M.kind==="none"?"No solutions":"Enter a valid equation";
   graphText(262.5,406,caption,"middle");
@@ -195,7 +211,7 @@ function application(type){
  }
  if(type==="work"){
   const b=rnd(20,80), rate=rnd(18,27), h1=rnd(1,4),h2=h1+rnd(2,6);
-  return {line:make(rate,b),prompt:"A student starts with some savings and earns the same amount every hour. Their savings total $"+(b+rate*h1)+" after "+h1+" hours of work and $"+(b+rate*h2)+" after "+h2+" hours. Find their hourly pay and starting savings.",chart:{xlabel:"Hours worked (h)",ylabel:"Savings ($)",last:h2+2,samples:[h1,h2]},labels:["Hourly pay ($/h)","Starting savings ($)"],answers:[ci(rate),ci(b)],steps:["Divide the change in savings by the change in hours: "+rate+" dollars per hour.","Subtract the pay for the first "+h1+" hours from the first total. Starting savings = $"+b+"."]};
+  return {line:make(rate,b),prompt:"A student starts with some savings and earns the same amount every hour. Their savings total $"+(b+rate*h1)+" after "+h1+" hours of work and $"+(b+rate*h2)+" after "+h2+" hours. Find their hourly pay and starting savings.",chart:{xlabel:"Hours worked (h)",ylabel:"Savings ($)",last:h2+2,samples:[h1,h2]},labels:["Hourly pay ($/h)","Starting savings ($)"],answers:[ci(rate),ci(b)],steps:[{lines:["m",[fraction("change in savings","change in hours")],[fraction("$"+(b+rate*h2)+" − $"+(b+rate*h1),h2+" h − "+h1+" h")],[fraction("$"+rate*(h2-h1),(h2-h1)+" h")],["$"+rate+" per hour"]]},"Subtract the pay for the first "+h1+" hours from the first total. Starting savings = $"+b+"."]};
  }
  const cost=rnd(3,9),price=cost+rnd(2,8), n=rnd(12,34), fixed=n*(price-cost);
  return {line:make(price-cost,-fixed),prompt:"A school club pays $"+fixed+" for its booth, spends $"+cost+" per item, and sells each item for $"+price+". How many items must it sell to break even?",chart:{xlabel:"Items sold (whole items)",ylabel:"Profit ($)",last:n+5,samples:[n]},labels:["Items sold"],answers:[ci(n)],steps:["Each item contributes $"+(price-cost)+" after its per-item cost. The profit equation is P = "+(price-cost)+"x − "+fixed+".","Profit is zero at break-even: x = "+fixed+" ÷ "+(price-cost)+" = "+n+" items."]};
@@ -228,7 +244,7 @@ function generate(focus){
    const m=r(BigInt(y2-y1),BigInt(x2-x1)), b=add(ci(y1),neg(mul(m,ci(x1))));
    line=model(neg(m),O,b);prompt="A line passes through ("+fmt(ci(x1))+", "+fmt(ci(y1))+") and ("+fmt(ci(x2))+", "+fmt(ci(y2))+"). Find m and b in y = mx + b.";
    labels=["Slope m","Intercept b"];answers=[m,b];
-   steps=["Let m represent the change in y divided by the change in x. Here m = ("+fmt(ci(y2))+" − ("+fmt(ci(y1))+")) / ("+fmt(ci(x2))+" − ("+fmt(ci(x1))+")) = "+fmt(m)+".","Substitute the first point into y = mx + b and isolate b. That gives b = "+fmt(b)+".",slope(m,b)];
+   steps=[fromPoints(x1,y1,x2,y2,fmt(m)),"Substitute the first point into y = mx + b and isolate b. That gives b = "+fmt(b)+".",slope(m,b)];
   }else if(type==="vertical"){
    const a=ci(nonzero(-7,7)), c=rr(-25,25);line=model(a,Z,c);
    prompt="Write "+standard([a,Z,c])+" in the form x = k. Enter k.";
@@ -240,7 +256,7 @@ function generate(focus){
    if(type==="convert"){
     prompt="Rewrite "+standard([a,b,c])+" as y = mx + b. Find m and b.";
     labels=["Slope m","Intercept b"];answers=[line.m,line.b];
-    steps=["Move the x term to the right: "+term(b,"y")+" = "+terms(term(neg(a),"x"),fmt(c))+".","Divide each term by "+fmt(b)+": m = "+fmt(line.m)+" and b = "+fmt(line.b)+".",slope(line.m,line.b)];
+    steps=["Move the x term to the right: "+term(b,"y")+" = "+terms(term(neg(a),"x"),fmt(c))+".","Divide each term by "+fmt(b)+".",coefficientSteps("m","−A","B",neg(a),b,line.m),coefficientSteps("b","C","B",c,b,line.b),slope(line.m,line.b)];
    }else if(type==="back"){
     prompt="Rewrite "+slope(line.m,line.b)+" as Ax + By = C. Use integer coefficients with no common factor greater than 1 and A positive.";
     labels=["Coefficient A","Coefficient B","Constant C"];answers=line.std;
@@ -267,7 +283,7 @@ function newQuiz(){
   label.textContent=name;input.id="answer-"+i;input.required=true;input.autocomplete="off";label.append(input);$("slots").append(label);
  });
  $("steps").replaceChildren();
- for(const step of q.steps){const li=document.createElement("li");li.textContent=step;$("steps").append(li);}
+ for(const step of q.steps){const li=document.createElement("li");li.append(typeof step==="string"?step:render(step));$("steps").append(li);}
  draw();
 }
 $("form").addEventListener("change",()=>{
@@ -289,7 +305,7 @@ $("focus").addEventListener("change",newQuiz);$("new").addEventListener("click",
 $("solution").addEventListener("toggle",()=>{if(quiz){
  const solution=$("solution");
  $("zoom").disabled=!solution.open;
- $("plot-note").textContent=solution.open?(q.chart?"The graph uses the problem’s quantities and units. Markers show values used in the solution.":q.coincident?"The solid and dashed lines lie exactly on top of each other.":q.other?"The first line is solid; the second line is dashed.":"Marked points are the intercepts when they are unique."):emptyPlot;
+ $("plot-note").textContent=solution.open?(q.chart?"The graph uses the problem’s quantities and units. Markers show values used in the solution.":q.coincident?"The solid and dashed lines lie exactly on top of each other.":q.other?"The first line is solid; the second line is dashed.":"Arrows show that the line continues in both directions. Marked points are the intercepts when they are unique."):emptyPlot;
  draw();
 }});
 $("answers").addEventListener("submit",event=>{
@@ -301,7 +317,7 @@ $("answers").addEventListener("submit",event=>{
   if(globalThis.FPLTrackCheck){
    const needsDraw=!$("solution").open;
    if(needsDraw)draw(true);
-   try{globalThis.FPLTrackCheck("quiz",q,!missing.length,{prompt:q.prompt,answer:entered.map(display).join("; "),correctAnswer:q.answers.map(display).join("; "),solution:q.steps,formula,figure:["graph","figure",true]});}
+   try{globalThis.FPLTrackCheck("quiz",q,!missing.length,{prompt:q.prompt,answer:entered.map(display).join("; "),correctAnswer:q.answers.map(display).join("; "),solution:q.steps.map(printSlope),formula,figure:["graph","figure",true]});}
    finally{if(needsDraw)draw();}
   }
   $("feedback").textContent=missing.length?"Check "+missing.join(", ")+". Use exact values rather than rounded decimals.":"Correct.";
