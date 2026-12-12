@@ -1,6 +1,6 @@
 /* Desktop is the default; this class is only set by the Mobile button. */
 .fpl-mobile-button { margin-inline-start: .45rem; }
-.fpl-mobile-button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #154e3f; }
+.fpl-mobile-button[data-mobile-view="true"] { box-shadow: inset 0 0 0 2px #154e3f; }
 html[data-fpl-view="mobile"] body { max-width: 34rem; margin-inline: auto; }
 html[data-fpl-view="mobile"] :is(main,.iroc-applet-frame) { max-width: 100%; }
 html[data-fpl-view="mobile"][data-fpl-layout-lab="absolute-value"] .layout,

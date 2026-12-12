@@ -40,13 +40,14 @@
  const viewKey='fpl-applet-layout';
  mobile=el('button','Mobile');
  mobile.type='button';mobile.className='fpl-mobile-button';mobile.style.backgroundColor='#8be5cf';mobile.style.color='#10251f';
- const theme=el('link');theme.rel='stylesheet';theme.href=new URL('./applet-mobile.css?v=1',document.currentScript.src).href;document.head.append(theme);
+ const theme=el('link');theme.rel='stylesheet';theme.href=new URL('./applet-mobile.css?v=2',document.currentScript.src).href;document.head.append(theme);
  const root=document.documentElement;
  root.dataset.fplLayoutLab=lab;
  function applyView(value){
   const compact=value==='mobile';
   root.dataset.fplView=compact?'mobile':'desktop';
-  mobile.setAttribute('aria-pressed',String(compact));
+  mobile.textContent=compact?'Desktop':'Mobile';
+  mobile.dataset.mobileView=String(compact);
   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
  }
  let savedView='desktop';try{savedView=localStorage.getItem(viewKey)||savedView;}catch{}
