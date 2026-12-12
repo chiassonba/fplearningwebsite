@@ -10,7 +10,18 @@
 .kin-x{color:#8cdcff}.kin-y{color:#a1f1aa}.kin-v{color:#ffe08f}.kin-g{color:#ffb0ba}
 .kin-graph-heading{margin-top:1.15rem}
 .kin-reference,.kin-worked{background:#0b1a2c;border:1px solid var(--edge);border-radius:.6rem;padding:.65rem .8rem;margin:0 0 .9rem}
+.kin-reference{container-type:inline-size}
 .kin-reference h3{margin:0 0 .3rem}
+.kin-reference .kin-math{font:1.2rem/1.5 system-ui,sans-serif;font-variant-numeric:lining-nums}
+.kin-math sub,.kin-math sup{font-size:.72em;line-height:0}
+.kin-formula-list{list-style:none;padding:0;margin:.6rem 0}
+.kin-formula-list li{padding:.23rem .15rem;border-top:1px solid var(--edge)}
+.kin-formula-list li:last-child{border-bottom:1px solid var(--edge)}
+.kin-components b,.kin-derived strong{display:block;font-size:.92rem}
+.kin-components span{margin-top:.16rem}
+.kin-derived{display:flex;flex-wrap:wrap;gap:.35rem 1rem;border-top:1px solid var(--edge);padding-top:.4rem;margin-top:.55rem}
+.kin-derived p{flex-basis:100%;margin:0}
+@container (max-width:24rem){.kin-reference .kin-equations{grid-template-columns:minmax(0,1fr)}}
 .kin-equations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .65rem;margin:.65rem 0}
 .kin-equations>div{padding:.45rem .55rem;border-top:1px solid var(--edge)}
 .kin-equations span,.kin-equations strong{display:block}

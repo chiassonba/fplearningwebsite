@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--ink:#f2f7ff;--muted:#bccce0;--mint:#a9f3d7;--panel:#172c49;--edge:#466181}*{box-sizing:border-box}body{margin:0;padding:1rem;background:linear-gradient(#08101bd9,#08101be6),url("./fplab-assets/background.webp") center/cover fixed #101e34;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main,.masthead{max-width:75rem;margin:auto}.masthead>a{font-size:14px;font-weight:400;color:var(--mint)}h1{margin:.35rem 0}p{margin:.4rem 0 1rem}h2{margin:.1rem 0 1rem;font-size:1.25rem}.intro,.helper{color:var(--muted)}.tools,.checks,.buttons,.fields{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:0 0 1rem}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,.62fr);gap:1rem}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:.9rem;padding:1rem;min-width:0}.panel svg{display:block;width:100%;height:auto;background:#0c192c;border-radius:.6rem}.fields label{display:grid;gap:.25rem;min-width:9rem}.fields input{width:8rem}button,select,input{font:inherit;color:inherit;min-height:2.75rem;border:1px solid #7895b4;border-radius:.45rem;padding:.3rem .6rem;background:#10213a}button{cursor:pointer;background:var(--mint);color:#10233a;font-weight:650;border-color:var(--mint)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdf86;outline-offset:2px}input[type=checkbox]{min-height:0;accent-color:var(--mint)}[hidden]{display:none!important}output{display:block;font-weight:600;min-height:1.5em}.facts{display:grid;grid-template-columns:auto 1fr;gap:.25rem .75rem;margin:1rem 0}.facts dd{margin:0;font-weight:650}.facts dt{color:var(--muted)}summary{cursor:pointer}.note{margin:0;color:var(--muted)}.answerrow{display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 1rem}.answerrow input{width:9rem}.plotfooter{margin:.55rem 0 0;color:var(--muted)}@media(max-width:48rem){.layout{grid-template-columns:1fr}.tools{gap:.5rem}.panel{padding:.8rem}}
 </style>
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
-<link rel="stylesheet" href="./fplab-assets/kinematics-motion.css?v=1">
+<link rel="stylesheet" href="./fplab-assets/kinematics-motion.css?v=2">
 </head>
 <body>
 <main>
@@ -47,19 +47,28 @@
 <h3 id="formula-title">Formula reference</h3>
 <p class="kin-note">Right and up are positive. Gravity is the only acceleration: g = 9.81 m/s².</p>
 <div id="basic-equations">
-<p class="kin-note" id="component-note">List the givens and the unknown. Choose an equation that contains what you know and what you need. Work in one direction at a time.</p>
-<div class="kin-equations"><div class="kin-x"><strong>Constant acceleration</strong><span>v_f = v_i + at</span><span>Δd = v_i t + ½at²</span><span>v_f² = v_i² + 2aΔd</span></div>
-<div class="kin-y"><strong>Other forms</strong><span>Δd = ½(v_i + v_f)t</span><span>Δd = v_f t − ½at²</span></div></div>
-<p class="kin-note">v_i and v_f are initial and final velocity, Δd is signed displacement, a is acceleration, and t is elapsed time. Use a = −g vertically and a = 0 horizontally.</p>
+<p class="kin-note" id="component-note">Choose an equation that uses your givens and the unknown. Work in one direction at a time.</p>
+<ul class="kin-formula-list" aria-label="Five equations for constant acceleration">
+<li class="kin-math">v<sub>f</sub> = v<sub>i</sub> + at</li>
+<li class="kin-math">Δd = v<sub>i</sub>t + ½at<sup>2</sup></li>
+<li class="kin-math">v<sub>f</sub><sup>2</sup> = v<sub>i</sub><sup>2</sup> + 2aΔd</li>
+<li class="kin-math">Δd = ½(v<sub>i</sub> + v<sub>f</sub>)t</li>
+<li class="kin-math">Δd = v<sub>f</sub>t − ½at<sup>2</sup></li>
+</ul>
+<p class="kin-note"><b>Symbols:</b> v<sub>i</sub> initial velocity; v<sub>f</sub> final velocity; Δd signed displacement; a acceleration; t elapsed time. Use a = −g vertically and a = 0 horizontally.</p>
 </div>
-<p class="kin-components" id="components" hidden><b>By components:</b> <span>vₓ₀ = v₀ cos θ</span> <span>vᵧ₀ = v₀ sin θ</span></p>
+<p class="kin-components" id="components" hidden><b>Launch components</b><span class="kin-math">v<sub>x0</sub> = v<sub>0</sub> cos θ</span><span class="kin-math">v<sub>y0</sub> = v<sub>0</sub> sin θ</span></p>
 <div id="component-equations" hidden>
 <div class="kin-equations">
-<div class="kin-x"><strong>Horizontal</strong><span>aₓ = 0</span><span>vₓ = vₓ₀</span><span>Δx = vₓ₀t</span></div>
-<div class="kin-y"><strong>Vertical</strong><span>aᵧ = −g</span><span>vᵧ = vᵧ₀ − gt</span><span>y = y₀ + vᵧ₀t − ½gt²</span></div>
+<div class="kin-x"><strong>Horizontal</strong><span class="kin-math">a<sub>x</sub> = 0</span><span class="kin-math">v<sub>x</sub> = v<sub>x0</sub></span><span class="kin-math">Δx = v<sub>x0</sub>t</span></div>
+<div class="kin-y"><strong>Vertical</strong><span class="kin-math">a<sub>y</sub> = −g</span><span class="kin-math">v<sub>y</sub> = v<sub>y0</sub> − gt</span><span class="kin-math">y = y<sub>0</sub> + v<sub>y0</sub>t − ½gt<sup>2</sup></span></div>
 </div>
-<p class="kin-note">Here t is time after release, y₀ is starting height, and Δx is horizontal displacement from the launch point.</p>
-<p class="kin-note" id="derived-formulas" hidden><b>Speed:</b> √(vₓ² + vᵧ²). <b>Direction:</b> use the signs of vₓ and vᵧ; for a downward angle to the horizontal, tan φ = |vᵧ| / vₓ when vₓ &gt; 0.</p>
+<p class="kin-note"><b>Symbols:</b> t elapsed time; y<sub>0</sub> starting height; Δx horizontal displacement.</p>
+<div class="kin-derived" id="derived-formulas" hidden>
+<div><strong>Speed</strong><span class="kin-math">v = √(v<sub>x</sub><sup>2</sup> + v<sub>y</sub><sup>2</sup>)</span></div>
+<div><strong>Downward angle</strong><span class="kin-math">tan φ = |v<sub>y</sub>| / v<sub>x</sub></span></div>
+<p class="kin-note">Use the signs of the components to determine direction. The downward angle formula applies for v<sub>x</sub> &gt; 0 when the ball is falling.</p>
+</div>
 </div>
 </aside>
 <div id="explore">
