@@ -1,19 +1,40 @@
 <!doctype html>
 <html lang="en-CA"><head>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Trigonometry Unit Circle · FPLaboratory</title>
+<meta name="robots" content="noindex"><title>Unit Circle Lab · FPLaboratory</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1423;--panel:#132238;--ink:#f4f7fe;--muted:#c3cfdf;--edge:#43536c;--a:#72e2ff}*{box-sizing:border-box}body{margin:0;background:#0c1422 linear-gradient(#080f19c7,#080f19da) fixed;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#080f19c4,#080f19d4),url("./fplab-assets/background.webp") center/cover}main{max-width:75rem;margin:auto;padding:clamp(.8rem,3vw,2rem)}header{border-top:3px solid var(--a);padding-top:.8rem}a{color:var(--a)}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}h1{font-size:clamp(2.2rem,7vw,4.4rem);letter-spacing:-.055em;line-height:1.03;margin:.16em 0}h2,h3,p{margin:.22em 0 .6em}.eyebrow{color:var(--a);text-transform:uppercase;letter-spacing:.11em;font-size:.78rem;font-weight:750}.dim,small{color:var(--muted)}.panel{min-width:0;background:var(--panel);border:1px solid var(--edge);border-radius:1rem;padding:clamp(.75rem,2vw,1.2rem);margin-top:1rem}.board{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:1rem}.row,.preset{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}.field{flex:1 1 9rem;min-width:0}.field label{display:block;font-weight:750}.field input{width:100%}button,input:not([type=range]):not([type=checkbox]),select{font:inherit;color:var(--ink);border:1px solid var(--edge);border-radius:.5rem;background:var(--bg);min-height:42px;padding:.35rem .65rem;max-width:100%}button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--a)}button.primary{background:var(--a);color:#0b2634;font-weight:800;border:0}button[aria-pressed=true]{background:#1f4357}button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid var(--a);outline-offset:3px}input[type=checkbox],input[type=range]{accent-color:var(--a)}input[type=range]{width:100%;margin:.4rem 0}#error{color:#ffadad;min-height:1.5em;margin:.3em 0}.math{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.2em;font-variant-numeric:tabular-nums}.preset{margin:.45rem 0}.preset button{font-size:.94rem;min-height:38px}.plot{background:#0a1423;border:1px solid var(--edge);border-radius:.75rem;overflow:hidden}.plot svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}.plot svg>*{pointer-events:none}.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:.65rem 0}.readings div{border:1px solid var(--edge);border-radius:.5rem;padding:.35rem .5rem;min-width:0;overflow-wrap:anywhere}.readings strong{display:block}.gold{color:#ffd775}.green{color:#83f4b3}.angle-cards{display:grid;gap:.48rem}.angle{border:1px solid var(--edge);border-left:4px solid var(--swatch);border-radius:.52rem;padding:.46rem .6rem;background:var(--bg)}.angle label{display:flex;gap:.45rem;align-items:center;color:var(--swatch);font-weight:780;cursor:pointer;min-height:28px}.angle input{margin:0;width:1.05rem;height:1.05rem;accent-color:var(--swatch)}.angle p{margin:.05rem 0;overflow-wrap:anywhere}.angle .math{font-size:1.1rem}.selected-title{font-size:clamp(1.4rem,4vw,2.05rem);color:var(--a);overflow-wrap:anywhere}.table-wrap{max-width:100%;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;padding:.42rem .65rem;border-bottom:1px solid var(--edge)}th{background:#0d1c2d}tr.active td{background:#203d50}summary{cursor:pointer;font-weight:750;min-height:30px}details:not([open])>:not(summary){display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.feedback{min-height:1.6em;margin:.5em 0 0}footer{color:var(--muted);margin:1.4rem 0 .4rem}@media(max-width:830px){.board{grid-template-columns:1fr}.plot{max-width:37rem;margin:auto}}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 <script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
+<style>
+.unit-circle-mode{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.85rem 0}
+.unit-circle-mode label{font-weight:700}
+.unit-circle-mode select{font:inherit;color:inherit;background:#14263b;border:1px solid #748da7;border-radius:.4rem;padding:.33rem .55rem;min-height:38px}
+.unit-circle-mode select:focus-visible{outline:3px solid #ffdb80;outline-offset:3px}
+</style><style>
+@media(min-width:831px){.board{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.plot{max-width:none}}
+#circle-key{margin:.4rem 0 .55rem} #circle-key math{font-size:1.22rem}
+#std-points .uc-callout{pointer-events:auto;cursor:pointer}
+#std-points .uc-callout rect{fill:#13263b;stroke:#5b7997;stroke-width:1}
+#std-points .uc-callout.active rect,#std-points .uc-callout:hover rect{stroke:#72e2ff;stroke-width:2;fill:#1b3850}
+#std-points .uc-leader{stroke:#708eaa;stroke-width:1.2}
+#std-points text{font-family:system-ui,sans-serif}
+#std-points .uc-exact text{font-family:"Cambria Math","STIX Two Math",Georgia,serif}
+html[data-fpl-quiz-answers="hidden"] #std-points .uc-exact,
+html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
+#circle-dialog{width:min(98vw,1000px);max-height:96svh;padding:.7rem;background:#0a1423;color:#f4f7fe;border:1px solid #748da7;border-radius:.7rem}
+#circle-dialog::backdrop{background:#000d}
+#circle-dialog .plot{max-width:min(100%,calc(94svh - 60px));margin:.4rem auto}
+</style>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><div class="eyebrow">FPLaboratory · Grade 11/12 Trigonometry</div><h1>Trigonometry Unit Circle</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="dim">Enter an angle, then see its terminal arm, exact trig values and related angles together.</p></header>
+<header><div class="eyebrow">FPLaboratory · Grade 11/12 Trigonometry</div><h1>Unit Circle Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="dim">Follow the terminal arm to read the point (cos θ, sin θ). Switch to Complex to explore repeated rotations and the integral experiment.</p></header>
+<div class="unit-circle-mode"><label for="unit-circle-mode">Circle mode</label><select id="unit-circle-mode"><option value="trigonometry-unit-circle.html" selected>Trig</option><option value="complex-unit-circle.html">Complex</option></select></div>
 <section class="panel" aria-labelledby="input-heading"><h2 id="input-heading">Set the angle</h2>
 <form id="angle-form"><div class="row"><div class="field"><label for="degree">Degrees</label><input id="degree" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −150"></div><div class="field"><label for="radian">Radians</label><input id="radian" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −5π/6"></div><button class="primary" type="submit">Plot angle</button></div></form>
 <p id="error" role="status"></p><p class="dim" id="syntax">Edit either field and press Enter. Try <span class="math">−150°</span>, <span class="math">7π/6</span>, <span class="math">pi/4</span> or a decimal. The angle starts on the positive x-axis. Turn counterclockwise for positive angles and clockwise for negative angles.</p>
@@ -24,9 +45,10 @@
 </section>
 <div class="board">
 <section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><p id="angle-summary" data-fpl-fractions class="math selected-title"></p>
-<div class="plot"><svg id="circle" viewBox="0 0 460 460" role="img" aria-label="Interactive unit circle" aria-describedby="plot-help graph-text"><defs><marker id="turn-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7Z" fill="#72e2ff"/></marker></defs><g id="base"></g><g id="arms"></g></svg></div>
-<p id="plot-help" class="dim"><small>Drag on the circle to rotate. Controls above also work with the keyboard. Coloured arcs show the partial turns; read the legend for the full rotations. Coterminal arms share the same endpoint.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
-<p id="point" data-fpl-fractions class="math"></p><div class="readings"><div><strong class="gold">cos θ = x</strong><span class="math" id="cos" data-fpl-fractions></span></div><div><strong class="green">sin θ = y</strong><span class="math" id="sin" data-fpl-fractions></span></div><div><strong>tan θ = y/x</strong><span class="math" id="tan" data-fpl-fractions></span></div></div>
+<p id="circle-key"><math displaystyle="true"><mrow><mi>P</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>,</mo><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo></mrow></math></p>
+<div id="circle-home"><div class="plot" id="circle-plot"><svg id="circle" viewBox="0 0 680 680" role="img" aria-label="Interactive unit circle" aria-describedby="plot-help graph-text"><defs><marker id="turn-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7Z" fill="#72e2ff"/></marker></defs><g id="base"></g><g id="arms"></g><g id="std-points"></g></svg></div></div><button type="button" id="circle-enlarge">Enlarge circle</button><dialog id="circle-dialog" aria-label="Enlarged unit circle"><button type="button" id="circle-close">Close enlarged circle</button></dialog>
+<p id="plot-help" class="dim"><small>Tap a standard angle or drag the terminal arm. In Explore, each marker includes exact radians and its ordered pair. The exact values are hidden while a quiz question is active.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
+<p id="point" data-fpl-fractions class="math"></p><div class="readings"><div><strong class="gold">cos θ = x</strong><span class="math" id="cos" data-fpl-fractions></span></div><div><strong class="green">sin θ = y</strong><span class="math" id="sin" data-fpl-fractions></span></div><div><strong><math displaystyle="true"><mrow><mi mathvariant="normal">tan</mi><mo>&#x2061;</mo><mi>θ</mi><mo>=</mo><mfrac><mi>y</mi><mi>x</mi></mfrac></mrow></math></strong><span class="math" id="tan" data-fpl-fractions></span></div></div>
 <p class="dim" id="signs"></p>
 </section>
 <section class="panel" aria-labelledby="compare-heading"><h2 id="compare-heading">Compare angles</h2><p class="dim">The input angle stays cyan. Toggle each overlay to see its relationship to θ.</p>
@@ -34,7 +56,7 @@
 <div class="angle-cards" id="related" style="margin-top:.65rem"></div>
 <p class="dim" style="margin-top:.6rem">A negative difference is still a valid directed rotation, but it isn’t a positive geometric complement or supplement.</p>
 </section></div>
-<details class="panel" id="common"><summary>Exact values table · all standard angles</summary><p class="dim">Pick a row to plot its angle. Values repeat after a full turn.</p><div class="table-wrap"><table><thead><tr><th>Degrees</th><th>Radians</th><th>cos θ</th><th>sin θ</th><th>tan θ</th></tr></thead><tbody id="table"></tbody></table></div></details>
+<details class="panel" id="common"><summary>Exact values table · all standard angles</summary><p class="dim">Pick a row to plot its angle. Values repeat after a full turn.</p><div class="table-wrap"><table><thead><tr><th>Degrees</th><th class="uc-value">Radians</th><th class="uc-value">Coordinates (cos θ, sin θ)</th><th class="uc-value">tan θ</th></tr></thead><tbody id="table"></tbody></table></div></details>
 <details class="panel"><summary>Try it: predict, plot, explain</summary><ol><li>Plot 30°. Why does its complement, 60°, swap the sine and cosine values?</li><li>Plot 150°. Why is its reference angle 30°, even though 90° − 150° is negative?</li><li>Plot −5π/6 and then 7π/6. Explain what changes and what stays the same.</li><li>Plot 90° and 270°. Why is tangent undefined at both?</li><li>Plot 395°. Explain why the standard angle is 35° but 90° − 395° is not a positive complement.</li></ol></details>
 <footer>Building Understanding. Developing Independence.</footer></main>
 <script>
@@ -113,21 +135,54 @@ function el(type,at={},txt=''){
  if(txt)e.textContent=txt;
  return e;
 }
-const C=230,R=165;
+const C=340,R=192;
 function pt(d,r=R){
  const a=mod(d)*pi/180;
  return [C+r*Math.cos(a),C-r*Math.sin(a)];
 }
 function line(x,y,u,v,attrs){return el('line',{x1:x,y1:y,x2:u,y2:v,...attrs})}
 function svgText(t,x,y,attrs={}){return el('text',{x,y,'text-anchor':'middle',fill:'#a8bdd1','font-size':14,...attrs},t)}
+const ink='#f4f8ff', blue='#d2e6fa';
+function size(s){return [...s].reduce((a,c)=>a+('−√π'.includes(c)?11:9),0);}
+function mathWidth(s){const [a,b]=s.split('/');return b?Math.max(size(a),size(b))+4:size(a);}
+function mathSVG(g,s,x,y,color=ink){
+ const [num,den]=s.split('/');
+ if(!den){g.append(svgText(num,x,y+6,{fill:color,'font-size':20}));return;}
+ const width=mathWidth(s)-1;
+ g.append(svgText(num,x,y-4,{fill:color,'font-size':17}),line(x-width/2,y,x+width/2,y,{stroke:color,'stroke-width':1.25}),svgText(den,x,y+14,{fill:color,'font-size':16}));
+}
+function standardMarker(a,anchor){
+ const [x,y]=anchor,[px,py]=pt(a), g=el('g',{class:'uc-callout','data-angle':a});
+ const [cx,cy]=analyze(a).display;const rad=fmtRad(a).value;
+ const exact=el('g',{class:'uc-exact'}),pair=el('g');
+ const commaWidth=8,cxw=mathWidth(cx),cyw=mathWidth(cy),width=cxw+cyw+commaWidth;
+ const left=-width/2,right=left+cxw+commaWidth;
+ g.setAttribute('transform','translate('+x+' '+y+')');
+ const rect=el('rect',{x:-55,y:-30,width:110,height:a===0?76:60,rx:7});
+ const title=el('title',{},deg(a)+(a===0?' and 360 degrees':''));
+ g.append(title,rect,svgText(deg(a),-23,-9,{fill:blue,'font-size':18,'font-weight':750}));
+ mathSVG(exact,rad,24,-16,blue);
+ mathSVG(pair,cx,left+cxw/2,14,'#ffe093');mathSVG(pair,cy,right+cyw/2,14,'#a5f3bc');
+ pair.append(svgText('(',left-7,21,{fill:ink,'font-size':24}),svgText(',',left+cxw+4,21,{fill:ink,'font-size':17}),svgText(')',right+cyw+7,21,{fill:ink,'font-size':24}));
+ exact.append(pair);
+ if(a===0)exact.append(svgText('360° = 2π',0,40,{fill:blue,'font-size':14}));
+ g.append(exact);
+ $('std-points').append(line(px,py,x,y,{class:'uc-leader'}),el('circle',{cx:px,cy:py,r:3.7,fill:blue}),g);
+}
 function initPlot(){
  const base=$('base');
  base.append(el('circle',{cx:C,cy:C,r:R,fill:'#101f32',stroke:'#8aa6bf','stroke-width':1.7}));
- for(const k of [38,76,114])base.append(el('circle',{cx:C,cy:C,r:k,fill:'none',stroke:'#29425b','stroke-width':1}));
- base.append(line(26,C,434,C,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),line(C,26,C,434,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),svgText('x',440,C-12,{fill:'#f4f8ff','font-weight':750}),svgText('y',C+12,22,{fill:'#f4f8ff','font-weight':750}));
- [0,90,180,270].forEach((a,i)=>{const [x,y]=pt(a,198);base.append(svgText(['0°','90°','180°','270°'][i],x,y+5,{'font-weight':700}));});
- [45,135,225,315].forEach((d,i)=>{const [x,y]=pt(d,111);base.append(svgText(['I','II','III','IV'][i],x,y+5,{fill:'#b2c7dc','font-size':17}));});
- angles.slice(0,-1).forEach(a=>{const [x,y]=pt(a,160),[u,v]=pt(a,170);base.append(line(x,y,u,v,{stroke:'#a1b7cc','stroke-width':1.5}));});
+ for(const k of [43,86,129])base.append(el('circle',{cx:C,cy:C,r:k,fill:'none',stroke:'#29425b','stroke-width':1}));
+ base.append(line(126,C,554,C,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),line(C,88,C,592,{stroke:'#a5bbd1','stroke-width':1.5,'data-graph-arrow':'both'}),svgText('x = cos θ',513,C-17,{fill:'#ffe093','font-size':19,'font-weight':750}),svgText('y = sin θ',C-65,140,{fill:'#a5f3bc','font-size':19,'font-weight':750}));
+ [45,135,225,315].forEach((d,i)=>{const [x,y]=pt(d,135);base.append(svgText(['I','II','III','IV'][i],x,y+5,{fill:'#b2c7dc','font-size':19}));});
+ const positions=[[617,340],[607,220],[536,146],[461,73],[340,48],[219,73],[144,146],[73,220],[63,340],[73,460],[144,534],[219,607],[340,632],[461,607],[536,534],[607,460]];
+ angles.slice(0,-1).forEach((a,i)=>standardMarker(a,positions[i]));
+}
+function uMathValue(value){
+ const neg=value.startsWith('−'),s=neg?value.slice(1):value;
+ const atom=x=>x.startsWith('√')?'<msqrt><mn>'+x.slice(1)+'</mn></msqrt>':x.includes('π')?((x==='π'?'':'<mn>'+x.slice(0,-1)+'</mn>')+'<mi>π</mi>'):x==='undefined'?'<mtext>undefined</mtext>':'<mn>'+x+'</mn>';
+ const [a,b]=s.split('/');
+ return (neg?'<mo>−</mo>':'')+(b?'<mfrac><mrow>'+atom(a)+'</mrow><mrow>'+atom(b)+'</mrow></mfrac>':atom(a));
 }
 function related(d,info){
  let q=info.quadrant, a=info.a;
@@ -176,6 +231,7 @@ function render(keep=null){
  const limit=Math.abs(angle)>1080;const note=$('sweep-range-note');note.hidden=!limit;note.textContent=limit?'The full angle is '+deg(angle)+'. The slider stops at '+deg(Number($('sweep').value))+'.':'';
  $('sweep').setAttribute('aria-valuetext',deg(Number($('sweep').value)));
  $('angle-summary').textContent=pair(angle);
+ document.querySelectorAll('.uc-callout').forEach(e=>e.classList.toggle('active',+e.dataset.angle===mod(angle)));
  $('conversion').textContent=source==='radian'?'Radians × 180/π → degrees: '+r.value+' × 180/π '+(r.exact?'= ':'≈ ')+deg(angle):'Degrees × π/180 → radians: '+deg(angle)+' × π/180 '+(r.exact?'= ':'≈ ')+r.value+' rad';
  const [x,y,t]=info.display;
  $('point').textContent='P '+(x.startsWith('≈')?'≈ ':'= ')+'('+x.replace('≈ ','')+', '+y.replace('≈ ','')+')';
@@ -219,7 +275,10 @@ for(const n of angles){
  $('presets').append(make());
  const row=document.createElement('tr');
  row.insertCell().append(make());
- for(const v of [fmtRad(n).value,...analyze(n).display]){const td=row.insertCell();td.textContent=v;td.className='math'}
+ const [x,y,tan]=analyze(n).display;
+ for(const markup of [uMathValue(fmtRad(n).value),'<mo>(</mo>'+uMathValue(x)+'<mo>,</mo>'+uMathValue(y)+'<mo>)</mo>',uMathValue(tan)]){
+  const td=row.insertCell();td.className='math uc-value';td.innerHTML='<math displaystyle="true"><mrow>'+markup+'</mrow></math>';
+ }
  $('table').append(row);
 }
 function move(e){
@@ -233,9 +292,14 @@ function move(e){
  if(Math.abs(n)>cap)n-=360*Math.sign(n);
  active='degree';set(n);
 }
-$('circle').addEventListener('pointerdown',e=>{if(e.button!==0||drag!==null)return;drag=e.pointerId;$('circle').setPointerCapture(drag);move(e)});
+$('circle').addEventListener('pointerdown',e=>{if(e.button!==0||drag!==null)return;const card=e.target.closest('.uc-callout');if(card){active='degree';set(Number(card.dataset.angle));return;}drag=e.pointerId;$('circle').setPointerCapture(drag);move(e)});
 $('circle').addEventListener('pointermove',e=>{if(drag===e.pointerId)move(e)});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])$('circle').addEventListener(type,e=>{if(drag===e.pointerId)drag=null});
+$('unit-circle-mode').addEventListener('change',e=>{if(e.target.value==='complex-unit-circle.html')location.assign('./complex-unit-circle.html');});
+const dialog=$('circle-dialog'), plot=$('circle-plot');
+$('circle-enlarge').addEventListener('click',()=>{dialog.append(plot);dialog.showModal();$('circle-close').focus();});
+$('circle-close').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>{$('circle-home').append(plot);$('circle-enlarge').focus();});
 initPlot();render();
 })();
 </script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=report-followup-1&amp;clarity=1"></script><script defer src="./fplab-assets/precalculus-audit-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1" data-default-mode="quiz" data-quiz="trigonometry-unit-circle"></script>

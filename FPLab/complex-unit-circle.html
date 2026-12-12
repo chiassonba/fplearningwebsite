@@ -14,6 +14,12 @@
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 <script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
+<style>
+.unit-circle-mode{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.85rem 0}
+.unit-circle-mode label{font-weight:700}
+.unit-circle-mode select{font:inherit;color:inherit;background:#14263b;border:1px solid #748da7;border-radius:.4rem;padding:.33rem .55rem;min-height:38px}
+.unit-circle-mode select:focus-visible{outline:3px solid #ffdb80;outline-offset:3px}
+</style>
 </head>
 <body>
 <main id="app" class="mode-orbit">
@@ -22,6 +28,7 @@
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><div class="kicker">First Principles Learning Lab</div><h1>Complex Unit Circle</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Turn a point around the origin. Then keep repeating the same turn to see which angles you visit and whether the orbit ever returns exactly to 1.</p><p><a href="#integralLab" style="color:#ffe183">Jump to the integral experiment</a></p></header>
+<div class="unit-circle-mode"><label for="unit-circle-mode">Circle mode</label><select id="unit-circle-mode"><option value="trigonometry-unit-circle.html">Trig</option><option value="complex-unit-circle.html" selected>Complex</option></select></div>
 <div class="layout">
 <section class="card fig" aria-label="Complex plane">
 <div class="toolbar"><h2>Complex plane</h2><div class="modes" aria-label="Choose mode"><button type="button" id="orbitMode" aria-pressed="true">Repeated rotation</button><button type="button" id="angleMode" aria-pressed="false">Single angle</button></div></div>
@@ -101,6 +108,7 @@
 'use strict';
 const TAU=2*Math.PI,MAX_M=100000,MAX_DOTS=1800,C=240,R=180;
 const $=id=>document.getElementById(id);
+$('unit-circle-mode').addEventListener('change',e=>{if(e.target.value==='trigonometry-unit-circle.html')location.assign('./trigonometry-unit-circle.html');});
 const irr={sqrt2:{kind:'irr',x:Math.SQRT2-1,label:'√2 − 1'},gold:{kind:'irr',x:(Math.sqrt(5)-1)/2,label:'(√5 − 1)/2'}};
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 function gcd(a,b){a=a<0n?-a:a;while(b){const t=a%b;a=b;b=t;}return a;}
