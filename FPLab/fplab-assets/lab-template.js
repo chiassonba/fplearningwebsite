@@ -7,7 +7,7 @@
   const s=value.trim().replace(/−/g,'-');
   return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)?Number(s):NaN;
  };
- function mount({types,draw,renderWork}) {
+ function mount({types,draw,renderWork,mixedPick}) {
   const buttons={explore:$('lab-explore-mode'),quiz:$('lab-quiz-mode')};
   const focus=$('lab-focus'),given=$('lab-givens'),choices=$('lab-choices'),entry=$('lab-response'),status=$('lab-result');
   const panel=$('lab-quiz-panel'),explore=$('lab-explore-panel'),work=$('lab-solution');
@@ -15,9 +15,17 @@
   let question=null, deck=[], typeDecks=new Map(), lastPrompt='';
   const groups=['application','algebra','theory'];
   if(!groups.every(g=>types.filter(t=>t.category===g).length>=2))throw Error('Provide at least two distinct types in each quiz category.');
-  for(const t of types)focus.add(new Option(t.label,t.id));
+  if(types.some(t=>t.menu)){
+   const labels=[...new Set(types.map(t=>t.menu||'Symbolic models'))];
+   for(const label of labels){
+    const group=document.createElement('optgroup');group.label=label;
+    for(const t of types.filter(t=>(t.menu||'Symbolic models')===label))group.append(new Option(t.label,t.id));
+    focus.append(group);
+   }
+  }else for(const t of types)focus.add(new Option(t.label,t.id));
   function generator() {
    if(focus.value!=='mixed')return types.find(t=>t.id===focus.value);
+   if(mixedPick)return mixedPick();
    if(!deck.length)deck=shuffle([...Array(5).fill('application'),...Array(3).fill('algebra'),...Array(2).fill('theory')]);
    const cat=deck.pop();
    if(!typeDecks.get(cat)?.length)typeDecks.set(cat,shuffle(types.filter(t=>t.category===cat)));

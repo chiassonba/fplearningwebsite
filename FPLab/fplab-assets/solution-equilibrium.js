@@ -165,35 +165,60 @@
   const solution=[...work.map(s=>s.text), ...(typeof answer==='number'?['Result: '+fmt(answer)+(unitName?' '+unitName:'')]:['Result: '+answer])];
   return {prompt,answer,choices,unit:unitName,givens,work,solution,formula,figure:f,revealOnly,id,practice:['ice','ice-k','acid','reverse','quadratic','coefficient'].includes(id)?()=>practiceTable(f,['ice','ice-k'].includes(id)):null};
  }
- const types=[
+ const abstractTypes=[
   ['ice-k','Find K from a measured change','application'],['ice','Complete an ICE table from a measurement','application'],['constant','Calculate K from measurements','application'],['acid','Weak acid: exact equilibrium concentrations','application'],
   ['quadratic','Solve an equilibrium quadratic','algebra'],['reverse','Reverse shift: solve for concentration','algebra'],['coefficient','Stoichiometry in the ICE change row','algebra'],
   ['direction','Compare Q and K','theory'],['graph','Interpret an equilibrium plateau','theory']
  ].map(([id,label,category])=>({id,label,category,make:()=>question(id)}));
+ const realTypes=globalThis.FPLEquilibriumReactions.types;
+ const types=[...realTypes,...abstractTypes.map(t=>({...t,label:'Symbolic · '+t.label}))];
+ const shuffle=items=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=rnd(0,i);[out[i],out[j]]=[out[j],out[i]];}return out;};
+ let slots=[],realQueue=[];
+ function mixedPick(){
+  if(!slots.length)slots=shuffle([...Array(9).fill(true),false]);
+  if(!slots.pop())return pick(abstractTypes);
+  if(!realQueue.length)realQueue=shuffle(realTypes);
+  return realQueue.pop();
+ }
+ function formatK(element){
+  if(!element||element.querySelector('sub'))return;
+  const match=/\bK([cp])\b/.exec(element.textContent);
+  if(!match)return;
+  const raw=element.textContent,c=document.createElement('sub');c.textContent=match[1];
+  element.replaceChildren(raw.slice(0,match.index+1),c,raw.slice(match.index+2));
+ }
  function draw(svg,q,reveal){
-  if(q.id==='ice-k'){
-   const heading=svg.id==='lab-figure'?document.getElementById('lab-question'):
-    svg.id==='chem-example-svg'?document.querySelector('#chem-example-copy > h3'):null;
-   if(heading&&!heading.querySelector('sub')&&q.prompt.endsWith('Kc.')){
-    const subscript=document.createElement('sub');subscript.textContent='c';
-    heading.replaceChildren(q.prompt.slice(0,-2),subscript,'.');
+  const isQuiz=svg.id==='lab-figure';
+  if(q.id==='ice-k'||q.real){
+   const heading=isQuiz?document.getElementById('lab-question'):document.querySelector('#chem-example-copy > h3');
+   formatK(heading);
+   if(q.real){
+    const given=isQuiz?'#lab-givens > li':'#chem-example-copy > p';
+    document.querySelectorAll(given).forEach(formatK);
    }
   }
   const {add,line,label,path}=svgKit(svg),f=q.figure,show=reveal||!q.revealOnly||q.id==='constant';
-  svg.setAttribute('aria-label',show?'Concentrations rise or fall and plateau over model time':'Initial concentrations; the equilibrium curves appear in the worked solution');
+  if(f.direct){
+   svg.setAttribute('aria-label','No time-series data are given.');
+   label(230,119,f.directLabel||'Already at equilibrium','middle',{'font-size':24});
+   label(230,158,f.directLabel?'No concentration or pressure curve is needed.':'Substitute directly into the equilibrium expression.','middle',{'font-size':15});
+   return {labels:[],note:'No time-series data are given. You do not need an ICE table for this problem.'};
+  }
+  svg.setAttribute('aria-label',show?(f.pressure?'Partial pressures':'Concentrations')+' rise or fall and plateau over model time':'Starting values; the equilibrium curves appear in the worked solution');
   const cap=Math.ceil(Math.max(...f.ini,...(show?f.end:[]))*100)/100 || .01;
   const x=t=>68+365*t, y=v=>226-176*v/cap;
   for(let i=0;i<=4;i++){const v=cap*i/4,yy=y(v);line(68,yy,433,yy,'#426079',1);label(61,yy+5,fmt(v),'end',{'font-size':13});}
-  line(68,226,433,226).setAttribute('data-graph-arrow','end');line(68,226,68,44).setAttribute('data-graph-arrow','end');label(70,28,'Concentration (mol/L)');label(250,264,'Time (illustrative)','middle');
+  line(68,226,433,226).setAttribute('data-graph-arrow','end');line(68,226,68,44).setAttribute('data-graph-arrow','end');label(70,28,f.pressure?'Partial pressure (atm)':'Concentration (mol/L)');label(250,264,'Time (illustrative)','middle');
   if(show){line(x(.83),45,x(.83),226,'#7993a9',1,'4 5');label(x(.81),48,'Plateau','end',{'font-size':14});}
   f.names.forEach((_,i)=>{
    if(show){const p=Array.from({length:65},(_,j)=>{const t=j/64,p=1-Math.pow(1-Math.min(1,t/.84),4);return (j?'L':'M')+x(t).toFixed(2)+','+y(f.ini[i]+p*(f.end[i]-f.ini[i])).toFixed(2);});path(p.join(' '),colour[i],3,dash[i]);}
    else add(i===1?'rect':'circle',i===1?{x:64,y:y(f.ini[i])-4,width:8,height:8,fill:colour[i]}:{cx:68,cy:y(f.ini[i]),r:i===2?3:5,fill:colour[i],stroke:'#0c1829'});
   });
-  return {labels:f.names,note:show?'The plateaus show constant concentrations, not necessarily equal ones. The timing is illustrative, not a fitted rate law.':'The graph shows only the starting concentrations. Open the worked solution to reveal the curves.'};
+  return {labels:f.names,note:show?(f.pressure?'The plateaus show constant partial pressures, not necessarily equal ones.':'The plateaus show constant concentrations, not necessarily equal ones.')+' The timing is illustrative, not a fitted rate law.':'The graph shows only the starting values. Open the worked solution to reveal the curves.'};
  }
- C.mount({types,draw,reference:[
+ C.mount({types,draw,mixedPick,reference:[
   {title:'Equilibrium constant',lines:[K,frac(sup(bracket('C'),mi('c'))+sup(bracket('D'),mi('d')),sup(bracket('A'),mi('a'))+sup(bracket('B'),mi('b')))],note:'For aA + bB ⇌ cC + dD. Use equilibrium concentrations for K, current concentrations for Q. Omit pure solids and liquids.'},
+  {title:'Partial pressures',lines:[sub(mi('K'),mi('p')),frac(sup(sub(mi('P'),mt('C')),mi('c'))+sup(sub(mi('P'),mt('D')),mi('d')),sup(sub(mi('P'),mt('A')),mi('a'))+sup(sub(mi('P'),mt('B')),mi('b')))],note:'For gas partial pressures, use K with subscript p and an ICE table in pressure units. Do not mix pressure with concentration.'},
   {title:'ICE table',lines:[sub(bracket('X'),mt('eq')),sub(bracket('X'),mt('initial'))+plus+mo('Δ')+bracket('X')],note:'Multiply x by each stoichiometric coefficient. The signs depend on the direction.'},
   {title:'Quadratic formula',lines:[X,frac(mo('−')+mi('b')+mo('±')+root(sq(mi('b'))+minus+mn(4)+mi('a')+mi('c')),mn(2)+mi('a'))],note:'Use the root that gives physically possible concentrations.'}
  ]});

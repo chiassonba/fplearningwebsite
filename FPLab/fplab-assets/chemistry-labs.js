@@ -28,17 +28,28 @@
   return {add,line,label,path};
  }
  function renderWork(container,q){container.replaceChildren(...q.work.map(step=>{const li=el('li');li.append(el('p',step.text));if(step.lines)li.append(wrap(block(step.lines),'chem-math'));if(step.table)li.append(step.table());return li;}));}
- function mount({types,draw,reference}){
+ function mount({types,draw,reference,mixedPick}){
   for(const r of reference){const card=el('section');card.append(el('h3',r.title),wrap(block(r.lines),'chem-math'));if(r.note)card.append(el('p',r.note));$('chem-reference').append(card);}
   const select=$('chem-example'),details=$('chem-example-details'),svg=$('chem-example-svg');
-  types.forEach(t=>select.add(new Option(t.label,t.id)));
+  if(types.some(t=>t.menu)){
+   const labels=[...new Set(types.map(t=>t.menu||'Symbolic models'))];
+   for(const label of labels){
+    const group=document.createElement('optgroup');group.label=label;
+    for(const t of types.filter(t=>(t.menu||'Symbolic models')===label))group.append(new Option(t.label,t.id));
+    select.append(group);
+   }
+  }else types.forEach(t=>select.add(new Option(t.label,t.id)));
   let q;
-  function generate(){const t=types.find(t=>t.id===select.value);q=t.make();$('chem-example-copy').replaceChildren(el('h3',q.prompt),...q.givens.map(g=>el('p',g)));if(q.practice)$('chem-example-copy').append(q.practice(()=>draw(svg,q,details.open)));details.open=false;renderWork($('chem-example-work'),q);draw(svg,q,false);}
-  select.addEventListener('change',generate);$('chem-next').addEventListener('click',generate);details.addEventListener('toggle',()=>draw(svg,q,details.open));
+  function generate(){const t=types.find(t=>t.id===select.value);q=(t.example||t.make)();$('chem-example-copy').replaceChildren(el('h3',q.prompt),...q.givens.map(g=>el('p',g)));if(q.practice)$('chem-example-copy').append(q.practice(()=>draw(svg,q,details.open)));details.open=false;renderWork($('chem-example-work'),q);draw(svg,q,false);}
+  select.addEventListener('change',generate);$('chem-next').addEventListener('click',()=>{
+   const selected=types.find(t=>t.id===select.value), examples=types.filter(t=>t.example);
+   if(selected?.example&&examples.length>1)select.value=examples[(examples.indexOf(selected)+1)%examples.length].id;
+   generate();
+  });details.addEventListener('toggle',()=>draw(svg,q,details.open));
   function legend(target,labels,note){target.replaceChildren();const key=el('div');key.className='chem-legend';labels.forEach((l,i)=>{const n=el('span');n.className='chem-key';const sw=el('i');sw.style.color=colour[i];sw.ariaHidden='true';n.append(sw,el('span',l));key.append(n);});if(labels.length)target.append(key);target.append(el('p',note));}
   const plot=draw;
   draw=(fig,q,reveal)=>{const {labels,note}=plot(fig,q,reveal);legend($(fig===svg?'chem-example-caption':'chem-quiz-caption'),labels,note);};
-  globalThis.FPLabQuiz.mount({types,draw,renderWork});
+  globalThis.FPLabQuiz.mount({types,draw,renderWork,mixedPick});
   $('chem-enlarge').addEventListener('click',()=>{
    const viewer=$('lab-viewer'),clone=svg.cloneNode(true);clone.removeAttribute('id');$('lab-viewer-stage').replaceChildren(clone);viewer.showModal();$('lab-viewer-close').focus();
    viewer.addEventListener('close',()=>$('chem-enlarge').focus(),{once:true});
