@@ -14,16 +14,17 @@
   control('Cells in stack','pile-cells',1,8,1,f.n,v=>{f.n=v;if(v<3)f.flip=false;});
   control('Load resistance (Ω)','pile-load',10,220,1,f.load,v=>f.load=v);
   const wet=mk('',()=>{f.wet=!f.wet;update();}), closed=mk('',()=>{f.closed=!f.closed;update();}), flip=mk('',()=>{f.flip=!f.flip;update();});
-  q.animate=!(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  q.animate=false;
   const motion=mk('',()=>{q.animate=!q.animate;update();});
   function update(){
-   motion.textContent=q.animate?'Pause motion':'Play motion';motion.disabled=!(f.wet&&f.closed);
+   if(!f.wet||!f.closed)q.animate=false;
+   motion.textContent=q.animate?'Stop animation':'Play animation';motion.disabled=!(f.wet&&f.closed);
    wet.textContent=f.wet?'Dry one separator':'Wet all separators';closed.textContent=f.closed?'Disconnect load':'Connect load';flip.textContent=f.flip?'Align all cells':'Reverse one cell';flip.disabled=f.n<3;
    const {emf,amps,volts}=calc(f);
    readings.textContent=f.n+' cells · '+f.load+' Ω load · '+(!f.wet?'Dry separator: no sustained current.':!f.closed?'Open circuit: '+emf.toFixed(2)+' V, no current.':(amps*1000).toFixed(1)+' mA · '+volts.toFixed(2)+' V across the load. Open-circuit voltage: '+emf.toFixed(2)+' V.');
    redraw();
   }
-  q.explore=true;row.append(wet,closed,flip,motion);const note=document.createElement('p');note.textContent='The controls change your test stack. The worked solution uses the original problem givens.';host.append(note,row,readings);update();return host;
+  q.explore=true;row.append(wet,closed,flip,motion);const note=document.createElement('p');note.textContent='The controls change your test stack. Play or stop the animation without changing the current. The worked solution uses the original problem givens.';host.append(note,row,readings);update();return host;
  }
  function question(id){
   const f={n:rnd(3,8),e:rnd(65,105)/100,r:rnd(3,15),load:rnd(3,20)*5,flip:id==='reversed',wet:id!=='dry',closed:true};
