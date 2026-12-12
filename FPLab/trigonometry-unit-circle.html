@@ -24,6 +24,7 @@ html[data-angle-labels="radians"] #std-points .uc-rad-primary{display:inline}
 #std-points .uc-callout:is(.active,:hover) .uc-degree,#std-points .uc-callout.active .uc-tick-point{fill:#72e2ff}
 #std-points .uc-ray{stroke:#42607c;stroke-width:.85}
 #std-points text{font-family:system-ui,sans-serif}
+#std-points .uc-coordinate text{font-weight:400}
 #std-points .uc-exact text{font-family:"Cambria Math","STIX Two Math",Georgia,serif}
 html[data-fpl-quiz-answers="hidden"] #std-points .uc-exact,
 html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
@@ -47,10 +48,10 @@ html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
 <input type="range" id="sweep" aria-describedby="sweep-range-note" min="-1080" max="1080" step="1" value="30"><p id="sweep-range-note" class="dim" hidden></p>
 </section>
 <div class="board">
-<section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><div class="unit-circle-mode"><label for="angle-labels">Angle labels</label><select id="angle-labels"><option value="both" selected>Degrees and radians</option><option value="degrees">Degrees</option><option value="radians">Radians</option></select></div><p id="angle-summary" data-fpl-fractions class="math selected-title"></p>
+<section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><div class="unit-circle-mode"><label for="angle-labels">Angle labels</label><select id="angle-labels"><option value="both" selected>Degrees and radians</option><option value="degrees">Degrees</option><option value="radians">Radians</option></select><button type="button" id="coordinate-labels" aria-pressed="false" aria-controls="std-points" hidden>Reveal exact coordinates</button></div><p id="angle-summary" data-fpl-fractions class="math selected-title"></p>
 <p id="circle-key"><math displaystyle="true"><mrow><mi>P</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>,</mo><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo></mrow></math></p>
 <div id="circle-home"><div class="plot" id="circle-plot"><svg id="circle" viewBox="0 0 680 680" role="img" aria-label="Interactive unit circle" aria-describedby="plot-help graph-text"><defs><marker id="turn-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7Z" fill="#72e2ff"/></marker></defs><g id="base"></g><g id="arms"></g><g id="std-points"></g></svg></div></div><button type="button" id="circle-enlarge">Enlarge circle</button><dialog id="circle-dialog" aria-label="Enlarged unit circle"><button type="button" id="circle-close">Close enlarged circle</button></dialog>
-<p id="plot-help" class="dim"><small>Tap a standard angle or drag the terminal arm. In Explore, degrees sit inside, exact radians nearer the rim, and the ordered pairs outside. The exact values are hidden while a quiz question is active.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
+<p id="plot-help" class="dim"><small>Tap a standard angle or drag the terminal arm. In Explore, degrees sit inside, exact radians nearer the rim, and the ordered pairs outside. In Quiz, Reveal exact coordinates also opens the worked answer for the current question.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
 <p id="point" data-fpl-fractions class="math"></p><div class="readings"><div><strong class="gold">cos θ = x</strong><span class="math" id="cos" data-fpl-fractions></span></div><div><strong class="green">sin θ = y</strong><span class="math" id="sin" data-fpl-fractions></span></div><div><strong><math displaystyle="true"><mrow><mi mathvariant="normal">tan</mi><mo>&#x2061;</mo><mi>θ</mi><mo>=</mo><mfrac><mi>y</mi><mi>x</mi></mfrac></mrow></math></strong><span class="math" id="tan" data-fpl-fractions></span></div></div>
 <p class="dim" id="signs"></p>
 </section>
@@ -168,7 +169,7 @@ function standardMarker(a){
  degG.append(el('rect',{x:-27,y:-13,width:54,height:26,class:'uc-hit'}),svgText(deg(a),0,6,{class:'uc-degree',fill:blue,'font-size':16,'font-weight':540}));
  const radPrimary=el('g',{class:'uc-rad-primary',transform:degG.getAttribute('transform')});
  const radG=el('g',{class:'uc-rad-secondary',transform:axis?'translate('+(pt(a,169)[0]+(a===90||a===270?20:0))+' '+(pt(a,169)[1]+(a===180||a===0?-13:0))+')':radial(a,169)});
- const pair=el('g',{transform:axis?'translate('+(pt(a,259)[0]+(a===90||a===270?33:0))+' '+(pt(a,259)[1]+(a===0||a===180?-8:0))+')':radial(a,253)});
+ const pair=el('g',{class:'uc-coordinate',transform:axis?'translate('+(pt(a,259)[0]+(a===90||a===270?33:0))+' '+(pt(a,259)[1]+(a===0||a===180?-8:0))+')':radial(a,253)});
  const commaWidth=8,cxw=mathWidth(cx),cyw=mathWidth(cy),width=cxw+cyw+commaWidth;
  const left=-width/2,right=left+cxw+commaWidth;
  mathSVG(radPrimary,rad,0,0,blue);
@@ -176,6 +177,7 @@ function standardMarker(a){
  mathSVG(radG,rad,0,0,blue);
  mathSVG(pair,cx,left+cxw/2,0,'#ffe093');mathSVG(pair,cy,right+cyw/2,0,'#a5f3bc');
  pair.append(svgText('(',left-7,7,{fill:ink,'font-size':24}),svgText(',',left+cxw+4,7,{fill:ink,'font-size':17}),svgText(')',right+cyw+7,7,{fill:ink,'font-size':24}));
+ for(const t of pair.querySelectorAll('text'))t.setAttribute('font-size',t.textContent==='('||t.textContent===')'?'20':t.textContent===','?'14':t.getAttribute('font-size')==='20'?'17':'15');
  exact.append(radG,pair);
  if(a===0)exact.append(svgText('360° = 2π',594,368,{class:'uc-fullturn',fill:blue,'font-size':15}));
  g.append(degG,radPrimary,exact,el('circle',{cx:px,cy:py,r:3.5,fill:blue,class:'uc-tick-point'}),el('circle',{cx:px,cy:py,r:10,class:'uc-hit'}));
@@ -258,7 +260,19 @@ function render(keep=null){
  document.querySelectorAll('[data-preset]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.preset===angle));if(b.closest('tr'))b.closest('tr').classList.toggle('active',+b.dataset.preset===angle);});
  draw(info,rs);
 }
-document.addEventListener('fpl-quiz-answer-visibility',()=>render(active));
+const revealCoordinates=$('coordinate-labels');
+function updateCoordinateButton(){
+ const state=document.documentElement.dataset.fplQuizAnswers;
+ revealCoordinates.hidden=!state||state==='explore';
+ revealCoordinates.textContent=state==='shown'?'Hide exact coordinates':'Reveal exact coordinates';
+ revealCoordinates.title=state==='shown'?'Hide the worked answer too':'Also reveals the worked answer for this question';
+ revealCoordinates.setAttribute('aria-pressed',String(state==='shown'));
+}
+revealCoordinates.addEventListener('click',()=>{
+ const summary=[...( $('fplq-host')?.shadowRoot?.querySelectorAll('details > summary')??[])].find(e=>/worked answer/.test(e.textContent));
+ if(summary)summary.click();
+});
+document.addEventListener('fpl-quiz-answer-visibility',()=>{render(active);updateCoordinateButton();});
 function set(n,keep=null){angle=clean(n);$('error').textContent=Math.abs(n)>1080?'The full angle is shown in the readout. To edit an angle beyond three turns in either direction, use the Degrees or Radians box.':'';render(keep)}
 $('angle-form').addEventListener('submit',e=>{
  e.preventDefault();
