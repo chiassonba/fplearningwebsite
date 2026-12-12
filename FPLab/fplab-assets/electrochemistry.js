@@ -14,9 +14,11 @@
   row.className='template-row';state.setAttribute('role','status');
   const mk=(t,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',handler);return b;};
   const bridge=mk('',()=>{q.bridge=!q.bridge;render();}), wire=mk('',()=>{q.wire=!q.wire;render();});
-  function render(){bridge.textContent=q.bridge?'Remove salt bridge':'Insert salt bridge';wire.textContent=q.wire?'Open wire circuit':'Close wire circuit';
+  const motion=mk('',()=>{q.animate=!q.animate;render();});
+  q.animate=!(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  function render(){motion.textContent=q.animate?'Pause motion':'Play motion';motion.disabled=!(q.bridge&&q.wire);bridge.textContent=q.bridge?'Remove salt bridge':'Insert salt bridge';wire.textContent=q.wire?'Open wire circuit':'Close wire circuit';
    state.textContent=q.bridge&&q.wire?'The circuit is complete. Electrons flow through the wire and ions carry charge through the bridge.':!q.wire?'The wire is open. No sustained electron current.':'Without the bridge, charge builds up in the half-cells and sustained current stops.';redraw();}
-  q.bridge=false;q.wire=true;row.append(bridge,wire);p.append(row,state);render();return p;
+  q.bridge=false;q.wire=true;row.append(bridge,wire,motion);p.append(row,state);render();return p;
  }
  function question(id){
   const f=model(),{an,cat}=f;
@@ -63,8 +65,27 @@
    arrow(f.aLeft?213:245,122,f.aLeft?165:293,122,colour[1]);arrow(f.aLeft?245:213,122,f.aLeft?293:165,122,colour[1]);
    label(177,149,f.aLeft?'− ions':'+ ions','middle',{'font-size':14});label(282,149,f.aLeft?'+ ions':'− ions','middle',{'font-size':14});
   }
+  if(live&&explored&&q.animate){
+   const flow=(kind,symbol,route,fill,seconds,count)=>{
+    for(let i=0;i<count;i++){
+     const particle=add('g',{'data-charge-flow':kind,'aria-hidden':'true'});
+     const dot=add('circle',{cx:0,cy:0,r:6,fill,stroke:'#0c1829','stroke-width':1.2});particle.append(dot);
+     const charge=add('text',{x:0,y:3.4,fill:'#0c1829','font-family':'system-ui','font-size':10,'font-weight':800,'text-anchor':'middle'},symbol);
+     particle.append(charge);
+     const travel=add('animateMotion',{path:route,dur:seconds+'s',begin:(-i*seconds/count)+'s',repeatCount:'indefinite',calcMode:'paced'});
+     particle.append(travel);
+    }
+   };
+   // Electron motion is confined to the metal wire; the bridge carries ions in opposite directions.
+   const wireLR='M105,87 V55 H353 V87',wireRL='M353,87 V55 H105 V87';
+   const bridgeLR='M145,170 V141 Q145,120 164,120 H294 Q313,120 313,141 V170';
+   const bridgeRL='M313,170 V141 Q313,124 294,124 H164 Q145,124 145,141 V170';
+   flow('electron','−',f.aLeft?wireLR:wireRL,colour[0],2.8,4);
+   flow('cation','+',f.aLeft?bridgeLR:bridgeRL,colour[1],4.3,2);
+   flow('anion','−',f.aLeft?bridgeRL:bridgeLR,'#a6c9ff',4.9,2);
+  }
   if(answer){label(72,137,f.aLeft?'Anode (−)':'Cathode (+)','middle',{'font-size':13});label(387,137,f.aLeft?'Cathode (+)':'Anode (−)','middle',{'font-size':13});}
-  return {labels:answer&&live?['Electron flow','Ion migration']:[],note:answer?(live?'Wire: electrons. Bridge: ions. Both paths are needed for sustained current.':'Open path: no sustained current.'):'Use the reduction potentials and the cell diagram. Open the worked solution to reveal the directions.'};
+  return {labels:answer&&live?['Electron flow','Ion migration']:[],note:answer?(live?'Wire: electrons. Bridge: ions. Both paths are needed for sustained current. Motion is schematic, not to scale.':'Open path: no sustained current.'):'Use the reduction potentials and the cell diagram. Open the worked solution to reveal the directions.'};
  }
  C.mount({types,draw,reference:[
   {title:'Standard cell voltage',lines:[E('cell'),E('cathode')+minus+E('anode')],note:'Use reduction potentials for both values. A positive result favours the reaction as written.'},
