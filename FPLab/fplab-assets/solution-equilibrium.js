@@ -171,6 +171,14 @@
   ['direction','Compare Q and K','theory'],['graph','Interpret an equilibrium plateau','theory']
  ].map(([id,label,category])=>({id,label,category,make:()=>question(id)}));
  function draw(svg,q,reveal){
+  if(q.id==='ice-k'){
+   const heading=svg.id==='lab-figure'?document.getElementById('lab-question'):
+    svg.id==='chem-example-svg'?document.querySelector('#chem-example-copy > h3'):null;
+   if(heading&&!heading.querySelector('sub')&&q.prompt.endsWith('Kc.')){
+    const subscript=document.createElement('sub');subscript.textContent='c';
+    heading.replaceChildren(q.prompt.slice(0,-2),subscript,'.');
+   }
+  }
   const {add,line,label,path}=svgKit(svg),f=q.figure,show=reveal||!q.revealOnly||q.id==='constant';
   svg.setAttribute('aria-label',show?'Concentrations rise or fall and plateau over model time':'Initial concentrations; the equilibrium curves appear in the worked solution');
   const cap=Math.ceil(Math.max(...f.ini,...(show?f.end:[]))*100)/100 || .01;
