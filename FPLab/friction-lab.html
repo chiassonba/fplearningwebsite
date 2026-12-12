@@ -9,6 +9,17 @@
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/coupled-forces.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<style>
+.friction-study{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin-top:1.15rem;padding-top:1rem;border-top:1px solid #55738a;align-items:start}
+.friction-study > .force-fbd{margin:0;padding:0;border:0;min-width:0}
+.friction-reference{min-width:0;padding:.8rem 1rem;background:#0c1829;border:1px solid #4c6580;border-radius:.65rem;overflow-wrap:anywhere}
+.friction-reference h3{margin:.15rem 0 .45rem}
+.friction-reference ul{margin:.2rem 0 .85rem;padding-inline-start:1.25rem}
+.friction-reference li+li{margin-top:.45rem}
+@media(min-width:900px){
+ html:not([data-fpl-view="mobile"]) .friction-study{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+}
+</style>
 </head>
 <body data-lab="friction"><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
@@ -30,14 +41,18 @@
 <div class="force-grid">
 <div><ul id="force-facts" aria-label="Given information"></ul><p id="force-direction"></p>
 <p id="force-task"></p>
-<section aria-labelledby="force-formula-heading"><h3 id="force-formula-heading">Formula reference</h3><ul id="force-formulas"></ul></section>
 <form id="force-form" novalidate hidden>
 <p id="force-rounding">Round to the nearest hundredth if needed.</p>
 <div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit force-rounding"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><p id="force-feedback" role="status"></p></form></div>
 <figure><svg id="force-diagram" viewBox="0 0 530 315" role="img" aria-label="Setup diagram for the blocks and forces described in the problem"></svg><figcaption>Schematic, not to scale. The blue arrow with a + shows the chosen positive direction.</figcaption></figure>
 </div>
+<div class="friction-study">
 <section id="force-fbd" class="force-fbd" aria-labelledby="force-fbd-title"><h3 id="force-fbd-title">Free body diagrams</h3><p id="force-fbd-note"></p><div id="force-bodies"></div></section>
+<div class="friction-reference">
+<section aria-labelledby="force-formula-heading"><h3 id="force-formula-heading">Formula reference</h3><ul id="force-formulas"></ul></section>
 <details id="force-solution"><summary>Worked solution</summary><ol id="force-work"></ol><p class="force-result" id="force-answer-display"></p></details>
+</div>
+</div>
 </section>
 </main>
 <script src="./fplab-assets/coupled-forces.js?v=5"></script>
