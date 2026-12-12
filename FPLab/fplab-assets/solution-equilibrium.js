@@ -31,7 +31,6 @@
    [title,...cells].forEach((v,i)=>{
     const cell=document.createElement(i===0||head?'th':'td');
     if(i===0||head){cell.scope=head?'col':'row';cell.textContent=v;}
-    else if(Array.isArray(v))cell.innerHTML=math(v[0])+'<small>Apply:</small>'+math(v[1]);
     else cell.innerHTML=math(v);
     tr.append(cell);
    });
@@ -41,9 +40,7 @@
   const symbolic=f.ini.map((v,i)=>v===0&&change[i]>0?(change[i]===1?X:mn(change[i])+X):num(v)+coeff(change[i]));
   row('Stage',f.names,true);
   row('Initial',f.ini.map(num));
-  row('Change',numeric?f.ini.map((v,i)=>[
-   signedNumber(displacement(f,i)),par(numericUpdate(f,i,measured?X:num(v)))
-  ]):f.ini.map((v,i)=>[coeff(change[i]),par(num(v)+coeff(change[i]))]));
+  row('Change',numeric?f.ini.map((v,i)=>par(numericUpdate(f,i,measured?X:num(v)))):change.map(coeff));
   row('Equilibrium',numeric?f.end.map(num):symbolic);
   const viewport=document.createElement('div');viewport.className='ice-work-viewport';viewport.append(t);return viewport;
  }
@@ -139,7 +136,7 @@
    answer=f.k;
    work=[
     {text:'Find the signed change in the measured concentration. The coefficients are all one, so the changes have the same magnitude, and reactants and products have opposite signs.',lines:[mo('Δ')+bracket(f.names[0]),sub(bracket(f.names[0]),mt('eq'))+minus+sub(bracket(f.names[0]),mt('initial')),num(f.end[0])+minus+num(f.ini[0]),num(displacement(f,0))+unit]},
-    {text:'In each column, let x be that substance’s initial concentration. The parenthesised binomial in the Change row shows what to do to x. Evaluate it to get the equilibrium concentration.',table:()=>table(f,true,false,true)},
+    {text:'In each column, x is that substance’s initial concentration. Evaluate the Change expression to get the equilibrium concentration.',table:()=>table(f,true,false,true)},
     measuredK
    ];
   }
