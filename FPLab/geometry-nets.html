@@ -9,7 +9,8 @@
 
 [hidden]{display:none!important}
 #net-mode{margin:0 0 1rem}
-#net-quiz{margin-bottom:1rem}
+.net-left{display:grid;gap:1rem;min-width:0}
+#net-quiz{margin:0}
 #net-quiz label{font-weight:750}
 #net-quiz input:not([type=range]),#net-quiz select{display:block;width:min(15rem,100%);background:#09192b;color:var(--ink);border:1px solid #41617a;border-radius:9px;min-height:44px;padding:.45rem .6rem;margin:.35rem 0}
 #net-quiz .quiz-action{margin-top:.55rem}
@@ -18,7 +19,7 @@
 #net-feedback[data-result="retry"]{color:var(--gold)}
 #net-quiz-work{border-top:1px solid var(--edge);padding-top:.6rem}
 #net-quiz-work summary{cursor:pointer;color:var(--blue);font-weight:750;padding:.4rem 0}
-#net-quiz-work li{margin:.3rem 0}
+#net-quiz-work li{margin:.48rem 0}.net-math{overflow-x:auto;max-width:100%;margin:.35rem 0}.net-math math{font-size:1.1rem}.net-math-line{margin:.24rem 0}.total .net-math math{font-size:clamp(1rem,2vw,1.35rem)}
 #net-quiz-givens{color:var(--mint);font-weight:750}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
@@ -31,16 +32,14 @@
 <header><div class="eyebrow">FPLaboratory · Geometry</div><h1>Folding Nets</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="muted">Start with a flat pattern. Predict which edges meet, then fold it to check.</p></header>
 <div class="row" id="net-mode" role="group" aria-label="Choose how to learn"><button id="net-explore-btn" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="net-quiz-btn" type="button" aria-pressed="false">Quiz mode</button></div>
 <div class="work">
-<section class="panel">
+<div class="net-left">
+<section id="net-controls" class="panel">
 
 <div id="net-explore-fields"><h2>Build a solid</h2><label for="solid">Choose a pattern</label><select id="solid"><option value="box">Rectangular prism</option><option value="cube">Cube</option><option value="cylinder">Cylinder</option><option value="pyramid">Square pyramid</option><option value="strip">Challenge: six squares in a row</option><option value="near">Challenge: six squares with a 2 × 2 block</option></select>
 <div id="dims"></div><button type="button" id="fresh-example">New example</button></div>
 <div class="sub" id="net-fold-controls"><h2 id="fold-heading">Fold along the edges</h2><div class="setting"><label for="fold">Fold progress</label><output id="progress" for="fold">0%</output><input id="fold" type="range" min="0" max="100" value="0"></div><div class="row"><button id="flat" type="button">Lay flat</button><button id="closed" type="button">Fold fully</button><button id="animate" type="button">Play fold</button></div></div>
 <div class="sub"><h2>Change the view</h2><div class="row"><button id="overhead" type="button" aria-pressed="true">Top view</button><button id="angled" type="button" aria-pressed="false">Angled view</button></div><div class="setting"><label for="azimuth">Turn</label><output id="azv">0°</output><input type="range" id="azimuth" min="-180" max="180" step="1" value="0"></div><div class="setting"><label for="tilt">Tilt</label><output id="tiv">0°</output><input type="range" id="tilt" min="0" max="78" value="0"></div></div>
 </section>
-<section class="panel"><div class="row compare-row"><h2>Net and folded solid</h2><label><input id="labels" type="checkbox" checked> Show face labels</label></div>
-<div class="viewport"><svg id="view" viewBox="0 0 740 460" role="img" aria-labelledby="shape-label"><title id="shape-label">Interactive net. Use the face buttons to identify faces.</title><g id="scene"></g></svg></div><p class="muted caption">Choose a face below to track it from the flat pattern to the folded solid. Use Turn and Tilt to look around the solid.</p>
-<div class="card-row" id="cards" aria-label="Select a face"></div><p class="answer" id="face-info" role="status"></p></section>
 <div class="panel" id="net-quiz" hidden><h2>Folding Nets Quiz</h2>
 <p id="net-quiz-prompt"></p><p id="net-quiz-givens"></p><p id="net-reference" class="muted"></p>
 <form id="net-quiz-form" novalidate>
@@ -51,9 +50,14 @@
 <p id="net-feedback" role="status" aria-live="polite"></p>
 <details id="net-quiz-work" hidden><summary>Worked solution</summary><ol id="net-work-steps"></ol></details>
 </div>
+</div>
+<section id="net-model" class="panel"><div class="row compare-row"><h2>Net and folded solid</h2><label><input id="labels" type="checkbox" checked> Show face labels</label></div>
+<div class="viewport"><svg id="view" viewBox="0 0 740 460" role="img" aria-labelledby="shape-label"><title id="shape-label">Interactive net. Use the face buttons to identify faces.</title><g id="scene"></g></svg></div><p class="muted caption">Choose a face below to track it from the flat pattern to the folded solid. Use Turn and Tilt to look around the solid.</p>
+<div class="card-row" id="cards" aria-label="Select a face"></div><p class="answer" id="face-info" role="status"></p></section>
+
 
 </div>
-<section class="panel bottom" id="net-explore-area"><h2>Surface area</h2><p class="muted" id="method"></p><p class="total" id="area"></p><p id="prompt"></p></section>
+<section class="panel bottom" id="net-explore-area"><h2>Surface area</h2><p class="muted" id="method"></p><div class="total" id="area"></div><p id="prompt"></p></section>
 </main>
 <script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
@@ -64,6 +68,57 @@ const values={box:{L:6,W:4,H:3},cube:{S:4},pyramid:{S:6,H:4},cylinder:{R:3,H:6},
 const dimsData={box:[['L','Length'],['W','Width'],['H','Height']],cube:[['S','Edge']],pyramid:[['S','Base edge'],['H','Vertical height']],cylinder:[['R','Radius'],['H','Height']],strip:[['S','Edge']],near:[['S','Edge']]};
 const fmt=n=>new Intl.NumberFormat('en-CA',{maximumFractionDigits:2}).format(n);
 const round=n=>Math.abs(n-Math.round(n))<1e-9;
+const mm=(tag,text)=>'<'+tag+'>'+text+'</'+tag+'>';
+const mi=t=>mm('mi',t), mn=t=>mm('mn',fmt(t)), mo=t=>mm('mo',t), mt=t=>mm('mtext',t);
+const grp=x=>mm('mrow',x), sq=x=>mm('msup',grp(x)+mn(2)), frac=(a,b)=>mm('mfrac',grp(a)+grp(b));
+const rt=x=>mm('msqrt',grp(x)), par=x=>mo('(')+x+mo(')');
+const SA=mi('SA'), ell=mi('ℓ'), piMath=mi('π'), plus=mo('+'), mul=mo('×');
+const cm=mt('&#160;cm'),cm2=mt('&#160;')+mm('msup',mt('cm')+mn(2));
+const sum=(...terms)=>terms.join(plus), prod=(...terms)=>terms.join(mul);
+const inlineMath=x=>'<math displaystyle="true">'+grp(x)+'</math>';
+function mathLines(lhs,steps){
+ return '<div class="net-math">'+steps.map((rhs,i)=>{
+  const symbol=rhs[0]==='~'?'≈':'=';
+  return '<div class="net-math-line">'+inlineMath((i?mm('mphantom',grp(lhs)):lhs)+mo(symbol)+(symbol==='≈'?rhs.slice(1):rhs))+'</div>';
+ }).join('')+'</div>';
+}
+function areaMath(mode,v,total){
+ const {L,W,H,S,R}=v, n2=mn(2),n4=mn(4),n6=mn(6),half=frac(mn(1),n2);
+ const final=(exact=false)=>(exact?'':'~')+mn(total)+cm2;
+ const a=(text,lhs,steps)=>({text,html:mathLines(lhs,steps)});
+ if(mode==='box')return [a('Match the opposite faces to make three pairs.',SA,[
+  sum(n2+mi('l')+mi('w'),n2+mi('l')+mi('h'),n2+mi('w')+mi('h')),
+  sum(n2+par(prod(mn(L),mn(W))),n2+par(prod(mn(L),mn(H))),n2+par(prod(mn(W),mn(H)))),
+  sum(mn(2*L*W),mn(2*L*H),mn(2*W*H)),final(true)])];
+ if(mode==='cube')return [a('Multiply the area of one square by six.',SA,[n6+sq(mi('s')),prod(n6,sq(mn(S))),prod(n6,mn(S*S)),final(true)])];
+ if(mode==='cylinder')return [a('Add the two circular ends and the rectangular wrap.',SA,[
+  sum(n2+piMath+sq(mi('r')),n2+piMath+mi('r')+mi('h')),
+  sum(prod(n2,piMath,sq(mn(R))),prod(n2,piMath,mn(R),mn(H))),
+  mn(2*R*(R+H))+piMath+cm2,final()])];
+ if(mode==='pyramid'){
+  const slant=Math.hypot(S/2,H),rad=rt(sum(sq(par(frac(mn(S),n2))),sq(mn(H))));
+  return [
+   a('Find the slant height of a triangular face. Use half the base edge and the vertical height.',ell,[
+    rt(sum(sq(par(frac(mi('s'),n2))),sq(mi('h')))),rad+cm,(round(slant)?'':'~')+mn(slant)+cm]),
+   a('Add the square base and four triangles. Keep the exact slant height until the final step.',SA,[
+    sum(sq(mi('s')),n4+par(half+mi('s')+ell)),
+    sum(sq(mn(S)),n4+par(prod(half,mn(S),rad))),
+    final(Number(fmt(total))===total)])
+  ];
+ }
+ return [a('Add the areas of the six squares, even if the pattern will not fold into a cube.',SA,[n6+sq(mi('s')),prod(n6,sq(mn(S))),final(true)])];
+}
+function paintWork(q){
+ const stepList=get('net-work-steps');
+ if(q.prediction){
+  stepList.replaceChildren(...workSteps(q).map(text=>Object.assign(document.createElement('li'),{textContent:text})));
+  return;
+ }
+ stepList.replaceChildren(...areaMath(q.mode,q.v,model(q.mode,0).total).map(data=>{
+  const li=document.createElement('li'),p=document.createElement('p'),div=document.createElement('div');
+  p.textContent=data.text;div.innerHTML=data.html;li.append(p,div);return li;
+ }));
+}
 const ns='http://www.w3.org/2000/svg';
 const node=(tag,attr,parent)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attr))el.setAttribute(k,v);parent.append(el);return el};
 const facesInfo=[
@@ -242,17 +297,18 @@ function render(){
  });
  const choice=f[selected];
  const exactSlant=m==='pyramid'&&selected>0&&!round(Math.hypot(v.S/2,v.H));
- const faceFormula=exactSlant?'½ × '+v.S+' × √(('+v.S+' ÷ 2)² + '+v.H+'²)':choice.formula;
- get('face-info').textContent=choice.name+': '+faceFormula+(exactSlant?' ≈ ':' = ')+fmt(choice.units)+' cm²';
- if(problem)get('face-info').textContent='Selected face: '+(problem.prediction?'Square '+(selected+1):choice.name);
- else if(m==='cylinder')get('face-info').textContent=choice.name+': '+choice.formula+' = '+choice.exact+'π cm² ≈ '+fmt(choice.units)+' cm²';
+ const info=get('face-info');
+ if(problem)info.textContent='Selected face: '+(problem.prediction?'Square '+(selected+1):choice.name);
+ else if(exactSlant)info.innerHTML=choice.name+': '+inlineMath(mi('A')+mo('=')+prod(frac(mn(1),mn(2)),mn(v.S),rt(sum(sq(par(frac(mn(v.S),mn(2)))),sq(mn(v.H)))))+mo('≈')+mn(choice.units)+cm2);
+ else if(m==='cylinder')info.textContent=choice.name+': '+choice.formula+' = '+choice.exact+'π cm² ≈ '+fmt(choice.units)+' cm²';
+ else info.textContent=choice.name+': '+choice.formula+' = '+fmt(choice.units)+' cm²';
  if(problem)return;
  get('method').textContent=method;
- if(m==='cylinder')get('area').textContent=terms.join(' + ')+' = '+(2*v.R*(v.R+v.H))+'π cm² ≈ '+fmt(total)+' cm²';
- else if(m==='pyramid'&&!round(Math.hypot(v.S/2,v.H))){
-  const slant='√(('+v.S+' ÷ 2)² + '+v.H+'²)';
-  get('area').textContent=fmt(v.S*v.S)+' + 4 × (½ × '+v.S+' × '+slant+') ≈ '+fmt(total)+' cm²';
- }else get('area').textContent=terms.join(' + ')+' = '+fmt(total)+' cm²';
+ const area=get('area'),cacheKey=m+JSON.stringify(v);
+ if(area.dataset.mathKey!==cacheKey){
+  area.dataset.mathKey=cacheKey;
+  area.innerHTML=areaMath(m,v,total).map(step=>step.html).join('');
+ }
  get('prompt').textContent=question;
  get('prompt').className=(m==='strip'||m==='near')&&q>=.999?'warn':'muted';
 }
@@ -323,9 +379,8 @@ function loadQuestion(){
  Object.assign(values[problem.mode],problem.v);
  solid.value=problem.mode;stop();fold.value=0;setAngle(problem.turn,0);
  get('labels').checked=true;get('net-quiz-work').open=false;get('net-quiz-work').hidden=false;
- get('net-work-steps').replaceChildren(...workSteps(problem).map(line=>Object.assign(document.createElement('li'),{textContent:line})));get('net-feedback').textContent='';delete get('net-feedback').dataset.result;
+ paintWork(problem);get('net-feedback').textContent='';delete get('net-feedback').dataset.result;
  const prediction=problem.prediction;
- get('net-fold-controls').hidden=prediction;
  get('net-number-field').hidden=prediction;get('net-choice-field').hidden=!prediction;
  get('net-number').value='';
  const ordinal=n=>'Square '+(n+1);
@@ -353,38 +408,39 @@ function workSteps({mode,v,prediction,kind,target,pair,answer}){
   'Yes: every face of the cube is covered exactly once.'
  ];
  if(mode==='box')return [
-  'Group matching rectangular faces into three pairs: A = 2lw + 2lh + 2wh.',
+  'Group matching rectangular faces into three pairs: SA = 2lw + 2lh + 2wh.',
   'Substitute the dimensions: 2('+L+' \u00d7 '+W+') + 2('+L+' \u00d7 '+H+') + 2('+W+' \u00d7 '+H+').',
   'Add the pair areas: '+2*L*W+' + '+2*L*H+' + '+2*W*H+' = '+total+' cm\u00b2.'
  ];
  if(mode==='cube')return [
-  'There are six matching squares. A = 6s\u00b2.',
+  'There are six matching squares. SA = 6s\u00b2.',
   'Each square is '+S+' \u00d7 '+S+' = '+S*S+' cm\u00b2.',
   'Add all six faces: 6 \u00d7 '+S*S+' = '+total+' cm\u00b2.'
  ];
  if(mode==='cylinder')return [
-  'Add two circles and the rectangle wrap. A = 2\u03c0r\u00b2 + 2\u03c0rh.',
+  'Add two circles and the rectangle wrap. SA = 2\u03c0r\u00b2 + 2\u03c0rh.',
   'Each circle has area \u03c0('+R+')\u00b2 = '+R*R+'\u03c0 cm\u00b2. The wrap is '+2*R+'\u03c0 cm wide and '+H+' cm tall, giving '+2*R*H+'\u03c0 cm\u00b2.',
   'Add both circles and the wrap: ('+2*R*R+' + '+2*R*H+')\u03c0 = '+2*R*(R+H)+'\u03c0 \u2248 '+total+' cm\u00b2.'
  ];
  const slant=Math.hypot(S/2,H);
  return [
-  'Add the square and four triangles. A = s\u00b2 + 4(\u00bd s\u2113), where \u2113 is the slant height.',
+  'Add the square and four triangles. SA = s\u00b2 + 4(\u00bd s\u2113), where \u2113 is the slant height.',
   'Use Pythagoras on half the base and the vertical height: \u2113 = \u221a(('+S+' \u00f7 2)\u00b2 + '+H+'\u00b2) \u2248 '+fmt(slant)+' cm.',
-  'Keep the full slant height in the calculation: '+S+'\u00b2 + 4(\u00bd \u00d7 '+S+' \u00d7 \u221a(('+S+' \u00f7 2)\u00b2 + '+H+'\u00b2)) \u2248 '+total+' cm\u00b2.'
+  'Keep the full slant height in the calculation: SA = '+S+'\u00b2 + 4(\u00bd \u00d7 '+S+' \u00d7 \u221a(('+S+' \u00f7 2)\u00b2 + '+H+'\u00b2)) \u2248 '+total+' cm\u00b2.'
  ];
 }
 function toggleQuiz(next){
  if(next===Boolean(problem))return;
  get('net-quiz-btn').setAttribute('aria-pressed',String(next));get('net-explore-btn').setAttribute('aria-pressed',String(!next));
  get('net-quiz').hidden=!next;get('net-explore-fields').hidden=next;get('net-explore-area').hidden=next;
+ get('flat').hidden=next;get('closed').hidden=next;
  if(next){
   explored={mode:solid.value,values:JSON.parse(JSON.stringify(values)),fold:fold.value,a:az.value,t:tilt.value,selected,labels:get('labels').checked};
   loadQuestion();
  }else{
   problem=null;Object.assign(values,explored.values);solid.value=explored.mode;stop();
   fold.value=explored.fold;setAngle(explored.a,explored.t);get('labels').checked=explored.labels;
-  get('net-fold-controls').hidden=false;rebuildDims();selected=explored.selected;render();explored=null;
+  rebuildDims();selected=explored.selected;render();explored=null;
  }
 }
 get('net-quiz-btn').onclick=()=>toggleQuiz(true);get('net-explore-btn').onclick=()=>toggleQuiz(false);
@@ -406,9 +462,7 @@ const state=[fold.value,az.value,tilt.value,get('labels').checked];
  globalThis.FPLTrackCheck?.(prediction?'net-'+problem.kind:'surface-area',[problem.kind,problem.v,problem.lid,problem.turn,problem.target,problem.pair],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:get('net-reference').textContent,answer:prediction?named(val):String(val)+' cm²',correctAnswer:prediction?named(problem.answer):String(total)+' cm²',solution:workSteps(problem),diagram:snapshot,figure:['view','net']});
 };
 get('net-quiz-work').addEventListener('toggle',()=>{
- if(!problem?.prediction)return;
- const open=get('net-quiz-work').open;get('net-fold-controls').hidden=!open;
- if(open)foldTo(100);else{stop();fold.value=0;setAngle(problem.turn,0);render();}
+ if(problem?.prediction&&get('net-quiz-work').open){stop();foldTo(100);}
 });
 function freshExample(){
  const {int:r,next,pick}=globalThis.FPLMathExample;
