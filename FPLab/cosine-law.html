@@ -12,12 +12,12 @@
 .cos-diagram{display:block;width:100%;height:auto;aspect-ratio:480/300;background:#0d1b2e;border-radius:.45rem;border:1px solid var(--line)}
 .formula-line{font-size:1.07rem;font-weight:650;color:var(--mint);overflow-wrap:anywhere;margin:.4rem 0}.formula-line output{font-weight:inherit}
 .cos-warn{color:var(--amber);border-left:3px solid var(--amber);padding:.45rem .65rem}
-.cos-quiz{margin-top:1rem;padding:.75rem;border:1px solid var(--line);border-radius:.5rem}
-.cos-quiz .row{flex-wrap:nowrap}.cos-quiz input{width:min(13rem,100%)}.cos-quiz button{flex:none}
+.cos-quiz{margin:0}
+.cos-quiz .row{flex-wrap:wrap}.cos-quiz input{width:min(11rem,100%);flex:1 1 6rem}.cos-quiz button{flex:none}
 #feedback{min-height:1.5em;margin:.4rem 0 0}#feedback[data-level="success"]{color:var(--mint)}#feedback[data-level="error"]{color:var(--rose)}
 #solution{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line)}#solution summary{color:var(--mint);font-weight:750;min-height:2.75rem;padding:.55rem 0}
 #solution:not([open])>:not(summary){display:none}#work{margin:.2rem 0}.work-line{overflow-wrap:anywhere}.work-line>*{display:block}
-[hidden]{display:none!important}@media(max-width:760px){.cos-workspace{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}@media(max-width:760px){.cos-workspace{grid-template-columns:minmax(0,1fr)}.cos-column{display:contents}.cos-givens{order:1}.cos-figure{order:2}.cos-practice{order:3}.cos-formula{order:4}}
 </style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head><body><main>
@@ -38,25 +38,28 @@
 <button class="fpl-native-quiz" type="button" id="quiz-mode" aria-pressed="false">Quiz mode</button>
 </div>
 <div class="cos-workspace">
-<section class="panel"><h2>Set the givens</h2><p id="input-note" class="dim"></p>
+<div class="stack cos-column">
+<section class="panel cos-givens"><h2>Set the givens</h2><p id="input-note" class="dim"></p>
 <label><span>Side length <i>a</i></span><input id="a" type="number" min="0" step="any" value="5"></label>
 <label><span>Side length <i>b</i></span><input id="b" type="number" min="0" step="any" value="8"></label>
 <label id="given-angle"><span>Included angle ∠ACB (degrees)</span><input id="C" type="number" min="0" max="180" step="any" value="60"></label>
 <label id="given-side" hidden><span>Opposite side length <i>c</i></span><input id="c" type="number" min="0" step="any" value="7"></label>
 <label>Example triangle<select id="example"><option value="">Choose an example</option><option value="acute">Acute ∠C (60&deg;)</option><option value="right">Right ∠C (90&deg;)</option><option value="obtuse">Obtuse ∠C (&gt; 90&deg;)</option></select></label><button id="fresh-example" type="button">New example</button>
 <p id="warning" class="cos-warn" role="status" hidden></p><p id="case-context" class="dim" hidden></p></section>
-<div class="stack">
-<section class="panel"><h2>Triangle diagram</h2><p id="diagram-note" class="dim"></p>
-<svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c. The highlighted angle is ∠ACB at vertex C."></svg>
-<p class="dim"><strong>∠ACB</strong> is the angle between CA and CB. The middle letter, <strong>C</strong>, names the vertex. Here you can also call it <strong>∠C</strong>. Lowercase <i>a</i>, <i>b</i>, and <i>c</i> label the sides across from ∠A, ∠B, and ∠C, respectively.</p>
-</section>
-<section class="panel" aria-label="Quiz"><form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
+<section class="panel cos-practice" aria-label="Quiz"><form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
 <label for="answer" id="answer-label"></label>
 <p class="dim quiet" id="precision">Enter a decimal or round to the nearest hundredth.</p>
 <div class="row"><input id="answer" type="number" step="any" inputmode="decimal" aria-describedby="precision feedback"><button class="primary" type="submit">Check answer</button></div><p><button id="new-problem" type="button">New problem</button></p>
 <p id="feedback" role="status" aria-live="polite"></p></form></section>
+</div>
+<div class="stack cos-column">
+<section class="panel cos-figure"><h2>Triangle diagram</h2><p id="diagram-note" class="dim"></p>
+<svg id="diagram" class="cos-diagram" viewBox="0 0 480 300" role="img" aria-label="Triangle with vertices A, B, C and opposite sides a, b, c. The highlighted angle is ∠ACB at vertex C."></svg>
+<p class="dim"><strong>∠ACB</strong> is the angle between CA and CB. The middle letter, <strong>C</strong>, names the vertex. Here you can also call it <strong>∠C</strong>. Lowercase <i>a</i>, <i>b</i>, and <i>c</i> label the sides across from ∠A, ∠B, and ∠C, respectively.</p>
+</section>
 
-<section class="panel" aria-labelledby="formula-title">
+
+<section class="panel cos-formula" aria-labelledby="formula-title">
 <h2 id="formula-title">Cosine law</h2>
 <p class="formula-line" id="base-formula"><i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos(∠C)</p>
 <p class="formula-line" id="side-formula"><i>c</i> = &radic;(<i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> &minus; 2<i>ab</i> cos(∠C))</p>
