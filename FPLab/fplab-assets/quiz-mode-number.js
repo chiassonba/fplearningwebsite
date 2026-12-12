@@ -3,6 +3,7 @@
   'use strict';
   const key = document.currentScript?.dataset.quiz;
   const iroc=key==='iroc-first-principles';
+  const startInQuiz=document.currentScript?.dataset.defaultMode==='quiz';
   const styleLink=(name)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v=1'});
   const bank = globalThis.FPLQuizBank;
   const templates = key && bank && Object.hasOwn(bank, key) && Array.isArray(bank[key]) ? bank[key] : [];
@@ -43,7 +44,8 @@
   const heading = el('h2', 'QUIZ', { id: 'quiz-title' });
   const close = el('a', 'Back to lab tools', {href:'#fplq-lab-tools', class:'jump'});
   const top = el('div', null, { class: 'row top' });
-  const hideQuiz = btn('Hide quiz');
+  const hideQuiz = btn('Explore');
+  const explore = btn('Explore'); explore.id='fplq-explore'; explore.setAttribute('aria-pressed','true');
   const actions = el('div', null, {class:'row'});
   actions.append(close, hideQuiz); top.append(heading, actions);
   const progress = el('p', null, { class: 'quiet' });
@@ -112,12 +114,13 @@
   const nav = navHost.attachShadow({mode:'open'});
   const quizBar = el('div', null, { class: 'quiz-bar' });
   const numberSlot = el('div', null, { class: 'number-slot' });
-  quizBar.append(launch,numberSlot);
+  quizBar.append(explore,launch,numberSlot);
   const mountNumber=()=>globalThis.FPLMountStudentNumber?.(numberSlot);
   if(document.readyState==='complete')mountNumber();
   else document.addEventListener('DOMContentLoaded',mountNumber,{once:true});
   nav.append(iroc?styleLink('iroc-quiz-toolbar.css'):el('style', ':host{display:block;margin:.5rem 0 1rem}.quiz-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem .85rem}.number-slot:empty{display:none}.number-slot{max-width:100%;min-width:0}.number-slot label{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap}.number-slot input{font:inherit}.number-slot button{margin-left:.4rem;padding:.2rem .45rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}button[hidden]{display:none!important}'), quizBar);
   nav.append(el('link',null,{rel:'stylesheet',href:'./fplab-assets/applet-toolbar.css?v=2'}));
+  nav.append(el('style','#fplq-explore{display:inline-block;cursor:pointer;color:#062821;background:#8be9cf;border:0;border-radius:.5rem;padding:.45rem .75rem;font:700 1rem/1.4 system-ui} :host-context(html:not([data-fpl-view="mobile"])) #fplq-explore{font-size:12px;min-height:0;height:36.8px;box-sizing:border-box} @media(max-width:680px){#fplq-explore{font-size:1rem!important;height:auto!important;min-height:44px!important}} #fplq-explore[aria-pressed="true"],#launch[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #205449}'));
   if (iroc && document.getElementById('iroc-quiz-toolbar')) document.getElementById('iroc-quiz-toolbar').append(navHost);
   else if (header && (!primary || primary.contains(header))) header.after(navHost);
   else if (primary) primary.prepend(navHost);
@@ -505,18 +508,24 @@
     else if(key==='absolute-value'){set('entry',graph[0]);document.getElementById('apply')?.click();document.getElementById('fit')?.click();}
     else if(key==='function-explorer'){set('source',graph[0]);submit('function-form');document.getElementById('fit')?.click();}
   }
-  launch.addEventListener('click',()=>{
-    if (!panel.hidden) { prompt.focus(); return; }
+  function openQuiz(focus){
+    if (!panel.hidden) { if(focus)prompt.focus(); return; }
     if (!tasks.length && !addTask()) return;
     restoreExplore=globalThis.FPLCaptureExploreRestore?.()||null;
-    mountNumber(); render(false); host.hidden=false; panel.hidden=false; updateCoordinateVisibility(); launch.setAttribute('aria-expanded','true');
-    useQuizGraph(); placeQuiz(); prompt.focus();
-  });
-  hideQuiz.addEventListener('click',()=>{
+    mountNumber(); render(false); host.hidden=false; panel.hidden=false; updateCoordinateVisibility(); launch.setAttribute('aria-expanded','true'); explore.setAttribute('aria-pressed','false');
+    useQuizGraph(); placeQuiz(); if(focus)prompt.focus();
+  }
+  function closeQuiz(){
+    if(panel.hidden)return;
     panel.hidden=true; host.hidden=true; updateCoordinateVisibility(); restoreReferences();
     const restore=restoreExplore;restoreExplore=null;restore?.();
-    launch.setAttribute('aria-expanded','false'); launch.focus();
-  });
+    launch.setAttribute('aria-expanded','false'); explore.setAttribute('aria-pressed','true'); explore.focus({preventScroll:true});
+  }
+  launch.addEventListener('click',()=>openQuiz(true));
+  for(const b of [explore,hideQuiz])b.addEventListener('click',closeQuiz);
   close.addEventListener('click',()=>tools.focus({preventScroll:true}));
-  // Quiz content becomes visible only when selected; Explore is never blocked.
+  if(startInQuiz){
+    if(document.readyState==='complete')openQuiz(false);
+    else document.addEventListener('DOMContentLoaded',()=>openQuiz(false),{once:true});
+  }
 })();

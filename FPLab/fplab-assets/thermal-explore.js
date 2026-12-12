@@ -86,14 +86,14 @@ function paintDots(){
 }
 function animate(t){
  frame=0;
- if(!running||!state)return;
+ if(!running||!state||$('thermal-explore-panel').hidden)return;
  if(last)phase=(phase+Math.min(.05,(t-last)/1000)*Math.sqrt(state.temp/300)*1.6)%1000;
  last=t;paintDots();frame=requestAnimationFrame(animate);
 }
 function animationUI(){
  $('particles').textContent=running?'Pause particles':'Play particles';
  $('particles').setAttribute('aria-pressed',String(running));
- if(running&&!frame){last=0;frame=requestAnimationFrame(animate);}
+ if(running&&!frame&&!$('thermal-explore-panel').hidden){last=0;frame=requestAnimationFrame(animate);}
  if(!running&&frame){cancelAnimationFrame(frame);frame=0;}
 }
 function renderGas(){
@@ -190,4 +190,16 @@ $('problem-form').addEventListener('submit',event=>{
  $('problem-feedback').textContent=diff<=Math.max(.0001,Math.abs(current.answer)*.01)?'Correct.':'Not quite. Check the sign, the units, and which quantity is unknown.';
 });
 newProblem();
+function mode(quiz){
+ $('thermal-explore-panel').hidden=quiz;
+ $('thermal-quiz-panel').hidden=!quiz;
+ $('thermal-explore-mode').setAttribute('aria-pressed',String(!quiz));
+ $('thermal-quiz-mode').setAttribute('aria-pressed',String(quiz));
+ if(gas){
+  if(quiz&&frame){cancelAnimationFrame(frame);frame=0;}
+  else if(!quiz)animationUI();
+ }
+}
+$('thermal-explore-mode').addEventListener('click',()=>mode(false));
+$('thermal-quiz-mode').addEventListener('click',()=>mode(true));
 })();
