@@ -42,6 +42,7 @@ details{margin-top:.7rem}details summary{cursor:pointer;color:var(--mint)}detail
 <link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
 <script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -219,7 +220,7 @@ function draw(res){
   return out+t(pixelX+(pixelX<R-95?9:-9),endLabel,label,cls.includes('image')?'image-label':'label',pixelX<R-95?'start':'end');
  }
  const p=['<title id="graph-title">Principal rays on the optics bench</title><desc id="graph-description">'+res.type+'. '+(res.infinite?'The outgoing rays are parallel.':(res.real?'Real':'Virtual')+' image, '+(res.upright?'upright.':'inverted.'))+'</desc><defs><clipPath id="bench-clip"><rect x="45" y="20" width="709" height="341"/></clipPath></defs>'];
- p.push(line(L,C,R,C,'axis'),line(X(0),T,X(0),B,'plane'));
+ p.push(line(L,C,R,C,'axis').replace('<line ','<line data-graph-arrow="both" '),line(X(0),T,X(0),B,'plane'));
  const step=rootTicks(x1-x0,11);
  for(let n=Math.ceil(x0/step),i=0;n<=Math.floor(x1/step)&&i++<20;n++){
   const x=X(n*step);

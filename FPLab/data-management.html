@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/data-management-quiz.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a id="back" href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -227,7 +228,7 @@ function drawPairedPlot({tokens,columns:[xs,ys]},showFit,connected=false){
   const labels=vals.map(tick);
   return [...new Set(vals)].map(v=>[v,new Set(labels).size===vals.length?tick(v):String(v)]);
  };
- let p=ln(l,t,l,b)+ln(l,b,r,b)+txt((l+r)/2,H-6,'x')+txt(l-42,t,'y');
+ let p=ln(l,t,l,b,'axis','start')+ln(l,b,r,b,'axis','end')+txt((l+r)/2,H-6,'x')+txt(l-42,t,'y');
  for(const [v,label] of distinctTicks(x0,x1))p+=ln(xp(v),t,xp(v),b,'grid')+txt(xp(v),b+20,label);
  for(const [v,label] of distinctTicks(y0,y1))p+=ln(l,yp(v),r,yp(v),'grid')+txt(l-8,yp(v)+4,label,'end');
  if(connected&&xs.length>1){
@@ -342,7 +343,7 @@ function statsMarkup(values,kind,s){
 }
 const W=540,H=255,L=53,R=32,T=23,B=45, PW=W-L-R, PH=H-T-B;
 const svg=(desc,content,h=H)=>'<svg viewBox="0 0 '+W+' '+h+'" role="img" aria-label="'+esc(desc)+'"><title>'+esc(desc)+'</title>'+content+'</svg>';
-const ln=(x,y,u,v,cl='axis')=>'<line class="'+cl+'" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+const ln=(x,y,u,v,cl='axis',ends)=>'<line '+(ends?'data-graph-arrow="'+ends+'" ':'')+'class="'+cl+'" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
 const txt=(x,y,s,anchor='middle',cl='tick')=>'<text class="'+cl+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+esc(s)+'</text>';
 const rect=(x,y,w,h,c,title)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'">'+(title?'<title>'+esc(title)+'</title>':'')+'</rect>';
 const dot=(x,y,r,c,title)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'">'+(title?'<title>'+esc(title)+'</title>':'')+'</circle>';
@@ -354,7 +355,7 @@ function countTable(pairs,n){return '<table><caption>Values and counts (n = '+n+
 function drawBox(values,s){
  if(!s)return '<p>At least two observations are required.</p>';
  const {q1,q2,q3,low,high,w0,w1,out}=s,[lo,hi]=range([...values,low,high]),x=scale(lo,hi,PW-16,L+8),mid=90,y=153;
- let p=ln(L,y,W-R,y)+labelsX(x,lo,hi,y)+txt(W/2,197,'Measurement value');
+ let p=ln(L,y,W-R,y,'axis','end')+labelsX(x,lo,hi,y)+txt(W/2,197,'Measurement value');
  for(const f of [low,high])p+='<line x1="'+x(f)+'" y1="33" x2="'+x(f)+'" y2="'+y+'" stroke="#ffca82" stroke-dasharray="4 4"><title>Fence: '+esc(fmt(f))+'</title></line>';
  p+=ln(x(w0),mid,x(w1),mid)+ln(x(w0),mid-12,x(w0),mid+12)+ln(x(w1),mid-12,x(w1),mid+12);
  p+=rect(x(q1),mid-22,Math.max(2,x(q3)-x(q1)),44,'#4ba992','Q₁ '+fmt(q1)+' to Q₃ '+fmt(q3));
@@ -364,7 +365,7 @@ function drawBox(values,s){
 }
 function drawHist(values,n,kind){
  const {min,max,width,counts}=histogram(values,n),{y,out}=yFreq(Math.max(...counts)),w=PW/counts.length,base=T+PH;
- let p=out+ln(L,T,L,base)+ln(L,base,W-R,base)+txt(27,16,'Count');
+ let p=out+ln(L,T,L,base,'axis','start')+ln(L,base,W-R,base,'axis','end')+txt(27,16,'Count');
  counts.forEach((count,i)=>{const left=min+i*width,right=i===counts.length-1?max:min+(i+1)*width;
   const span=width===0?fmt(min):'['+fmt(left)+', '+fmt(right)+(i===counts.length-1?']':')');
   p+=rect(L+i*w,y(count),w,base-y(count),i%2?'#78cbb8':'#8be5cf',span+': '+count)+ln(L+i*w,T,L+i*w,base,'grid');});
@@ -375,20 +376,20 @@ function drawHist(values,n,kind){
 function drawDot(values,kind){
  const [lo,hi]=range(values),x=scale(lo,hi,PW-15,L+7.5),pairs=frequencies(values,true),max=Math.max(...pairs.map(p=>p[1]));
  const base=T+PH,step=Math.min(13,PH/(max+1)),r=Math.min(4.6,step/2-.05);
- let p=ln(L,base,W-R,base)+labelsX(x,lo,hi,base)+txt(W/2,H-8,kind==='labels'?'Arbitrary category code':'Measurement value');
+ let p=ln(L,base,W-R,base,'axis',kind==='labels'?null:'end')+labelsX(x,lo,hi,base)+txt(W/2,H-8,kind==='labels'?'Arbitrary category code':'Measurement value');
  for(const [v,c] of pairs)for(let j=0;j<c;j++)p+=dot(x(v),base-step*(j+1),Math.max(.12,r),'#8be5cf',fmt(v));
  return svg('Stacked dot plot with '+values.length+' observations.',p)+'<p class="muted">Each dot represents one observation; equal values stack.</p>';
 }
 function drawBar(pairs){
  const cap=Math.max(...pairs.map(p=>p[1])),{y,out}=yFreq(cap),base=T+PH,w=PW/pairs.length;
- let p=out+ln(L,T,L,base)+ln(L,base,W-R,base)+txt(27,16,'Count');
+ let p=out+ln(L,T,L,base,'axis','start')+ln(L,base,W-R,base)+txt(27,16,'Count');
  pairs.forEach(([v,c],i)=>{const x=L+w*i;p+=rect(x+w*.14,y(c),w*.72,base-y(c),colours[i%colours.length],v+': '+c);
   if(pairs.length<=12||i%Math.ceil(pairs.length/12)===0)p+=txt(x+w/2,base+17,String(v).length>8?String(v).slice(0,7)+'…':v,'middle','clabel');});
  return svg('Frequency bars for '+pairs.length+' distinct values.',p)+'<p class="muted">Each separate bar counts one distinct value or category. Hover bars for exact labels and counts.</p>';
 }
 function drawLine(values,kind){
  const [lo,hi]=range(values),x=i=>L+(values.length===1?PW/2:PW*i/(values.length-1)),y=scale(lo,hi,-PH,T+PH),base=T+PH;
- let p=ln(L,T,L,base)+ln(L,base,W-R,base);
+ let p=ln(L,T,L,base,'axis','start')+ln(L,base,W-R,base,'axis','end');
  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;p+=ln(L,y(v),W-R,y(v),'grid')+txt(L-7,y(v)+4,fmt(v),'end')}
  const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
  p+='<polyline points="'+points+'" fill="none" stroke="#8be5cf" stroke-width="2"/>';

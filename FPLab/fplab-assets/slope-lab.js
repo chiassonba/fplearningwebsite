@@ -121,8 +121,7 @@ function draw(report=false){
  const found=isQuiz?el('worked').open||report===true:true;
  if(chart){drawApplication(chart,found);return;}
  const more='stroke="#617b96" stroke-width="1.4"';
- markup+=l(35,origin,edge+7,origin,more)+l(origin,edge,origin,28,more);
- markup+='<path d="M'+(edge+2)+' '+(origin-5)+'l5 5-5 5 M'+(origin-5)+' 34l5-6 5 6" fill="none" '+more+'/>';
+ markup+=l(35,origin,edge+7,origin,more+' data-graph-arrow="both"')+l(origin,edge,origin,28,more+' data-graph-arrow="both"');
  markup+=txt(edge+14,origin-9,'x')+txt(origin+13,27,'y')+txt(origin-10,origin+17,'0','end');
  for(let t=-8;t<=8;t+=2)if(t!==0){
   markup+=l(P(t),origin-4,P(t),origin+4,more)+txt(P(t),origin+18,int(t));
@@ -178,7 +177,7 @@ function drawApplication(chart,showWork){
  const X=x=>68+350*x/cols, Y=y=>405-343*(y-ymin)/(ymax-ymin);
  const axis='stroke="#617b96" stroke-width="1.4"';
  const grid='stroke="#d9e3ec" stroke-width="1"';
- let svg=l(X(0),Y(0),X(cols),Y(0),axis)+l(X(0),Y(ymin),X(0),Y(ymax),axis);
+ let svg=l(X(0),Y(0),X(cols),Y(0),axis+' data-graph-arrow="end"')+l(X(0),Y(ymin),X(0),Y(ymax),axis+' data-graph-arrow="end"');
  for(let t=0;t<=cols;t++){
   if(t)svg+=l(X(t),Y(ymin),X(t),Y(ymax),grid);
   svg+=txt(X(t),430,int(t*chart.xScale));

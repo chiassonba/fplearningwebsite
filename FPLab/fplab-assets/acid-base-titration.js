@@ -205,7 +205,7 @@
   const {add,line,label,path}=svgKit(svg),f=q.figure;
   const x=v=>55+377*v/f.max,y=p=>233-190*p/14;
   svg.setAttribute('aria-label','Titration curve: pH versus added titrant volume in millilitres.');
-  label(53,26,'pH');line(55,233,433,233);line(55,233,55,42);label(243,272,'Titrant added (mL)','middle');
+  label(53,26,'pH');line(55,233,433,233).setAttribute('data-graph-arrow','end');line(55,233,55,42).setAttribute('data-graph-arrow','end');label(243,272,'Titrant added (mL)','middle');
   const chosen=indicators[q.indicator];
   if(chosen?.low!=null)add('rect',{x:55,y:y(chosen.high),width:378,height:y(chosen.low)-y(chosen.high),fill:chosen.colours[1],opacity:.14});
   for(let i=0;i<=14;i+=2){line(55,y(i),433,y(i),'#3b556a',1);label(47,y(i)+4,i,'end',{'font-size':14});}

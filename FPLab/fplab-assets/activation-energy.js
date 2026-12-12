@@ -29,7 +29,7 @@
   svg.setAttribute('aria-label',`Reaction energy profile. Reactants ${react}, products ${prod}, uncatalysed peak ${peak}${compare?', catalysed peak '+cat:''}, all in kilojoules per mole.`);
   const low=Math.min(0,prod),hi=peak+18, y=e=>230-175*(e-low)/(hi-low);
   const xa=70, xb=105, xm=250, xc=391, xd=433;
-  label(65,29,'Energy (kJ/mol)');line(60,229,440,229);line(60,229,60,38);label(252,272,'Reaction progress (not time)','middle');
+  label(65,29,'Energy (kJ/mol)');line(60,229,440,229).setAttribute('data-graph-arrow','end');line(60,229,60,38).setAttribute('data-graph-arrow','end');label(252,272,'Reaction progress (not time)','middle');
   const level=(e,x1,x2)=>line(x1,y(e),x2,y(e),'#56718e',1,'3 5');
   level(peak,60,xm);level(react,60,xb);level(prod,60,xd);if(compare)level(cat,xm,438);
   const edge=(a,b,x1,x2)=>a===b?`L${x2},${y(b)}`:`C${(x1+x2)/2},${y(a)} ${(x1+x2)/2},${y(b)} ${x2},${y(b)}`;

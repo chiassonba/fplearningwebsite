@@ -169,8 +169,8 @@
    line([v,-E],[v,E],'#263a53',v%tick?0.6:1).classList.add('grid');
    line([-E,v],[E,v],'#263a53',v%tick?0.6:1).classList.add('grid');
   }
-  line([-E,0],[E,0],'#8aabca',1.7);
-  line([0,-E],[0,E],'#8aabca',1.7);
+  line([-E,0],[E,0],'#8aabca',1.7).setAttribute('data-graph-arrow','both');
+  line([0,-E],[0,E],'#8aabca',1.7).setAttribute('data-graph-arrow','both');
   note(421,225,'x');note(225,27,'y');
   const boxes=[],markers=[];
   function point(P,label,colour){
@@ -223,7 +223,7 @@
     const M=p.mid,[dx,dy]=diff(A,B),n=[-dy,dx];
     // Clip the infinite line where it meets the four edges of the graph.
     const ts=n.flatMap((v,i)=>v?[(-E-M[i])/v,(E-M[i])/v]:[]).filter(t=>M.every((v,i)=>Math.abs(v+t*n[i])<=E+1e-8)).sort((x,y)=>x-y);
-    if(ts.length>=2)line(M.map((v,i)=>v+ts[0]*n[i]),M.map((v,i)=>v+ts.at(-1)*n[i]),'#98edd0',2.7,'7 5');
+    if(ts.length>=2)line(M.map((v,i)=>v+ts[0]*n[i]),M.map((v,i)=>v+ts.at(-1)*n[i]),'#98edd0',2.7,'7 5').setAttribute('data-graph-arrow','both');
     const len=Math.hypot(dx,dy),u=[dx/len,dy/len],v=[n[0]/len,n[1]/len],r=.55;
     element(g,'polyline',{points:[[r,0],[r,r],[0,r]].map(([a,b])=>plot(M.map((x,i)=>x+a*u[i]+b*v[i])).join(',')).join(' '),fill:'none',stroke:'#98edd0','stroke-width':1.9});
    }

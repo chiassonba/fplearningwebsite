@@ -73,13 +73,13 @@ function render() {
 function hookePlot(k,s,W){
  const H=248,L=59,R=W-24,top=33,base=194;
  const X=x=>L+(R-L)*(x+.4)/.8,Y=f=>base-(base-top)*(f+16)/32;
- const line=(x1,y1,x2,y2,colour,width=1)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+colour+'" stroke-width="'+width+'"/>';
+ const line=(x1,y1,x2,y2,colour,width=1,ends)=>'<line '+(ends?'data-graph-arrow="'+ends+'" ':'')+'x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+colour+'" stroke-width="'+width+'"/>';
  let markup=xy(L,22,'Spring force (N)','start',13);
  for(const f of [-16,-8,0,8,16]){
-  markup+=line(L,Y(f),R,Y(f),f===0?'#a8c2dc':'#34516e')+xy(L-8,Y(f)+4,num(f),'end',11);
+  markup+=line(L,Y(f),R,Y(f),f===0?'#a8c2dc':'#34516e',1,f===0?'both':null)+xy(L-8,Y(f)+4,num(f),'end',11);
  }
  for(const x of [-.4,-.2,0,.2,.4]){
-  markup+=line(X(x),top,X(x),base,x===0?'#a8c2dc':'#34516e')+xy(X(x),base+20,num(x),'middle',11);
+  markup+=line(X(x),top,X(x),base,x===0?'#a8c2dc':'#34516e',1,x===0?'both':null)+xy(X(x),base+20,num(x),'middle',11);
  }
  markup+=line(X(-s.A),Y(k*s.A),X(s.A),Y(-k*s.A),'#8cead1',3)+xy((L+R)/2,base+42,'Displacement (m)');
  markup+='<circle cx="'+X(s.x)+'" cy="'+Y(s.F)+'" r="5" fill="#ffe096" stroke="#0c1829" stroke-width="1.4"/>';
@@ -96,8 +96,8 @@ function plot(q,type,width=480){
  let markup='', title=type==='phase'?'Position, velocity and acceleration on aligned axes':type==='energy'?'Spring, kinetic and total energy versus time':props[type][0]+' versus time';
  const key=type==='phase'?'Each curve uses its own peak magnitude as 1, with the same time axis. Compare timing, not magnitudes in different units.':type==='energy'?'Solid: spring potential energy. Dashed: kinetic energy. Dotted: total energy.':'';
  const alt=title+'. The vertical marker follows the same instant on every plot. Time window: '+seconds.format(start*s.T)+' to '+seconds.format((start+2)*s.T)+' seconds.'+(key?' '+key:'');
- function line(points,colour,width=1,dash='',role='outline'){
-  markup+='<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+colour+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+ function line(points,colour,width=1,dash='',role='outline',ends){
+  markup+='<polyline '+(ends?'data-graph-arrow="'+ends+'" ':'')+'points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+colour+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
   drawn.push({points,role,closed:false});
  }
  function label(x,y,t,align='middle',size=13){markup+=xy(x,y,t,align,size);labels.push({x,y,text:String(t)});}
@@ -115,7 +115,7 @@ function plot(q,type,width=480){
    line([[X(c),top],[X(c),bottom]],'#314c66',1,'','grid');
    if(row===panels-1)label(X(c),bottom+19,seconds.format(c*s.T),offset===0?'start':offset===2?'end':'middle',11);
   }
-  line([[L,top],[L,bottom],[R,bottom]],'#a8c2dc');
+  line([[L,top],[L,bottom],[R,bottom]],'#a8c2dc',1,'','outline','both');
   if(row===panels-1)label((L+R)/2,bottom+39,'Time (s)');
   for(const [name,col,read,dash] of (panels===3?[specs[row]]:specs)){
    const dots=Array.from({length:161},(_,i)=>[X(start+i/80),Y(read(state(m,k,A,phase,start+i/80)))]);

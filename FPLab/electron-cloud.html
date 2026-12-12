@@ -72,6 +72,7 @@
  }
 }
 .slice[data-step-fit="true"]{--orbital-view-width:min(40rem,75svh)}.orbitalSpin{touch-action:pan-y;cursor:grab}.orbitalSpin:active{cursor:grabbing}.orbitalSpin:focus-visible{outline:3px solid #ffd493;outline-offset:2px}.key-phase{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.04em;background:#7dc5ff}.key-phase.neg{background:#ffb079}.key-phase.now-pos{background:#366def}.key-phase.now-neg{background:#cc304e}.view-tools{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.view-tools button{font:inherit;padding:.35em .7em;border:1px solid var(--line);border-radius:.35em;background:#1b3050;color:var(--ink)}.node-overlay:not([hidden]){position:absolute;z-index:1;left:9%;right:9%;top:56%;padding:.35rem;background:#142339;color:#fff;text-align:center;border:1px solid #66819e;border-radius:.3rem}</style><script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -444,7 +445,10 @@ function paintShape(side){
  const screen=(p,scale=1)=>[cx+p[0]*s*scale,cy-p[1]*s*scale];
  const arrows=guidance.map((name,i)=>[name,screen(project(guidance.map((_,j)=>i===j?1.22:0))),screen(project(guidance.map((_,j)=>i===j?-1.04:0)))]);
  ctx.strokeStyle='#6f8ca4';ctx.lineWidth=.85;ctx.setLineDash([4,5]);
- for(const [,pos,neg] of arrows){ctx.beginPath();ctx.moveTo(...neg);ctx.lineTo(...pos);ctx.stroke();}
+ for(const [,pos,neg] of arrows){
+  const d=Math.hypot(pos[0]-neg[0],pos[1]-neg[1]),end=d>20?pos.map((v,i)=>v-(v-neg[i])*10/d):pos;
+  ctx.beginPath();ctx.moveTo(...neg);ctx.lineTo(...end);ctx.stroke();
+ }
  ctx.setLineDash([]);
  const faces=[];
  let extX=Math.max(0,...layers.spheres.map(q=>q.scale)),extY=extX;
@@ -475,7 +479,13 @@ function paintShape(side){
  ctx.globalAlpha=1;
  for(const layer of layers.spheres)sphereGuide(ctx,cx,cy,zoom*layer.scale,layer.primary,layer.active,layers.build);
  ctx.fillStyle='#c9ddf0';ctx.font='600 '+Math.round(w*12/321)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
- for(const [name,pos] of arrows)if(Math.hypot(pos[0]-cx,pos[1]-cy)>.75*s)ctx.fillText('+'+name,pos[0],pos[1]);
+ for(const [name,pos,neg] of arrows){
+  const d=Math.hypot(pos[0]-neg[0],pos[1]-neg[1]);
+  if(Math.hypot(pos[0]-cx,pos[1]-cy)<=.75*s||d<1)continue;
+  const u=[(pos[0]-neg[0])/d,(pos[1]-neg[1])/d], tip=pos.map((v,i)=>v-u[i]*10);
+  globalThis.FPLGraphArrows?.canvas(ctx,tip,neg,'#9bb4c8',5);
+  ctx.fillText('+'+name,pos[0],pos[1]);
+ }
  if(layers.meshes.every(x=>x.scale*zoom>3)&&layers.spheres.every(x=>x.scale*zoom>3)){ctx.beginPath();ctx.fillStyle='#ffe0a4';ctx.arc(cx,cy,2,0,2*Math.PI);ctx.fill();}
 }
 function rotate(side,dx,dy){
@@ -577,7 +587,7 @@ function radialPlot(a,b,radius){
  }):[]);
  const m=Math.max(...series.flat(),1e-30)*1.05;
  const X=i=>L+PW*i/400,Y=v=>T+PH*(1-v/m);
- let svg='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(T+PH)+'" stroke="#8296b1"/><line x1="'+L+'" y1="'+(T+PH)+'" x2="'+(W-R)+'" y2="'+(T+PH)+'" stroke="#8296b1"/>';
+ let svg='<line data-graph-arrow="start" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(T+PH)+'" stroke="#8296b1"/><line data-graph-arrow="end" x1="'+L+'" y1="'+(T+PH)+'" x2="'+(W-R)+'" y2="'+(T+PH)+'" stroke="#8296b1"/>';
  for(let i=0;i<=4;i++){
   const x=X(i*100);
   svg+='<line x1="'+x+'" y1="'+T+'" x2="'+x+'" y2="'+(T+PH)+'" stroke="#283c54"/><text x="'+x+'" y="'+(T+PH+18)+'" fill="#dbe7f8" font-size="12" text-anchor="middle">'+(Math.round(radius*i/4*100)/100)+'</text>';

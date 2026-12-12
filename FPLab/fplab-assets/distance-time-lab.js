@@ -218,7 +218,7 @@ const practiceMix=topic=>{
         labelRight=left+estimate;
       }
     });
-    markup+=drawLine(L,T,L,B,'stroke="#54718c" stroke-width="1.5"')+drawLine(L,B,R,B,'stroke="#54718c" stroke-width="1.5"');
+    markup+=drawLine(L,T,L,B,'stroke="#54718c" stroke-width="1.5" data-graph-arrow="start"')+drawLine(L,B,R,B,'stroke="#54718c" stroke-width="1.5" data-graph-arrow="end"');
     markup+=svgText(12,17,names[graph]+' ('+unit+')','start','font-weight="700"')+svgText((R+L)/2,H-9,'Time (s)','middle','font-weight="700"');
     if(!quiz) markup+=drawLine(x(time),T,x(time),B,'stroke="#f68935" stroke-width="2" stroke-dasharray="4 4"');
     const dot=(t,z,fill=colour,rad=4,c=colour)=>'<circle cx="'+x(t)+'" cy="'+y(z)+'" r="'+rad+'" fill="'+fill+'" stroke="'+c+'" stroke-width="2"/>';

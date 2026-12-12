@@ -23,7 +23,7 @@ const algebra=(m,b)=>m+'x'+(b<0?' − '+(-b):b>0?' + '+b:'');
 const answer=(label,value,degree=true)=>({label,value,degree});
 function drawData(){
  const strokes=[],labels=[],angles=[];
- const line=(a,b,cls='stem')=>strokes.push({points:[a,b],cls});
+ const line=(a,b,cls='stem',ends)=>strokes.push({points:[a,b],cls,ends});
  const poly=(points,cls='mark')=>strokes.push({points,cls});
  const tag=(p,text,cls='vertex')=>labels.push({p,text,cls});
  const mark=(o,start,sweep,text,id,r=33,labelR=68)=>{
@@ -63,7 +63,7 @@ function problem(type){
  case 'vertical':{
  const a=rand(30,80);
  title='Four angles at a crossing';prompt='Find the measures of the three angles labelled x°, y° and z°.';key='vertical';hint='Start with the angle directly across from the given angle.';
- for(const t of [0,a])g.line(point(O,205,t),point(O,197,t+180));
+ for(const t of [0,a])g.line(point(O,205,t),point(O,197,t+180),'stem','both');
  g.mark(O,0,a,d(a),'given',35,100);g.mark(O,180,a,'x','x',35,100);
  g.mark(O,a,180-a,'y','y',36,90);g.mark(O,180+a,180-a,'z','z',36,90);
  vals=[answer('x',a),answer('y',180-a),answer('z',180-a)];
@@ -72,23 +72,23 @@ function problem(type){
  case 'straight':{
  const n=rand(3,5),a=180/n;
  title='Equal sectors on a straight line';prompt='The marked angles are equal. How many degrees is each one?';key='straight';hint='Add only the sectors on the marked half turn.';
- g.line(point(O,230,0),point(O,230,180));
+ g.line(point(O,230,0),point(O,230,180),'stem','both');
  // Leave enough space for each label to sit between its rays, without a pointer.
- for(let i=1;i<n;i++)g.line(O,point(O,174,i*a));
+ for(let i=1;i<n;i++)g.line(O,point(O,174,i*a),'stem','end');
  for(let i=0;i<n;i++)g.mark(O,i*a,a,'x','x'+i,39,132);
  vals=[answer('x',a)];steps=[mk(n+' equal angles share a straight angle: '+n+'x = 180°.',['x0','x1','x2','x3','x4']),mk('x = 180 ÷ '+n+' = '+d(a)+'.',['x0','x1','x2','x3','x4'])];break;
  }
  case 'right':{
  const a=rand(24,66),t=rand(-34,10);
  title='Split right angle';prompt='Find the measure of the angle labelled x° inside the right angle.';key='right';hint='The square tells you the total, even if the diagram is turned.';
- for(const v of [t,t+a,t+90])g.line(O,point(O,150,v));
+ for(const v of [t,t+a,t+90])g.line(O,point(O,150,v),'stem','end');
  g.square(O,t,20);g.mark(O,t,a,d(a),'given',43,101);g.mark(O,t+a,90-a,'x','x',43,101);
  vals=[answer('x',90-a)];steps=[mk('The square marks 90°. The two smaller angles give x + '+d(a)+' = 90°.',['x','given']),mk('x = 90° − '+d(a)+' = '+d(90-a)+'.',['x'])];break;
  }
  case 'point':{
  const a=rand(90,124),b=rand(65,96),c=rand(65,89),x=360-a-b-c;
  title='Full turn';prompt='Find the measure of the angle labelled x°. Do not assume any two rays form a straight line.';key='point';hint='All four marked sectors go around the same point.';
- for(const t of [0,a,a+b,a+b+c])g.line(O,point(O,148,t));
+ for(const t of [0,a,a+b,a+b+c])g.line(O,point(O,148,t),'stem','end');
  [a,b,c,x].reduce((t,v,i)=>{g.mark(O,t,v,i===3?'x':d(v),'p'+i,36,86);return t+v;},0);
  vals=[answer('x',x)];steps=[mk(d(a)+' + '+d(b)+' + '+d(c)+' + x = 360°.',['p0','p1','p2','p3']),mk('x = 360° − '+d(a+b+c)+' = '+d(x)+'.',['p3'])];break;
  }
@@ -128,7 +128,7 @@ function problem(type){
  case 'corresponding':case 'alternate':case 'same':case 'parallel-algebra':{
  const a=rand(43,73),co=type==='corresponding',same=type==='same',alg=type==='parallel-algebra';
  const low=[245,249], top=[245+148/Math.tan(a*rad),101], v=alg?rand(12,28):null;
- g.line([68,101],[545,101]);g.line([55,249],[533,249]);g.line(point(low,75,a+180),point(top,74,a));
+ g.line([68,101],[545,101],'stem','both');g.line([55,249],[533,249],'stem','both');g.line(point(low,75,a+180),point(top,74,a),'stem','both');
  g.parallel([68,101],[545,101],.19);g.parallel([55,249],[533,249],.19);
  const answerAngle=same?180-a:a, b1=a-3*(v||0),b2=a-5*(v||0);
  g.mark(low,0,a,alg?'('+algebra(3,b1)+')°':d(a),'given',35,98);
@@ -145,11 +145,11 @@ function problem(type){
  const a=rand(43,73), kind=['corresponding','alternate','same','vertical'][rand(0,3)];
  key=kind;title='Which property explains it?';
  if(kind==='vertical'){
-  for(const t of [0,a])g.line(point(O,205,t),point(O,197,t+180));
+  for(const t of [0,a])g.line(point(O,205,t),point(O,197,t+180),'stem','both');
   g.mark(O,0,a,d(a),'given',35,100);g.mark(O,180,a,'x = '+d(a),'x',35,115);
  }else{
   const low=[245,249],top=[245+148/Math.tan(a*rad),101];
-  g.line([68,101],[545,101]);g.line([55,249],[533,249]);g.line(point(low,75,a+180),point(top,74,a));
+  g.line([68,101],[545,101],'stem','both');g.line([55,249],[533,249],'stem','both');g.line(point(low,75,a+180),point(top,74,a),'stem','both');
   g.parallel([68,101],[545,101],.19);g.parallel([55,249],[533,249],.19);
   g.mark(low,0,a,d(a),'given',35,100);
   if(kind==='corresponding')g.mark(top,0,a,'x = '+d(a),'x',35,94);
@@ -162,7 +162,7 @@ function problem(type){
  }
  case 'cross-algebra':{
  const m=rand(2,4),n=rand(3,5),x=rand(13,32),a=rand(38,73),b=180-a, c1=a-m*x,c2=b-n*x;
- g.line(point(O,220,0),point(O,220,180));g.line(point(O,175,a),point(O,175,a+180));
+ g.line(point(O,220,0),point(O,220,180),'stem','both');g.line(point(O,175,a),point(O,175,a+180),'stem','both');
  g.mark(O,0,a,'('+algebra(m,c1)+')°','a',38,118);g.mark(O,a,180-a,'('+algebra(n,c2)+')°','b',39,104);
  title='Algebra at a crossing';prompt='Solve for x, then give the measure of the smaller marked angle.';key='straight';hint='The marked angles share one ray. Their other rays point along one straight line.';
  vals=[answer('x',x,false),answer('Acute angle',a)];
@@ -181,7 +181,7 @@ function problem(type){
  }
  case 'parallel-chain':{
  const a=2*rand(17,24),half=a/2, D=[125,83],C=point(D,350,-a),E=point(D,175/Math.cos(half*rad),-half);
- g.line([56,D[1]],[543,D[1]]);g.line([55,C[1]],[548,C[1]]);
+ g.line([56,D[1]],[543,D[1]],'stem','both');g.line([55,C[1]],[548,C[1]],'stem','both');
  g.parallel([56,D[1]],[543,D[1]],.86);g.parallel([55,C[1]],[548,C[1]],.86);
  g.line(D,C);g.line(D,E);g.line(E,C);g.tick(D,E);g.tick(E,C);
  g.tag([D[0]-9,D[1]-22],'D');g.tag([C[0]+16,C[1]+24],'C');g.tag([E[0]+13,E[1]-23],'E');
@@ -198,7 +198,7 @@ function problem(type){
  case 'bisector':{
  const a=rand(25,65);
  title='Angle bisector';prompt='The centre ray splits the whole angle into two equal parts. Find the measure of the whole angle, labelled x°.';key='bisect';hint='The two small arcs indicate equal halves.';
- for(const t of [0,a,2*a])g.line(O,point(O,182,t));
+ for(const t of [0,a,2*a])g.line(O,point(O,182,t),'stem','end');
  g.mark(O,0,a,d(a),'half',37,81);g.mark(O,a,a,'','half2',37,80);g.mark(O,0,2*a,'x','all',112,155);g.angles.at(-1).label.p=point(O,136,a+13);
  vals=[answer('x',2*a)];steps=[mk('The bisector makes both small angles '+d(a)+'.',['half','half2']),mk('The whole angle is x = 2 × '+d(a)+' = '+d(2*a)+'.',['all'])];break;
  }
@@ -300,7 +300,7 @@ function diagram(item,active=[]){
  paths.push(...leaders);
  $('pointer-note').hidden=!leaders.length;
  $('diagram').innerHTML='<title id="shape-title">'+esc(item.title)+'</title><desc id="shape-desc">'+esc(item.prompt+' Diagram labels: '+tags.map(o=>o.text).join(', ')+'.')+'</desc>'+
- paths.map(o=>'<polyline class="'+o.cls+'" points="'+o.points.map(p=>p.join(',')).join(' ')+'"/>').join('')+
+ paths.map(o=>'<polyline '+(o.ends?'data-graph-arrow="'+o.ends+'" ':'')+'class="'+o.cls+'" points="'+o.points.map(p=>p.join(',')).join(' ')+'"/>').join('')+
  tags.map(o=>'<text class="'+o.cls+'" x="'+o.p[0]+'" y="'+o.p[1]+'">'+esc(o.text)+'</text>').join('');
  return {kind:'chart',paths:paths.map(o=>({points:o.points,role:o.cls==='stem'?'outline':o.cls.startsWith('arc')?'accent':o.cls.startsWith('leader')?'guide':'secondary'})),labels:tags.map(o=>({x:o.p[0],y:o.p[1],text:o.text}))};
 }

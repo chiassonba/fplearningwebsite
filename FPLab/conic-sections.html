@@ -10,6 +10,7 @@
 </style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -95,18 +96,18 @@ function graph(){
  const svg=$("graph");svg.replaceChildren();
  const def=el(svg,"defs",{}), clip=el(def,"clipPath",{id:"gridClip"});el(clip,"rect",{x:20,y:20,width:500,height:500});
  const layer=el(svg,"g",{"clip-path":"url(#gridClip)"});
- const line=(group,A,B,color,dash="",opacity=1)=>el(group,"line",{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:color,"stroke-dasharray":dash,opacity});
+ const line=(group,A,B,color,dash="",opacity=1,ends)=>el(group,"line",{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:color,"stroke-dasharray":dash,opacity,...(ends?{"data-graph-arrow":ends}:{})});
  const text=(x,y,value,colour="#dbe7f5",size=13)=>el(svg,"text",{x,y,fill:colour,"font-size":size},value);
  const dot=(P,c,r=4.5)=>{const [cx,cy]=to(P);el(layer,"circle",{cx,cy,r,fill:c,stroke:"#0d1b2e","stroke-width":"1.5"})};
- const seg=(A,B,c,dash="",opacity=1)=>line(layer,to(A),to(B),c,dash,opacity);
+ const seg=(A,B,c,dash="",opacity=1,ends)=>line(layer,to(A),to(B),c,dash,opacity,ends);
  const step=span<8?1:span<16?2:4;
  const [ox,oy]=xy([0,0]), inside=(x,y)=>x>=27&&x<=510&&y>=34&&y<=512;
  for(let i=Math.ceil((cx-span)/step)*step;i<=cx+span;i+=step){
-  const [x]=xy([i,0]);line(layer,[x,20],[x,520],i?"#253b53":"#b2c7df");
+  const [x]=xy([i,0]);line(layer,[x,20],[x,520],i?"#253b53":"#b2c7df","",1,i?null:"both");
   if(i&&x>30&&x<502)text(x-5,minmax(oy+16,35,511),String(i));
  }
  for(let i=Math.ceil((cy-span)/step)*step;i<=cy+span;i+=step){
-  const [,y]=xy([0,i]);line(layer,[20,y],[520,y],i?"#253b53":"#b2c7df");
+  const [,y]=xy([0,i]);line(layer,[20,y],[520,y],i?"#253b53":"#b2c7df","",1,i?null:"both");
   if(i&&y>35&&y<508)text(minmax(ox+5,27,495),y-3,String(i));
  }
  // Label the real axes only when visible. At the edge, coordinate ticks still identify the grid.
@@ -157,16 +158,16 @@ function graph(){
  rows.push(["Eccentricity e",f(ecc)]);
  if($("guides").checked){
   for(const [along,d] of ds){
-   const L=200;seg(along?[d,-L]:[-L,d],along?[d,L]:[L,d],"#ffb4cf","7 5");
+   const L=200;seg(along?[d,-L]:[-L,d],along?[d,L]:[L,d],"#ffb4cf","7 5",1,"edge");
   }
-  if(type==="hyperbola")for(const sign of [-1,1])seg([-200,-200*sign*b/a],[200,200*sign*b/a],"#8ebfff","5 5");
+  if(type==="hyperbola")for(const sign of [-1,1])seg([-200,-200*sign*b/a],[200,200*sign*b/a],"#8ebfff","5 5",1,"edge");
   if(type!=="circle"&&ang!==0){
    const g=span*.52;
-   seg([-g,0],[g,0],"#bdd0e4","3 6",.7);seg([0,-g],[0,g],"#bdd0e4","3 6",.7);
+   seg([-g,0],[g,0],"#bdd0e4","3 6",.7,"both");seg([0,-g],[0,g],"#bdd0e4","3 6",.7,"both");
    tag([g,0],"u",5,-6,"#bdd0e4");tag([0,g],"v",5,-6,"#bdd0e4");
   }
  }
- for(const ps of paths)el(layer,"path",{d:poly(ps),fill:"none",stroke:"#8be9cf","stroke-width":"2.7"});
+ for(const ps of paths)el(layer,"path",{d:poly(ps),fill:"none",stroke:"#8be9cf","stroke-width":"2.7",...((type==="hyperbola"||type==="parabola")?{"data-graph-arrow":"edge"}:{})});
  if($("features").checked){for(const P of vs)dot(P,"#8ebfff");for(const [i,P] of fs.entries()){dot(P,"#fbd279",5);if(type!=="circle")tag(P,fs.length===1?"F":"F"+(i===0?"₁":"₂"),7,-9-i*9);}}
  if($("distances").checked){
   for(const F of fs)seg(F,probe,"#fbd279","",.9);
@@ -273,7 +274,7 @@ $("fitConic").onclick=()=>{const type=$("family").value;centredView=true;S.span=
 for(const id of ["features","guides","distances"])$(id).onchange=graph;
 for(const button of document.querySelectorAll("[data-slope]"))button.onclick=()=>{S.m=+button.dataset.slope;initSlice()};
 initGraph();initSlice();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1" data-lab="conic-sections"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1" data-quiz="conic-sections"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1&amp;graph-arrows=1" data-lab="conic-sections"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=quiz-coordinates-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1" data-quiz="conic-sections"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

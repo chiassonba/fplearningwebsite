@@ -219,7 +219,7 @@ function element(tag,attrs,txt){
  if(txt!==undefined)node.textContent=txt;
  drawing.append(node);return node;
 }
-function line(x1,y1,x2,y2,colour,width=2,dash=""){element("line",{x1,y1,x2,y2,stroke:colour,"stroke-width":width,"stroke-dasharray":dash})}
+function line(x1,y1,x2,y2,colour,width=2,dash="",ends){element("line",{x1,y1,x2,y2,stroke:colour,"stroke-width":width,"stroke-dasharray":dash,...(ends?{"data-graph-arrow":ends}:{})})}
 function label(x,y,s,anchor="start",size=19,fill="#dbeaff"){element("text",{x,y,fill,"font-size":size,"font-family":"system-ui,sans-serif","text-anchor":anchor},s)}
 function arrow(x,y,dx,dy,colour,width=2.8,dash=""){
  const len=Math.hypot(dx,dy);if(len<4)return;
@@ -238,8 +238,8 @@ function draw(){
  const title=quiz?"Schematic path of the ball. Numerical results are hidden.":"Side view of the ball’s flight, with equal-time dots and velocity arrows.";
  plot.setAttribute("aria-label",title);
  element("title",{},title);
- line(axis,ground,568,ground,"#91acc8");
- line(axis,ground,axis,53,"#91acc8");
+ line(axis,ground,568,ground,"#91acc8",2,"","end");
+ line(axis,ground,axis,53,"#91acc8",2,"","end");
  label(axis,36,"Height y (m)");
  label(565,322,"Horizontal displacement Δx (m)","end",17);
  label(axis-13,299,"0","end",17);
@@ -324,7 +324,7 @@ function drawMotion(t){
   const pts=Array.from({length:41},(_,j)=>[f.t*j/40,at(f.t*j/40)]);
   const vals=pts.map(p=>p[1]),lo=Math.min(...vals,0),hi=Math.max(...vals,0);
   const pad=Math.max(.25,(hi-lo)*.16),Y=v=>bot-(v-lo+pad)*(bot-top)/(hi-lo+2*pad);
-  line(x0,top,x0,bot,"#7894ad",1.1);line(x0,Y(0),x1,Y(0),"#7894ad",1.1,"4 4");
+  line(x0,top,x0,bot,"#7894ad",1.1,"","start");line(x0,Y(0),x1,Y(0),"#7894ad",1.1,"4 4","end");
   label(x0-7,top+14,name,"end",16,c);
   const tick=v=>String(Number(v.toFixed(1)));
   label(x1+6,Y(0)+5,"0","start",15,c);

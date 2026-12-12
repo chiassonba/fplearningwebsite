@@ -13,6 +13,7 @@
 <style>.fpl-lab-return{display:inline-block;margin:0 0 .75rem;color:#8be5cf;font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em}.fpl-lab-return:focus-visible{outline:2px solid #8be5cf;outline-offset:4px}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head>
 <body>
 <main id="app" class="mode-orbit">
@@ -29,8 +30,8 @@
 <defs><radialGradient id="disc"><stop stop-color="#14263a"/><stop offset="1" stop-color="#101d2d"/></radialGradient><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.8"/></filter></defs>
 <circle cx="240" cy="240" r="180" fill="url(#disc)" stroke="#5b7793" stroke-width="1.6"/>
 <g class="axes" aria-hidden="true">
-<path d="M26 240H454 M240 26V454" stroke="#6b879e" stroke-width="1.4"/>
-<path d="M446 235L454 240L446 245 M235 34L240 26L245 34" fill="none" stroke="#a4bbcf" stroke-width="1.5"/>
+<line x1="26" y1="240" x2="454" y2="240" stroke="#8da7bc" stroke-width="1.4" data-graph-arrow="both"/>
+<line x1="240" y1="26" x2="240" y2="454" stroke="#8da7bc" stroke-width="1.4" data-graph-arrow="both"/>
 <path class="tick" d="M60 234v12 M150 236v8 M330 236v8 M420 234v12 M234 60h12 M236 150h8 M236 330h8 M234 420h12"/>
 <text class="axis-name" x="392" y="223">Real</text><text class="axis-name" x="256" y="38">Imaginary</text>
 <text x="420" y="261" text-anchor="middle">1</text><text x="60" y="261" text-anchor="middle">−1</text>
@@ -276,9 +277,9 @@ const complex=(x,y)=>{x=near(x);y=near(y);return !y?fn(x):!x?fn(y)+' i':fn(x)+(y
 const exact=(k,b)=>{if(!k)return [b,0];const a=tau*k*b;return [Math.sin(a)/(tau*k),2*Math.sin(a/2)**2/(tau*k)];};
 const centre=[160,137], radius=105;
 const pos=(x,y,r=radius)=>[centre[0]+r*x,centre[1]-r*y];
-const line=(a,b,c,w)=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+const line=(a,b,c,w,ends)=>'<line '+(ends?' data-graph-arrow="'+ends+'"':'')+' x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'"/>';
 const label=(x,y,str)=>'<text x="'+x+'" y="'+y+'" fill="#b7cbe1" font-family="system-ui" font-size="13">'+str+'</text>';
-const axes=()=>line([28,137],[290,137],'#627991',1)+line([160,12],[160,260],'#627991',1)+label(274,130,'Re')+label(167,22,'Im');
+const axes=()=>line([28,137],[290,137],'#627991',1,'both')+line([160,12],[160,260],'#627991',1,'both')+label(274,130,'Re')+label(167,22,'Im');
 const arrow=(end,ink)=>{const dx=end[0]-160,dy=end[1]-137,l=Math.hypot(dx,dy);if(l<1)return '<circle cx="160" cy="137" r="4.5" fill="'+ink+'"/>';const x=dx/l,y=dy/l,f=Math.min(12,l*.55),s=f*.46;return line(centre,end,ink,2.4)+'<polygon points="'+end.join(',')+' '+[end[0]-f*x+s*y,end[1]-f*y-s*x].join(',')+' '+[end[0]-f*x-s*y,end[1]-f*y+s*x].join(',')+'" fill="'+ink+'"/>';};
 function draw(){
  const k=clamp(Math.trunc(Number(mx.value)||0),-100,100), b=Number(bx.value)/1000,n=Math.max(80,16*Math.abs(k)),dt=b/n;
@@ -334,7 +335,7 @@ q('intSync').onclick=()=>{stop();const m=Math.trunc(Number(q('step')?.value)||0)
 draw();
 })();
 </script>
-<script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=report-followup-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1" data-lab="complex-unit-circle"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1" data-quiz="complex-unit-circle"></script>
+<script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=report-followup-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1&amp;graph-arrows=1" data-lab="complex-unit-circle"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1" data-quiz="complex-unit-circle"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=report-followup-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body>

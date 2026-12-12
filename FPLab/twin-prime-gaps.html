@@ -8,6 +8,7 @@
 @media(max-width:520px){#line g.pair[aria-pressed=false] .arc{opacity:.24}#line g.pair[aria-pressed=true] .arc{stroke-width:5}#matches button{min-height:2.75rem}}
 </style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -82,7 +83,7 @@ function render(){
   $("match-count").textContent=fmt(matches.length);
   const x=n=>52+(n-start)*696/(width-1), y=98;
   const tickStep=width<=30?5:width<=60?10:width<=120?20:40;
-  let svg='<title>Primes from '+fmt(start)+' to '+fmt(end)+'</title><line class="axis" x1="52" x2="748" y1="'+y+'" y2="'+y+'"/>';
+  let svg='<title>Primes from '+fmt(start)+' to '+fmt(end)+'</title><line class="axis" data-graph-arrow="end" x1="52" x2="748" y1="'+y+'" y2="'+y+'"/>';
   for(let n=Math.ceil(start/tickStep)*tickStep;n<=end;n+=tickStep){
     const t=x(n);
     svg+='<line class="tick" x1="'+t+'" x2="'+t+'" y1="94" y2="107"/><text class="number" x="'+t+'" y="126" text-anchor="middle">'+fmt(n)+'</text>';

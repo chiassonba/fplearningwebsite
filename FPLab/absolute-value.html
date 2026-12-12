@@ -26,6 +26,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--muted);pointer-events:none}sv
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -211,14 +212,14 @@ function graph(a,h,k,info){
   chunks.push(svgLine(X(v),L,X(v),R,'stroke="#263951"'),svgLine(L,Y(v),R,Y(v),'stroke="#263951"'));
   chunks.push(txt(X(v),R+16,fmt(v),'text-anchor="middle"'),txt(L-5,Y(v)+4,fmt(v),'text-anchor="end"'));
  }
- chunks.push(svgLine(L,O,R,O,'stroke="#91aaca" stroke-width="1.25"'),svgLine(O,L,O,R,'stroke="#91aaca" stroke-width="1.25"'));
+ chunks.push(svgLine(L,O,R,O,'stroke="#91aaca" stroke-width="1.25" data-graph-arrow="both"'),svgLine(O,L,O,R,'stroke="#91aaca" stroke-width="1.25" data-graph-arrow="both"'));
  chunks.push(txt(R+13,O-6,'x','class="flag axis-name"'),txt(O+9,L-8,'y','class="flag axis-name"'),txt(O-8,O+16,'0','class="flag" text-anchor="end"'),'<g clip-path="url(#grid-clip)">');
  if(a!==0&&$('axisLine').checked&&Math.abs(h)<=e)chunks.push(svgLine(X(h),L,X(h),R,'stroke="#8be5cf" opacity=".6" stroke-dasharray="4 6"'));
- if($('parentLine').checked)chunks.push('<path d="M'+X(-e)+','+Y(e)+' L'+X(0)+','+Y(0)+' L'+X(e)+','+Y(e)+'" fill="none" stroke="#8cc6ff" stroke-dasharray="9 7" stroke-width="5" stroke-linecap="round"/>');
+ if($('parentLine').checked)chunks.push('<path data-graph-arrow="edge" d="M'+X(-e)+','+Y(e)+' L'+X(0)+','+Y(0)+' L'+X(e)+','+Y(e)+'" fill="none" stroke="#8cc6ff" stroke-dasharray="9 7" stroke-width="5" stroke-linecap="round"/>');
  const f=x=>a*Math.abs(x-h)+k;
  const argumentsX=Math.abs(h)<e?[-e,h,e]:[-e,e];
  const ds=argumentsX.map((x,i)=>(i?'L':'M')+X(x)+','+Y(f(x))).join(' ');
- chunks.push('<path d="'+ds+'" fill="none" stroke="#8be5cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
+ chunks.push('<path data-graph-arrow="edge" d="'+ds+'" fill="none" stroke="#8be5cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
  const mark=(x,y,fill,r)=>{
   if(!inside(x,y))return;
   chunks.push('<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r+'" fill="'+fill+'" stroke="#101c2d" stroke-width="1.8"/>');

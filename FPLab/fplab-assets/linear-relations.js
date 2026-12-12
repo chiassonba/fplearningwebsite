@@ -93,7 +93,7 @@ function create(tag,attrs,content){
  $("graph").append(n);
  return n;
 }
-function graphLine(x1,y1,x2,y2,stroke,w=2){create("line",{x1,y1,x2,y2,stroke,"stroke-width":w});}
+function graphLine(x1,y1,x2,y2,stroke,w=2,ends){create("line",{x1,y1,x2,y2,stroke,"stroke-width":w,...(ends?{"data-graph-arrow":ends}:{})});}
 function extendingLine(x1,y1,x2,y2,stroke,width,dashes){
  if(Math.hypot(x2-x1,y2-y1)<1)return;
  create("line",{x1,y1,x2,y2,stroke,"stroke-width":width,...(dashes?{"stroke-dasharray":dashes}:{})});
@@ -112,10 +112,10 @@ function drawContext(M, chart) {
  const x=x=>76+400*x/last, y=v=>340-284*(v-lower)/(upper-lower);
  const axis="#aec4e3", grid="#334d67";
  for(let t=lower;t<=upper;t+=step){
-  graphLine(76,y(t),476,y(t),t===0?axis:grid,1.25);
+  graphLine(76,y(t),476,y(t),t===0?axis:grid,1.25,t===0?"end":null);
   graphText(65,y(t)+5,graphValue(t),"end");
  }
- graphLine(76,y(lower),76,y(upper),axis);
+ graphLine(76,y(lower),76,y(upper),axis,2,"end");
  graphText(76,32,ylabel,"start");
  const interval=Math.max(1,Math.ceil(last/5));
  const keyTicks=[...new Set([0,...samples,last])].sort((a,b)=>a-b);
@@ -148,7 +148,7 @@ function draw(report=false){
  const desired=Math.max(quiz&&q?.other?Math.max(minExtent,Math.abs(num(q.other.b))*1.1):minExtent,near*1.4,Math.min(Math.max(...plot)*1.19,Math.max(12,near*4)));
  const big=10**Math.floor(Math.log10(desired)); const range=Math.ceil(desired/big)*big;
  const sx=x=>262.5+170*x/range,sy=y=>210-170*y/range;
- graphLine(sx(-range),sy(0),sx(range),sy(0),"#aec4e3");graphLine(sx(0),sy(-range),sx(0),sy(range),"#aec4e3");
+ graphLine(sx(-range),sy(0),sx(range),sy(0),"#aec4e3",2,"both");graphLine(sx(0),sy(-range),sx(0),sy(range),"#aec4e3",2,"both");
  graphText(sx(range)+13,sy(0)+5,"x");graphText(sx(0)+12,sy(range)+1,"y");graphText(sx(0)+8,sy(0)+23,"0");
  for(const s of [-1,1]){
   for(const k of [1,2]){

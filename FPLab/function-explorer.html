@@ -33,6 +33,7 @@ dl{display:grid;grid-template-columns:minmax(5.5rem,8.25rem) minmax(0,1fr);gap:.
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head>
 <body>
 <main>
@@ -677,7 +678,7 @@ function plot(){
  if(!current)return;
  const [x0,x1,y0,y1]=view, L=67,R=700,T=20,B=390;
  const X=x=>L+(x-x0)/(x1-x0)*(R-L),Y=y=>B-(y-y0)/(y1-y0)*(B-T);
- const line=(x1,y1,x2,y2,cl)=>'<line class="'+cl+'" x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'"/>';
+ const line=(x1,y1,x2,y2,cl)=>'<line '+(cl==='axis'?'data-graph-arrow="both" ':'')+'class="'+cl+'" x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'"/>';
  const sx=tickStep(x1-x0,10),sy=tickStep(y1-y0,8);
  const tx=(x,y,label,attrs='')=>'<text x="'+x+'" y="'+y+'" '+attrs+'>'+label+'</text>';
  const chunks=['<title id="svg-title">Function graph</title><desc id="svg-desc">Graph in the selected x and y window. Function details and sampled values are below or beside the graph.</desc><defs><clipPath id="frame"><rect x="67" y="20" width="633" height="370"/></clipPath></defs>'];
@@ -693,7 +694,7 @@ function plot(){
  const exclusions=(features.exclusions||[]).filter(h=>h.x>=x0&&h.x<=x1);
  const sample=sampledPath(current.evaluate,view,X,Y,features.poly,exclusions);
  chunks.push('<g clip-path="url(#frame)">');
- if(sample.path)chunks.push('<path class="plot-line" d="'+sample.path+'"/>');
+ if(sample.path)chunks.push('<path class="plot-line" data-graph-arrow="edge" d="'+sample.path+'"/>');
  const within=(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;
  for(const h of exclusions)if(Number.isFinite(h.y)&&within(h.x,h.y))chunks.push('<circle class="domain-hole" cx="'+X(h.x)+'" cy="'+Y(h.y)+'" r="5" fill="#0f1b2b" stroke="#8be5cf" stroke-width="2"><title>Excluded point at x ≈ '+fmt(h.x)+'</title></circle>');
  for(const x of features.roots||[])if(within(x,0))chunks.push('<circle cx="'+X(x)+'" cy="'+Y(0)+'" r="4.5" fill="#ffbc82" stroke="#0f1b2b" stroke-width="1.6"/>');
@@ -773,7 +774,7 @@ function updateProbe(syncSlider=true){
  slider.setAttribute('aria-valuetext',Number.isFinite(x)?'x = '+fmt(x):'Choose an x-value');
  $('probe-result').textContent=!Number.isFinite(x)?'Enter an x-value.':'f('+fmt(x)+') = '+fmt(y)+(Number.isFinite(y)&&!within?' (outside this window)':'');
  let caption='',note='',segments='';
- const line=(x1,y1,x2,y2,cl)=>'<line class="'+cl+'" x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'"/>';
+ const line=(x1,y1,x2,y2,cl)=>'<line '+(cl==='tangent-line'?'data-graph-arrow="both" ':'')+'class="'+cl+'" x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'"/>';
  if(Number.isFinite(x)&&$('show-tangent').checked){
   const t=tangentAt(current,x,y), visible=tangentSegment(t,x,y,view);
   if(visible){const [p,q]=visible;segments+=line(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),'tangent-line');}

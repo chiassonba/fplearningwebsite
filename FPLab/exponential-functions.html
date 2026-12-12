@@ -12,6 +12,7 @@
 <style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -173,7 +174,7 @@ function ticks(min,max,count){
  }
  return list;
 }
-const line=(x,y,u,v,cl)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" class="'+cl+'"/>';
+const line=(x,y,u,v,cl)=>'<line '+(cl==='axis'?'data-graph-arrow="both" ':'')+'x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" class="'+cl+'"/>';
 const tick=(x,y,s,anchor='middle',cl='tick')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+anchor+'">'+s+'</text>';
 globalThis.FPLQuizReportDiagram=(t)=>{
  if(!t.graph?.[0])return;
@@ -200,7 +201,7 @@ function drawGraph(q,z){
  const symbols=marker(0,1,6,'#9fc5ff','Parent y-intercept (0, 1)')+
  marker(q.h,q.a+q.k,4,'#8be5cf','Transformed parent point (0, 1)')+
  marker(0,intercept,4,'#ffd493',document.documentElement.dataset.fplQuizAnswers==='hidden'?'Transformed y-intercept':'Transformed y-intercept (0, '+format(intercept)+')');
- const curves=asym+'<path d="'+path(x=>q.b**x)+'" fill="none" stroke="#9fc5ff" stroke-width="4.4" stroke-dasharray="10 7"/><path d="'+path(x=>coordinate(q,x))+'" fill="none" stroke="#8be5cf" stroke-width="2.4"/>'+symbols;
+ const curves=asym+'<path data-graph-arrow="edge" d="'+path(x=>q.b**x)+'" fill="none" stroke="#9fc5ff" stroke-width="4.4" stroke-dasharray="10 7"/><path data-graph-arrow="edge" d="'+path(x=>coordinate(q,x))+'" fill="none" stroke="#8be5cf" stroke-width="2.4"/>'+symbols;
  return {svg:'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Parent and transformed exponential curves, with the transformed horizontal asymptote"><defs><clipPath id="plotClip"><rect x="'+L+'" y="'+T+'" width="'+PW+'" height="'+PH+'"/></clipPath></defs>'+grid+'<g clip-path="url(#plotClip)">'+curves+'</g>'+tick(W-12,T+PH+21,'x','middle','tag')+tick(L-14,T-5,'y','middle','tag')+'</svg>',visibleIntercept};
 }
 function render(){

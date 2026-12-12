@@ -9,6 +9,7 @@
 </style><style>.fpl-lab-return{display:inline-block;margin:0 0 .75rem;color:#8be5cf;font:650 .95rem system-ui,sans-serif;text-underline-offset:.2em}.fpl-lab-return:focus-visible{outline:2px solid #8be5cf;outline-offset:4px}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/quiz-answer-visibility.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=2"></script>
+<script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
   <a class="fpl-lab-return fpl-applet-index" href="./index.html">FPLaboratory Index</a>
@@ -445,23 +446,25 @@ function draw(){
  function line(x,y,z,t,cl){ctx.strokeStyle=cl;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(z,t);ctx.stroke();}
  if(Number.isFinite(dx)&&dx>0)for(let j=Math.ceil(x0/dx),i=0;j*dx<=x1&&i<24;j++,i++){let x=j*dx;line(X(x),T,X(x),B,'#243c55');ctx.textAlign='center';ctx.fillStyle='#aac2d8';ctx.fillText(fmt(x),X(x),B+17);}
  if(Number.isFinite(dy)&&dy>0)for(let j=Math.ceil(y0/dy),i=0;j*dy<=y1&&i<24;j++,i++){let y=j*dy;line(L,Y(y),R,Y(y),'#243c55');ctx.textAlign='right';ctx.fillStyle='#aac2d8';ctx.fillText(fmt(y),L-8,Y(y),L-10);}
- if(y0<=0&&y1>=0)line(L,horizontal,R,horizontal,'#7894ad');if(x0<=0&&x1>=0)line(vertical,T,vertical,B,'#7894ad');ctx.fillStyle='#e7f6ff';ctx.textAlign='left';ctx.fillText(p.v,R-11,B+25);ctx.fillText('y',L-16,T+1);
+ const tips=globalThis.FPLGraphArrows, frame={x:L,y:T,width:R-L,height:B-T};
+ const axes=(x,y,u,v,ink)=>{line(x,y,u,v,ink);tips?.canvas(ctx,[x,y],[u,v],ink);tips?.canvas(ctx,[u,v],[x,y],ink);};
+ if(y0<=0&&y1>=0)axes(L,horizontal,R,horizontal,'#7894ad');if(x0<=0&&x1>=0)axes(vertical,T,vertical,B,'#7894ad');ctx.fillStyle='#e7f6ff';ctx.textAlign='left';ctx.fillText(p.v,R-11,B+25);ctx.fillText('y',L-16,T+1);
  ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,B-T);ctx.clip();
  if(M.h>=x0&&M.h<=x1){ctx.setLineDash([5,6]);line(X(M.h),T,X(M.h),B,'#7aa694');ctx.setLineDash([]);}
  function curve(q,m,colour,dash){
-  ctx.beginPath();let started=false;
+  ctx.beginPath();let started=false;const samples=[];
   for(let j=0;j<=640;j++){
    const x=x0+(2*j/640)*rx,yy=Math.max(-1e6,Math.min(1e6,Y(valueAt(q,m,x))));
    if(!Number.isFinite(yy)){started=false;continue;}
-   if(started)ctx.lineTo(X(x),yy);else {ctx.moveTo(X(x),yy);started=true;}
+   samples.push([X(x),yy]);if(started)ctx.lineTo(X(x),yy);else {ctx.moveTo(X(x),yy);started=true;}
   }
-  ctx.strokeStyle=colour;ctx.lineWidth=3;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=colour;ctx.lineWidth=3;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);tips?.canvasCurve(ctx,samples,frame,colour);
  }
  curve(p,M,'#6de6fc',[]);
  if(comparing()){
   const q=compareCurve,m=compareModel;
   if(q.vertical){
-   ctx.setLineDash([8,5]);ctx.lineWidth=3;line(X(q.x),T,X(q.x),B,'#f9a8db');ctx.setLineDash([]);
+   ctx.setLineDash([8,5]);ctx.lineWidth=3;axes(X(q.x),T,X(q.x),B,'#f9a8db');ctx.setLineDash([]);
   }else{
    if(m&&m.h>=x0&&m.h<=x1&&m.h!==M.h){ctx.setLineDash([3,6]);line(X(m.h),T,X(m.h),B,'#a36d90');ctx.setLineDash([]);}
    curve(q,m,'#f9a8db',[8,5]);
@@ -470,6 +473,7 @@ function draw(){
  function dot(x,y,colour){if(x<x0||x>x1||y<y0||y>y1)return;ctx.fillStyle=colour;ctx.beginPath();ctx.arc(X(x),Y(y),5,0,2*Math.PI);ctx.fill();}
  dot(0,p.c,'#ffce8d');M.roots.forEach(x=>dot(x,0,'#6de6fc'));dot(M.h,M.k,'#a5f0be');if(comparing()){if(compareCurve.a)dot(compareModel.h,compareModel.k,'#f9a8db');crossings.forEach(([x,y])=>dot(x,y,'#ffffff'));}ctx.restore();
 }
+document.addEventListener('fpl-graph-arrows-ready',draw);
 document.addEventListener('fpl-quiz-answer-visibility',()=>{renderAnswers();draw();});
 function zoom(f){manual=true;camera.rx*=f;camera.ry*=f;draw();}
 $('zoomIn').onclick=()=>zoom(.75);$('zoomOut').onclick=()=>zoom(4/3);$('fit').onclick=()=>{manual=false;fit();};

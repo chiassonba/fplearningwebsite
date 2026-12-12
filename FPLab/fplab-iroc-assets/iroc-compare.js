@@ -224,7 +224,7 @@ function present(svg,a,b,api){
  const clip=$('defs clipPath',svg)?.id;if(clip)g.setAttribute('clip-path','url(#'+clip+')');
  const pos=n=>n.toFixed(4);
  if(b.vertical){
-  if(b.x>=v.xMin&&b.x<=v.xMax){const x=pos(X(b.x));g.append(svgEl('path',{class:'iroc-compare-curve',d:'M '+x+' 32 V 340'}));}
+  if(b.x>=v.xMin&&b.x<=v.xMax){const x=pos(X(b.x));g.append(svgEl('line',{class:'iroc-compare-curve',x1:x,x2:x,y1:32,y2:340,'data-graph-arrow':'both'}));}
  }else{
   const seg=api.segments(b), path=[];let last='';
   for(const [p,q] of seg){
@@ -233,7 +233,7 @@ function present(svg,a,b,api){
    if(last!==start)path.push('M'+start);
    path.push('L'+end);last=end;
   }
-  if(path.length)g.append(svgEl('path',{class:'iroc-compare-curve',d:path.join(' ')}));
+  if(path.length)g.append(svgEl('path',{class:'iroc-compare-curve','data-graph-arrow':'edge',d:path.join(' ')}));
   const features=b.family==='rationalHole'?[{x:b.h+1/b.k,y:2*b.a+b.b}]:api.features(b);
   for(const f of features){
    if(!Number.isFinite(f.x)||!Number.isFinite(f.y)||f.x<v.xMin||f.x>v.xMax||f.y<v.yMin||f.y>v.yMax)continue;

@@ -152,7 +152,7 @@
     const svg=element('svg',{viewBox:'-156 -112 312 224',role:'img',style:'border:1px solid #465e7c;border-radius:.55rem'});
     svg.setAttribute('aria-label',model.kind==='complex'?'Unit circle and component directions':model.kind==='conic'?'Conic on equal x and y scale':'Vector diagram with marked directions');
     const data=makeDiagram(model,reveal);
-    for(const item of data.paths)svg.append(element(item.closed?'polygon':'polyline',{points:item.points.map(p=>p.join(',')).join(' '),stroke:item.ink,'stroke-width':item.role==='accent'?2.3:1.25,fill:'none',...(item.dash?{'stroke-dasharray':'4 4'}:{})}));
+    for(const [i,item] of data.paths.entries())svg.append(element(item.closed?'polygon':'polyline',{points:item.points.map(p=>p.join(',')).join(' '),stroke:item.ink,'stroke-width':item.role==='accent'?2.3:1.25,fill:'none',...(i<2?{'data-graph-arrow':'both'}:{}),...(item.dash?{'stroke-dasharray':'4 4'}:{})}));
     for(const l of data.labels)svg.append(element('text',{x:l.x,y:l.y,fill:l.ink,'font-size':13,'paint-order':'stroke',stroke:'#152437','stroke-width':2.4},l.text));
     return svg;
   }

@@ -176,7 +176,7 @@
   const cap=Math.ceil(Math.max(...f.ini,...(show?f.end:[]))*100)/100 || .01;
   const x=t=>68+365*t, y=v=>226-176*v/cap;
   for(let i=0;i<=4;i++){const v=cap*i/4,yy=y(v);line(68,yy,433,yy,'#426079',1);label(61,yy+5,fmt(v),'end',{'font-size':13});}
-  line(68,226,433,226);line(68,226,68,44);label(70,28,'Concentration (mol/L)');label(250,264,'Time (illustrative)','middle');
+  line(68,226,433,226).setAttribute('data-graph-arrow','end');line(68,226,68,44).setAttribute('data-graph-arrow','end');label(70,28,'Concentration (mol/L)');label(250,264,'Time (illustrative)','middle');
   if(show){line(x(.83),45,x(.83),226,'#7993a9',1,'4 5');label(x(.81),48,'Plateau','end',{'font-size':14});}
   f.names.forEach((_,i)=>{
    if(show){const p=Array.from({length:65},(_,j)=>{const t=j/64,p=1-Math.pow(1-Math.min(1,t/.84),4);return (j?'L':'M')+x(t).toFixed(2)+','+y(f.ini[i]+p*(f.end[i]-f.ini[i])).toFixed(2);});path(p.join(' '),colour[i],3,dash[i]);}
