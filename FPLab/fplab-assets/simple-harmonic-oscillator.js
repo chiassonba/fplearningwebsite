@@ -12,21 +12,26 @@ const show = (v,u) => {
 const rand = (min,max) => min+Math.floor(Math.random()*(max-min+1));
 const pick = xs => xs[rand(0,xs.length-1)];
 const state = (m,k,A,degrees,cycles) => {
- const w=Math.sqrt(k/m),T=2*Math.PI/w,p=degrees*Math.PI/180+cycles*2*Math.PI;
+ const w=Math.sqrt(k/m),T=2*Math.PI/w,p=degrees*Math.PI/180+(cycles%1)*2*Math.PI;
  const clamp=n=>Math.abs(n)<1e-13?0:n;
  const x=clamp(A*Math.cos(p)),v=clamp(-A*w*Math.sin(p));
  return {x,v,a:-w*w*x,F:-k*x,w,T,f:1/T,A,U:.5*k*x*x,K:.5*m*v*v,E:.5*k*A*A};
 };
 const props={x:['Position','m','#8cead1'],v:['Velocity','m/s','#ffd27c'],a:['Acceleration','m/s²','#d8b4ff']};
-let cycles=0,quantity='x',frame=0,stamp=null,problem,lastProblem;
+let elapsed=0,quantity='x',frame=0,stamp=null,problem,lastProblem;
+const seconds=new Intl.NumberFormat('en-CA',{maximumFractionDigits:3});
 const controls=['mass','spring','amplitude','phase'];
 const read=()=>controls.map(key=>Number(el(key).value));
 const xy=(x,y,value,align='middle',fontsize=13)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="#dbeaff" font-family="system-ui,sans-serif" font-size="'+fontsize+'">'+value+'</text>';
 function render() {
  if(el('simulation').hidden)return;
- const [m,k,A,phase]=read(), s=state(m,k,A,phase,cycles);
+ const [m,k,A,phase]=read(), period=2*Math.PI*Math.sqrt(m/k), cycles=elapsed/period;
+ const s=state(m,k,A,phase,cycles);
+ const time=el('time');
+ time.max=String(Math.max(2,Math.floor(cycles)+1)*period);
+ time.value=String(elapsed);
  ['kg','N/m','m','°'].forEach((u,i)=>set(controls[i]+'-out',num([m,k,A,phase][i])+' '+u));
- set('time-out',num(cycles*s.T,4)+' s');
+ set('time-out',seconds.format(elapsed)+' s');
  const W=Math.max(245,Math.floor(el('spring-svg').getBoundingClientRect().width)-2||640), hx=W/2;
  el('spring-svg').setAttribute('viewBox','0 0 '+W+' 145');
  const amplitudePx=(W-155)/2*(A/.4), centre=hx+s.x/A*amplitudePx, leftX=centre-21;
@@ -42,14 +47,22 @@ function render() {
  }
  el('spring-draw').innerHTML=markup;
  const G=Math.max(275,Math.floor(el('graph').getBoundingClientRect().width)-2||640);
- const chart=quantity==='force'?hookePlot(k,s,G):plot({m,k,A,phase,cursor:cycles},quantity,G);
+ const chart=quantity==='force'?hookePlot(k,s,G):plot({m,k,A,phase,cursor:cycles,start:Math.max(0,cycles-1.8)},quantity,G);
  el('graph').setAttribute('viewBox',chart.viewBox);
  set('graph-title',chart.title);set('graph-desc',chart.alt);set('graph-key',chart.key);
  el('graph-draw').innerHTML=chart.markup;
+ if(el('plot-dialog').open){
+  const enlarged=el('plot-stage').querySelector('svg');
+  if(enlarged){
+   enlarged.setAttribute('viewBox',chart.viewBox);
+   enlarged.setAttribute('aria-label',chart.alt);
+   enlarged.querySelector('g').innerHTML=chart.markup;
+  }
+ }
  const stats=[['Period',s.T,'s'],['Frequency',s.f,'Hz'],['Position',s.x,'m'],['Velocity',s.v,'m/s'],['Acceleration',s.a,'m/s²'],['Restoring force',s.F,'N'],['Kinetic energy',s.K,'J'],['Spring energy',s.U,'J'],['Total energy',s.E,'J']];
  if(el('explore-work').open){
   const angle=phase+360*cycles;
-  const steps=['ω = √('+num(k)+' / '+num(m)+') = '+num(s.w)+' rad/s. At '+num(cycles*s.T,4)+' s, the phase angle is '+num(angle,5)+'°.',
+  const steps=['ω = √('+num(k)+' / '+num(m)+') = '+num(s.w)+' rad/s. At '+seconds.format(elapsed)+' s, the phase angle is '+num(angle,5)+'°.',
    'x = A cos(phase angle) = '+num(A)+' cos('+num(angle,5)+'°) = '+num(s.x)+' m.',
    'v = −Aω sin(phase angle) = '+num(s.v)+' m/s; a = −ω²x = '+num(s.a)+' m/s².',
    'K = ½mv² = '+num(s.K)+' J; U = ½kx² = '+num(s.U)+' J. Together they give '+num(s.E)+' J.'];
@@ -73,16 +86,16 @@ function hookePlot(k,s,W){
  return {markup,viewBox:'0 0 '+W+' '+H,title:'Restoring force versus displacement',alt:'A descending straight line through the origin. Its slope is minus the spring constant.',key:'The dot marks the current position. Increase spring stiffness to make the line steeper; the axis scales stay fixed.'};
 }
 function plot(q,type,width=480){
- const {m,k,A,phase,cursor}=q,s=state(m,k,A,phase,0), W=width,L=61,R=W-21;
+ const {m,k,A,phase,cursor,start=0}=q,s=state(m,k,A,phase,0), W=width,L=61,R=W-21;
  const specs=type==='phase'?[
   ['Normalized position x/A','#8cead1',c=>c.x/A,''],['Normalized velocity v/(Aω)','#ffd27c',c=>c.v/(A*s.w),'7 4'],['Normalized acceleration a/(Aω²)','#d8b4ff',c=>c.a/(A*s.w*s.w),'2 4']
  ]:type==='energy'?[['Spring potential energy U','#8cead1',v=>v.U,''],['Kinetic energy K','#ffd27c',v=>v.K,'7 4'],['Total energy E','#d8b4ff',v=>v.E,'2 4']]:
  [[props[type][0]+' ('+props[type][1]+')',props[type][2],v=>v[type],'']];
- const panels=type==='phase'?3:1, H=panels===3?410:248, X=c=>L+(R-L)*c/2;
+ const panels=type==='phase'?3:1, H=panels===3?410:248, X=c=>L+(R-L)*(c-start)/2;
  const drawn=[],labels=[];
  let markup='', title=type==='phase'?'Position, velocity and acceleration on aligned axes':type==='energy'?'Spring, kinetic and total energy versus time':props[type][0]+' versus time';
  const key=type==='phase'?'Each curve uses its own peak magnitude as 1, with the same time axis. Compare timing, not magnitudes in different units.':type==='energy'?'Solid: spring potential energy. Dashed: kinetic energy. Dotted: total energy.':'';
- const alt=title+'. The vertical marker follows the same instant on every plot.'+(key?' '+key:'');
+ const alt=title+'. The vertical marker follows the same instant on every plot. Time window: '+seconds.format(start*s.T)+' to '+seconds.format((start+2)*s.T)+' seconds.'+(key?' '+key:'');
  function line(points,colour,width=1,dash='',role='outline'){
   markup+='<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+colour+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
   drawn.push({points,role,closed:false});
@@ -97,14 +110,15 @@ function plot(q,type,width=480){
    line([[L,Y(v)],[R,Y(v)]],v===0?'#7792b2':'#344e69',1,'','grid');
    label(L-8,Y(v)+4,num(v,3),'end',11);
   }
-  for(const c of W<440?[0,1,2]:[0,.5,1,1.5,2]){
+  for(const offset of W<440?[0,1,2]:[0,.5,1,1.5,2]){
+   const c=start+offset;
    line([[X(c),top],[X(c),bottom]],'#314c66',1,'','grid');
-   if(row===panels-1)label(X(c),bottom+19,num(c*s.T,3),'middle',11);
+   if(row===panels-1)label(X(c),bottom+19,seconds.format(c*s.T),offset===0?'start':offset===2?'end':'middle',11);
   }
   line([[L,top],[L,bottom],[R,bottom]],'#a8c2dc');
   if(row===panels-1)label((L+R)/2,bottom+39,'Time (s)');
   for(const [name,col,read,dash] of (panels===3?[specs[row]]:specs)){
-   const dots=Array.from({length:161},(_,i)=>[X(i/80),Y(read(state(m,k,A,phase,i/80)))]);
+   const dots=Array.from({length:161},(_,i)=>[X(start+i/80),Y(read(state(m,k,A,phase,start+i/80)))]);
    line(dots,col,2.6,dash,name.startsWith('Kinetic')||name.includes('velocity')?'secondary':'accent');
   }
   if(Number.isFinite(cursor))line([[X(cursor),top],[X(cursor),bottom]],'#f9f2cf',1.8,'5 4','guide');
@@ -251,19 +265,15 @@ controls.forEach(key=>el(key).addEventListener('input',render));
 ['sci','topic'].forEach(key=>el(key).addEventListener('change',fresh));
 el('next').addEventListener('click',fresh);
 el('explore-work').addEventListener('toggle',render);
-el('time').addEventListener('input',()=>{stop();cycles=Number(el('time').value);render();});
-el('reset').addEventListener('click',()=>{stop();cycles=0;el('time').value=0;render();});
+el('time').addEventListener('input',()=>{stop();elapsed=Number(el('time').value);render();});
+el('reset').addEventListener('click',()=>{stop();elapsed=0;render();});
 el('play').addEventListener('click',()=>{
  if(frame){stop();return;}
- if(cycles>=2)cycles=0;
  set('play','Pause');
  const next=t=>{
-   if(stamp!==null){
-     const [m,k,A,p]=read(), s=state(m,k,A,p,0);
-     cycles=Math.min(2,cycles+(t-stamp)/(1000*s.T));
-   }
-   stamp=t;el('time').value=cycles;render();
-   if(cycles<2)frame=requestAnimationFrame(next);else stop();
+   if(stamp!==null)elapsed+=(t-stamp)/1000;
+   stamp=t;render();
+   frame=requestAnimationFrame(next);
  };
  frame=requestAnimationFrame(next);
 });
