@@ -1,0 +1,43 @@
+<!doctype html>
+<html class="fpl-preview" lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ideal Gas Law Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/thermal-explore.css?v=1">
+</head>
+<body class="fpl-template-page" data-lab="ideal-gas-law"><main class="template-main">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p>Physics · Thermal physics · Under construction</p><h1>Ideal Gas Law Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="thermal-intro">Add gas or change the temperature. A flexible balloon can expand; a rigid tank cannot. Switch containers to compare what changes and what stays fixed.</p></header>
+<section class="panel" aria-labelledby="exp"><h2 id="exp">Explore</h2>
+<div class="thermal-actions" role="group" aria-label="Container"><button id="balloon" type="button" aria-pressed="true">Flexible balloon</button><button id="tank" type="button" aria-pressed="false">Rigid tank</button><button id="thermal-reset" type="button">Reset</button></div>
+<div class="template-grid">
+<div class="thermal-controls" id="controls"><label for="amount">Amount of gas <output id="amount-out"></output><input id="amount" type="range" min="0.10" max="2" value="0.5" step=".05"></label>
+ <div class="thermal-actions"><button id="pump" type="button">Add 0.10 mol</button><button id="vent" type="button">Release 0.10 mol</button><button id="particles" type="button" aria-pressed="true">Pause particles</button></div>
+ <label for="temp">Temperature <output id="temp-out"></output><input id="temp" type="range" min="240" max="450" value="300" step="5"></label>
+ <label for="outside" id="outside-field">Outside pressure <output id="outside-out"></output><input id="outside" type="range" min="60" max="180" value="100" step="5"></label>
+ <label for="capacity" id="capacity-field" hidden>Tank capacity <output id="capacity-out"></output><select id="capacity"><option value="6">6 L</option><option value="12" selected>12 L</option><option value="24">24 L</option></select></label>
+ <p id="invariant" class="thermal-note"></p></div>
+<figure class="thermal-visual"><div class="template-diagram-heading"><h3>Gas particles in the container</h3></div><svg id="thermal-figure" viewBox="0 0 520 320" role="img" aria-label="Gas particles in the container"></svg><figcaption id="thermal-caption"></figcaption></figure>
+</div>
+<dl class="thermal-readings" id="thermal-readings"></dl>
+<h3>Work it out</h3><div class="thermal-math" id="thermal-work"></div>
+<p class="thermal-note">Temperature must be in kelvin. The balloon model neglects the pressure difference caused by stretching the rubber. The dots show relative particle count and motion, not individual molecules or measured speeds. When gas is added, the model keeps the selected temperature fixed.</p></section>
+<section class="panel thermal-practice" aria-labelledby="practice-title">
+<h2 id="practice-title">Try a problem</h2>
+<div class="thermal-actions"><label for="problem-kind">Find:</label><select id="problem-kind"><option value="mixed">Mixed practice</option><option value="P">Pressure</option><option value="V">Volume</option><option value="n">Amount of gas</option><option value="T">Temperature</option></select><button type="button" id="problem-new">New problem</button></div>
+<p class="thermal-question" id="problem-question"></p>
+<form id="problem-form" novalidate><label for="problem-answer">Answer</label><input id="problem-answer" type="text" inputmode="decimal" autocomplete="off"><span id="problem-unit"></span><button type="submit">Check</button></form>
+<p id="problem-feedback" role="status"></p>
+<details id="problem-details"><summary>Show worked answer</summary><div class="thermal-math" id="problem-work"></div></details>
+</section>
+<p class="muted">Reference: <a href="https://openstax.org/books/college-physics-2e/pages/13-3-the-ideal-gas-law" target="_blank" rel="noopener noreferrer">OpenStax College Physics: The Ideal Gas Law</a></p>
+</main>
+<script defer src="./fplab-assets/chemistry-labs.js?v=5"></script>
+<script defer src="./fplab-assets/thermal-explore.js?v=1"></script>
+</body>
+</html>

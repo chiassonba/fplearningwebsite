@@ -1,0 +1,47 @@
+<!doctype html>
+<html class="fpl-preview" lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calorimetry Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/thermal-explore.css?v=1">
+</head>
+<body class="fpl-template-page" data-lab="calorimetry"><main class="template-main">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p>Physics · Thermal physics · Under construction</p><h1>Calorimetry Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="thermal-intro">The same temperature change can take very different amounts of heat. Compare materials or mix two samples of water to see how heat lost and heat gained balance.</p></header>
+<section class="panel" aria-labelledby="exp"><h2 id="exp">Explore</h2>
+<div class="thermal-actions" role="group" aria-label="Heat transfer model"><button id="single" type="button" aria-pressed="true">One sample</button><button id="mix" type="button" aria-pressed="false">Mix water</button><button id="thermal-reset" type="button">Reset</button></div>
+<div class="template-grid">
+<div class="thermal-controls" id="controls"><div id="single-controls">
+ <label for="material">Material<select id="material"><option value="water">Water</option><option value="aluminum">Aluminum</option><option value="copper">Copper</option><option value="iron">Iron</option></select></label>
+ <div class="thermal-control-grid"><label for="mass">Mass <output id="mass-out"></output><input id="mass" type="range" min="25" max="500" value="150" step="5"></label>
+ <label for="ti">Initial temperature <output id="ti-out"></output><input id="ti" type="range" min="5" max="95" value="20"></label>
+ <label for="tf">Final temperature <output id="tf-out"></output><input id="tf" type="range" min="5" max="95" value="45"></label></div></div>
+ <div id="mix-controls" hidden><p class="thermal-note">Water flows together in an insulated cup. Predict the final temperature before reading it.</p>
+ <div class="thermal-control-grid"><label for="mh">Warm water mass <output id="mh-out"></output><input id="mh" type="range" min="25" max="500" value="100" step="5"></label>
+ <label for="th">Warm water temperature <output id="th-out"></output><input id="th" type="range" min="40" max="95" value="70"></label>
+ <label for="mc">Cool water mass <output id="mc-out"></output><input id="mc" type="range" min="25" max="500" value="200" step="5"></label>
+ <label for="tc">Cool water temperature <output id="tc-out"></output><input id="tc" type="range" min="5" max="39" value="20"></label></div></div></div>
+<figure class="thermal-visual"><div class="template-diagram-heading"><h3>Temperature and heat flow</h3></div><svg id="thermal-figure" viewBox="0 0 520 320" role="img" aria-label="Temperature and heat flow"></svg><figcaption id="thermal-caption"></figcaption></figure>
+</div>
+<dl class="thermal-readings" id="thermal-readings"></dl>
+<h3>Work it out</h3><div class="thermal-math" id="thermal-work"></div>
+<p class="thermal-note">No phase change. Specific heats are treated as constant. In the mixing model, the cup and surroundings absorb no heat.</p></section>
+<section class="panel thermal-practice" aria-labelledby="practice-title">
+<h2 id="practice-title">Try a problem</h2>
+<div class="thermal-actions"><label for="problem-kind">Find:</label><select id="problem-kind"><option value="mixed">Mixed practice</option><option value="q">Heat transferred</option><option value="tf">Final temperature</option><option value="m">Mass</option><option value="c">Specific heat</option><option value="mix">Mixing temperature</option></select><button type="button" id="problem-new">New problem</button></div>
+<p class="thermal-question" id="problem-question"></p>
+<form id="problem-form" novalidate><label for="problem-answer">Answer</label><input id="problem-answer" type="text" inputmode="decimal" autocomplete="off"><span id="problem-unit"></span><button type="submit">Check</button></form>
+<p id="problem-feedback" role="status"></p>
+<details id="problem-details"><summary>Show worked answer</summary><div class="thermal-math" id="problem-work"></div></details>
+</section>
+<p class="muted">Reference: <a href="https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry" target="_blank" rel="noopener noreferrer">OpenStax Chemistry 2e: Calorimetry</a></p>
+</main>
+<script defer src="./fplab-assets/chemistry-labs.js?v=5"></script>
+<script defer src="./fplab-assets/thermal-explore.js?v=1"></script>
+</body>
+</html>

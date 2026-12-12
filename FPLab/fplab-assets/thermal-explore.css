@@ -1,0 +1,20 @@
+.thermal-intro{max-width:64ch}
+.thermal-controls{display:grid;gap:.7rem}
+.thermal-controls label{display:grid;gap:.18rem;font-weight:650}
+.thermal-controls input[type=range]{width:100%;accent-color:#8be9cf;min-height:30px}
+.thermal-controls output{font-variant-numeric:tabular-nums;color:#abefdb}
+.thermal-control-grid,.thermal-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.thermal-readings{margin:.8rem 0}
+.thermal-readings div{padding:.6rem .7rem;border:1px solid #526a84;border-radius:.4rem;background:#0b1828}
+.thermal-readings dt{font-size:.89rem;color:#d2dfef}.thermal-readings dd{margin:0;font-size:1.23rem;font-weight:760;font-variant-numeric:tabular-nums}
+.thermal-visual{margin:0}.thermal-visual svg{display:block;width:100%;max-height:410px;background:#0b1828;border:1px solid #526a84;border-radius:.55rem}
+.thermal-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin:.7rem 0;align-items:center}
+.thermal-actions button[aria-pressed=true]{background:#8be9cf;color:#0c2f26}
+.thermal-math{overflow-x:auto;padding:.35rem .2rem;font-size:1.3rem}
+.thermal-question{font-size:1.05rem;font-weight:680}
+.thermal-practice input{width:8rem}
+.thermal-practice form{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.thermal-practice details,.thermal-controls details{margin-top:.7rem}
+.thermal-practice summary{cursor:pointer}
+.thermal-note{color:#c8d9ee;max-width:66ch}
+@media(max-width:465px){.thermal-control-grid{grid-template-columns:1fr}.thermal-math{font-size:1.12rem}}
