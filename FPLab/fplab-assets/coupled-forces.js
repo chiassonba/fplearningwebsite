@@ -228,7 +228,7 @@ function targetsFor(p,r,style){
 }
 function typeOptions(){
  if(setting.value==='3u')return mode==='advanced'?['two-blocks']:['horizontal'];
- if(mode==='friction')return pulleyOption.checked?['ramp-pulley']:['horizontal','incline'];
+ if(mode==='friction')return pulleyOption.checked?['ramp-pulley','table-pulley']:['horizontal','incline','two-blocks','rough-contact'];
  return ['two-blocks','rough-contact',...(pulleyOption.checked?['table-pulley','ramp-pulley']:[])];
 }
 function refreshOptions(){
@@ -403,12 +403,16 @@ quizButton.addEventListener('click',()=>{
  quizButton.textContent=inQuiz?'Exit quiz mode':'Quiz mode';
  by('force-new').textContent=inQuiz?'New problem':'New example';
  categoryBag=[];
- focus.value='mixed';categoryControl.value='mixed';
- // Do not drop the user's explicitly enabled pulley arrangement on entering quiz mode.
- if(mode==='friction'&&pulleyOption.checked)focus.value='ramp-pulley';
+ const chosen=focus.value;
+ // Preserve the selected physical setup when moving between Explore and Quiz.
+ focus.value=typeOptions().includes(chosen)?chosen:'mixed';categoryControl.value='mixed';
  fresh();
 });
 categoryControl.addEventListener('change',()=>{categoryBag=[];fresh();});
 focus.addEventListener('change',fresh);sci.addEventListener('change',fresh);
 by('force-new').addEventListener('click',fresh);
-refreshOptions();fresh();
+const requestedSetup=new URLSearchParams(location.search);
+if(mode==='friction'&&requestedSetup.get('level')==='4u')setting.value='4u';
+refreshOptions();
+if(typeOptions().includes(requestedSetup.get('setup')))focus.value=requestedSetup.get('setup');
+fresh();
