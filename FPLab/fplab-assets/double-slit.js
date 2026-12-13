@@ -177,7 +177,28 @@ $('wave-step').addEventListener('click',()=>{pause(false);phase=(phase+.125)%1;d
 $('wave-spot').addEventListener('change',updateWave);
 $('wave-align').addEventListener('click',()=>{pause(false);aligned();drawWave();});
 updateWave();new ResizeObserver(drawWave).observe(wave.el);new ResizeObserver(drawSum).observe(sumPlot.el);
-let selected=0, log=[];
+let selected=0, log=[],activeProbe=null;
+const solution=$('ds-solution'),revealedProbes=new Set();
+const probeKey=(q,c)=>[c.lambda,c.sep,c.L,q.y.toPrecision(13)].join('|');
+function paintReveal(){
+ const revealed=revealedProbes.has(activeProbe);
+ $('ds-reveal-state').textContent=revealed?'Revealed':'Not Revealed';
+ solution.dataset.solutionRevealed=String(revealed);
+}
+function rememberReveal(){
+ if(solution.open&&activeProbe!==null)revealedProbes.add(activeProbe);
+ paintReveal();
+}
+solution.addEventListener('toggle',rememberReveal);
+function syncReveal(q,c){
+ const key=probeKey(q,c);
+ if(key!==activeProbe){
+  if(solution.open&&activeProbe!==null)revealedProbes.add(activeProbe);
+  solution.open=false;
+  activeProbe=key;
+ }
+ paintReveal();
+}
 const cfg=()=>({lambda:N('ds-lambda')*1e-9,sep:N('ds-sep')/1000,L:N('ds-dist'),span:N('ds-zoom')/1000});
 const theta=(y,c)=>Math.atan2(y,c.L);
 const phaseK=(y,c)=>2*c.sep*Math.sin(theta(y,c))/c.lambda;
@@ -278,7 +299,7 @@ function table(c){
    btn.type='button';btn.textContent=signed(k,0);btn.dataset.order=k;
    btn.setAttribute('aria-label','Select '+(odd(k)?'dark':'bright')+' half step '+k);
    btn.addEventListener('click',()=>goK(k));head.append(btn);tr.append(head);tr.dataset.order=k;
-   for(const value of [odd(k)?'Dark':k?'Bright':'Central bright',signed(k/2,1)+' λ',signed(pos*1000,4),signed(theta(pos,c)*rad2deg,5)]){
+   for(const value of [odd(k)?'Dark':k?'Bright':'Central bright',signed(pos*1000,4)]){
     const td=document.createElement('td');td.textContent=value;tr.append(td);
    }tbody.append(tr);
   }
@@ -286,13 +307,12 @@ function table(c){
  for(const row of tbody.rows)row.setAttribute('aria-current',String(Number(row.dataset.order)===near&&Math.abs(phaseK(selected,c)-near)<1e-6));
 }
 function display(){
- const c=cfg(),q=read(selected,c),lim=kMax(c),near=Math.round(q.steps);
+ const c=cfg(),q=read(selected,c),lim=kMax(c),near=Math.round(q.steps);syncReveal(q,c);
  $('ds-lambda-out').value=N('ds-lambda')+' nm';
  $('ds-sep-out').value=f(N('ds-sep'),2)+' mm';
  $('ds-dist-out').value=f(c.L,2)+' m';
  $('ds-readout').replaceChildren(...rows([
-  ['Fringe',q.type],['Ruler y',signed(q.y*1000,4)+' mm'],['Angle θ',signed(q.angle*rad2deg,5)+'°'],
-  ['Path difference Δ',signed(q.path*1e9,3)+' nm'],['Half-wavelength steps',signed(q.steps,4)],['Relative intensity',f(q.I*100,2)+'%']
+  ['Fringe',q.type],['Ruler y',signed(q.y*1000,4)+' mm'],['Relative intensity',f(q.I*100,2)+'%']
  ]));
  $('ds-prev').disabled=near<=-lim;$('ds-next').disabled=near>=lim;
  drawScreen();drawGeometry(q,c);work(q,c);table(c);
@@ -317,18 +337,18 @@ screen.el.addEventListener('keydown',e=>{
 });
 function drawLog(){
  const t=$('ds-log');t.replaceChildren();
- log.forEach(({q,c},i)=>{
-  const row=document.createElement('tr');
-  for(const value of [i+1,q.type,signed(q.y*1000,4),signed(q.angle*rad2deg,5),f(c.lambda*1e9,1),f(c.sep*1000,2),f(c.L,2)]){
+ log.forEach(({q,c,solution_revealed},i)=>{
+  const row=document.createElement('tr');row.dataset.solutionRevealed=String(solution_revealed);
+  for(const value of [i+1,q.type,signed(q.y*1000,4),solution_revealed?signed(q.angle*rad2deg,5):'Not shown',f(c.lambda*1e9,1),f(c.sep*1000,2),f(c.L,2),solution_revealed?'Revealed':'Not Revealed']){
    const el=document.createElement('td');el.textContent=value;row.append(el);
   }t.append(row);
  });
  const a=log.at(-2),b=log.at(-1);
  $('ds-pair').textContent=!a?'Record two readings to measure a spacing.':
  ['lambda','sep','L'].some(k=>a.c[k]!==b.c[k])?'The last two readings used different bench settings, so they are not a fringe spacing.':
- 'Last two readings: '+f(Math.abs(a.q.y-b.q.y)*1000,4)+' mm apart; angular separation '+f(Math.abs(a.q.angle-b.q.angle)*rad2deg,5)+'°.';
+ 'Last two readings: '+f(Math.abs(a.q.y-b.q.y)*1000,4)+' mm apart.'+(a.solution_revealed&&b.solution_revealed?' Angular separation: '+f(Math.abs(a.q.angle-b.q.angle)*rad2deg,5)+'°.':'');
 }
-$('ds-save').addEventListener('click',()=>{const c=cfg();log.push({c,q:read(selected,c)});if(log.length>80)log.shift();$('ds-log-detail').open=true;drawLog();});
+$('ds-save').addEventListener('click',()=>{const c=cfg(),q=read(selected,c);rememberReveal();log.push({c,q,solution_revealed:revealedProbes.has(probeKey(q,c))});if(log.length>80)log.shift();$('ds-log-detail').open=true;drawLog();});
 $('ds-clear').addEventListener('click',()=>{log=[];drawLog();});
 $('ds-reset').addEventListener('click',()=>{
  for(const [id,v] of Object.entries({'ds-lambda':633,'ds-sep':.25,'ds-dist':1.5,'ds-zoom':15,'ds-snap':'fringe'}))$(id).value=v;
