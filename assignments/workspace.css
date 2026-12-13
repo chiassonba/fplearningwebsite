@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#0c1626;color:#f4f7fc;font:17px/1.55 system-ui,sans-serif;min-height:100vh}
+header,main{width:min(1100px,94%);margin:auto}
+header,.row,footer,nav{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+header{padding:1.25rem 0;border-bottom:1px solid #35465d;font-weight:650}
+header small,.eyebrow{display:block;text-transform:uppercase;letter-spacing:.14em;color:#f2ca7c;font-size:.78rem;font-weight:700}
+main{padding:2rem 0 4rem}
+#gate,article,aside,#results{background:#15253a;border:1px solid #32465f;border-radius:18px;padding:clamp(1rem,3vw,2rem);min-width:0}
+#gate{max-width:490px;margin:7vh auto 0}
+h1{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;margin:.6rem 0 1rem}
+#prompt{font-size:1.2rem;white-space:pre-line}
+button,input,select{font:inherit;color:inherit;padding:.62rem .95rem;border-radius:9px;background:#20354e;border:1px solid #506883;max-width:100%;min-height:44px}
+button,summary{cursor:pointer;font-weight:600}
+button:hover:not(:disabled),summary:hover{border-color:#8be9cf;color:#8be9cf}
+button:disabled{opacity:.52;cursor:default}
+button.primary{color:#102139;background:#f2ca7c;border-color:#f2ca7c}
+button.primary:hover:not(:disabled){background:#ffe1a1;color:#0c1626}
+input,select{background:#0c1626;display:block;width:100%;margin:.4rem 0 1rem}
+:focus-visible{outline:3px solid #8be9cf;outline-offset:3px}
+.row{justify-content:space-between}
+nav{gap:.45rem;margin:1rem 0 1.5rem}
+nav button{padding:.35rem .65rem;min-width:44px}
+[aria-current="step"]{border-color:#f2ca7c;box-shadow:inset 0 -3px #f2ca7c}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.2rem}
+aside{align-self:start;position:sticky;top:1rem}
+figure{margin:0}
+svg{display:block;max-height:40vh;width:100%;border-radius:10px;background:#0d1b2e}
+figcaption,#state,#progress{font-size:.95rem;color:#bccde1}
+figcaption{margin-top:.5rem}
+#reference,details{border-top:1px solid #40536d;padding-top:1rem;margin-top:1.25rem}
+.formula{margin:.4rem 0 0;color:#a2f0db;font:1.22rem/1.6 "Cambria Math",serif}
+summary{color:#a2f0db}
+footer{margin-top:1.25rem}
+#finish,#leave{margin-left:auto}
+#notice{position:sticky;bottom:1rem;margin:1rem auto;max-width:640px}
+#notice:not(:empty){padding:1rem;background:#21354b;border:1px solid #f2ca7c;border-radius:12px}
+p,li{overflow-wrap:anywhere}
+#results{margin-bottom:1rem}
+#breakdown button{margin:.25rem;text-align:left}
+#solution{white-space:pre-line}
+#field label{display:flex;align-items:center;gap:.75rem;margin:.6rem 0;padding:.65rem;background:#0c1626;border-radius:9px;cursor:pointer;overflow-wrap:anywhere}
+#field input[type=radio]{width:1.2rem;min-height:1.2rem;flex:none;margin:0}
+@media(max-width:740px){#panel{display:flex;flex-direction:column}aside{position:static;width:100%}svg{max-height:30vh}#finish{width:100%}main{padding-top:1rem}header{font-size:.9rem}#leave{padding:.4rem}#gate{margin-top:2vh}}
+.cue{display:flex;gap:.65rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:2rem .75rem;background:#0d1b2e;border-radius:10px}
+.cue span{font-size:1.4rem;padding:.45rem .75rem;background:#1d364c;border-radius:.5rem;color:#a2f0db;overflow-wrap:anywhere}
+#figure svg{cursor:zoom-in}
+#figure:fullscreen{display:grid;align-content:center;background:#0d1b2e;padding:3vw}
+#figure:fullscreen svg{max-height:80vh;cursor:zoom-out}

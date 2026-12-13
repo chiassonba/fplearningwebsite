@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Assignments | First Principles Learning</title>
+<link rel="icon" href="/FPLab/fplab-assets/favicon-fplab.svg">
+<link rel="stylesheet" href="workspace.css">
+<script defer src="/FPLab/fplab-assets/equation-presentation.js?v=3"></script>
+<script defer src="/FPLab/fplab-assets/precalculus-audit-quiz.js?assignment=1" data-assignment-chart></script>
+<script defer src="figures.js"></script>
+<script defer src="workspace.js"></script>
+</head>
+<body>
+<header><img width="40" height="40" src="/FPLab/fplab-assets/favicon-fplab.svg" alt=""><div>First Principles Learning<small>Assignments</small></div><button id="leave" hidden>Close</button></header>
+<main>
+<section id="gate">
+<div class="eyebrow">Student workspace</div><h1>Open your assignment</h1>
+<p id="intro">Use the assignment link your tutor sent you.</p>
+<form id="access" hidden>
+<label for="code">Student number</label>
+<input id="code" required pattern="[0-9]{1,12}" inputmode="numeric" maxlength="12" autocomplete="off">
+<button class="primary">Open assignment</button></form>
+</section>
+<section id="desk" hidden>
+<div class="row"><div class="eyebrow" id="counter"></div><span id="progress"></span></div>
+<nav id="rail" aria-label="Questions"></nav>
+<section id="results" hidden><h1 id="score"></h1><ol id="breakdown"></ol></section>
+<div id="panel">
+<aside><div id="figure"></div><section id="reference"><div class="eyebrow">Reference</div><p class="formula" id="formula"></p></section></aside>
+<article>
+<h1 id="title"></h1><p id="prompt"></p>
+<form id="response"><label for="answer">Your answer</label>
+<div id="field"></div><button class="primary" id="save">Save answer</button>
+</form>
+<p id="state"></p>
+<details id="worked"><summary>Worked solution</summary><div id="solution"></div></details>
+</article>
+</div>
+<footer><button id="prev">Previous</button><button id="next">Next</button>
+<button class="primary" id="finish" disabled>Finish and see results</button></footer>
+</section>
+<p role="status" id="notice"></p>
+</main>
+</body></html>

@@ -3,9 +3,14 @@
 // These quiz overlays are separate from the student's Explore workspace.
 const lab = location.pathname.split('/').pop().replace(/\.html$/, '');
 const bank = globalThis.FPLQuizBank?.[lab];
-if (!bank) return;
+
 const r = (lo,hi) => lo+Math.floor(Math.random()*(hi-lo+1)), pick=a=>a[r(0,a.length-1)];
 const svgNS='http://www.w3.org/2000/svg';
+if(document.currentScript?.hasAttribute('data-assignment-chart')){
+ globalThis.FPLAssignmentChart=show;
+ return;
+}
+if (!bank) return;
 const deg='°';
 const degree=angle=>angle+deg;
 const fmt=n=>String(Number(n.toFixed(3)));
