@@ -90,10 +90,10 @@
   display(mass,'Find the theoretical yield in grams',reaction,source,target,equivalent,'g','g');
   host.append(mass);
  }
- function mixture(reaction,inputs){
+ function mixture(reaction,inputs,target=2){
   // Compare both starting amounts after converting each to mol of the
   // same product. Comparing grams directly would select the wrong limiter.
-  const possible=inputs.map(({amount,units},i)=>convert(reaction,i,2,amount,units,'mol').result);
+  const possible=inputs.map(({amount,units},i)=>convert(reaction,i,target,amount,units,'mol').result);
   const tie=Math.abs(possible[0]-possible[1])<=1e-12*Math.max(...possible);
   const source=tie||possible[0]<possible[1]?0:1;
   const startMoles=inputs.map(({amount,units},i)=>convert(reaction,i,i,amount,units,'mol').result);
@@ -102,12 +102,13 @@
   const leftMoles=startMoles.map((n,i)=>tie?0:Math.max(0,n-usedMoles[i]));
   return {possible,source,tie,zero:possible[source]===0,startMoles,usedMoles,leftMoles};
  }
- function showMixture(host,reaction,inputs,answerUnits){
-  const info=mixture(reaction,inputs),product=formula(reaction[2][1]),limiter=formula(reaction[info.source][1]);
+ function showMixture(host,reaction,inputs,answerUnits,options={}){
+  const ref=options.product??2,info=mixture(reaction,inputs,ref);
+  const product=formula(reaction[ref][1]),limiter=formula(reaction[info.source][1]);
   const compare=html('div',null,'dim-compare grid');
   for(const [i,{amount,units}] of inputs.entries()){
    const box=html('div');
-   display(box,'If '+formula(reaction[i][1])+' ran out first',reaction,i,2,amount,units,'mol');
+   display(box,'If '+formula(reaction[i][1])+' ran out first',reaction,i,ref,amount,units,'mol');
    compare.append(box);
   }
   const summary=info.zero?'No product can form. At least one reactant starts at zero.'
@@ -117,13 +118,13 @@
   const yields=html('div',null,'dim-yields');
   const outUnits=answerUnits==='both'?['mol','g']:[answerUnits];
   const {amount,units}=inputs[info.source];
-  for(const target of [2,3]){
+  for(const target of options.product===undefined?[2,3]:[options.product]){
    const productBlock=html('section',null,'dim-product');
    productBlock.append(html('h4',formula(reaction[target][1])));
    for(const unit of outUnits)display(productBlock,'',reaction,info.source,target,amount,units,unit);
    yields.append(productBlock);
   }
-  host.append(html('h3','Theoretical yield of each product'),yields);
+  host.append(html('h3',options.product===undefined?'Theoretical yield of each product':'Theoretical yield'),yields);
   host.append(html('h3','Reactant left over'));
   if(info.tie){host.append(html('p','Neither reactant is left over.'));return;}
   const extra=1-info.source,name=reaction[extra][1],n0=info.startMoles[extra],used=info.usedMoles[extra],left=info.leftMoles[extra];
@@ -131,6 +132,7 @@
   host.append(html('p',formula(name)+': '+fmt(left)+' mol left over (about '+fmt(grams)+' g).','dim-limit'));
   const steps=html('details',null,'dim-excess-work');
   steps.append(html('summary','Show how much was used and how much remains'));
+  steps.open=options.product!==undefined;
   if(inputs[extra].units==='g')display(steps,'Convert the starting amount of '+formula(name)+' to moles',reaction,extra,extra,inputs[extra].amount,'g','mol');
   display(steps,'Find the moles of '+formula(name)+' that react',reaction,info.source,extra,amount,units,'mol');
   const diff=html('div',null,'dim-work');
@@ -143,5 +145,10 @@
   display(steps,'Convert what remains to grams',reaction,extra,extra,left,'mol','g');
   host.append(steps);
  }
- globalThis.FPLStoichFactors=Object.freeze({convert,display,molarMass,quiz,mixture,showMixture});
+ function trace(reaction,source,target,amount,from,to){
+  const c=convert(reaction,source,target,amount,from,to);
+  const term=([n,u,f])=>fmt(n)+' '+u+' '+formula(f);
+  return term([amount,from,c.sa])+c.factors.map(([a,b])=>' × ('+term(a)+' / '+term(b)+')').join('')+' ≈ '+term([c.result,to,c.sb]);
+ }
+ globalThis.FPLStoichFactors=Object.freeze({convert,display,molarMass,quiz,mixture,showMixture,trace});
 })();

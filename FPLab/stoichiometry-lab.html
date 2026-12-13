@@ -45,13 +45,13 @@
 <header><p class="eyebrow">FPLAB · CHEMISTRY</p><h1>Stoichiometry Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="note">A balanced equation works like a recipe. Change the starting amounts, predict what runs out first, and see how much product you can make.</p></header>
 <button id="quiz-mode" type="button" class="fpl-native-quiz primary quiz-launch" aria-expanded="false" aria-controls="stoich-quiz">Quiz mode</button>
 <section class="panel" id="stoich-quiz" aria-labelledby="quiz-title" hidden>
-<div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
-<fieldset style="min-inline-size:0"><legend>Use these starting amounts for this question</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p class="note">Your answers are checked against this equation and these amounts, even if you change the lab tools below.</p></fieldset>
+<div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><label for="stoich-question-type">Question type</label><select id="stoich-question-type"><option value="mixed">Mixed practice</option><option value="mass">Applied grams and moles</option><option value="moles">Molar ratios only</option></select><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
+<fieldset style="min-inline-size:0"><legend>Use these starting amounts for this question</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p id="quiz-molar-masses" class="note" hidden></p><p class="note">Your answers are checked against this equation and these amounts, even if you change the lab tools below.</p></fieldset>
 <p class="note">Use the numbers in front of the formulas in the balanced equation. Round any answer with more than three decimal places to three places.</p>
 <form id="quiz-check" novalidate><div class="grid quiz-fields">
 <label>Limiting reactant <select id="quiz-limit" required></select></label>
 <label><span id="quiz-target"></span> <input id="quiz-yield" type="number" min="0" step="any" inputmode="decimal" required></label>
-<label>Moles of the extra reactant remaining (enter 0 if both run out) <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label><label id="quiz-percent-label" hidden>Percentage yield (%) <input id="quiz-percent" type="number" min="0" max="100" step="any" inputmode="decimal" disabled></label>
+<label><span id="quiz-spare-label">Moles of the extra reactant remaining (enter 0 if both run out)</span> <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label><label id="quiz-percent-label" hidden>Percentage yield (%) <input id="quiz-percent" type="number" min="0" max="100" step="any" inputmode="decimal" disabled></label>
 </div><button class="primary" type="submit">Check answers</button><p id="quiz-feedback" role="status"></p></form>
 <p id="quiz-reference" class="note">Reaction batches = available moles ÷ coefficient. Theoretical yield = smaller batch count × product coefficient.</p><details id="quiz-work"><summary>Show worked solution</summary><ol id="quiz-steps" class="math"></ol><div id="quiz-dim"></div></details></section>
 <section class="panel" aria-labelledby="setup-heading">
@@ -110,7 +110,7 @@
 </section>
 <section class="panel" aria-labelledby="try-heading"><h2 id="try-heading">Try this next</h2><p id="prompt"></p><div class="flex" id="try-values" role="group" aria-label="Suggested starting amounts"></div></section>
 </main>
-<script src="./fplab-assets/stoich-factors.js?v=2"></script>
+<script src="./fplab-assets/stoich-factors.js?v=3"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -350,7 +350,86 @@ function quizWork({q,m,ans,percentage,measured}){
  ];
 }
 function fillSteps(steps){$('quiz-steps').replaceChildren(...steps.map(line=>{const li=document.createElement('li');li.textContent=line;return li;}));}
+const appliedUnitPatterns=[
+ {from:['g','g'],yield:'g',left:'g'},
+ {from:['g','mol'],yield:'mol',left:'g'},
+ {from:['mol','g'],yield:'g',left:'mol'},
+ {from:['g','g'],yield:'mol',left:'mol'},
+ {from:['mol','mol'],yield:'g',left:'g'},
+ {from:['g','mol'],yield:'g',left:'mol'},
+];
+let nextMixedUnits=true,appliedType=0;
+function resetQuizControls(){
+ for(const id of ['quiz-yield','quiz-spare','quiz-percent'])$(id).value='';
+ $('quiz-feedback').textContent='';$('quiz-work').open=false;
+}
+function enterQuiz(){
+ $('stoich-quiz').hidden=false;$('quiz-mode').setAttribute('aria-expanded','true');$('quiz-title').focus();
+}
+function startAppliedQuiz(){
+ const i=draw(),r=reactions[i],target=Math.random()<.5?2:3;
+ const pattern=appliedUnitPatterns[appliedType++%appliedUnitPatterns.length];
+ const inputs=pattern.from.map(units=>({units,amount:units==='g'?12+Math.floor(Math.random()*89):.2+Math.floor(Math.random()*25)/10}));
+ const calc=FPLStoichFactors;
+ const info=calc.mixture(r,inputs,target),source=info.source,extra=1-source;
+ const expectedYield=calc.convert(r,source,target,inputs[source].amount,inputs[source].units,pattern.yield).result;
+ const expectedLeft=calc.convert(r,extra,extra,info.leftMoles[extra],'mol',pattern.left).result;
+ const species=r.map(term=>prettyFormula(term[1])),kind=info.tie?'tie':source===0?'a':'b';
+ const setup=(i<21?'For a neutralization, a lab group has ':'For a precipitation reaction, a lab group has ')+inputs.map(({amount,units},j)=>fmt(amount)+' '+units+' of '+species[j]).join(' and ')+'. Assume the reaction proceeds to completion.';
+ const text='Find the limiting reactant, the theoretical yield of '+species[target]+' in '+pattern.yield+', and the amount of excess reactant left in '+pattern.left+'.';
+ const massList=r.map(([,f])=>prettyFormula(f)+': '+fmt(calc.molarMass(f))+' g·mol⁻¹').join('; ');
+ challenge={applied:true,r,target,pattern,inputs,info,expectedYield,expectedLeft,species,kind,setup,text,massList};
+ resetQuizControls();
+ $('quiz-equation').innerHTML=eq(r,true);
+ $('quiz-givens').textContent=setup+' '+text;
+ const reference=$('quiz-molar-masses');
+ reference.textContent='Molar masses: '+massList;reference.hidden=false;
+ $('quiz-reference').textContent='Use molar mass to convert grams to moles. Compare both reactants using the same product and the coefficients in the balanced equation.';
+ $('quiz-target').textContent='Theoretical yield of '+species[target]+' ('+pattern.yield+')';
+ $('quiz-spare-label').textContent='Excess reactant left ('+pattern.left+'; enter 0 if neither is left)';
+ $('quiz-limit').replaceChildren(...[['','Choose an answer'],['a',species[0]],['b',species[1]],['tie','Neither is in excess']].map(([value,label])=>new Option(label,value)));
+ $('quiz-percent-label').hidden=true;$('quiz-percent').disabled=true;$('quiz-percent').required=false;
+ fillSteps([]);
+ calc.showMixture($('quiz-dim'),r,inputs,pattern.yield,{product:target});
+ enterQuiz();
+}
+function checkAppliedQuiz(q){
+ const limit=$('quiz-limit'),yieldField=$('quiz-yield'),leftField=$('quiz-spare'),feedback=$('quiz-feedback');
+ if(!limit.value||!yieldField.validity.valid||!leftField.validity.valid){
+  feedback.textContent='Choose a limiting reactant and enter nonnegative amounts for product and excess.';
+  [limit,yieldField,leftField].find(el=>!el.value||!el.validity.valid)?.focus();
+  return;
+ }
+ const {r,target,pattern,inputs,info,expectedYield,expectedLeft,species,kind,setup,text,massList}=q;
+ const close=(field,wanted)=>Math.abs(field.valueAsNumber-wanted)<.00050001;
+ const verdict=[limit.value===kind,close(yieldField,expectedYield),close(leftField,expectedLeft)];
+ const labels=['Limiting reactant','Theoretical yield','Excess left'];
+ const correct=verdict.every(Boolean),calc=FPLStoichFactors,s=info.source,other=1-s;
+ feedback.textContent=correct?'All answers are correct.':verdict.map((v,i)=>labels[i]+': '+(v?'correct':'try again')).join(' · ');
+ const limiting=info.tie?'Neither is in excess':species[s];
+ const trace=(a,b,units)=>calc.trace(r,a,b,inputs[a].amount,inputs[a].units,units);
+ const solution=[
+  'Possible yield from '+species[0]+': '+trace(0,target,'mol'),
+  'Possible yield from '+species[1]+': '+trace(1,target,'mol'),
+  info.tie?'Both reactants run out together.':species[s]+' runs out first.',
+  'Theoretical yield: '+trace(s,target,pattern.yield),
+  ...(info.tie?['Neither reactant is left over.']:['Moles of '+species[other]+' used: '+trace(s,other,'mol'), 'Excess left: '+fmt(expectedLeft)+' '+pattern.left+' '+species[other]+'.'])
+ ];
+ globalThis.FPLTrackCheck?.('real-reaction',['applied',eq(r),inputs,target,pattern.yield,pattern.left],correct,{
+  prompt:eq(r)+'. '+setup+' '+text,
+  formula:'Convert mass to moles, compare possible yields, use the balanced equation ratio, then convert to the requested units. Molar masses: '+massList,
+  answer:[limit.selectedOptions[0].textContent,yieldField.value+' '+pattern.yield,leftField.value+' '+pattern.left],
+  correctAnswer:[limiting,fmt(expectedYield)+' '+pattern.yield+' '+species[target],fmt(expectedLeft)+' '+pattern.left+' left over'],
+  solution
+ });
+}
 function startQuiz(){
+ const type=$('stoich-question-type').value;
+ const useUnits=type==='mass'||type==='mixed'&&nextMixedUnits;
+ if(type==='mixed')nextMixedUnits=!nextMixedUnits;
+ if(useUnits){startAppliedQuiz();return;}
+ $('quiz-molar-masses').hidden=true;
+ $('quiz-spare-label').textContent='Moles of the extra reactant remaining (enter 0 if both run out)';
  const i=draw(),r=reactions[i],q=amounts(r,true),target=Math.random()<.35?3:2;
  install(i,q,target);
  const m=models.moles,ans=result(m,q);
@@ -364,17 +443,18 @@ function startQuiz(){
  $('quiz-givens').textContent='Start with '+fmt(q[0])+' mol '+m.labels[0]+' and '+fmt(q[1])+' mol '+m.labels[1]+'.'+(showPercent?' The measured yield of '+m.labels[2]+' is '+fmt(measured)+' mol. Find percentage yield to the nearest tenth.':'');
  $('quiz-target').textContent='Theoretical yield of '+m.labels[2]+' (mol)';
  $('quiz-limit').replaceChildren(...[['','Choose an answer'],['a',m.labels[0]],['b',m.labels[1]],['tie','Neither is in excess']].map(([value,label])=>new Option(label,value)));
- for(const id of ['quiz-yield','quiz-spare','quiz-percent'])$(id).value='';
- $('quiz-feedback').textContent='';$('quiz-work').open=false;fillSteps(quizWork(challenge));
+ resetQuizControls();fillSteps(quizWork(challenge));
  const basis=ans.kind==='b'?1:0;
  FPLStoichFactors.quiz($('quiz-dim'),r,basis,target,q[basis],ans.kind==='tie');
- $('stoich-quiz').hidden=false;$('quiz-mode').setAttribute('aria-expanded','true');$('quiz-title').focus();
+ enterQuiz();
 }
 $('quiz-mode').addEventListener('click',()=>{if($('stoich-quiz').hidden)startQuiz();else $('quiz-title').focus();});
 $('new-problem').addEventListener('click',startQuiz);
+$('stoich-question-type').addEventListener('change',startQuiz);
 $('hide-quiz').addEventListener('click',()=>{$('stoich-quiz').hidden=true;$('quiz-mode').setAttribute('aria-expanded','false');$('quiz-mode').focus();});
 $('quiz-check').addEventListener('submit',event=>{
  event.preventDefault();if(!challenge)return;
+ if(challenge.applied){checkAppliedQuiz(challenge);return;}
  const {r,q,target,m,ans,percentage,measured}=challenge,limit=$('quiz-limit'),yieldField=$('quiz-yield'),leftField=$('quiz-spare'),percentField=$('quiz-percent');
  const invalid=[[limit,'Choose the limiting reactant, or choose “Neither is in excess”.'],[yieldField,'Enter a nonnegative number for the yield of '+m.labels[2]+' (mol).'],[leftField,'Enter a nonnegative number for excess left over (mol). Enter 0 if neither is in excess.'],...(percentage===null?[]:[[percentField,'Enter a percentage from 0 to 100.']])].find(([field])=>!field.validity.valid);
  if(invalid){const [field,message]=invalid;$('quiz-feedback').textContent=message;field.focus();return;}
