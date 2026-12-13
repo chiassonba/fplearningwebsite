@@ -28,6 +28,10 @@
 .dim-fields label{display:grid;gap:.25rem;min-width:0;font-weight:650}
 .dim-fields select,.dim-fields input{width:100%}
 .dim-mass-option{margin:.65rem 0}
+.dim-product{min-width:0;margin:.8rem 0}
+.dim-product h4{color:var(--mint);margin:.3rem 0}
+.dim-compare>div{min-width:0}
+.dim-limit{padding:.55rem .7rem;border-left:3px solid var(--mint);font-weight:700}
 #quiz-dim h3{margin-bottom:.25rem}
 #stoich-quiz:not([hidden])~#dim-converter{display:none}
 </style>
@@ -63,9 +67,24 @@
 </form>
 </section>
 <section class="panel" id="dim-converter" aria-labelledby="dim-heading">
-<h2 id="dim-heading">Convert between reactants and products</h2>
-<p class="note">Choose any substance in the balanced equation, then choose what to find. This uses the equation’s exact ratio, assuming enough of any other reactant. It doesn’t compute excess left over or account for percentage yield.</p>
+<h2 id="dim-heading">Mass and mole calculations</h2>
 <p id="dim-equation" class="equation"></p>
+<div class="flex" role="group" aria-label="Calculation type"><button id="dim-mix-tab" type="button" aria-pressed="true">Mix two reactants</button><button id="dim-single-tab" type="button" aria-pressed="false">Convert one substance</button></div>
+<div id="dim-mixture">
+<p class="note">Enter both starting amounts, in grams or moles. Compare the possible yields to find which reactant runs out first. Then choose the units for the theoretical yield of both products.</p>
+<div class="grid dim-fields">
+<label><span id="mix-label-0">First reactant</span><input id="mix-amount-0" type="number" min="0" max="1000000" step="any" inputmode="decimal" value="59"></label>
+<label>Units for first reactant<select id="mix-unit-0"><option value="g">Grams (g)</option><option value="mol">Moles (mol)</option></select></label>
+<label><span id="mix-label-1">Second reactant</span><input id="mix-amount-1" type="number" min="0" max="1000000" step="any" inputmode="decimal" value="12"></label>
+<label>Units for second reactant<select id="mix-unit-1"><option value="g">Grams (g)</option><option value="mol">Moles (mol)</option></select></label>
+<label>Product answer units<select id="mix-answer-unit"><option value="mol">Moles (mol)</option><option value="g">Grams (g)</option><option value="both">Both</option></select></label>
+</div>
+<div class="flex"><button id="mix-hcl-example" type="button">Try 59 g HCl + 12 g KOH</button></div>
+<p id="mix-invalid" class="note" role="status" hidden>Enter both starting amounts from 0 to 1,000,000.</p>
+<div id="mix-output"></div>
+</div>
+<div id="dim-single" hidden>
+<p class="note">Choose any substance in the balanced equation, then choose what to find. This uses the equation’s exact ratio, assuming enough of any other reactant. It doesn’t compute excess left over or account for percentage yield.</p>
 <div class="grid dim-fields">
 <label for="dim-from">Starting substance<select id="dim-from"></select></label>
 <label for="dim-amount">Starting amount<input id="dim-amount" type="number" min="0" max="1000000" step="any" inputmode="decimal" value="1"></label>
@@ -74,7 +93,7 @@
 <label for="dim-to-unit">Answer units<select id="dim-to-unit"><option value="mol">Moles (mol)</option><option value="g">Grams (g)</option></select></label>
 </div>
 <p id="dim-invalid" class="note" role="status" hidden>Enter a starting amount from 0 to 1,000,000.</p>
-<div id="dim-output"></div>
+<div id="dim-output"></div></div>
 <p class="note">A unit cancels when it appears both in a numerator and in a denominator across the chain. Molar masses use <a href="https://www.ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener noreferrer">abridged standard atomic weights</a>.</p>
 </section>
 <section class="panel" aria-labelledby="predict-heading">
@@ -91,7 +110,7 @@
 </section>
 <section class="panel" aria-labelledby="try-heading"><h2 id="try-heading">Try this next</h2><p id="prompt"></p><div class="flex" id="try-values" role="group" aria-label="Suggested starting amounts"></div></section>
 </main>
-<script src="./fplab-assets/stoich-factors.js?v=1"></script>
+<script src="./fplab-assets/stoich-factors.js?v=2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -209,6 +228,17 @@ function render(){
  const leftover=m.whole&&r.kind==='tie'&&r.left.some(n=>n>0)?'<li>Even though both allow the same number of complete batches, there may still be leftovers that cannot form another batch.</li>':'';
  $('calculation').innerHTML='<li>'+esc(m.labels[0])+': '+possible(0,a)+'</li><li>'+esc(m.labels[1])+': '+possible(1,b)+'</li><li>Use the smaller batch count: '+fmt(r.batch)+'. Each batch makes '+p+' '+unitName(m.units[2],p)+', so '+fmt(r.batch)+' × '+p+' = '+fmt(r.product)+' '+unitName(m.units[2],r.product)+'.</li>'+leftover;
 }
+const prettyFormula=f=>f.replace(/[0-9]/g,n=>'₀₁₂₃₄₅₆₇₈₉'[Number(n)]);
+function updateMixture(){
+ if(model!=='moles')return;
+ const reaction=reactions[current],fields=[0,1].map(i=>$('mix-amount-'+i)),valid=fields.every(draftValid);
+ const results=$('mix-output');results.replaceChildren();
+ $('mix-invalid').hidden=valid;
+ for(let i=0;i<2;i++)$('mix-label-'+i).textContent=prettyFormula(reaction[i][1])+' starting amount';
+ if(!valid)return;
+ const inputs=fields.map((input,i)=>({amount:input.valueAsNumber,units:$('mix-unit-'+i).value}));
+ FPLStoichFactors.showMixture(results,reaction,inputs,$('mix-answer-unit').value);
+}
 function updateConverter(){
  const host=$('dim-converter');host.hidden=model!=='moles';
  if(host.hidden)return;
@@ -223,6 +253,7 @@ function updateConverter(){
  const valid=draftValid(input);
  $('dim-invalid').hidden=valid;
  if(valid)FPLStoichFactors.display(row,'',reaction,Number($('dim-from').value),Number($('dim-to').value),input.valueAsNumber,$('dim-from-unit').value,$('dim-to-unit').value);
+ updateMixture();
 }
 function selectModel(){
  model=$('model').value;$('reaction-picker').hidden=model!=='moles';values=models[model].values.slice();predict='';revealed=false;modelControls();render();updateConverter();status('ready',startingAmounts());
@@ -230,6 +261,19 @@ function selectModel(){
 $('model').addEventListener('change',selectModel);
 for(const id of ['dim-from','dim-to','dim-from-unit','dim-to-unit'])$(id).addEventListener('change',updateConverter);
 $('dim-amount').addEventListener('input',updateConverter);
+for(const id of ['mix-amount-0','mix-amount-1'])$(id).addEventListener('input',updateMixture);
+for(const id of ['mix-unit-0','mix-unit-1','mix-answer-unit'])$(id).addEventListener('change',updateMixture);
+for(const [id,mix] of [['dim-mix-tab',true],['dim-single-tab',false]])$(id).addEventListener('click',()=>{
+ $('dim-mixture').hidden=!mix;$('dim-single').hidden=mix;
+ $('dim-mix-tab').setAttribute('aria-pressed',mix);$('dim-single-tab').setAttribute('aria-pressed',!mix);
+});
+$('mix-hcl-example').addEventListener('click',()=>{
+ const i=reactions.findIndex(r=>r[0][1]==='HCl'&&r[1][1]==='KOH');
+ if(i<0)return;
+ $('mix-amount-0').value='59';$('mix-amount-1').value='12';
+ $('mix-unit-0').value=$('mix-unit-1').value='g';$('mix-answer-unit').value='both';
+ install(i,models.moles?.values??[1,1]);
+});
 $('reveal').addEventListener('click',()=>{revealed=!revealed;render();});
 document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
  const [a,c]=models[model].coef;

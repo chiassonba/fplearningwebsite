@@ -90,5 +90,58 @@
   display(mass,'Find the theoretical yield in grams',reaction,source,target,equivalent,'g','g');
   host.append(mass);
  }
- globalThis.FPLStoichFactors=Object.freeze({convert,display,molarMass,quiz});
+ function mixture(reaction,inputs){
+  // Compare both starting amounts after converting each to mol of the
+  // same product. Comparing grams directly would select the wrong limiter.
+  const possible=inputs.map(({amount,units},i)=>convert(reaction,i,2,amount,units,'mol').result);
+  const tie=Math.abs(possible[0]-possible[1])<=1e-12*Math.max(...possible);
+  const source=tie||possible[0]<possible[1]?0:1;
+  const startMoles=inputs.map(({amount,units},i)=>convert(reaction,i,i,amount,units,'mol').result);
+  const extent=Math.min(...startMoles.map((n,i)=>n/reaction[i][0]));
+  const usedMoles=startMoles.map((n,i)=>Math.min(n,extent*reaction[i][0]));
+  const leftMoles=startMoles.map((n,i)=>tie?0:Math.max(0,n-usedMoles[i]));
+  return {possible,source,tie,zero:possible[source]===0,startMoles,usedMoles,leftMoles};
+ }
+ function showMixture(host,reaction,inputs,answerUnits){
+  const info=mixture(reaction,inputs),product=formula(reaction[2][1]),limiter=formula(reaction[info.source][1]);
+  const compare=html('div',null,'dim-compare grid');
+  for(const [i,{amount,units}] of inputs.entries()){
+   const box=html('div');
+   display(box,'If '+formula(reaction[i][1])+' ran out first',reaction,i,2,amount,units,'mol');
+   compare.append(box);
+  }
+  const summary=info.zero?'No product can form. At least one reactant starts at zero.'
+    :info.tie?'Both reactants run out together. Either starting amount gives the same yield.'
+    :limiter+' is limiting: it could make less '+product+' and runs out first.';
+  host.replaceChildren(html('h3','Compare the possible yields of '+product),compare,html('p',summary,'dim-limit'));
+  const yields=html('div',null,'dim-yields');
+  const outUnits=answerUnits==='both'?['mol','g']:[answerUnits];
+  const {amount,units}=inputs[info.source];
+  for(const target of [2,3]){
+   const productBlock=html('section',null,'dim-product');
+   productBlock.append(html('h4',formula(reaction[target][1])));
+   for(const unit of outUnits)display(productBlock,'',reaction,info.source,target,amount,units,unit);
+   yields.append(productBlock);
+  }
+  host.append(html('h3','Theoretical yield of each product'),yields);
+  host.append(html('h3','Reactant left over'));
+  if(info.tie){host.append(html('p','Neither reactant is left over.'));return;}
+  const extra=1-info.source,name=reaction[extra][1],n0=info.startMoles[extra],used=info.usedMoles[extra],left=info.leftMoles[extra];
+  const grams=convert(reaction,extra,extra,left,'mol','g').result;
+  host.append(html('p',formula(name)+': '+fmt(left)+' mol left over (about '+fmt(grams)+' g).','dim-limit'));
+  const steps=html('details',null,'dim-excess-work');
+  steps.append(html('summary','Show how much was used and how much remains'));
+  if(inputs[extra].units==='g')display(steps,'Convert the starting amount of '+formula(name)+' to moles',reaction,extra,extra,inputs[extra].amount,'g','mol');
+  display(steps,'Find the moles of '+formula(name)+' that react',reaction,info.source,extra,amount,units,'mol');
+  const diff=html('div',null,'dim-work');
+  diff.append(html('h3','Starting moles minus moles used'));
+  const lhs=()=>math('msub',math('mi','n'),math('mtext',formula(name)+' left'));
+  const row=html('div',null,'dim-chain');
+  row.append(line([lhs(),op('='),...qty(n0,'mol',name)],true),line([op('−'),...qty(used,'mol',name)]));
+  const result=html('div',null,'dim-result');result.append(line([op('≈'),...qty(left,'mol',name)],true));
+  diff.append(row,result);steps.append(diff);
+  display(steps,'Convert what remains to grams',reaction,extra,extra,left,'mol','g');
+  host.append(steps);
+ }
+ globalThis.FPLStoichFactors=Object.freeze({convert,display,molarMass,quiz,mixture,showMixture});
 })();
