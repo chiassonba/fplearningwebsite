@@ -42,7 +42,9 @@ const examples={
  ],
  rocks:[
  {id:'mountains',title:'Atlantic mountain belts',label:'Mountain belts',short:'Old bedrock and structures in the Appalachians and Caledonides record related ancient collisions. The modern Atlantic cuts across an older geological story. Compare the collision belts, not the ages of their modern mountain peaks.',landmarks:[marker(101,42,-74,'Northern Appalachians, North America'),marker(101,52,-57,'Labrador–Newfoundland region'),marker(301,57,-5,'Caledonides, Scotland'),marker(301,65,14,'Caledonides, Scandinavia')],ideal:250},
- {id:'zircon',title:'Brazil–Congo rocks',label:'Rocks and minerals',short:'Some igneous rocks in eastern Brazil and central Africa have correlated ages and chemistry. Modern minerals such as zircon can preserve a radiometric clock. Those modern measurements help test the geological connections Wegener proposed; he did not have these dates.',landmarks:[marker(201,-13,-40,'Eastern Brazil · São Francisco region'),marker(701,-7,15,'West-central Africa · Congo region')],ideal:250}
+ {id:'zircon',title:'Brazil–Congo rocks',label:'Rocks and minerals',short:'Some igneous rocks in eastern Brazil and central Africa have correlated ages and chemistry. Modern minerals such as zircon can preserve a radiometric clock. Those modern measurements help test the geological connections Wegener proposed; he did not have these dates.',landmarks:[marker(201,-13,-40,'Eastern Brazil · São Francisco region'),marker(701,-7,15,'West-central Africa · Congo region')],ideal:250},
+ {id:'mawson',title:'Australia–Antarctica',label:'Gawler and Terre Adélie rocks',short:'Ancient volcanic rocks from southern Australia and East Antarctica are about 1.6 billion years old and have similar chemistry. These comparisons help link the two regions to the same older block of continental crust.',landmarks:[marker(801,-32.6,136.3,'Gawler region, southern Australia'),marker(802,-66.9,141.3,'Terre Adélie region, East Antarctica')],ideal:250},
+ {id:'rayner',title:'India–Antarctica',label:'Eastern Ghats and Rayner rocks',short:'Geologists compare rock structures and the ages of minerals such as zircon in eastern India and East Antarctica. The similarities support a former connection. Researchers use more than one line of evidence to work out when those crustal blocks joined.',landmarks:[marker(501,18.3,83.2,'Eastern Ghats, India'),marker(802,-67.4,52.8,'Rayner Complex region, East Antarctica')],ideal:250}
  ],
  climate:[
  {id:'glacial',title:'Ice in now-warm places',label:'Glacial deposits and scratches',short:'Ancient glacial deposits (till) and scratches (striations) show that ice once crossed regions that are far apart and can be warm today. Restoring Gondwana brings the regions nearer one another at southern latitudes. These markers identify broad areas, not the edge of an ice sheet.',landmarks:[marker(201,-27,-51,'Southern South America'),marker(701,-29,26,'Southern Africa · Vaal region'),marker(501,23,86,'India'),marker(802,-80,155,'Antarctica'),marker(801,-33,148,'Australia')],ideal:250},
@@ -85,6 +87,14 @@ const explanations={
   "Igneous rocks in eastern Brazil can be compared with rocks in west-central Africa using their ages and chemistry.",
   "Rocks on the Congo side preserve a comparable geological record. Modern mineral dating helps test the link; it was not a measurement Wegener had."
  ],
+ "mawson": [
+  "Volcanic rocks in the Gawler Ranges crystallized about 1.6 billion years ago. Their age and chemistry are a reference for the Antarctic comparison.",
+  "Glaciers carried pieces of ancient Antarctic volcanic rock into moraines. Some of those pieces match the ages and chemistry of volcanic rocks in southern Australia."
+ ],
+ "rayner": [
+  "Zircon ages and rock structures in the Eastern Ghats help record when this crust heated, deformed and cooled.",
+  "The Rayner Complex preserves comparable geological events. This supports an earlier link with the crust now found in eastern India."
+ ],
  "glacial": [
   "Glacial sediments and erosion features record ancient ice on the South American part of Gondwana.",
   "Ancient glacial deposits and scratches in southern Africa show ice once travelled across a region far warmer today.",
@@ -95,6 +105,16 @@ const explanations={
  "coal": [
   "Coal beds and plant fossils in the Transantarctic Mountains record past vegetation and wet environments very different from today."
  ]
+};
+const matchHues=['#ffd294','#9fe8ff'];
+examples.rocks.forEach((set,j)=>set.landmarks.forEach((m,i)=>{
+ const half=set.landmarks.length/2;
+ m.match=j+1;m.side=Number(i>=half);m.slot=i%half;
+}));
+const rockOverview={
+ id:'rockOverview',title:'All rock evidence',label:'Rock connections across the continents',
+ short:'Compare four sets of sites across all seven present-day continents: the Atlantic mountain belts, Brazil–Congo rocks, Australia–Antarctica rocks, and India–Antarctica rocks. The same number marks matching sites. Select a marker to read the evidence, or isolate one comparison.',
+ ideal:250,landmarks:examples.rocks.flatMap(set=>set.landmarks.flatMap((m,i)=>set.id!=='mountains'||i===0||i===2?[{...m,evidence:set.label,detail:explanations[set.id][i]}]:[]))
 };
 const cats=[['fit','Continental fit'],['fossils','Fossils'],['rocks','Rocks & minerals'],['climate','Ancient climates']];
 const hues={fit:'#8be9cf',fossils:'#f7db8c',rocks:'#ffc5ae',climate:'#a8e7ff'};
@@ -139,8 +159,8 @@ const timeline=[
  [0,'Today','The Atlantic separates once-joined rocks and fossil regions. The continents are still moving on tectonic plates.']
 ];
 const map=$('map'),c=map.getContext('2d');
-let age=250,category='fossils',example=0,focus=false,playing=false,raf=0,lastDraw=0,mode='explore',returnAge=null;
-const record=()=>examples[category][example];
+let age=250,category='fossils',example=0,focus=false,playing=false,raf=0,lastDraw=0,mode='explore',returnAge=null,activeMatch=-1;
+const record=()=>category==='rocks'&&example===-1?rockOverview:examples[category][example];
 function setButtons(container,arr,onClick,key){
  const node=$(container),focused=node.contains(document.activeElement)?document.activeElement.dataset.value:null;
  node.replaceChildren(...arr.map(([id,title])=>{
@@ -152,32 +172,36 @@ function setButtons(container,arr,onClick,key){
 function selectMarker(i){
  const e=record(), point=e.landmarks[i];
  if(!point)return;
- stop();
- $('markerTitle').textContent=(i+1)+'. '+point.label+' · '+e.label;
- $('markerInfo').textContent=explanations[e.id][i];
+ if(point.match){activeMatch=i;plot()}else stop();
+ $('markerTitle').textContent=(point.match??i+1)+'. '+point.label+' · '+(point.evidence||e.label);
+ $('markerInfo').textContent=point.detail||explanations[e.id][i];
  const card=$('markerCard');card.hidden=false;
- if(card.getBoundingClientRect().bottom>window.innerHeight)card.scrollIntoView({block:'nearest'});
+ if(!point.match&&card.getBoundingClientRect().bottom>window.innerHeight)card.scrollIntoView({block:'nearest'});
  for(const b of document.querySelectorAll('[data-marker-index]'))b.setAttribute('aria-expanded',Number(b.dataset.markerIndex)===i);
 }
 function markerButton(m,i,mapButton){
- const b=document.createElement('button');b.type='button';b.dataset.markerIndex=i;
+ const b=document.createElement('button'),n=m.match??i+1;b.type='button';b.dataset.markerIndex=i;
+ if(m.match){b.dataset.matchNumber=m.match;b.dataset.matchSide=m.side}
  b.setAttribute('aria-controls','markerCard');b.setAttribute('aria-expanded','false');
  b.onclick=()=>selectMarker(i);
  if(mapButton){
-  b.className='map-marker'; b.style.setProperty('--marker-hue',hues[category]);
-  b.setAttribute('aria-label','Evidence '+(i+1)+': '+m.label);
-  const badge=document.createElement('span');badge.textContent=i+1;b.append(badge);
+  b.className='map-marker'; b.style.setProperty('--marker-hue',m.match?matchHues[m.side]:hues[category]);
+  b.setAttribute('aria-label','Evidence '+n+': '+m.label);
+  const badge=document.createElement('span');badge.textContent=n;b.append(badge);
  }else{
-  b.textContent=(i+1)+'. '+m.label;
+  b.textContent=n+'. '+m.label;
  }
  return b
 }
 function updateClue(){
  setButtons('categories',cats,selectCategory,category);
- setButtons('examples',examples[category].map((x,i)=>[i,x.title]),selectExample,example);
+ const named=examples[category].map((x,i)=>[i,x.title]);
+ if(category==='rocks')named.unshift([-1,rockOverview.title]);
+ setButtons('examples',named,selectExample,example);
  $('examples').hidden=examples[category].length<2;
+ $('marker-intro').textContent=category==='rocks'?'Matching sites share a number. Tap either one to link the pair, then play or scrub the timeline.':'Click or tap a number to see what that spot shows.';
  const e=record();$('clueTitle').textContent=e.label;$('evidenceSummary').textContent=e.short;
- $('markerCard').hidden=true;
+ activeMatch=-1;$('markerCard').hidden=true;
  $('mapMarkers').replaceChildren(...e.landmarks.map((m,i)=>markerButton(m,i,true)));
  $('markers').replaceChildren(...e.landmarks.map((m,i)=>{
   const li=document.createElement('li');li.append(markerButton(m,i,false));return li
@@ -185,8 +209,11 @@ function updateClue(){
  $('shelfSketch').hidden=category!=='fit';
  $('distanceNote').textContent=category==='fit'?'Dashed lines are approximate margin guides. True shelf breaks are underwater; the lines do not measure them.':'The numbered dots represent regions, not exact find sites. They show where the fossil or rock-bearing crust moved, not when a species lived.';
 }
-function selectCategory(id){stop();category=id;example=0;returnAge=null;updateClue();show(age)}
-function selectExample(n){stop();example=n;returnAge=null;updateClue();show(age)}
+function showRockWorld(){
+ focus=false;$('focus').textContent='Focus on evidence';$('focus').setAttribute('aria-pressed','false');
+}
+function selectCategory(id){stop();category=id;example=id==='rocks'?-1:0;if(example===-1)showRockWorld();returnAge=null;updateClue();show(age)}
+function selectExample(n){stop();example=n;if(n===-1)showRockWorld();returnAge=null;updateClue();show(age)}
 function markerGeo(m){return rotate(quat(m.pid,age),...m.r)}
 function viewport(w,h,points){
  if(!focus||!points.length)return {lon:0,lat:0,dx:w/360,dy:h/180,full:true};
@@ -273,6 +300,16 @@ function plot(){
   if(Math.hypot(px-bx,py-by)>3){c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.strokeStyle='#f1f4f8';c.lineWidth=1.3;c.stroke()}
   target.style.left=bx+'px';target.style.top=by+'px';badges.push([bx,by]);
  });
+ const chosen=e.landmarks[activeMatch];
+ const partner=chosen?.match?e.landmarks.findIndex(m=>m.match===chosen.match&&m.side!==chosen.side&&m.slot===chosen.slot):-1;
+ for(const [j,b] of [...$('mapMarkers').children].entries())b.classList.toggle('linked',partner!==-1&&(j===partner||j===activeMatch));
+ if(partner!==-1){
+  const a=rendered[activeMatch],b=rendered[partner];
+  c.save();c.strokeStyle='#fff0cc';c.lineWidth=2;
+  c.shadowColor='#041723';c.shadowBlur=3;
+  c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.restore();
+ }
+
 }
 function getEra(a){
  let best=timeline[0];for(let i=0;i<timeline.length;i++)if(a<=timeline[i][0])best=timeline[i];return best;

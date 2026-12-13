@@ -63,6 +63,7 @@ const initialHeat={material:'water',mass:150,ti:20,tf:45,mh:100,mc:200,th:70,tc:
 const pressure=mi('P'), volume=mi('V'), amount=mi('n'), constant=mi('R');
 const pv=pressure+volume+eq+amount+constant+T;
 let shape='balloon', state=null, dots=[], particles=[], last=null, frame=0;
+const diagramVisible=()=>!diagram.closest('section').hidden;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let running=!reduced.matches;
 const pcount=moles=>Math.max(4,Math.round(moles*40));
@@ -74,8 +75,8 @@ function newParticle(mode,bound){
   y:mode==='balloon'?r*Math.sin(angle):(2*Math.random()-1)*bound,
   vx:speed*Math.cos(heading),vy:speed*Math.sin(heading)};
 }
-function stepParticle(p, dt, bound){
- if(shape==='tank'){
+function stepParticle(p, dt, bound, kind){
+ if(kind==='tank'){
   for(const [axis,velocity] of [['x','vx'],['y','vy']]){
    p[axis]+=dt*p[velocity];
    while(Math.abs(p[axis])>bound){
@@ -108,35 +109,46 @@ function paintDots(){
 }
 function animate(t){
  frame=0;
- if(!running||!state||$('thermal-explore-panel').hidden)return;
+ if(!running||!state||!diagramVisible())return;
  if(last!==null){
-  const dt=Math.min(.05,(t-last)/1000)*Math.sqrt(state.temp/300), bound=wall(state,shape);
-  for(const p of particles)stepParticle(p,dt,bound);
+  const dt=Math.min(.05,(t-last)/1000)*Math.sqrt(state.temp/300), bound=wall(state,state.shape);
+  for(const p of particles)stepParticle(p,dt,bound,state.shape);
  }
  last=t;paintDots();frame=requestAnimationFrame(animate);
 }
 function animationUI(){
  $('particles').textContent=running?'Pause particles':'Play particles';
  $('particles').setAttribute('aria-pressed',String(running));
- if(running&&!frame&&!$('thermal-explore-panel').hidden){last=null;frame=requestAnimationFrame(animate);}
+ if(running&&!frame&&diagramVisible()){last=null;frame=requestAnimationFrame(animate);}
  if(!running&&frame){cancelAnimationFrame(frame);frame=0;}
 }
 function renderGas(){
+ $('explore-gas-visual').append($('gas-visual'));
  const moles=value('amount'),temp=value('temp'),outside=value('outside'),capacity=value('capacity'),balloon=shape==='balloon';
  for(const id of ['balloon','tank'])$(id).setAttribute('aria-pressed',String(id===shape));
  $('outside-field').hidden=!balloon;$('capacity-field').hidden=balloon;
  for(const [id,unit] of [['amount',' mol'],['temp',' K'],['outside',' kPa'],['capacity',' L']])updateOut(id,unit);
  const V=balloon?moles*R*temp/outside:capacity,P=balloon?outside:moles*R*temp/capacity;
+ drawGas(shape,moles,temp,V,balloon?'Pressure held constant':'Volume held constant',
+  (balloon?'Flexible balloon':'Rigid tank')+' contains '+fmt(moles)+' moles at '+temp+' K. Pressure is '+fmt(P,2)+' kPa and volume is '+fmt(V,2)+' litres.');
+ $('invariant').textContent=balloon?'Hold pressure and temperature fixed. Adding gas increases volume.':'Hold volume and temperature fixed. Adding gas increases pressure.';
+ $('thermal-caption').textContent=balloon?'The balloon can grow or shrink. For this model, inside pressure follows outside pressure.':'The walls do not move. Under identical temperature and amount, a smaller tank has higher pressure.';
+ reads([['Pressure',fmt(P,2)+' kPa'],['Volume',fmt(V,2)+' L'],['Temperature',temp+' K ('+fmt(temp-273.15,2)+' °C)'],['Amount',fmt(moles)+' mol']]);
+ const rhs=par(num(moles))+par(num(R))+par(num(temp));
+ $('thermal-work').innerHTML=display(pv,balloon?volume+eq+frac(amount+constant+T,pressure):pressure+eq+frac(amount+constant+T,volume),eq+frac(rhs,num(balloon?P:V)),approx+num(balloon?V:P)+mt(balloon?' L':' kPa'));
+}
+function drawGas(kind,moles,temp,litres,title,description){
+ const balloon=kind==='balloon';
  const previous=state;
- state={temp,r:24*Math.cbrt(V),h:76*Math.cbrt(capacity/12),shape};
- const bound=wall(state,shape), count=pcount(moles);
- if(previous?.shape!==shape)particles=[];
+ state={temp,r:Math.min(115,24*Math.cbrt(litres)),h:Math.min(110,76*Math.cbrt(litres/12)),shape:kind};
+ const bound=wall(state,kind), count=pcount(moles);
+ if(previous?.shape!==kind)particles=[];
  else{
-  const scale=bound/wall(previous,shape);
+  const scale=bound/wall(previous,kind);
   for(const p of particles){p.x*=scale;p.y*=scale;}
  }
  particles.length=Math.min(count,particles.length);
- while(particles.length<count)particles.push(newParticle(shape,bound));
+ while(particles.length<count)particles.push(newParticle(kind,bound));
  const {add,line,label}=svgKit(diagram);
  if(balloon){
   add('circle',{cx:260,cy:134,r:state.r,fill:'#173c53',stroke:teal,'stroke-width':4});
@@ -148,14 +160,18 @@ function renderGas(){
  const particleGroup=add('g',{'aria-hidden':'true','data-gas-particles':''});dots=particles.map(()=>{
   const v=document.createElementNS('http://www.w3.org/2000/svg','circle');v.setAttribute('r','2.55');particleGroup.append(v);return v;
  });
- text(label,260,287,balloon?'Pressure held constant':'Volume held constant',21);
+ text(label,260,287,title,21);
  paintDots();animationUI();
- diagram.setAttribute('aria-label',(balloon?'Flexible balloon':'Rigid tank')+' contains '+fmt(moles)+' moles at '+temp+' K. Pressure is '+fmt(P,2)+' kPa and volume is '+fmt(V,2)+' litres.');
- $('invariant').textContent=balloon?'Hold pressure and temperature fixed. Adding gas increases volume.':'Hold volume and temperature fixed. Adding gas increases pressure.';
- $('thermal-caption').textContent=balloon?'The balloon can grow or shrink. For this model, inside pressure follows outside pressure.':'The walls do not move. Under identical temperature and amount, a smaller tank has higher pressure.';
- reads([['Pressure',fmt(P,2)+' kPa'],['Volume',fmt(V,2)+' L'],['Temperature',temp+' K ('+fmt(temp-273.15,2)+' °C)'],['Amount',fmt(moles)+' mol']]);
- const rhs=par(num(moles))+par(num(R))+par(num(temp));
- $('thermal-work').innerHTML=display(pv,balloon?volume+eq+frac(amount+constant+T,pressure):pressure+eq+frac(amount+constant+T,volume),eq+frac(rhs,num(balloon?P:V)),approx+num(balloon?V:P)+mt(balloon?' L':' kPa'));
+ diagram.setAttribute('aria-label',description);
+}
+function renderQuizGas(question){
+ $('quiz-gas-visual').append($('gas-visual'));
+ // Substitute illustrative settings for the unknown rather than displaying or encoding the answer.
+ const {kind,moles,temp,litres}=question.visual;
+ const title=kind==='balloon'?'Flexible balloon':'Rigid tank';
+ drawGas(kind,moles,temp,litres,title,title+' with particles moving in different directions and bouncing off the walls.');
+ const withheld={P:'Pressure is not shown.',V:'The balloon size is illustrative.',n:'The dot count is illustrative.',T:'The particle speed is illustrative.'};
+ $('thermal-caption').textContent='Each wall collision gives the wall a tiny push. Together those pushes create gas pressure. '+withheld[question.key];
 }
 const initialGas={amount:.5,temp:300,outside:100,capacity:12};
 function resetFields(initial){for(const [id,v] of Object.entries(initial))$(id).value=v;}
@@ -191,11 +207,11 @@ function gasProblem(key){
  const model={
   P:[M*R*TK/V,'kPa','A '+V+' L rigid tank contains '+fmt(M)+' mol at '+TK+' K. Find the gas pressure.',frac(amount+constant+T,volume),frac(pot(M,R,TK),num(V))],
   V:[M*R*TK/P,'L','A flexible balloon contains '+fmt(M)+' mol at '+TK+' K and tracks an outside pressure of '+P+' kPa. Find its volume.',frac(amount+constant+T,pressure),frac(pot(M,R,TK),num(P))],
-  n:[P*V/(R*TK),'mol','A '+V+' L vessel is at '+P+' kPa and '+fmt(TK-273.15,2)+' °C. Find the amount of gas. Convert temperature to kelvin first.',frac(pressure+volume,constant+T),frac(par(num(P))+par(num(V)),par(num(R))+par(num(TK)))],
-  T:[P*V/(R*M),'K','A '+V+' L vessel contains '+fmt(M)+' mol at '+P+' kPa. Find the gas temperature in kelvin.',frac(pressure+volume,amount+constant),frac(par(num(P))+par(num(V)),par(num(M))+par(num(R)))]
+  n:[P*V/(R*TK),'mol','A '+V+' L rigid tank is at '+P+' kPa and '+fmt(TK-273.15,2)+' °C. Find the amount of gas. Convert temperature to kelvin first.',frac(pressure+volume,constant+T),frac(par(num(P))+par(num(V)),par(num(R))+par(num(TK)))],
+  T:[P*V/(R*M),'K','A '+V+' L rigid tank contains '+fmt(M)+' mol at '+P+' kPa. Find the gas temperature in kelvin.',frac(pressure+volume,amount+constant),frac(par(num(P))+par(num(V)),par(num(M))+par(num(R)))]
  };
  const [v,unit,prompt,rel,subbed]=model[key],s=symbols[key];
- return mk(prompt,v,unit,[pv,...(key==='n'?[T+eq+num(TK-273.15)+plus+num(273.15),eq+num(TK)+mt(' K')]:[]),s+eq+rel,eq+subbed,approx+num(v)+mt(' '+unit)]);
+ return {...mk(prompt,v,unit,[pv,...(key==='n'?[T+eq+num(TK-273.15)+plus+num(273.15),eq+num(TK)+mt(' K')]:[]),s+eq+rel,eq+subbed,approx+num(v)+mt(' '+unit)]),key,visual:{kind:key==='V'?'balloon':'tank',moles:key==='n'?.5:M,temp:key==='T'?300:TK,litres:key==='V'?12:V}};
 }
 let current,deck=[],lastPrompt='';
 function newProblem(){
@@ -213,6 +229,7 @@ function newProblem(){
  $('problem-feedback').textContent='';
  $('problem-details').open=false;
  $('problem-work').innerHTML=display(...current.steps);
+ if(gas&&!$('thermal-quiz-panel').hidden)renderQuizGas(current);
 }
 $('problem-kind').addEventListener('change',()=>{deck=[];newProblem();});
 $('problem-new').addEventListener('click',newProblem);
@@ -229,10 +246,7 @@ function mode(quiz){
  $('thermal-quiz-panel').hidden=!quiz;
  $('thermal-explore-mode').setAttribute('aria-pressed',String(!quiz));
  $('thermal-quiz-mode').setAttribute('aria-pressed',String(quiz));
- if(gas){
-  if(quiz&&frame){cancelAnimationFrame(frame);frame=0;}
-  else if(!quiz)animationUI();
- }
+ if(gas){if(quiz)renderQuizGas(current);else renderGas();}
 }
 $('thermal-explore-mode').addEventListener('click',()=>mode(false));
 $('thermal-quiz-mode').addEventListener('click',()=>mode(true));

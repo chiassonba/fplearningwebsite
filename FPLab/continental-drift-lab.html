@@ -27,7 +27,7 @@
 .drift .map-markers{position:absolute;inset:0;pointer-events:none}
 .fpl-preview .drift button.map-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:grid;place-items:center;width:34px;height:34px;min-height:0;min-width:0;padding:0;border:0;outline-offset:-4px;border-radius:50%;background:transparent!important;box-shadow:none;color:#10202e!important;touch-action:manipulation}
 .drift .map-marker span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid #0a2031;background:var(--marker-hue);font:800 12px/1 system-ui;color:#10202e}
-.drift .map-marker:is(:hover,:focus-visible,[aria-expanded="true"]) span{outline:2px solid #fff;outline-offset:1px}
+.drift .map-marker:is(:hover,:focus-visible,.linked,[aria-expanded="true"]) span{outline:2px solid #fff;outline-offset:1px}
 .drift .marker-card{background:#15283e;border:1px solid #537596;border-left:4px solid var(--mint);border-radius:.55rem;padding:.62rem .8rem}
 .drift .marker-card strong{display:block;color:#ffe5a4}.drift .marker-card p{margin:.15rem 0}
 .drift .marker-intro{margin:.35rem 0;color:var(--muted);font-size:.9rem}
@@ -62,7 +62,7 @@
 @media(max-width:410px){.drift .periods{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script defer src="./fplab-assets/continental-drift-geometry.js?v=1"></script>
-<script defer src="./fplab-assets/continental-drift-lab.js?v=3"></script>
+<script defer src="./fplab-assets/continental-drift-lab.js?v=4"></script>
 </head>
 <body class="fpl-template-page">
 <main class="template-main drift">
@@ -77,7 +77,7 @@
 <div id="examples" class="example-list minor" role="group" aria-label="Evidence examples"></div>
 <div class="map-frame"><canvas id="map" role="img" aria-label="A reconstruction of the continental blocks at 250 million years ago" aria-describedby="era continentLegend evidenceSummary"></canvas><div class="map-markers" id="mapMarkers" role="group" aria-label="Numbered evidence markers"></div></div>
 <ul class="continent-legend" id="continentLegend" aria-label="Present-day continents by outline colour"></ul>
-<p class="marker-intro">Click or tap a number to see what that spot shows.</p>
+<p class="marker-intro" id="marker-intro">Click or tap a number to see what that spot shows.</p>
 <div class="marker-card" id="markerCard" aria-live="polite" hidden><strong id="markerTitle"></strong><p id="markerInfo"></p></div>
 <div class="row" role="group" aria-label="Animation controls">
 <button type="button" class="primary" id="play" aria-pressed="false">Play</button>
@@ -97,7 +97,7 @@
 <h2 id="clueHeading">Match the evidence</h2>
 <p class="muted minor">In 1912, Alfred Wegener proposed continental drift. Compare independent clues, then ask why they agree.</p>
 <h3 class="subhead" id="clueTitle"></h3><p id="evidenceSummary"></p>
-<ol class="evidence-list" id="markers" aria-label="Numbered regions on the map"></ol>
+<ul class="evidence-list" id="markers" aria-label="Numbered regions on the map"></ul>
 <p id="distanceNote" class="minor muted"></p>
 <svg id="shelfSketch" class="shelf-sketch" viewBox="0 0 300 88" role="img" aria-label="Cross-section: the continental shelf is under the sea, between the shoreline and the shelf break." hidden>
 <rect width="300" height="88" fill="#112b3d"/><path d="M0 30H300" stroke="#82b9d5" stroke-dasharray="4 4"/>
@@ -119,7 +119,7 @@
 </section>
 </div>
 <details class="scope"><summary>What the evidence tells us</summary><p>Wegener's clues were continental fit, shared fossil distributions, matching rock structures and ancient climates. None alone proves drift. Together they make former connections a better explanation. His proposal did not explain the mechanism convincingly. Later seafloor mapping, magnetic stripes, and earthquake data helped establish modern plate tectonics; these were not clues Wegener had in 1912.</p></details>
-<details class="scope"><summary>Sources and model limits</summary><p><a target="_blank" rel="noopener noreferrer" href="https://pubs.usgs.gov/gip/dynamic/historical.html">USGS: Historical Perspective</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.usgs.gov/educational-resources/wegeners-puzzling-continental-drift-evidence">USGS: Wegener's Evidence</a> · <a target="_blank" rel="noopener noreferrer" href="https://home.nps.gov/subjects/fossils/supercontinent-pangea.htm">NPS: Supercontinent Pangaea</a> · <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.precamres.2018.08.023">Chaves et al.: Brazil–Congo rock correlation</a> · <a target="_blank" rel="noopener noreferrer" href="https://pubs.usgs.gov/gip/dynamic/developing.html">USGS: How Plate Tectonics Developed</a></p>
+<details class="scope"><summary>Sources and model limits</summary><p><a target="_blank" rel="noopener noreferrer" href="https://pubs.usgs.gov/gip/dynamic/historical.html">USGS: Historical Perspective</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.usgs.gov/educational-resources/wegeners-puzzling-continental-drift-evidence">USGS: Wegener's Evidence</a> · <a target="_blank" rel="noopener noreferrer" href="https://home.nps.gov/subjects/fossils/supercontinent-pangea.htm">NPS: Supercontinent Pangaea</a> · <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1016/j.precamres.2018.08.023">Chaves et al.: Brazil–Congo rock correlation</a> · <a target="_blank" rel="noopener noreferrer" href="https://researchportalplus.anu.edu.au/en/publications/160-ga-felsic-volcanic-blocks-in-the-moraines-of-the-terre-ad%C3%A9lie/">Australia–Antarctica volcanic rock comparison</a> · <a target="_blank" rel="noopener noreferrer" href="https://pubs.geoscienceworld.org/gsw/lithosphere/article/10/4/523/530505/Eastern-Ghats-Province-India-Rayner-Complex">India–Antarctica rock and mineral ages</a> · <a target="_blank" rel="noopener noreferrer" href="https://pubs.usgs.gov/gip/dynamic/developing.html">USGS: How Plate Tectonics Developed</a></p>
 <p>Plate and coastline data adapted from <a href="https://doi.org/10.5281/zenodo.10910449" target="_blank" rel="noopener noreferrer">Müller et al. (2022), EarthByte, version 1.2.2</a> and <a href="https://doi.org/10.5281/zenodo.13635864" target="_blank" rel="noopener noreferrer">Merdith et al. (2021), EarthByte</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. FPLab subsets and simplifies the shoreline shapes, samples the palaeomagnetic rotations every 5 million years, interpolates intermediate display positions and omits small islands. Other reconstructions can place ancient continental blocks somewhat differently. Evidence dots, fit guide lines, and shelf sketch are FPLab's teaching illustrations, not sample locations or measured boundaries.</p></details>
 </main>
 </body>
