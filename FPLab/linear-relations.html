@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 <script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
+<style>.practice-tools{margin-top:0;margin-bottom:.8rem}.panel:has(#quiz[hidden])>.practice-tools{display:none}</style>
 </head>
 <body>
 <main>
@@ -22,6 +23,7 @@
 <div data-fpl-mode-toolbar class="bar"><button id="mode" type="button" aria-pressed="false">Quiz mode</button></div>
 <div class="layout">
 <section class="panel" aria-labelledby="work-heading">
+<div class="fields practice-tools"><label>Question type <select id="focus"><option value="mixed">Mixed practice</option><optgroup label="Application"><option value="rental">Rental cost</option><option value="reservoir">Tank emptying</option><option value="work">Hourly pay and savings</option><option value="break-even">Break-even sales</option></optgroup><optgroup label="Algebra"><option value="convert">Standard to slope-intercept</option><option value="back">Slope-intercept to standard</option><option value="intercepts">Find both intercepts</option><option value="points">Line through two points</option><option value="vertical">Vertical lines</option></optgroup><optgroup label="Theory"><option value="comparison">Parallel and perpendicular</option><option value="interpret">Interpret a model</option><option value="equivalent">Equivalent equations</option></optgroup></select></label><button id="new" type="button">New problem</button></div>
 <h2 id="work-heading">Explore a relation</h2>
 <aside class="help" aria-label="Formula reference">
 <strong>Slope between two points</strong><div id="slope-reference"></div><p>Use the same point order for rise and run. A vertical line has zero run and undefined slope. In y = mx + b, b is the y-value at x = 0.</p>
@@ -44,7 +46,6 @@
 <details id="explore-steps"><summary>Show how to convert the equation</summary><div id="convert"></div></details>
 </div>
 <div id="quiz" hidden>
-<div class="fields"><label>Question type <select id="focus"><option value="mixed">Mixed practice</option><optgroup label="Application"><option value="rental">Rental cost</option><option value="reservoir">Tank emptying</option><option value="work">Hourly pay and savings</option><option value="break-even">Break-even sales</option></optgroup><optgroup label="Algebra"><option value="convert">Standard to slope-intercept</option><option value="back">Slope-intercept to standard</option><option value="intercepts">Find both intercepts</option><option value="points">Line through two points</option><option value="vertical">Vertical lines</option></optgroup><optgroup label="Theory"><option value="comparison">Parallel and perpendicular</option><option value="interpret">Interpret a model</option><option value="equivalent">Equivalent equations</option></optgroup></select></label><button id="new" type="button">New problem</button></div>
 <p id="prompt"></p>
 <form id="answers"><div id="slots" class="fields"></div><button type="submit">Check answer</button></form>
 <output id="feedback" role="status"></output>
