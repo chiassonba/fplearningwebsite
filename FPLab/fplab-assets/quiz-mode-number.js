@@ -5,6 +5,7 @@
   const iroc=key==='iroc-first-principles';
   const startInQuiz=document.currentScript?.dataset.defaultMode==='quiz';
   const quizAnchor=document.currentScript?.dataset.quizAnchor;
+  const quizRevealSlot=document.getElementById(document.currentScript?.dataset.quizRevealSlot||'');
   const styleLink=(name)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v=1'});
   const bank = globalThis.FPLQuizBank;
   const templates = key && bank && Object.hasOwn(bank, key) && Array.isArray(bank[key]) ? bank[key] : [];
@@ -111,7 +112,10 @@
     }catch(error){console.error('Unable to draw the assigned quiz figure.',error);}
   }
   const given = el('div'), response = el('div');
-  given.append(progress, prompt, formula, figureSlot); response.append(form, reveal); work.append(given, response);
+  given.append(progress, prompt, formula, figureSlot);
+  response.append(form);
+  if(quizRevealSlot)quizRevealSlot.append(reveal);else response.append(reveal);
+  work.append(given, response);
   const note = el('p', 'Read the question, use the diagram or lab tools if they help, then enter or choose your answer below.', { class: 'quiet tools-note' });
   panel.append(top, note, work, bottom); shadow.append(iroc?styleLink('iroc-quiz-panel.css'):style, figureStyle, panel, figureDialog);
   const header = document.querySelector('main header, body > header, main > .hero');
