@@ -28,6 +28,10 @@ html[data-angle-labels="radians"] #std-points .uc-rad-primary{display:inline}
 #std-points .uc-exact text{font-family:"Cambria Math","STIX Two Math",Georgia,serif}
 html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
 #circle-dialog{width:min(98vw,1000px);max-height:96svh;padding:.7rem;background:#0a1423;color:#f4f7fe;border:1px solid #748da7;border-radius:.7rem}
+.circle-heading{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.circle-heading h2{margin:0}
+#circle-play{min-width:5rem}
+#circle-play[aria-pressed="true"]{color:var(--ink);background:#1f4357;border:1px solid var(--a)}
 #circle-dialog::backdrop{background:#000d}
 #circle-dialog .plot{max-width:min(100%,calc(94svh - 60px));margin:.4rem auto}
 </style>
@@ -38,16 +42,8 @@ html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
 </div>
 <header><div class="eyebrow">FPLaboratory · Grade 11/12 Trigonometry</div><h1>Unit Circle Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="dim">Follow the terminal arm to read the point (cos θ, sin θ). Switch to Complex to explore repeated rotations and the integral experiment.</p></header>
 <div class="unit-circle-mode"><label for="unit-circle-mode">Circle mode</label><select id="unit-circle-mode"><option value="trigonometry-unit-circle.html" selected>Trig</option><option value="complex-unit-circle.html">Complex</option></select></div>
-<section class="panel" aria-labelledby="input-heading"><h2 id="input-heading">Set the angle</h2>
-<form id="angle-form"><div class="row"><div class="field"><label for="degree">Degrees</label><input id="degree" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −150"></div><div class="field"><label for="radian">Radians</label><input id="radian" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −5π/6"></div><button class="primary" type="submit">Plot angle</button></div></form>
-<p id="error" role="status"></p><p class="dim" id="syntax">Edit either field and press Enter. Try <span class="math">−150°</span>, <span class="math">7π/6</span>, <span class="math">pi/4</span> or a decimal. The angle starts on the positive x-axis. Turn counterclockwise for positive angles and clockwise for negative angles.</p>
-<p id="conversion" data-fpl-fractions class="math"></p>
-<div id="presets" class="preset" aria-label="Common angle buttons"></div>
-<div class="row"><label for="sweep"><strong>Angle slider</strong></label><span class="dim">−3 to +3 turns</span><label><input type="checkbox" id="snap" checked> Snap to a common angle when you drag close to it</label></div>
-<input type="range" id="sweep" aria-describedby="sweep-range-note" min="-1080" max="1080" step="1" value="30"><p id="sweep-range-note" class="dim" hidden></p>
-</section>
 <div class="board">
-<section class="panel" aria-labelledby="plot-heading"><h2 id="plot-heading">Read the circle</h2><div class="unit-circle-mode"><label for="angle-labels">Angle labels</label><select id="angle-labels"><option value="both" selected>Degrees and radians</option><option value="degrees">Degrees</option><option value="radians">Radians</option></select></div><p id="angle-summary" data-fpl-fractions class="math selected-title"></p>
+<section class="panel" aria-labelledby="plot-heading"><div class="circle-heading"><h2 id="plot-heading">Read the circle</h2><button class="primary" id="circle-play" type="button" aria-pressed="false" aria-controls="circle">▶ Play</button></div><div class="unit-circle-mode"><label for="angle-labels">Angle labels</label><select id="angle-labels"><option value="both" selected>Degrees and radians</option><option value="degrees">Degrees</option><option value="radians">Radians</option></select></div><p id="angle-summary" data-fpl-fractions class="math selected-title"></p>
 <p id="circle-key"><math displaystyle="true"><mrow><mi>P</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mo>(</mo><mi mathvariant="normal">cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>,</mo><mi mathvariant="normal">sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo></mrow></math></p>
 <div id="circle-home"><div class="plot" id="circle-plot"><svg id="circle" viewBox="0 0 680 680" role="img" aria-label="Interactive unit circle" aria-describedby="plot-help graph-text"><defs><marker id="turn-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7Z" fill="#72e2ff"/></marker></defs><g id="base"></g><g id="arms"></g><g id="std-points"></g></svg></div></div><button type="button" id="circle-enlarge">Enlarge circle</button><dialog id="circle-dialog" aria-label="Enlarged unit circle"><button type="button" id="circle-close">Close enlarged circle</button></dialog>
 <p id="plot-help" class="dim"><small>Tap a standard angle or drag the terminal arm. Degrees sit inside, exact radians nearer the rim, and the exact ordered pairs outside. The circle labels stay visible in Quiz as a reference.</small></p><p id="graph-text" data-fpl-fractions class="sr"></p>
@@ -59,6 +55,14 @@ html[data-fpl-quiz-answers="hidden"] #common .uc-value{display:none!important}
 <div class="angle-cards" id="related" style="margin-top:.65rem"></div>
 <p class="dim" style="margin-top:.6rem">A negative difference is still a valid directed rotation, but it isn’t a positive geometric complement or supplement.</p>
 </section></div>
+<section class="panel" aria-labelledby="input-heading"><h2 id="input-heading">Set the angle</h2>
+<form id="angle-form"><div class="row"><div class="field"><label for="degree">Degrees</label><input id="degree" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −150"></div><div class="field"><label for="radian">Radians</label><input id="radian" autocomplete="off" spellcheck="false" maxlength="42" aria-describedby="syntax error" placeholder="e.g. −5π/6"></div><button class="primary" type="submit">Plot angle</button></div></form>
+<p id="error" role="status"></p><p class="dim" id="syntax">Edit either field and press Enter. Try <span class="math">−150°</span>, <span class="math">7π/6</span>, <span class="math">pi/4</span> or a decimal. The angle starts on the positive x-axis. Turn counterclockwise for positive angles and clockwise for negative angles.</p>
+<p id="conversion" data-fpl-fractions class="math"></p>
+<div id="presets" class="preset" aria-label="Common angle buttons"></div>
+<div class="row"><label for="sweep"><strong>Angle slider</strong></label><span class="dim">−3 to +3 turns</span><label><input type="checkbox" id="snap" checked> Snap to a common angle when you drag close to it</label></div>
+<input type="range" id="sweep" aria-describedby="sweep-range-note" min="-1080" max="1080" step="1" value="30"><p id="sweep-range-note" class="dim" hidden></p>
+</section>
 <details class="panel" id="common"><summary>Exact values table · all standard angles</summary><p class="dim">Pick a row to plot its angle. Values repeat after a full turn.</p><div class="table-wrap"><table><thead><tr><th>Degrees</th><th class="uc-value">Radians</th><th class="uc-value">Coordinates (cos θ, sin θ)</th><th class="uc-value">tan θ</th></tr></thead><tbody id="table"></tbody></table></div></details>
 <details class="panel"><summary>Try it: predict, plot, explain</summary><ol><li>Plot 30°. Why does its complement, 60°, swap the sine and cosine values?</li><li>Plot 150°. Why is its reference angle 30°, even though 90° − 150° is negative?</li><li>Plot −5π/6 and then 7π/6. Explain what changes and what stays the same.</li><li>Plot 90° and 270°. Why is tangent undefined at both?</li><li>Plot 395°. Explain why the standard angle is 35° but 90° − 395° is not a positive complement.</li></ol></details>
 <footer>Building Understanding. Developing Independence.</footer></main>
@@ -76,7 +80,7 @@ const comp=[
 {id:'full',name:'Explement (360° partner)',c:'#c6a1ff',r:100},
 {id:'cot',name:'Coterminal angles',c:'#f5e883',r:117}
 ];
-let angle=30, active='degree', drag=null;
+let angle=30, active='degree', drag=null, frameId=null;
 const mod=x=>{const a=x%360;return Math.abs(a)<eps?0:a<0?a+360:a};
 const clean=n=>Math.abs(n-Math.round(n))<eps?Math.round(n):n;
 const dec=(n,k=8)=>{const t=Number(n.toFixed(k));return (t===0&&n!==0?n.toExponential(2):String(t)).replace(/-/g,'−')};
@@ -261,16 +265,46 @@ function render(keep=null){
 }
 document.addEventListener('fpl-quiz-answer-visibility',()=>render(active));
 function set(n,keep=null){angle=clean(n);$('error').textContent=Math.abs(n)>1080?'The full angle is shown in the readout. To edit an angle beyond three turns in either direction, use the Degrees or Radians box.':'';render(keep)}
+const playButton=$('circle-play');
+function pauseCircle(){
+ if(frameId!==null)cancelAnimationFrame(frameId);
+ frameId=null;
+ playButton.textContent='▶ Play';
+ playButton.setAttribute('aria-pressed','false');
+}
+function playCircle(){
+ if(frameId!==null){pauseCircle();return}
+ const initial=angle, base=360*Math.trunc(initial/360);
+ const direction=initial<0?-1:1;
+ const origin=Math.abs(initial-base);
+ const started=performance.now();
+ playButton.textContent='❚❚ Pause';
+ playButton.setAttribute('aria-pressed','true');
+ active='degree';
+ function tick(now){
+  // Sweep one degree at a time, at one revolution per twelve seconds.
+  const travelled=Math.floor(Math.max(0,now-started)*.03);
+  let next=base+direction*((origin+travelled)%360);
+  if(Math.abs(next)>cap)next-=360*direction;
+  if(next!==angle)set(next);
+  frameId=requestAnimationFrame(tick);
+ }
+ frameId=requestAnimationFrame(tick);
+}
+playButton.addEventListener('click',playCircle);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseCircle()});
+window.addEventListener('pagehide',pauseCircle);
 $('angle-form').addEventListener('submit',e=>{
  e.preventDefault();
+ pauseCircle();
  const n=parse($(active).value,active);
  if(!Number.isFinite(n)||Math.abs(n)>cap){
   $('error').textContent='Enter an angle between −360,000° and 360,000°, inclusive. In the Radians box, you can type 7π/6, pi/4 or 1.2.';$(active).focus();return;
  }
  set(n,active);
 });
-for(const id of ['degree','radian'])$(id).addEventListener('input',()=>{active=id;$('error').textContent=''});
-$('sweep').addEventListener('input',()=>{active='degree';set(+$('sweep').value)});
+for(const id of ['degree','radian'])$(id).addEventListener('input',()=>{pauseCircle();active=id;$('error').textContent=''});
+$('sweep').addEventListener('input',()=>{pauseCircle();active='degree';set(+$('sweep').value)});
 for(const m of comp){
  const card=document.createElement('div');card.className='angle';card.style.setProperty('--swatch',m.c);
  const label=document.createElement('label'),check=document.createElement('input');
@@ -283,7 +317,7 @@ for(const m of comp){
 }
 for(const id of ['all','none'])$(id).addEventListener('click',()=>{for(const m of comp)$('show-'+m.id).checked=id==='all';const info=analyze(angle);draw(info,related(angle,info));});
 for(const n of angles){
- const make=()=>{const b=document.createElement('button');b.type='button';b.textContent=deg(n);b.dataset.preset=n;b.setAttribute('aria-label','Plot '+n+' degrees');b.onclick=()=>{active='degree';set(n)};return b};
+ const make=()=>{const b=document.createElement('button');b.type='button';b.textContent=deg(n);b.dataset.preset=n;b.setAttribute('aria-label','Plot '+n+' degrees');b.onclick=()=>{pauseCircle();active='degree';set(n)};return b};
  $('presets').append(make());
  const row=document.createElement('tr');
  row.insertCell().append(make());
@@ -304,7 +338,7 @@ function move(e){
  if(Math.abs(n)>cap)n-=360*Math.sign(n);
  active='degree';set(n);
 }
-$('circle').addEventListener('pointerdown',e=>{if(e.button!==0||drag!==null)return;const card=e.target.closest('.uc-callout');if(card){active='degree';set(Number(card.dataset.angle));return;}drag=e.pointerId;$('circle').setPointerCapture(drag);move(e)});
+$('circle').addEventListener('pointerdown',e=>{if(e.button!==0||drag!==null)return;pauseCircle();const card=e.target.closest('.uc-callout');if(card){active='degree';set(Number(card.dataset.angle));return;}drag=e.pointerId;$('circle').setPointerCapture(drag);move(e)});
 $('circle').addEventListener('pointermove',e=>{if(drag===e.pointerId)move(e)});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])$('circle').addEventListener(type,e=>{if(drag===e.pointerId)drag=null});
 const angleLabels=$('angle-labels');
