@@ -104,17 +104,22 @@ function seafill(p,d){return path(d,'none',1,keyed(p,'water'))}
 function continent(p,d,tex=true){return path(d,'#f5d1a0',1.5,keyed(p,'crust'))+(tex?path(d,'none',1,keyed(p,'texture')):'')}
 function slab(p,d){return path(d,'#93c2d7',1.7,keyed(p,'slab'))}
 function subduction(kind,v,p,opts){
- const peru=kind==='peru', growth=ease(v), volc=ease((v-.05)/.90), trench=195+growth*12;
- const vegY=peru?118-50*growth:194-80*volc;
+ const peru=kind==='peru', growth=ease(v), trench=195+growth*12;
+ const eruptions=arcEvents.map(t=>ease((v-t)/.075));
+ const deck=eruptions.reduce((sum,n)=>sum+n,0),base=peru?143-21*growth:199-3*growth;
+ const cone=deck*(peru?23:25),vegY=base-cone;
+ const shoulder=base+3,cx=peru?602:574;
+ const burstAt=arcEvents.find(t=>v>=t&&v<t+.075);
+ const burst=burstAt===undefined?-1:(v-burstAt)/.075;
  const peakL=peru?142-40*growth:192-8*growth;
  const peakR=peru?141-56*growth:205-6*growth;
  const upper=peru?
-  `M288 ${trench}C315 ${trench-2} 337 182 368 175 Q395 164 414 145L475 136 514 ${peakL+16} 551 ${peakL} 574 ${vegY+26} 602 ${vegY} 628 ${vegY+33} 657 ${peakR+14} 684 ${peakR} 711 ${peakR+21} 752 ${peakR+14} 780 ${peakR+25} 840 ${peakR+23}`:
-  `M288 ${trench} C365 200 444 202 489 196 Q510 ${peakL} 530 ${peakL} L552 ${vegY+34} 574 ${vegY} 592 ${vegY+28} 625 ${peakR} Q737 201 840 198`;
+  `M288 ${trench}C315 ${trench-2} 337 182 368 175 Q395 164 414 145L475 136 514 ${peakL+16} 551 ${peakL} 574 ${shoulder} 602 ${vegY} 628 ${shoulder+5} 657 ${peakR+14} 684 ${peakR} 711 ${peakR+21} 752 ${peakR+14} 780 ${peakR+25} 840 ${peakR+23}`:
+  `M288 ${trench} C365 200 444 202 489 196 Q510 ${peakL} 530 ${peakL} L550 ${shoulder} 574 ${vegY} 598 ${shoulder+3} 625 ${peakR} Q737 201 840 198`;
  const geometry=upper+(peru?' L840 233 Q742 225 633 237 Q468 255 288 '+trench+'Z':' L840 219 Q733 219 630 228 Q435 236 288 '+trench+'Z');
  const lower=`M0 170 C97 168 188 173 238 181 Q264 187 288 ${trench} C349 ${trench+10} 397 230 446 263 C542 314 620 367 692 416 L648 416 C552 357 487 322 425 290 C369 262 333 ${trench+38} 277 ${trench+30} Q219 200 0 203 Z`;
  let s=backgrounds(p,true);
- const leftwater=peru?`M0 145 H414 V145 Q395 164 368 175 C337 182 315 ${trench-2} 288 ${trench} Q255 184 238 181 C188 173 97 168 0 170Z`:`M0 145 H840 V198 C737 201 666 203 625 ${peakR} L592 ${Math.max(145,vegY+28)} 574 ${Math.max(145,vegY)} 552 ${Math.max(145,vegY+34)} 530 ${peakL} Q510 ${peakL} 489 196 C444 202 365 200 288 ${trench} Q264 187 238 181 C188 173 97 168 0 170Z`;
+ const leftwater=peru?`M0 145 H414 V145 Q395 164 368 175 C337 182 315 ${trench-2} 288 ${trench} Q255 184 238 181 C188 173 97 168 0 170Z`:`M0 145 H840 V198 C737 201 666 203 625 ${peakR} L598 ${shoulder+3} 574 ${Math.max(145,vegY)} 550 ${shoulder} 530 ${peakL} Q510 ${peakL} 489 196 C444 202 365 200 288 ${trench} Q264 187 238 181 C188 173 97 168 0 170Z`;
  s+=seafill(p,leftwater);
  s+=slab(p,lower);
  s+=peru?continent(p,geometry):slab(p,geometry);
@@ -127,17 +132,55 @@ function subduction(kind,v,p,opts){
   if(vegY<145) s+=poly([[574,vegY],[574+(145-vegY)*18/28,145],[574-(145-vegY)*22/34,145]],'#c5a17b','stroke="#f5ca9a" stroke-width="1"');
   s+=path('M346 202 Q407 214 462 210 M649 209 Q720 210 837 207','#bf9c81',1.5);
  }
- const cx=peru?602:574;
+ if(cone>.5){
+   const width=peru?30:25;
+   s+=poly([[cx-width,shoulder],[cx-4,vegY+2],[cx+3,vegY+2],[cx+width,shoulder+3]],'#a16c53','data-arc-cone="" stroke="#ffc98a" stroke-width="1.35"');
+   for(let k=0;k<eruptions.length;k++)if(eruptions[k]>.09){
+     const mid=base-(k+.35)*(peru?23:25),w=width*(mid-vegY)/Math.max(1,base-vegY);
+     if(mid>vegY+2)s+=path(`M${cx-w} ${mid} Q${cx} ${mid+4} ${cx+w} ${mid}`,'#fac39d',1.4);
+   }
+ }
  if(opts.melting && v>=.13){
    const low=peru?269:264,crown=peru?214:222;
    s+=`<ellipse cx="${cx-103}" cy="${crown+18}" rx="23" ry="10" transform="rotate(-13 ${cx-103} ${crown+18})" fill="#dc895a" opacity=".73"/>`;
    s+=flow(`M${cx-131} ${low} Q${cx-121} ${low-10} ${cx-114} ${crown+24}`,inks.fluid,p,'stroke-dasharray="3 6"');
    s+=flow(`M${cx-91} ${low+14} Q${cx-93} ${low-7} ${cx-99} ${crown+23}`,inks.fluid,p,'stroke-dasharray="3 6"');
    s+=flow(`M${cx-93} ${crown+15} Q${cx-35} ${crown-12} ${cx-20} ${vegY+67} Q${cx-7} ${vegY+52} ${cx-3} ${vegY+20}`,inks.magma,p);
-   if(v>.46) {
+   const chamberY=Math.min(vegY+48,crown-18);
+   const wave=(v-.13)/.06;
+   // Cyan fluids detach from slab; orange melt pockets originate above it.
+   s+='<g data-rising-fluids="">';
+   for(let i=0;i<4;i++){
+     const u=((wave+i*.25)%1+1)%1;
+     const fx=(cx-132)+u*30+(i%2)*19,fy=low+12*(i%2)-u*55;
+     s+=`<circle cx="${f(fx)}" cy="${f(fy)}" r="${3+u*1.4}" fill="#8bf1ef" opacity="${f(.35+Math.sin(u*Math.PI)*.65)}"/>`;
+   }
+   s+='</g><g data-rising-magma="">';
+   const meltX=cx-100,meltY=crown+17;
+   for(let i=0;i<5;i++){
+     const u=((wave*.65+i*.2)%1+1)%1;
+     const mx=meltX+(100*Math.sin(u*Math.PI/2)),my=meltY-(meltY-chamberY)*u;
+     const size=3.7+u*3.1;
+     s+=`<ellipse cx="${f(mx)}" cy="${f(my)}" rx="${f(size)}" ry="${f(size*.7)}" fill="#ffbc5b" stroke="#763619" stroke-width="1.5"/>`;
+   }
+   s+=`<ellipse cx="${cx}" cy="${f(chamberY)}" rx="${f(12+4*Math.sin(wave*1.9)**2)}" ry="6" fill="#f49155" stroke="#ffd184" stroke-width="1.2"/>`;
+   s+='</g>';
+   if(burst>=0 && burst<=1) {
     s+=path(`M${cx-9} ${vegY+12} ${cx} ${vegY} ${cx+8} ${vegY+10}`,inks.magma,2.5);
-    const shift=(((v-.46)*6)%1)*14;
-    s+=`<circle cx="${cx+shift}" cy="${vegY-5-shift}" r="${4+shift*.2}" fill="#f8b978" opacity="${1-shift*.049}"/>`;
+    const spread=Math.sin(burst*Math.PI), height=12+30*spread;
+    s+=`<g data-eruption="" opacity="${f(Math.min(1,spread*2.7+.17))}">`;
+    s+=path(`M${cx} ${chamberY} Q${cx+3} ${vegY+23} ${cx} ${vegY-2}`,'#ffab5b',5);
+    if(peru||vegY<145){
+      for(let i=0;i<6;i++){
+        const a=i*1.96-burst*2.6;
+        s+=`<circle cx="${f(cx+Math.sin(a)*(7+spread*22))}" cy="${f(vegY-height-(i%3)*7)}" r="${f(4+spread*(6+i%3*2))}" fill="${i%2?'#998b87':'#c6a899'}"/>`;
+      }
+    }
+    for(const dx of [-1,1]){
+     const tip=cx+dx*(10+spread*16);
+     s+=path(`M${cx} ${vegY} Q${cx+dx*10} ${vegY-5-height*.31} ${tip} ${vegY+height*.32}`,'#ffb547',3.7);
+    }
+    s+='</g>';
    }
    s+=badge(4,cx-58,crown+36);
  }
@@ -146,9 +189,21 @@ function subduction(kind,v,p,opts){
   s+=badge(3,435,308);
  }
  if(opts.motion){
-  const shift=Math.sin(v*8)*13;
-  s+=mintArrow(58+shift,151,174+shift,151,p)+mintArrow(774-shift,peru?103-30*growth:163,689-shift,peru?103-30*growth:163,p);
-  s+=mintArrow(498,318,567,361,p);
+  s+=mintArrow(58,151,174,151,p)+mintArrow(774,peru?103-30*growth:163,689,peru?103-30*growth:163,p);
+  // Successive tracers advance with the material, turn at the trench and descend inside the slab.
+  const track=[[8,185],[112,186],[215,192],[278,trench+12],[343,trench+31],[416,262],[497,311],[576,360],[663,408]];
+  const lengths=[0];
+  for(let i=1;i<track.length;i++)lengths.push(lengths[i-1]+Math.hypot(track[i][0]-track[i-1][0],track[i][1]-track[i-1][1]));
+  const total=lengths.at(-1);
+  s+='<g data-subducting-tracers="">';
+  for(let i=0;i<9;i++){
+    const u=(v*4.8+i/9)%1, distance=u*total;
+    const j=Math.max(1,lengths.findIndex(n=>n>=distance)),q=(distance-lengths[j-1])/(lengths[j]-lengths[j-1]);
+    const [[ax,ay],[bx,by]]=[track[j-1],track[j]],x=ax+(bx-ax)*q,y=ay+(by-ay)*q;
+    const tilt=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+    s+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(tilt)})" opacity="${f(Math.min(1,u*19,(1-u)*15))}"><path d="M-7 -7L4 0L-7 7" fill="none" stroke="#173547" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -7L4 0L-7 7" fill="none" stroke="#9ef6db" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+  s+='</g>';
  }
  s+=badge(1,276,trench-31)+badge(2,611,377)+badge(5,peru?650:618,peru?Math.max(80,vegY-15):vegY-15);
  s+=label(119,53,peru?'PACIFIC OCEAN · WEST':'PACIFIC PLATE')+label(peru?694:696,48,peru?'SOUTH AMERICA · EAST':'MARIANA MARGIN');
@@ -255,7 +310,7 @@ const bank = [
  ['Which surface feature most directly shows extension in a continental rift?',['A river displaced sideways at one narrow fault','A deep trench below an offshore slab','A wedge rising between continental plates moving together','A low central block dropped between normal faults'],3,'As the crust stretches, the central block can descend along normal faults, creating an elongated valley. A rift does not always continue until a new ocean forms.'],
  ['The matching ends of a blue channel have moved sideways along a fault. Neither plate sinks. Which boundary fits?',['Transform','Ocean–ocean convergent','Continent–continent convergent','Divergent ridge'],0,'At a transform boundary the plates slide parallel to the fault. Over time, features that cross it can become offset. A transform fault does not create oceanic crust.'],
  ['At a model rate of 6 centimetres per year, how much relative motion accumulates in 5 million years?',['30 km','300 km','3,000 km','0.3 km'],1,'In one million years, 1 centimetre per year adds up to 10 kilometres. Six times that rate over five million years gives 300 kilometres.'],
- ['When you choose 2× playback in the model, what doubles?',['The geological plate rate','The strength of the earthquakes','How quickly model time passes on the screen','The final distance plates move in 10 million model years'],2,'Playback only changes how fast you see a fixed geological interval. It does not change the model rate, the total elapsed model time, or the resulting distance.'],
+ ['When you choose 2× playback in the model, what doubles?',['The geological plate rate','The strength of the earthquakes','How quickly model time passes on the screen','The final distance plates move at the end of the model timeline'],2,'Playback only changes how fast you see a fixed geological interval. It does not change the model rate, the total elapsed model time, or the resulting distance.'],
  ['Why doesn’t the Peru diagram show an unbroken volcanic belt along the entire coast?',['South America has no subduction outside this diagram.','Volcanoes can form only in continental rifts.','Intermittent earthquake activity prevents volcanoes from existing.','The angle of the slab varies along the margin; some flat-slab segments lack an active volcanic arc.'],3,'The southern Peru section represents an inclined slab beneath an active arc. Elsewhere the Nazca slab can run comparatively flat beneath the continent, and active volcanism is interrupted.']
 ];
 (globalThis.FPLQuizBank??={})['plate-interactions-lab']=bank.map(([prompt,choices,answer,explanation])=>()=>({prompt,choices:[...choices],answer,explanation}));
@@ -263,7 +318,18 @@ const bank = [
 // Screen time and model time are deliberately separate.
 const unit=new Intl.NumberFormat('en-CA',{maximumFractionDigits:2});
 const one=(n)=>Number(n).toFixed(1);
-const stageAt=(time)=>time>=9.9999?3:time>=5?2:time>=2?1:0;
+const arcEvents=[.31,.56,.81];
+const isArc=()=>type==='peru'||type==='island';
+const duration=()=>isArc()?200:10;
+const fraction=()=>limit(time/duration());
+const stageAt=(v)=>v>=.9999?3:v>=.5?2:v>=.2?1:0;
+function arcCue(v){
+ if(!isArc())return '';
+ if(v<.13)return 'Follow the green chevrons east, then down into the mantle. They move with the oceanic plate.';
+ if(arcEvents.some(t=>v>=t&&v<t+.075))return 'Eruption: gases expand near the surface and can drive magma out. Lava and debris add a layer to the cone.';
+ if(v<arcEvents[0])return 'Cyan fluids leave the slab. Orange melt pockets form in the mantle wedge, rise and collect beneath the vent.';
+ return 'The newest eruption layer stays on the cone. More melt can rise even while the vent is quiet.';
+}
 const cursor=$('plate-timeline'), buttons=[$('plate-play'),$('plate-play-compact')], dialog=$('plate-dialog');
 let type='peru', time=0, raf=0, playing=false, last=0, lastPaint=0, lastRead='',keySignature='',initial=true;
 
@@ -273,10 +339,10 @@ const currentOptions=()=>({
  melting:models[type].melts&&$('plate-melting').checked
 });
 function renderSvg(svg,prefix,opts){
- const model=models[type],v=limit(time/10);
+ const model=models[type],v=fraction();
  const shape=type==='peru'||type==='island'?subduction(type,v,prefix,opts):
   type==='collision'?collision(v,prefix,opts):type==='rift'?rift(v,prefix,opts):type==='ridge'?ridge(v,prefix,opts):transform(v,prefix,opts);
- svg.innerHTML=`<title id="${prefix}-title">${escape(model.heading)}</title><desc id="${prefix}-desc">${escape(model.view+'. '+model.context+' '+model.stages[stageAt(time)][1])}</desc>`+defs(prefix)+shape;
+ svg.innerHTML=`<title id="${prefix}-title">${escape(model.heading)}</title><desc id="${prefix}-desc">${escape(model.view+'. '+model.context+' '+model.stages[stageAt(v)][1])}</desc>`+defs(prefix)+shape;
 }
 function refreshMath(rate,elapsed,km){
  const mNumber=(n)=>'<mn>'+unit.format(n)+'</mn>';
@@ -294,7 +360,7 @@ function refreshKey(opts,phase){
  if(keySignature===signature)return;
  keySignature=signature;
  $('plate-key').replaceChildren(...models[type].key.map(([name,note,layer],index)=>{
-  const active=(!layer||opts[layer])&&!(layer==='melting'&&(()=>{const t=type==='rift'?.24:type==='ridge'?0:.13;return time/10<t})());
+  const active=(!layer||opts[layer])&&!(layer==='melting'&&(()=>{const t=type==='rift'?.24:type==='ridge'?0:.13;return fraction()<t})());
   const item=document.createElement('li'), num=document.createElement('span'), body=document.createElement('span'), title=document.createElement('strong');
   item.dataset.active=active?'true':'false';num.className='key-number';num.textContent=index+1;
   title.textContent=name;body.append(title,document.createTextNode(note));
@@ -304,7 +370,7 @@ function refreshKey(opts,phase){
  }));
 }
 function paint(){
- const model=models[type],opts=currentOptions(),stage=stageAt(time),shown=Math.round(time*20)/20,dist=+(shown*model.rate*10).toFixed(2);
+ const model=models[type],opts=currentOptions(),v=fraction(),stage=stageAt(v),shown=isArc()?Math.round(time*2)/2:Math.round(time*20)/20,dist=+(shown*model.rate*10).toFixed(2);
  renderSvg($('plate-scene'),'plate-svg',opts);
  if(dialog.open)renderSvg($('plate-large'),'plate-large',opts);
  const read=type+shown+':'+stage;
@@ -320,29 +386,36 @@ function paint(){
   for(const jump of document.querySelectorAll('[data-plate-time]'))jump.setAttribute('aria-pressed',String(Math.abs(+jump.dataset.plateTime-time)<.025));
   if($('plate-math').parentElement.open)refreshMath(model.rate,shown,dist);
  }
- const boundary=(type==='rift'?time>2.4:type==='ridge'?true:time>=1.3);
+ const cue=arcCue(v);if($('arc-cue').textContent!==cue)$('arc-cue').textContent=cue;
+ const boundary=(type==='rift'?v>.24:type==='ridge'?true:v>=.13);
  refreshKey(opts,stage+':'+boundary);
 }
 function stop(){
  if(raf)cancelAnimationFrame(raf);
  raf=0;playing=false;last=0;lastPaint=0;buttons.forEach(btn=>btn.textContent='Play');
 }
-function jump(to){stop();time=limit(to,0,10);paint();}
+function jump(to){stop();time=limit(to,0,duration());paint();}
 function step(now){
  if(!playing)return;
- if(last)time=limit(time+Math.min(50,now-last)*.00075*(+$('plate-speed').value),0,10);
+ if(last)time=limit(time+Math.min(50,now-last)*(duration()*.000075)*(+$('plate-speed').value),0,duration());
  last=now;
- if(!lastPaint||now-lastPaint>=30||time>=10){lastPaint=now;paint();}
- if(time>=10){stop();return;}
+ if(!lastPaint||now-lastPaint>=30||time>=duration()){lastPaint=now;paint();}
+ if(time>=duration()){stop();return;}
  raf=requestAnimationFrame(step);
 }
 function play(){
  if(playing){stop();return;}
- if(time>=10)time=0;
+ if(time>=duration())time=0;
  playing=true;buttons.forEach(btn=>btn.textContent='Pause');paint();raf=requestAnimationFrame(step);
 }
 function choose(){
  type=$('plate-case').value;
+ cursor.max=duration();
+ cursor.step=isArc()?.5:.05;
+ const milestones=isArc()?[[0,'0 · Start'],[43,'43 Myr · Rising magma'],[70,'70 Myr · Eruption'],[200,'200 Myr']]:[[0,'0 · Start'],[2,'2 Myr'],[5,'5 Myr'],[10,'10 Myr']];
+ document.querySelectorAll('[data-plate-time]').forEach((btn,i)=>{btn.dataset.plateTime=milestones[i][0];btn.textContent=milestones[i][1]});
+ $('arc-cue').hidden=!isArc();
+ $('arc-model-limit').hidden=!isArc();
  const model=models[type];
  $('plate-type').textContent=model.type;
  $('plate-caption').textContent=model.caption;
