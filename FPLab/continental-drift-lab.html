@@ -21,6 +21,9 @@
 .drift .map-frame{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.6rem;margin:.55rem 0;background:var(--sea)}
 
 .drift #quizPanel{background:#15283e;border:1px solid #537596;border-radius:.7rem;padding:clamp(.75rem,2vw,1.15rem)}
+.drift .continent-legend{display:flex;flex-wrap:wrap;gap:.25rem .85rem;list-style:none;padding:0;margin:.5rem 0;color:#e2eff4;font-size:.85rem}
+.drift .continent-legend li{display:inline-flex;align-items:center;gap:.35rem}
+.drift .continent-swatch{width:.9rem;height:.2rem;border-radius:2px}
 .drift .map-markers{position:absolute;inset:0;pointer-events:none}
 .fpl-preview .drift button.map-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:grid;place-items:center;width:34px;height:34px;min-height:0;min-width:0;padding:0;border:0;outline-offset:-4px;border-radius:50%;background:transparent!important;box-shadow:none;color:#10202e!important;touch-action:manipulation}
 .drift .map-marker span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid #0a2031;background:var(--marker-hue);font:800 12px/1 system-ui;color:#10202e}
@@ -59,7 +62,7 @@
 @media(max-width:410px){.drift .periods{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script defer src="./fplab-assets/continental-drift-geometry.js?v=1"></script>
-<script defer src="./fplab-assets/continental-drift-lab.js?v=2"></script>
+<script defer src="./fplab-assets/continental-drift-lab.js?v=3"></script>
 </head>
 <body class="fpl-template-page">
 <main class="template-main drift">
@@ -72,7 +75,8 @@
 <div class="map-head"><h2 id="mapHeading">Reconstruct the continents</h2><output id="age" class="time-tag" for="timeline">250 Ma</output></div>
 <div id="categories" class="row minor" role="group" aria-label="Evidence layers"></div>
 <div id="examples" class="example-list minor" role="group" aria-label="Evidence examples"></div>
-<div class="map-frame"><canvas id="map" role="img" aria-label="A reconstruction of the continental blocks at 250 million years ago" aria-describedby="era evidenceSummary"></canvas><div class="map-markers" id="mapMarkers" role="group" aria-label="Numbered evidence markers"></div></div>
+<div class="map-frame"><canvas id="map" role="img" aria-label="A reconstruction of the continental blocks at 250 million years ago" aria-describedby="era continentLegend evidenceSummary"></canvas><div class="map-markers" id="mapMarkers" role="group" aria-label="Numbered evidence markers"></div></div>
+<ul class="continent-legend" id="continentLegend" aria-label="Present-day continents by outline colour"></ul>
 <p class="marker-intro">Click or tap a number to see what that spot shows.</p>
 <div class="marker-card" id="markerCard" aria-live="polite" hidden><strong id="markerTitle"></strong><p id="markerInfo"></p></div>
 <div class="row" role="group" aria-label="Animation controls">
@@ -87,7 +91,7 @@
 <div class="range-labels"><span>250 Ma · Pangaea</span><span>0 Ma · Today</span></div>
 <div class="periods" id="periods" role="group" aria-label="Jump to a time"></div>
 <div class="explain"><strong id="eraTitle">Pangaea assembled</strong><p id="era">Most major continental blocks were joined in Pangaea.</p></div>
-<p class="foot">Simplified modern land outlines moved by a plate model. This is not a map of actual ancient beaches or sea levels. Evidence markers follow representative regions, not individual fossil finds.</p>
+<p class="foot">The colours track what became today’s seven continents. These simplified land outlines move with a plate model; they do not show national borders. This is not a map of actual ancient beaches or sea levels. Evidence markers follow representative regions, not individual fossil finds.</p>
 </section>
 <section class="template-panel drift-panel clues" id="clues" aria-labelledby="clueHeading">
 <h2 id="clueHeading">Match the evidence</h2>

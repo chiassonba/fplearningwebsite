@@ -98,11 +98,38 @@ const explanations={
 };
 const cats=[['fit','Continental fit'],['fossils','Fossils'],['rocks','Rocks & minerals'],['climate','Ancient climates']];
 const hues={fit:'#8be9cf',fossils:'#f7db8c',rocks:'#ffc5ae',climate:'#a8e7ff'};
-const labels=[
- marker(101,43,-110,'N. America'),marker(201,-13,-62,'S. America'),marker(701,4,23,'Africa'),
- marker(301,44,28,'Europe'),marker(501,23,79,'India'),marker(301,62,68,'Eurasia'),
- marker(801,-26,134,'Australia'),marker(802,-79,35,'Antarctica')
+// Colours identify today's land, not ancient countries or plate boundaries.
+const continents=[
+ ['North America','#ff737e','#70515a',101,43,-110,'N. America'],
+ ['South America','#ffd36e','#766747',201,-13,-62,'S. America'],
+ ['Europe','#62aaff','#425d7e',302,53,18,'Europe'],
+ ['Africa','#71dfbc','#416960',701,4,23,'Africa'],
+ ['Asia','#dcacf7','#655777',401,53,98,'Asia'],
+ ['Australia','#ffa77a','#795e52',801,-26,134,'Australia'],
+ ['Antarctica','#c5e6f3','#617782',802,-79,35,'Antarctica']
 ];
+const labels=continents.map(([name,colour,,pid,lat,lon,short])=>({...marker(pid,lat,lon,short),colour}));
+for(const [name,colour] of continents){
+ const li=document.createElement('li'),swatch=document.createElement('span');
+ swatch.className='continent-swatch';swatch.style.backgroundColor=colour;
+ swatch.setAttribute('aria-hidden','true');li.append(swatch,name);$('continentLegend').append(li);
+}
+function continentId(pid,xyz){
+ let sx=0,sy=0,sz=0;
+ for(let i=0;i<xyz.length;i+=3){sx+=xyz[i];sy+=xyz[i+1];sz+=xyz[i+2]}
+ const [lon,lat]=rotate(identity,sx,sy,sz);
+ if(lat<-57)return 6; // Antarctica
+ if((lon>110&&lat<-11)||[615,61501,61502,697,69701,698].includes(pid))return 5;
+ if(pid===102&&lon>-27&&lat<67)return 2; // Iceland
+ if([43300,43301].includes(pid))return lon<-130&&lat<67?0:4;
+ if([225,226,227,228].includes(pid)||lon<-25&&lon>-105&&lat<7)return 1;
+ if((pid>=101&&pid<=185)||(pid>=16101&&pid<=18108)||(lon<-25&&lon>-169))return 0;
+ if((pid>=701&&pid<=721)||pid===760||(pid>=77011&&pid<=77531))return 3;
+ if((lon<60&&lon>-26&&lat>=35&&((pid>=301&&pid<400)||(pid>=3062&&pid<=3446)))||pid===7701)return 2;
+ if(lon<44&&lon>-25&&lat<38)return 3;
+ return 4;
+}
+const landGroups=rings.map(([pid,,,xyz])=>continentId(pid,xyz));
 const timeline=[
  [250,'Pangaea assembled','Most major continental blocks were joined in Pangaea. Gondwana is the southern part: Africa, South America, India, Antarctica and Australia are near one another.'],
  [200,'Central Atlantic begins to open','Rifting and early seafloor spreading separated eastern North America from northwestern Africa. Look for the opening in the central Atlantic, not a sudden worldwide split.'],
@@ -190,8 +217,8 @@ function plot(){
   for(let y=90;y>=-90;y-=2)c.lineTo(...proj(180,y));
   c.closePath();c.clip();
  }
- c.fillStyle='#617a81';c.strokeStyle='#617a81';c.lineWidth=.58;
- for(const [pid,older,younger,xyz] of rings){
+ const coast=continents.map(()=>new Path2D()), land=[];
+ for(const [i,[pid,older,younger,xyz]] of rings.entries()){
   if(age>older||age<younger)continue;
   const q=quat(pid,age),p=[];let avg=0;
   for(let j=0;j<xyz.length;j+=3){
@@ -201,11 +228,16 @@ function plot(){
   const start=p[0],end=unwrap(start[0],p[p.length-1][0]);p.push([end,start[1]]);
   if(Math.abs(end-start[0])>180){const pole=avg<0?-90:90;p.push([end,pole],[start[0],pole])}
   for(const offset of [-360,0,360]){
-   c.beginPath();
-   for(let j=0;j<p.length;j++){const[x,y]=proj(p[j][0]+offset,p[j][1]);if(j===0)c.moveTo(x,y);else c.lineTo(x,y)}
-   c.closePath();c.fill();c.stroke()
+   const path=new Path2D();
+   for(let j=0;j<p.length;j++){const[x,y]=proj(p[j][0]+offset,p[j][1]);if(j===0)path.moveTo(x,y);else path.lineTo(x,y)}
+   path.closePath();coast[landGroups[i]].addPath(path);land.push([path,landGroups[i]]);
   }
  }
+ // The filled interiors cover the outline between adjacent blocks.
+ c.lineJoin='round';c.lineWidth=w>560?3.45:2.95;
+ for(const [i,path] of coast.entries()){c.strokeStyle=continents[i][1];c.stroke(path)}
+ c.lineWidth=1.8;
+ for(const [path,i] of land){c.strokeStyle=c.fillStyle=continents[i][2];c.fill(path);c.stroke(path)}
  c.restore();
  const occupied=[];
  const rendered=positions.map(([x,y])=>proj(unwrap(x,lon),y));
@@ -213,10 +245,9 @@ function plot(){
  for(const m of labels){
   const [x,y]=markerGeo(m),[px,py]=proj(unwrap(x,lon),y);
   if(px<26||px>w-26||py<10||py>h-10)continue;
-  if(w<425&&['Eurasia','Europe','India'].includes(m.label)&&!focus)continue;
   const width=c.measureText(m.label).width+.5;
   if(occupied.some(([u,v,l])=>Math.abs(v-py)<12&&Math.abs(u-px)<(l+width)/2+6)||rendered.some(([u,v])=>Math.abs(v-py)<13&&Math.abs(u-px)<width/2+12))continue;
-  c.lineWidth=3;c.strokeStyle='#172b3b';c.strokeText(m.label,px,py);c.fillStyle='#e2eff4';c.fillText(m.label,px,py);
+  c.lineWidth=3;c.strokeStyle='#172b3b';c.strokeText(m.label,px,py);c.fillStyle=m.colour;c.fillText(m.label,px,py);
   occupied.push([px,py,width]);
  }
  if(e.trace){
