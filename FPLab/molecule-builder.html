@@ -5,10 +5,21 @@
 <meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Molecule Builder | FPLaboratory</title>
 <style>
-:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#3e5067;--fg:#ecf4fc;--dim:#bbcadb;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1150px;margin:auto;padding:1.2rem clamp(1rem,4vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.08;margin:.35rem 0}h2{margin:0 0 .65rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.16em;font-size:.75rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,22rem);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.bar>*{max-width:100%}.muted,small{color:var(--dim)}button,select{background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.45}button[aria-pressed=true],.primary{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}button:hover:not(:disabled){border-color:var(--accent)}svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#101b29}.atom{cursor:pointer}.atom:focus-visible circle{stroke:var(--warm);stroke-width:5}.atom text{pointer-events:none}.legend{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.audit{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:.35rem;border-bottom:1px solid var(--line)}.good{color:var(--accent)}.warn{color:var(--warm)}[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#101622;--panel:#182333;--line:#3e5067;--fg:#ecf4fc;--dim:#bbcadb;--accent:#88ead7;--warm:#ffcf87}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main,header{max-width:1150px;margin:auto;padding:1.2rem clamp(1rem,4vw,2rem)}h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.08;margin:.35rem 0}h2{margin:0 0 .65rem;font-size:1.2rem}p{margin:.55rem 0}.eyebrow{letter-spacing:.16em;font-size:.75rem;color:var(--accent);font-weight:800;text-transform:uppercase}a{color:var(--accent)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,22rem);gap:1rem}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:1rem}.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}.bar>*{max-width:100%}.muted,small{color:var(--dim)}button,select{background:#233349;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;font:inherit}button:not(:disabled){cursor:pointer}button:disabled{opacity:.45}button[aria-pressed=true],.primary{color:#0b2220;background:var(--accent);border-color:var(--accent);font-weight:700}:focus-visible{outline:3px solid var(--warm);outline-offset:2px}button:hover:not(:disabled){border-color:var(--accent)}svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:#101b29}.atom{cursor:pointer}.atom:focus-visible .atom-hit{stroke:var(--warm);stroke-width:2}.atom text{pointer-events:none}.legend{border-inline-start:3px solid var(--accent);padding-inline-start:.7rem}.audit{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:.35rem;border-bottom:1px solid var(--line)}.good{color:var(--accent)}.warn{color:var(--warm)}[hidden]{display:none!important}
 @media(max-width:760px){.layout{display:block}}
 #diagram{touch-action:none}#diagram .atom{cursor:grab}#diagram.dragging .atom{cursor:grabbing}#diagram [data-bond-handle]{cursor:crosshair}#diagram [data-bond-handle]:hover{fill:#fff0c8}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
+<style>
+.mol-quiz-layout{display:none;align-items:start;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.mol-quiz-layout:has(#mol-quiz-figure:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.mol-quiz-layout #fplq-host{margin:0}
+.mol-quiz-layout .panel:not(:has(#mol-quiz-figure:not([hidden]))){display:none}
+#mol-quiz-figure figure{margin:0}
+#mol-quiz-figure figcaption,#mol-quiz-figure>button{margin-top:.5rem}
+html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[data-fpl-quiz-answers="shown"]) .mol-quiz-layout{display:grid}
+html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[data-fpl-quiz-answers="shown"]) .mol-explore{display:none}
+@media(max-width:760px){.mol-quiz-layout:has(#mol-quiz-figure:not([hidden])){grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body><div class="fpl-applet-masthead fpl-applet-masthead--molecule">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -16,14 +27,22 @@
 </div>
 <header><p class="eyebrow">FPLaboratory / Chemistry</p><h1>Molecule Builder</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Draw a Lewis structure, account for its electrons, then zoom in on an isolated atom.</p></header>
 <main>
-<div class="panel"><label for="preset">Start with</label> <select id="preset"><option value="water">H₂O · water</option><option value="hydrogen">H₂ · hydrogen</option><optgroup label="Organic examples"><option value="methane">CH₄ · methane</option><option value="ethane">C₂H₆ · ethane</option><option value="ethene">C₂H₄ · ethene</option><option value="ethyne">C₂H₂ · ethyne</option><option value="ethanol">C₂H₆O · ethanol</option><option value="methanal">CH₂O · methanal</option></optgroup><option value="carbonDioxide">CO₂ · carbon dioxide</option><option value="ammonia">NH₃ · ammonia</option><option value="nitrogen">N₂ · nitrogen</option><option value="oxygen">O₂ · oxygen</option><option value="blank">Blank canvas</option></select> <button id="load">Load example</button> <button id="arrangeMolecule" type="button" title="Rearrange the atoms without changing their bonds">Auto-arrange atoms</button></div>
+<div class="mol-quiz-layout">
+<span id="mol-quiz-anchor" hidden></span>
+<section class="panel" aria-labelledby="mol-quiz-figure-title">
+<h2 id="mol-quiz-figure-title">Diagram for this question</h2>
+<div id="mol-quiz-figure" hidden></div>
+</section>
+</div>
+<div class="mol-explore">
+<div class="panel"><label for="preset">Start with</label> <select id="preset"><option value="water">H₂O · water</option><option value="hydrogen">H₂ · hydrogen</option><optgroup label="Organic examples"><option value="methane">CH₄ · methane</option><option value="ethane">C₂H₆ · ethane</option><option value="ethene">C₂H₄ · ethene</option><option value="ethyne">C₂H₂ · ethyne</option><option value="ethanol">C₂H₆O · ethanol</option><option value="methanal">CH₂O · methanal</option></optgroup><option value="carbonDioxide">CO₂ · carbon dioxide</option><option value="ammonia">NH₃ · ammonia</option><option value="nitrogenTrifluoride">NF₃ · nitrogen trifluoride</option><option value="nitrogen">N₂ · nitrogen</option><option value="oxygen">O₂ · oxygen</option><option value="blank">Blank canvas</option></select> <button id="load">Load example</button> <button id="arrangeMolecule" type="button" title="Rearrange the atoms without changing their bonds">Auto-arrange atoms</button></div>
 <div class="layout">
 <div>
 <section class="panel" aria-label="Diagram">
 <div class="bar"><button id="lewisTab" aria-pressed="true">Lewis structure</button><button id="bohrTab" aria-pressed="false">Isolated atom (Bohr)</button></div>
 <div id="lewis">
-<div class="bar"><label for="drawOrder">Bond handle action</label><select id="drawOrder"><option value="1">Single</option><option value="2">Double</option><option value="3">Triple</option><option value="0">Remove bond</option></select></div>
-<p id="pickHint" class="muted">Select one atom to edit its lone pairs. Select two to set their bond. Drag an atom to move it, or drag its gold + handle to another atom to make a bond.</p><p id="canvasStatus" class="muted" role="status"></p>
+<div class="bar"><label><input type="checkbox" id="bondHandles"> Show bond editing handles</label><label for="drawOrder">Draw a bond</label><select id="drawOrder"><option value="1">Single</option><option value="2">Double</option><option value="3">Triple</option><option value="0">Remove bond</option></select></div>
+<p id="pickHint" class="muted">Select one atom to edit its lone pairs. Select two to set their bond. Drag an atom to move it. Shift-drag between atoms to draw a bond, or turn on the optional editing handles.</p><p id="canvasStatus" class="muted" role="status"></p>
 <svg id="diagram" viewBox="0 0 600 420" role="group" aria-label="Lewis structure; choose an atom to edit"></svg>
 <div id="atomList" class="bar" aria-label="Atom selectors"></div>
 <p class="legend">Each line is one pair of electrons shared in a bond. Two dots show a lone pair: two electrons on one atom that are not shared in a bond. Positions show connectivity in 2D, not the molecule’s actual 3D shape.</p>
@@ -45,7 +64,7 @@
 <div class="bar"><button class="primary" id="check">Check structure</button><button id="shapeLink" type="button" aria-describedby="shapeHint">See predicted 3D shape</button></div>
 <p class="muted" id="shapeHint">Choose the centre atom first. For a diatomic molecule either atom works. In a larger example, the app can choose the first atom with two or more neighbours.</p><p id="shapeStatus" role="status"></p></section>
 <section class="panel audit" aria-labelledby="auditHeading"><h2 id="auditHeading">Electron check</h2><p id="result" role="status">Choose Check structure to count electrons in the drawing.</p><div id="auditTable"></div></section><section class="panel"><h2>What the check means</h2><p>For a neutral drawing, the number of electrons used should equal the sum of the atoms’ valence electrons. Each bond counts once toward that total, but its shared electrons count around both atoms.</p><p class="muted">This tool checks a simple model: connected, neutral covalent Lewis drawings for H, C, N, O and F. It excludes ions, radicals, resonance and octet exceptions. Passing the checks does not prove a molecule exists or is stable.</p><p>For carbon-chain naming and parent numbering, use the <a href="./organic-namer.html">Organic Namer</a>.</p></section></div>
-</div></main>
+</div></div></main>
 <script>
 'use strict';
 const elements={
@@ -61,6 +80,7 @@ const presets={
  methane:[[['C',0],['H',0,0],['H',0,90],['H',0,180],['H',0,270]],[[1,2,1],[1,3,1],[1,4,1],[1,5,1]]],
  carbonDioxide:[[['C',0],['O',2,180],['O',2,0]],[[1,2,2],[1,3,2]]],
  ammonia:[[['N',1],['H',0,30],['H',0,90],['H',0,150]],[[1,2,1],[1,3,1],[1,4,1]]],
+ nitrogenTrifluoride:[[['N',1],['F',3,30],['F',3,90],['F',3,150]],[[1,2,1],[1,3,1],[1,4,1]]],
  nitrogen:[[['N',1,180],['N',1,0]],[[1,2,3]]],
  oxygen:[[['O',2,180],['O',2,0]],[[1,2,2]]],
  blank:[[],[]]
@@ -132,14 +152,15 @@ function pairAngles(bondAngles,count){
  return out;
 }
 function drawLewis(){
- const root=$('diagram');root.replaceChildren();const positions=atomPositions();
+ const root=$('diagram');root.replaceChildren();const positions=atomPositions(),showHandles=$('bondHandles').checked;
  if(!atoms.length)label(root,300,210,'Add an atom to get started.');
  for(const b of bonds){
   const [x,y]=positions.get(b.a),[u,v]=positions.get(b.b);
   const d=Math.hypot(u-x,v-y);if(d<1)continue;const dx=(u-x)/d,dy=(v-y)/d;
+  const gap=Math.min(17,d*.42);
   for(let i=0;i<b.order;i++){
-   const off=(i-(b.order-1)/2)*7;
-   makeSvg(root,'line',{x1:x+dx*23-dy*off,y1:y+dy*23+dx*off,x2:u-dx*23-dy*off,y2:v-dy*23+dx*off,stroke:'#d5e6f4','stroke-width':3,'stroke-linecap':'round'});
+   const off=(i-(b.order-1)/2)*6;
+   makeSvg(root,'line',{class:'lewis-bond',x1:x+dx*gap-dy*off,y1:y+dy*gap+dx*off,x2:u-dx*gap-dy*off,y2:v-dy*gap+dx*off,stroke:'#d5e6f4','stroke-width':2.6,'stroke-linecap':'round'});
   }
  }
  if(drag?.connect&&drag.moved&&drag.preview){
@@ -150,14 +171,16 @@ function drawLewis(){
   const [x,y]=positions.get(a.id),selected=selection.includes(a.id)||drawAnchor===a.id;
   const g=makeSvg(root,'g',{class:'atom',role:'button',tabindex:'0','aria-label':named(a)+', '+a.pairs+' lone pairs','aria-pressed':selected,'data-atom':a.id});
   const blocked=bonds.filter(b=>b.a===a.id||b.b===a.id).map(b=>{const [u,v]=positions.get(b.a===a.id?b.b:b.a);return Math.atan2(v-y,u-x);});
+  makeSvg(g,'circle',{class:'atom-hit',cx:x,cy:y,r:20,fill:'transparent',stroke:selected?'#ffcf87':'transparent','stroke-width':1.5,'stroke-dasharray':'3 4'});
   for(const t of pairAngles(blocked,a.pairs)){
-   for(const off of [-3.5,3.5])makeSvg(g,'circle',{cx:x+34*Math.cos(t)-off*Math.sin(t),cy:y+34*Math.sin(t)+off*Math.cos(t),r:2.5,fill:'#88ead7'});
+   for(const off of [-3.6,3.6])makeSvg(g,'circle',{class:'lewis-electron',cx:x+25*Math.cos(t)-off*Math.sin(t),cy:y+25*Math.sin(t)+off*Math.cos(t),r:2.6,fill:'#ecf4fc','pointer-events':'none'});
   }
-  makeSvg(g,'circle',{cx:x,cy:y,r:22,fill:elements[a.symbol].color,stroke:selected?'#ffcf87':'#101b29','stroke-width':selected?5:2});
-  label(g,x,y,a.symbol,{fill:'#101622','font-weight':800});
-  const hx=x+25,hy=y+22;
-  makeSvg(g,'circle',{cx:hx,cy:hy,r:10,fill:'#ffcf87',stroke:'#101b29','stroke-width':2,'data-bond-handle':'','aria-hidden':'true'});
-  label(g,hx,hy,'+',{fill:'#101622','font-size':15,'font-weight':850,'pointer-events':'none','aria-hidden':'true'});
+  label(g,x,y,a.symbol,{class:'lewis-symbol','font-size':24,'font-weight':600,stroke:'#101b29','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'});
+  if(showHandles){
+   const hx=x+30,hy=y+26;
+   makeSvg(g,'circle',{cx:hx,cy:hy,r:9,fill:'#ffcf87',stroke:'#101b29','stroke-width':2,'data-bond-handle':'','aria-hidden':'true'});
+   label(g,hx,hy,'+',{fill:'#101622','font-size':14,'font-weight':850,'pointer-events':'none','aria-hidden':'true'});
+  }
   g.addEventListener('click',e=>{if(skipClick){skipClick=false;return;}if(e.target.closest?.('[data-bond-handle]'))canvasPick(a.id);else pick(a.id,'svg');});
   g.addEventListener('keydown',e=>{
    if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(a.id,'svg');return;}
@@ -375,6 +398,7 @@ for(const button of document.querySelectorAll('[data-order]'))button.onclick=()=
  const [a,b]=selection,order=Number(button.dataset.order);
  if(setBond(a,b,order))render();
 };
+$('bondHandles').onchange=()=>{drawAnchor=null;drawLewis();};
 $('lewisTab').onclick=()=>{bohrMode=false;render();};
 $('bohrTab').onclick=()=>{bohrMode=true;render();};
 $('bohrElement').onchange=drawBohr;$('check').onclick=showCheck;$('shapeLink').onclick=openShape;
@@ -385,7 +409,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture','pointerlea
  dragEnd(e);
 });
 loadPreset();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/science-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1" data-default-mode="quiz" data-quiz="molecule-builder"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/science-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1&amp;lewis-view=1" data-default-mode="quiz" data-quiz="molecule-builder" data-quiz-anchor="mol-quiz-anchor" data-quiz-figure-slot="mol-quiz-figure"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
