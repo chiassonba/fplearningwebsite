@@ -47,7 +47,7 @@
   const heading = el('h2', 'QUIZ', { id: 'quiz-title' });
   const localToolsId=document.currentScript?.dataset.quizToolsTarget;
   const localTools=localToolsId&&document.getElementById(localToolsId);
-  const close = el('a', 'Back to lab tools', {href:'#'+(localTools?.id||'fplq-lab-tools'), class:'jump'});
+  const close = el('a', localTools?.dataset.quizToolsLabel||'Back to lab tools', {href:'#'+(localTools?.id||'fplq-lab-tools'), class:'jump'});
   const top = el('div', null, { class: 'row top' });
   const hideQuiz = btn('Explore');
   const explore = btn('Explore'); explore.id='fplq-explore'; explore.setAttribute('aria-pressed','true');
