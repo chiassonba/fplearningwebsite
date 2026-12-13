@@ -9,7 +9,15 @@
 .solve{margin-top:.9rem;border-top:1px solid var(--line);padding-top:.65rem}.solve summary{color:var(--mint);font-weight:750;padding:.4rem 0}.formulae p{margin:.35em 0}.formulae .eq{font-size:1.07rem;font-weight:650}.learn-mode{margin-top:1rem}.practice{border-top:1px solid var(--line);margin-top:.9rem;padding-top:.55rem}.practice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.55rem 0}.practice-grid label{display:grid;gap:.18rem}.practice-grid input{width:100%}#quiz-feedback{min-height:1.5em;margin:.45em 0 0}#quiz-feedback.right{color:var(--mint)}#quiz-feedback.wrong{color:var(--rose)}</style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 <script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
-</head><body><main>
+<style>.vector-zoom-controls{margin:.45rem 0}.vector-zoom-controls button:disabled{opacity:.55;cursor:default}
+#cosine-graph{min-width:0}
+@media(max-width:850px){
+ .workspace.vector-quiz-active{grid-template-columns:minmax(0,1fr)}
+ .workspace.vector-quiz-active .cosine-left,.workspace.vector-quiz-active .cosine-right{display:contents}
+ .workspace.vector-quiz-active #cosine-quiz{order:-3}
+ .workspace.vector-quiz-active #cosine-graph{order:-2}
+}
+</style></head><body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
@@ -18,17 +26,24 @@
 <div class="row learn-mode" role="group" aria-label="Learning mode"><button id="explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quiz-mode" type="button" aria-pressed="false">Quiz mode</button><button id="new-problem" type="button">New example</button></div>
 <nav class="row mode" aria-label="Choose what you know"><label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find distance between tips</button><button id="angle-mode" aria-pressed="false">Find angle between arrows</button></nav>
 <div class="workspace">
+<div class="stack cosine-left"><section class="panel" id="cosine-quiz" aria-label="Quiz" hidden><form id="practice" class="practice" hidden novalidate><h3>Try it yourself</h3><p class="dim quiet">Round to the nearest hundredth if needed. Enter angles in degrees.</p><div class="practice-grid" id="answer-fields"></div><button class="primary" type="submit">Check answer</button><p id="quiz-feedback" role="status" aria-live="polite"></p></form></section>
 <section class="panel"><h2>Build the triangle</h2><p id="input-note" class="dim quiet"></p>
 <div id="components"><fieldset><legend>Vector a</legend><div class="fields"><label>x component<input id="ax" type="number" step="any" value="5"></label><label>y component<input id="ay" type="number" step="any" value="1"></label></div></fieldset><fieldset><legend>Vector b</legend><div class="fields"><label>x component<input id="bx" type="number" step="any" value="2"></label><label>y component<input id="by" type="number" step="any" value="4"></label></div></fieldset></div>
 <div id="lengths" hidden><label>Length |a|<input id="a" type="number" step="any" min="0" value="5"></label><label>Length |b|<input id="b" type="number" step="any" min="0" value="8"></label><label id="theta-label">Included angle (degrees)<input id="theta" type="number" step="any" min="0" max="180" value="60"></label><label id="d-label" hidden>Distance between the tips<input id="d" type="number" step="any" min="0" value="7"></label></div>
 <div class="example"><label for="example">Try a worked example</label><select id="example"><option value="">Choose an example</option><option value="acute">Components: acute angle</option><option value="right">Components: perpendicular</option><option value="zero">Components: zero vector</option><option value="d60">Distance: lengths 5 and 8 at 60&deg;</option><option value="d120">Distance: lengths 4 and 7 at 120&deg;</option><option value="d0">Distance: same direction</option><option value="a60">Angle: sides 5, 8 and 7</option><option value="a180">Angle: opposite directions</option><option value="invalid">Angle: impossible lengths</option></select></div>
 <details><summary>Quick prediction</summary><p>Both arrows have length 4. What is the tip distance when they point (a) in the same direction, (b) at right angles, (c) in opposite directions?</p><details><summary>Check your prediction</summary><p>(a) 0, (b) 4&radic;2 &asymp; 5.657, (c) 8. Try all three with Find distance between tips.</p></details></details></section>
-<div class="stack"><section class="panel"><h2>Tail-to-tail diagram</h2><p id="diagram-note" class="dim quiet"></p><p id="problem-change" class="dim quiet" role="status"></p>
+</div><div class="stack cosine-right"><section class="panel" id="cosine-graph"><h2>Tail-to-tail diagram</h2><p id="diagram-note" class="dim quiet"></p><p id="problem-change" class="dim quiet" role="status"></p>
+<p class="dim quiet">Scroll over the graph to zoom toward your pointer.</p>
+<div class="row vector-zoom-controls" role="group" aria-label="Vector graph zoom">
+<button type="button" data-zoom-in aria-label="Zoom in on vector graph">Zoom +</button>
+<button type="button" data-zoom-out aria-label="Zoom out on vector graph">Zoom −</button>
+<button type="button" data-zoom-reset>Reset zoom</button>
+</div>
 <svg id="chart" class="chart" viewBox="0 0 560 380" role="group" aria-label="Two vector arrows from a common tail, joined at their tips">
-<defs><marker id="A" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#8be9cf"/></marker><marker id="B" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#99caff"/></marker><marker id="D" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#ffd487"/></marker></defs>
+<defs><marker id="A" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#8be9cf"/></marker><marker id="B" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#99caff"/></marker><marker id="D" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#ffd487"/></marker></defs>
 <g id="graphics"></g><g id="tips"><circle id="tip-a" class="tip" r="18" fill="transparent" tabindex="0" role="button" aria-label="Vector a tip. Use arrow keys to move it."/><circle id="tip-b" class="tip" r="18" fill="transparent" tabindex="0" role="button" aria-label="Vector b tip. Use arrow keys to move it."/></g></svg>
 <p class="legend"><span style="color:#8be9cf">a</span><span style="color:#99caff">b</span><span style="color:#ffd487">d = |b &minus; a|</span><span style="color:#f0b5ff">&theta; = included angle</span></p></section>
-<section class="panel" aria-label="Quiz"><form id="practice" class="practice" hidden novalidate><h3>Try it yourself</h3><p class="dim quiet">Round to the nearest hundredth if needed. Enter angles in degrees.</p><div class="practice-grid" id="answer-fields"></div><button class="primary" type="submit">Check answer</button><p id="quiz-feedback" role="status" aria-live="polite"></p></form></section>
+
 
 <section class="panel"><h2>Formulas</h2><div class="formulae">
 <div id="component-formulas"><p class="eq">|<b>v</b>| = &radic;(v<sub>x</sub><sup>2</sup> + v<sub>y</sub><sup>2</sup>)</p><p class="eq">d = |<b>b</b> &minus; <b>a</b>| = &radic;[(b<sub>x</sub> &minus; a<sub>x</sub>)<sup>2</sup> + (b<sub>y</sub> &minus; a<sub>y</sub>)<sup>2</sup>]</p></div>
@@ -39,7 +54,7 @@
 <details id="worked" class="solve"><summary>Worked solution</summary><ol id="steps" class="steps"></ol><p id="result" class="answer"></p></details></section></div></div>
 <section class="panel"><h2>Which angle and which distance?</h2><p>The included angle &theta; is at the common tail and ranges from 0&deg; to 180&deg;. The tip connector goes from the tip of <strong>a</strong> to the tip of <strong>b</strong>, so its components are <strong>b &minus; a</strong>. Its length is the distance. Reversing the connector changes its direction, not its length.</p><p class="dim">At &theta; = 90&deg;, cos &theta; = 0 and the cosine law becomes Pythagoras. A zero arrow has no direction, so its angle with another vector is undefined.</p></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script src="./fplab-assets/math-examples.js?v=1"></script><script>
+<script src="./fplab-assets/vector-zoom.js?v=1"></script><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),svg=$('chart'),g=$('graphics'),tips=[$('tip-a'),$('tip-b')],ns='http://www.w3.org/2000/svg',modes=['components','distance','angle'],componentIds=['ax','ay','bx','by'];
@@ -48,8 +63,22 @@ const examples={acute:['components',5,1,2,4],right:['components',3,0,0,4],zero:[
 const rad=Math.PI/180, cl=(v,a,b)=>Math.max(a,Math.min(b,v)), fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
 const f=v=>!v?'0':Math.abs(v)<.001||Math.abs(v)>1e8?v.toExponential(4):fmt.format(v), len=v=>Math.hypot(...v), vec=v=>'('+v.map(f).join(', ')+')', pt=(m,t)=>[m*Math.cos(t),m*Math.sin(t)];
 let mode='components', map, drag=null, quiz=false, expected=[], fieldKey='';
+const chartZoom=FPLVectorZoom.mount(svg,document.querySelector('.vector-zoom-controls'),{
+ dragging:()=>Boolean(drag),
+ onChange:z=>{
+  for(const tip of tips)tip.setAttribute('r',18/z);
+  for(const marker of svg.querySelectorAll('marker')){
+   marker.setAttribute('markerWidth',10/z);
+   marker.setAttribute('markerHeight',10/z);
+  }
+  for(const arrow of g.querySelectorAll('[marker-end]')){
+   if(!arrow.dataset.baseStroke)arrow.dataset.baseStroke=arrow.getAttribute('stroke-width');
+   arrow.setAttribute('stroke-width',Number(arrow.dataset.baseStroke)/z);
+  }
+ }
+});
 function n(tag,at={}){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(at))e.setAttribute(k,v);g.append(e);return e;}
-function L(a,b,c,w=1,attrs={}){return n('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':w,...attrs});}
+function L(a,b,c,w=1,attrs={}){return n('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':attrs['marker-end']?w/chartZoom.ratio():w,...(attrs['marker-end']?{'data-base-stroke':w}:{}),...attrs});}
 function T(x,y,s,c='#c2d2e4',attrs={}){n('text',{x,y,fill:c,'font-size':18,'paint-order':'stroke',stroke:'#0b1729','stroke-width':3,...attrs}).textContent=s;}
 function step(title,eq){const li=document.createElement('li'),a=document.createElement('strong'),b=document.createElement('span');a.textContent=title;b.textContent=eq;b.className='eq';li.append(a,b);$('steps').append(li);}
 function warn(text){$('warning').hidden=!text;$('warning').textContent=text;}
@@ -92,7 +121,7 @@ function angleSteps(a,b,d,t,c){
 
 function quizFields(entries){
  expected=entries;
- $('practice').hidden=!quiz||!entries.length;
+ $('practice').hidden=$('cosine-quiz').hidden=!quiz||!entries.length;
  $('worked').hidden=!$('steps').children.length;
  const key=quiz?entries.map(([label])=>label).join('|'):'';
  if(key!==fieldKey){
@@ -132,6 +161,7 @@ globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distan
 });
 const {int:rnd,next}=globalThis.FPLMathExample;
 function generate(){
+ chartZoom.reset();
  const inputs=mode==='components'?componentIds:['a','b',mode==='distance'?'theta':'d'];
  const values=next('vector-cosine-law:'+mode,()=>{
   if(mode==='components'){
@@ -160,7 +190,8 @@ function nextQuizProblem(){
 let exploreSnapshot;
 function setQuiz(enabled){
  if(quiz===enabled)return;
- if(enabled)exploreSnapshot={mode,open:$('worked').open,
+ document.querySelector('.workspace').classList.toggle('vector-quiz-active',enabled);
+ if(enabled)exploreSnapshot={mode,open:$('worked').open,zoom:chartZoom.capture(),
   fields:FPLExploreState.controls(['example',...componentIds,'a','b','theta','d'])};
  quiz=enabled;$('problem-change').textContent='';$('explore').setAttribute('aria-pressed',String(!quiz));$('quiz-mode').setAttribute('aria-pressed',String(quiz));$('new-problem').textContent=quiz?'New problem':'New example';
  $('worked').open=false;clearQuiz();
@@ -168,7 +199,7 @@ function setQuiz(enabled){
  if(quiz){$('mix-quiz').checked=true;nextQuizProblem();}
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;drag=null;saved.fields();switchMode(saved.mode);
-  $('worked').open=saved.open&&!$('worked').hidden;
+  saved.zoom();$('worked').open=saved.open&&!$('worked').hidden;
  }
 }
 $('explore').addEventListener('click',()=>{if(quiz)setQuiz(false);});
@@ -176,7 +207,7 @@ $('quiz-mode').addEventListener('click',()=>{if(!quiz)setQuiz(true);});
 $('new-problem').addEventListener('click',nextQuizProblem);
 $('mix-quiz').addEventListener('change',()=>{if($('mix-quiz').checked)nextQuizProblem();});
 function draw(){
- g.replaceChildren();$('steps').replaceChildren();warn('');$('practice').hidden=true;$('worked').hidden=true;
+ g.replaceChildren();$('steps').replaceChildren();warn('');$('practice').hidden=$('cosine-quiz').hidden=true;$('worked').hidden=true;
  $('component-formulas').hidden=mode!=='components';$('angle-formula').hidden=mode==='distance';
  if(mode==='components'){
   const v=values(componentIds);if(!v){bad('Enter four numbers within ±2 000 000. Use 0 or a magnitude of at least 10⁻¹².');return;}

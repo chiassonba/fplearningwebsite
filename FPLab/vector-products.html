@@ -7,7 +7,18 @@
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 <script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
-</head>
+<style>.vector-zoom-controls{margin:.45rem 0}.vector-zoom-controls button:disabled{opacity:.55;cursor:default}
+#products-graph .world-arrow{vector-effect:non-scaling-stroke}
+.layout.vector-quiz-active{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.layout.vector-quiz-active .products-left{order:-1}
+.layout.vector-quiz-active #practice{margin-top:0}
+@media(max-width:850px){
+ .layout.vector-quiz-active{grid-template-columns:minmax(0,1fr)}
+ .layout.vector-quiz-active .products-left{display:contents}
+ .layout.vector-quiz-active #practice{order:-3}
+ .layout.vector-quiz-active #products-graph{order:-2}
+}
+</style></head>
 <body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
@@ -17,16 +28,22 @@
 <div class="row learning-mode" role="group" aria-label="Learning mode"><button type="button" id="exploreMode" aria-pressed="true">Explore</button><button class="fpl-native-quiz" type="button" id="quizMode" aria-pressed="false">Quiz mode</button></div>
 <div class="tabs" role="group" aria-label="Choose a vector product"><button type="button" id="dotTab" aria-pressed="true">Dot product &amp; projection</button><button type="button" id="crossTab" aria-pressed="false">Cross product &amp; normal</button></div>
 <div class="layout">
-<section class="panel" aria-labelledby="viewTitle"><h2 id="viewTitle">Project a onto b</h2><p class="flow" id="viewIntro"></p>
+<section class="panel" id="products-graph" aria-labelledby="viewTitle"><h2 id="viewTitle">Project a onto b</h2><p class="flow" id="viewIntro"></p>
+<div class="row vector-zoom-controls" role="group" aria-label="Vector graph zoom">
+<button type="button" data-zoom-in aria-label="Zoom in on vector graph">Zoom +</button>
+<button type="button" data-zoom-out aria-label="Zoom out on vector graph">Zoom −</button>
+<button type="button" data-zoom-reset>Reset zoom</button>
+</div>
 <svg id="scene" class="visual" viewBox="0 0 580 400" role="img" tabindex="0" aria-label="Rotatable three dimensional vector diagram" aria-describedby="viewHelp">
 <defs><marker id="tipA" markerWidth="5.4" markerHeight="5.4" refX="7" refY="4" orient="auto" markerUnits="strokeWidth" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#8be9cf"/></marker><marker id="tipB" markerWidth="5.4" markerHeight="5.4" refX="7" refY="4" orient="auto" markerUnits="strokeWidth" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#85baff"/></marker><marker id="tipP" markerWidth="5.4" markerHeight="5.4" refX="7" refY="4" orient="auto" markerUnits="strokeWidth" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#ffd279"/></marker><marker id="tipN" markerWidth="5.4" markerHeight="5.4" refX="7" refY="4" orient="auto" markerUnits="strokeWidth" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#ffa5df"/></marker></defs><g id="world"></g>
 </svg>
 <div class="key"><span style="--sw:var(--a)">a</span><span style="--sw:var(--b)">b</span><span id="keyDot" style="--sw:var(--p)">projection of a onto b</span><span id="keyCross" style="--sw:var(--n)" hidden>a &times; b</span></div>
-<p class="legend-help" id="viewHelp">Drag the diagram to orbit. With the diagram focused, use the arrow keys. You can also use the camera sliders.</p>
+<p class="legend-help" id="viewHelp">Scroll over the diagram to zoom toward your pointer. Drag it to orbit, use the camera sliders, or focus it and use the arrow keys.</p>
 <div class="camera"><label for="az">Turn <output id="azVal"></output><input id="az" type="range" min="-180" max="180" value="-38"></label><label for="el">Tilt <output id="elVal"></output><input id="el" type="range" min="-89" max="89" value="31"></label><div class="row"><button id="angleView" type="button">Face the vector plane</button><button id="edgeView" type="button">View plane edge-on</button><button id="resetView" type="button">Reset view</button></div></div>
-<section class="panel practice" id="practice" aria-labelledby="practiceTitle" hidden><h3 id="practiceTitle">Check your answers</h3><div class="row quiz-actions"><label for="quizDimensions">Dimensions</label><select id="quizDimensions"><option value="mixed">Mixed 2D and 3D</option><option value="2">2D inputs (on the xy-plane)</option><option value="3">3D inputs</option></select><label><input id="mixProducts" type="checkbox" checked> Mix dot and cross products</label><button type="button" id="newProblem">New problem</button></div><p id="problemStatus" class="flow" role="status"></p><p id="roundHelp" class="flow">Enter exact values or round to the nearest hundredth. The checker won&rsquo;t show the answer.</p><div id="questions"></div></section>
+
 </section>
-<div class="stack">
+<div class="stack products-left">
+<section class="panel practice" id="practice" aria-labelledby="practiceTitle" hidden><h3 id="practiceTitle">Check your answers</h3><div class="row quiz-actions"><label for="quizDimensions">Dimensions</label><select id="quizDimensions"><option value="mixed">Mixed 2D and 3D</option><option value="2">2D inputs (on the xy-plane)</option><option value="3">3D inputs</option></select><label><input id="mixProducts" type="checkbox" checked> Mix dot and cross products</label><button type="button" id="newProblem">New problem</button></div><p id="problemStatus" class="flow" role="status"></p><p id="roundHelp" class="flow">Enter exact values or round to the nearest hundredth. The checker won&rsquo;t show the answer.</p><div id="questions"></div></section>
 <section class="panel controls"><h2>Set the vectors</h2><label for="preset" class="small">Try an example</label><select id="preset" aria-label="Vector example"><option value="starter">A positive projection</option><option value="negative">A negative projection</option><option value="orthogonal">Perpendicular vectors</option><option value="parallel">Parallel vectors</option><option value="zero">Zero vector b</option><option value="space">Both vectors in 3D</option><option value="custom">Custom inputs</option></select>
 <fieldset class="control-sheet"><legend class="a">Vector a</legend><div class="components"><label>x<input id="ax" type="number" aria-label="Vector a x" value="3" step="any"></label><label>y<input id="ay" type="number" aria-label="Vector a y" value="2" step="any"></label><label>z<input id="azc" type="number" aria-label="Vector a z" value="0" step="any"></label></div></fieldset>
 <fieldset class="control-sheet"><legend class="b">Vector b</legend><div class="components"><label>x<input id="bx" type="number" aria-label="Vector b x" value="2" step="any"></label><label>y<input id="by" type="number" aria-label="Vector b y" value="0" step="any"></label><label>z<input id="bz" type="number" aria-label="Vector b z" value="0" step="any"></label></div></fieldset>
@@ -37,7 +54,7 @@
 <details><summary>Which way does the cross product point?</summary><p>With your right hand, curl your fingers from a toward b through the smaller angle. Your thumb points along a &times; b. Swap the inputs: the same parallelogram has the same area, but the normal points the other way.</p><p>Try a = (3, 2, 0) and b = (2, 0, 0). The normal is (0, 0, &minus;4), so it exits below the xy-plane. The parallelogram has area 4 square units. Turn the view or swap the vectors to see what changes.</p></details>
 <details><summary>Can the dot product or cross product be zero?</summary><p>For two nonzero perpendicular vectors the dot product is zero; the cross product has its largest possible magnitude for those input lengths. For parallel or antiparallel vectors, the cross product is zero and there is no unique plane spanned by the pair. If b is zero, the dot product is still zero, but a projection onto the direction of b is undefined.</p></details></section>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script src="./fplab-assets/math-examples.js?v=1"></script><script>
+<script src="./fplab-assets/vector-zoom.js?v=1"></script><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const o=[0,0,0],dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,k)=>a.map(v=>v*k),sub=(a,b)=>add(a,scale(b,-1)),cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u],unit=a=>scale(a,1/len(a));
@@ -70,6 +87,7 @@ function signedPermutation(values){
  return copy.map(x=>roll(2)?-x:x);
 }
 function newProblem(){
+ sceneZoom.reset();
  if(quiz&&$('mixProducts').checked)mode=globalThis.FPLMathExample.pick('vector-products:quiz-operation',['dot','cross'],$('problemStatus').textContent.startsWith('New ')?mode:undefined);
  const choice=quiz?$('quizDimensions').value:'mixed', dims=choice==='mixed'?choose([2,3]):Number(choice), current=vals;
  const components=()=>Array.from({length:dims},()=>roll(11)-5).concat(dims===2?[0]:[]);
@@ -84,8 +102,9 @@ function newProblem(){
 }
 let exploreSnapshot;
 function setLearning(on){
+ document.querySelector('.layout').classList.toggle('vector-quiz-active',on);
  if(quiz===on)return;
- if(on)exploreSnapshot={mode,vals:vals.slice(),az,el,open:$('worked').open,
+ if(on)exploreSnapshot={mode,vals:vals.slice(),az,el,open:$('worked').open,zoom:sceneZoom.capture(),
   fields:FPLExploreState.controls(['preset','quizDimensions',...fields.map(f=>f.id)]),
   messages:FPLExploreState.text(['invalid','problemStatus'])};
  quiz=on;$('fresh-example').hidden=on;
@@ -93,7 +112,7 @@ function setLearning(on){
  else{
   const saved=exploreSnapshot;exploreSnapshot=null;mode=saved.mode;vals=saved.vals;gesture=null;
   saved.fields();saved.messages();render();setCamera(saved.az,saved.el);
-  $('worked').open=saved.open&&!$('worked').hidden;
+  saved.zoom();$('worked').open=saved.open&&!$('worked').hidden;
  }
 }
 let practiceKey;
@@ -206,7 +225,7 @@ function draw(){
 function cameraFor(v){const dir=unit(v);setCamera(deg(Math.atan2(-dir[0],dir[1])),deg(Math.asin(clamp(-dir[2],-1,1))))}
 $('angleView').addEventListener('click',()=>{const {n,hasPlane}=frame();if(hasPlane)cameraFor(n)});
 $('edgeView').addEventListener('click',()=>{const {a,b,hasPlane}=frame();if(hasPlane)cameraFor(add(unit(a),unit(b)))});
-$('resetView').addEventListener('click',()=>setCamera(-38,31));
+$('resetView').addEventListener('click',()=>{sceneZoom.reset();setCamera(-38,31);});
 for(const id of ['az','el'])$(id).addEventListener('input',()=>setCamera(Number($('az').value),Number($('el').value)));
 $('exploreMode').addEventListener('click',()=>setLearning(false));$('quizMode').addEventListener('click',()=>setLearning(true));
 $('worked').addEventListener('toggle',draw);
@@ -219,7 +238,7 @@ $('preset').addEventListener('change',()=>{const key=$('preset').value;if(preset
 $('reset').addEventListener('click',()=>setVectors(presets.starter,'starter'));
 $('swap').addEventListener('click',()=>setVectors([...vals.slice(3),...vals.slice(0,3)]));
 for(const f of fields)f.addEventListener('input',()=>{const v=fields.map(q=>q.valueAsNumber);if(v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6)){$('problemStatus').textContent='';vals=v;$('preset').value='custom';$('invalid').hidden=true;render()}else{$('invalid').hidden=false;render()}});
-const scene=$('scene');
+const scene=$('scene'),sceneZoom=FPLVectorZoom.mount(scene,document.querySelector('.vector-zoom-controls'),{dragging:()=>Boolean(gesture)});
 scene.addEventListener('pointerdown',e=>{if(gesture||(e.pointerType==='mouse'&&e.button!==0))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,az,el};scene.setPointerCapture(e.pointerId)});
 scene.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId)setCamera(gesture.az+(e.clientX-gesture.x)*.6,gesture.el+(e.clientY-gesture.y)*.6)});
 for(const k of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(k,e=>{if(gesture?.id===e.pointerId)gesture=null});
