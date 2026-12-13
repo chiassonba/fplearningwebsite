@@ -105,7 +105,7 @@ svg .blue{fill:var(--blue)} svg .amber{fill:var(--amber)}
 </section>
 <section class="panel" id="algebra-panel" aria-labelledby="solution-title">
 <h2 id="solution-title">Solve algebraically</h2>
-<p class="note" id="method-hint">Choose a method to reveal the worked solution.</p>
+<p class="note" id="method-hint">Choose a method, then open Show worked answer in the quiz to see the steps.</p>
 <div class="method-buttons" role="group" aria-label="Solution method"><button type="button" id="method-substitution" aria-controls="solution" aria-pressed="true">Substitution</button><button type="button" id="method-elimination" aria-controls="solution" aria-pressed="false">Elimination</button></div>
 <div id="solution"><p class="note" id="method-note"></p><div aria-live="polite"><p class="result" id="result"></p><p class="note" id="meaning"></p><ol class="algebra" id="algebra"></ol></div></div>
 </section>
@@ -336,17 +336,7 @@ function updateSolution(first,second,s){
  $('meaning').textContent=s.kind==='unique'?'This point satisfies both equations.':s.kind==='same'?'The equations describe the same line.':'The equations describe parallel lines or distinct vertical lines.';
  setAlgebra((byElimination?elimination:substitution)(first,second,s));
 }
-for(const method of ['substitution','elimination'])$('method-'+method).addEventListener('click',()=>{
- algebraMethod=method;
- const root=document.documentElement.dataset;
- if(root.fplQuizLab==='linear-systems'&&root.fplQuizAnswers==='hidden'){
-  // Open the quiz's real worked-answer control so its per-attempt reveal flag is set.
-  const summary=[...($('fplq-host')?.shadowRoot?.querySelectorAll('details > summary')??[])]
-    .find(node=>node.textContent.trim()==='Show worked answer');
-  if(summary)summary.click();
- }
- render();
-});
+for(const method of ['substitution','elimination'])$('method-'+method).addEventListener('click',()=>{algebraMethod=method;render();});
 function pointLabel(s){
  const exact='('+qfmt(s.xr)+', '+qfmt(s.yr)+')';
  return exact.length<=23?exact:'≈ ('+fmt(s.x)+', '+fmt(s.y)+')';
