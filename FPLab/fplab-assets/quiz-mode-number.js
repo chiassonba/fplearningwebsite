@@ -83,14 +83,18 @@
   const bottom = el('nav', null, { class: 'row', 'aria-label': 'Quiz questions' });
   bottom.append(generate, prev, next, restart);
   const work = el('div', null, { class: 'work' });
-  const figureSlot = el('div', null, { class: 'fplq-figure', hidden: '' });
+  const externalFigureSlot=document.getElementById(document.currentScript?.dataset.quizFigureSlot||'');
+  const figureSlot = externalFigureSlot || el('div', null, { class: 'fplq-figure', hidden: '' });
   const figureStyle = el('style', '.fplq-figure{min-width:0;margin:.75rem 0}.fplq-figure[hidden]{display:none}.fplq-figure figure{margin:0;min-width:0}.fplq-figure svg{display:block;width:100%;height:auto;max-height:32rem}.fplq-figure img,.fplq-figure canvas{display:block;max-width:100%;height:auto}.fplq-figure figcaption{font-size:.91em;margin-top:.45rem}.fplq-figure>button{margin-top:.45rem}.fplq-figure-dialog{width:min(96vw,1320px);max-width:96vw;max-height:94vh;padding:clamp(.5rem,2vw,1rem);color:#f4f8ff;background:#0d1b2e;border:1px solid #6683a5;border-radius:.8rem}.fplq-figure-dialog::backdrop{background:#07101bea}.fplq-figure-dialog svg{max-height:78vh;max-width:100%!important}.fplq-figure-dialog>button{margin-bottom:.5rem}');
   const figureDialog = el('dialog', null, { class: 'fplq-figure-dialog', 'aria-label': 'Enlarged quiz diagram' });
   const closeFigure = btn('Close enlarged diagram');
   const largeFigure = el('div', null, { class:'fplq-figure' });
   figureDialog.append(closeFigure,largeFigure);
   closeFigure.addEventListener('click',()=>figureDialog.close());
-  figureDialog.addEventListener('close',()=>largeFigure.replaceChildren());
+  figureDialog.addEventListener('close',()=>{
+    largeFigure.replaceChildren();
+    if(externalFigureSlot)externalFigureSlot.querySelector('button')?.focus({preventScroll:true});
+  });
   let renderedFigureTask=null, renderedWorkedState=null;
   function drawAssignedFigure(t, workedOpen){
     if(t===renderedFigureTask&&workedOpen===renderedWorkedState)return;
@@ -113,7 +117,8 @@
     }catch(error){console.error('Unable to draw the assigned quiz figure.',error);}
   }
   const given = el('div'), response = el('div');
-  given.append(progress, prompt, formula, figureSlot);
+  given.append(progress, prompt, formula);
+  if(!externalFigureSlot)given.append(figureSlot);
   response.append(form);
   if(quizRevealSlot)quizRevealSlot.append(reveal);else response.append(reveal);
   work.append(given, response);
