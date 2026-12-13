@@ -24,7 +24,7 @@ function canvas(id){
 }
 const wave=canvas('wave-canvas'),sumPlot=canvas('wave-sum'),screen=canvas('ds-screen');
 let phase=0,frame=0,last=0,kWave=0,playing=false;
-const X0=79,X1=434,Y0=161,WAVE=27.5,SEP=4*WAVE;
+const X0=148,X1=461,Y0=161,WAVE=27.5,SEP=4*WAVE;
 const upper=Y0-SEP/2,lower=Y0+SEP/2;
 const ray=(a,y,b)=>(Math.hypot(a,y-b));
 const waveDiff=y=>ray(X1-X0,y,lower)-ray(X1-X0,y,upper);
@@ -50,6 +50,17 @@ function drawWave(){
  const {ctx,w,h}=wave.resize();ctx.setTransform(w/560,0,0,h/320,0,0);
  ctx.fillStyle='#0c192a';ctx.fillRect(0,0,560,320);
  const spot=wavePoint(),ang=Math.atan2(Y0-spot,X1-X0);
+ // One coherent plane wave arrives at both openings; these are the same phase fronts as the outgoing arcs.
+ ctx.save();ctx.beginPath();ctx.rect(6,9,X0-6,280);ctx.clip();
+ ctx.fillStyle='#162839';ctx.fillRect(6,9,X0-6,280);
+ for(let j=-7;j<=0;j++)for(const type of [0,1]){
+  const x=X0+(j+phase+type*.5)*WAVE;
+  if(x<6||x>X0)continue;
+  stroke(ctx,[[x,9],[x,289]],type?'#907b55':'#f6d27c',type?1.2:2.5,type?[4,5]:[]);
+ }
+ ctx.restore();
+ stroke(ctx,[[26,42],[105,42]],'#ffe5a1',1.8);
+ stroke(ctx,[[96,36],[105,42],[96,48]],'#ffe5a1',1.8);
  stroke(ctx,[[X0,Y0],[X1,Y0]],'#92a6bc',1.2,[4,4]);
  const shades=['#89e6d1','#dbb7ff'];
  ctx.save();ctx.beginPath();ctx.rect(X0,2,X1-X0,295);ctx.clip();
@@ -68,7 +79,11 @@ function drawWave(){
  stroke(ctx,[[X0,upper],[X1,spot]],'#c5fff0',1.6,[5,4]);
  stroke(ctx,[[X0,lower],[X1,spot]],'#f2d9ff',1.6,[5,4]);
  stroke(ctx,[[X0,Y0],[X1,spot]],hue,1.25,[3,5]);
- if(ang>.0001){ctx.beginPath();ctx.arc(X0,Y0,80,-ang,0);ctx.strokeStyle=hue;ctx.lineWidth=2;ctx.stroke();canvasText(ctx,'θ',X0+89,Y0-9,hue,15);}
+ const ar=88;
+ if(ang>.0001){ctx.beginPath();ctx.arc(X0,Y0,ar,-ang,0);ctx.strokeStyle=hue;ctx.lineWidth=2.7;ctx.stroke();}
+ const tx=X0+ar+9,ty=Y0+24;
+ ctx.fillStyle='#101f31';ctx.fillRect(tx-5,ty-19,ang>.0001?94:63,24);
+ canvasText(ctx,ang>.0001?'θ = '+f(ang*rad2deg,1)+'°':'θ = 0°',tx,ty,hue,17);
  // Cross sections in the regions where the two waves arrive in or out of phase.
  stroke(ctx,[[X0,17],[X0,upper-9]],'#9fb7cb',5);
  stroke(ctx,[[X0,upper+9],[X0,lower-9]],'#9fb7cb',5);
@@ -79,9 +94,15 @@ function drawWave(){
   ctx.fillStyle='rgba(251,238,154,'+(.06+.9*bright)+')';ctx.fillRect(X1+1,i,9,2);
  }
  disk(ctx,X0,upper,5,shades[0]);disk(ctx,X0,lower,5,shades[1]);disk(ctx,X1,spot,7,'#0c192a',hue,2.5);
- canvasText(ctx,'Slit 1',9,upper+5,shades[0],16);canvasText(ctx,'Slit 2',9,lower+5,shades[1],16);
- canvasText(ctx,kWave%2?'Dark spot':'Bright spot',454,Math.max(23,spot+5),hue,14);
- canvasText(ctx,'Screen',X1+5,312,'#c8daee',16,'center');
+ const slitTag=(yy,number,colour)=>{
+  ctx.fillStyle='#101e30';ctx.fillRect(X0-56,yy-13,49,23);
+  canvasText(ctx,'Slit '+number,X0-51,yy+4,colour,14);
+ };
+ slitTag(upper,1,shades[0]);slitTag(lower,2,shades[1]);
+ canvasText(ctx,kWave%2?'Dark fringe':'Bright fringe',X1+14,Math.max(23,spot+5),hue,14);
+ canvasText(ctx,'Incoming plane wave',X0/2,312,'#ffe5a1',13,'center');
+ canvasText(ctx,'Diffraction and interference',(X0+X1)/2,312,'#c8daee',14,'center');
+ canvasText(ctx,'Screen',X1+18,312,'#c8daee',15,'center');
  drawSum();
 }
 function drawSum(){
@@ -116,6 +137,24 @@ function aligned(){
 }
 function updateWave(){
  kWave=N('wave-spot');aligned();drawWave();
+ const spot=wavePoint(), rise=Y0-spot, run=X1-X0, r1=ray(run,spot,upper)/WAVE, r2=ray(run,spot,lower)/WAVE;
+ const angle=Math.atan2(rise,run)*rad2deg;
+ const trig=[
+  [mi('tan')+th,eq+frac(y,L)],
+  [th,eq+mi('arctan')+par(frac(n(rise,4),n(run)))],
+  ['',ap+n(angle,4)+mo('°')]
+ ];
+ const halves=[
+  [delta,eq+sub(mi('r'),mn(2))+minus+sub(mi('r'),mn(1))],
+  ['',ap+par(n(r2,5)+minus+n(r1,5))+lam],
+  ['',ap+mn(kWave)+mo('⋅')+frac(lam,mn(2))]
+ ];
+ const card=(title,steps,note)=>'<div class="ds-card"><h3>'+title+'</h3><math display="block" displaystyle="true"><mtable columnalign="right center left" columnspacing=".23em">'+steps.map(([l,r])=>{
+  const split=r.indexOf('</mo>')+5;
+  return '<mtr><mtd>'+l+'</mtd><mtd>'+r.slice(0,split)+'</mtd><mtd><mrow>'+r.slice(split)+'</mrow></mtd></mtr>';
+ }).join('')+'</mtable></math><p class="ds-note">'+note+'</p></div>';
+ $('wave-trig').innerHTML=card('Find angle θ',trig,'Measure θ from the dashed centreline. Both lengths are in diagram units.')+card('Count half-wavelengths',halves,kWave%2?'Odd number of half-wavelengths: dark fringe.':'Even number of half-wavelengths: bright fringe.');
+
  $('wave-values').replaceChildren(...rows([
   ['Path difference',f(kWave/2,1)+' λ'],
   ['Angle θ in close-up',f(Math.atan2(Y0-wavePoint(),X1-X0)*rad2deg,2)+'°'],
