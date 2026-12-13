@@ -22,7 +22,8 @@ const pools={
 };
 let bag=[],deck={};
 const {fraction:bar,exact,reference,fromPoints,render,plain,arrows}=globalThis.FPLSlopeMath;
-el('formula').append(render({lines:reference}));
+const [slopeSymbol, riseOverRun, coordinateForm] = reference;
+el('formula').append(render({lines:[slopeSymbol,riseOverRun,[bar('Δy','Δx')],coordinateForm]}));
 const formula='m = (y₂ − y₁)/(x₂ − x₁). A zero run means the slope is undefined.';
 function mixedType(){
  if(!bag.length)bag=['application','application','application','application','application','algebra','algebra','algebra','theory','theory'];
