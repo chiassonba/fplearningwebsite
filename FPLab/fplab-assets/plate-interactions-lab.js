@@ -11,7 +11,7 @@ const models = {
    ['The slab descends','Water-rich fluids leave the descending slab. They lower the melting temperature of mantle rock above it, allowing some of that rock to melt.'],
    ['The margin changes','Convergence shortens and thickens the upper plate. Magma can rise into its crust, where some collects and some feeds eruptions inland.'],
    ['Two kinds of uplift','Compare the broad mountain belt with the individual volcanic cone. Crustal thickening helps raise the Andes; eruptions also build up the volcano.']],
-  key:[['Peru–Chile Trench','The Nazca Plate bends below the seafloor, offshore.'],['Downgoing Nazca slab','Thin oceanic crust and attached upper mantle descend to the east.'],['Earthquake zone','Red crosshairs mark earthquake locations from shallow to deep along the slab.','earthquakes'],['Fluids and mantle wedge','Fluids (cyan) help mantle rock melt. Magma (orange) can rise.','melting'],['Andes and volcanic arc','Uplift raises the broad belt; a volcanic cone grows where magma reaches the surface.']]
+  key:[['Peru–Chile Trench','The Nazca Plate bends below the seafloor, offshore.'],['Downgoing Nazca slab','Thin oceanic crust and attached upper mantle descend to the east.'],['Earthquake zone','Red crosshairs mark earthquake locations from shallow to deep along the slab.','earthquakes'],['Fluids and mantle wedge','Water stored in minerals in the sinking slab is released (cyan). It lowers the melting temperature of mantle rock above the slab. Some of that mantle rock melts, forming magma (orange).','melting'],['Andes and volcanic arc','Uplift raises the broad belt; a volcanic cone grows where magma reaches the surface.']]
  },
  island: {
   type:'Convergent · ocean–ocean', heading:'A trench and a volcanic island arc', caption:'Can a volcano build an island?', view:'Cross-section · Mariana Trench and arc', rate:5, motion:'together', melts:true,
@@ -22,7 +22,7 @@ const models = {
    ['A zone of melting','Fluids escape from the slab. Some of the overlying mantle wedge melts, and magma rises.'],
    ['Building a submarine volcano','Lava and volcanic debris accumulate on the seafloor. This model represents one volcano in a longer arc.'],
    ['An island emerges','Repeated eruptions can build a volcano high enough to break the sea surface. Some volcanoes remain underwater.']],
-  key:[['Mariana Trench','A deep trench marks the bending plate.'],['Downgoing Pacific slab','The Pacific Plate sinks beneath oceanic lithosphere.'],['Earthquake zone','Earthquakes can occur at shallow, intermediate and deep locations along the slab.','earthquakes'],['Mantle melting and magma','Fluids from the lower plate help part of the mantle wedge melt.','melting'],['Volcanic island arc','Volcanic material can build a seafloor mound into an island.']]
+  key:[['Mariana Trench','A deep trench marks the bending plate.'],['Downgoing Pacific slab','The Pacific Plate sinks beneath oceanic lithosphere.'],['Earthquake zone','Earthquakes can occur at shallow, intermediate and deep locations along the slab.','earthquakes'],['Mantle melting and magma','Water released from minerals in the sinking plate (cyan) lowers the melting temperature of the mantle rock above it. Some mantle rock melts, forming magma (orange).','melting'],['Volcanic island arc','Volcanic material can build a seafloor mound into an island.']]
  },
  collision: {
   type:'Convergent · continent–continent', heading:'A high mountain belt without a volcanic arc', caption:'When continents collide', view:'Cross-section · Himalayas', rate:4, motion:'together', melts:false,
@@ -353,7 +353,7 @@ function arcCue(v){
  if(!isArc())return '';
  if(v<.13)return 'Follow the green chevrons east, then down into the mantle. They move with the oceanic plate.';
  if(arcEvents.some(t=>v>=t&&v<t+.075))return 'Eruption: gases expand near the surface and can drive magma out. Lava and debris add a layer to the cone.';
- if(v<arcEvents[0])return 'Cyan fluids leave the slab. Orange melt pockets form in the mantle wedge, rise and collect beneath the vent.';
+ if(v<arcEvents[0])return 'Water released from minerals in the slab rises into the mantle (cyan). Some mantle rock melts, forming magma (orange) that rises beneath the vent.';
  return 'The newest eruption layer stays on the cone. More melt can rise even while the vent is quiet.';
 }
 const cursor=$('plate-timeline'), buttons=[$('plate-play'),$('plate-play-compact')], dialog=$('plate-dialog');
