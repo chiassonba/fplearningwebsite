@@ -5,6 +5,7 @@
   const iroc=key==='iroc-first-principles';
   const startInQuiz=document.currentScript?.dataset.defaultMode==='quiz';
   const quizAnchor=document.currentScript?.dataset.quizAnchor;
+  const useLabGraph=document.currentScript?.hasAttribute('data-quiz-use-lab-graph');
   const quizRevealSlot=document.getElementById(document.currentScript?.dataset.quizRevealSlot||'');
   const styleLink=(name)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v=1'});
   const bank = globalThis.FPLQuizBank;
@@ -95,7 +96,7 @@
     if(t===renderedFigureTask&&workedOpen===renderedWorkedState)return;
     renderedFigureTask=t; renderedWorkedState=workedOpen;
     figureSlot.replaceChildren(); figureSlot.hidden=true;
-    if(typeof t?.renderFigure!=='function')return;
+    if(useLabGraph||typeof t?.renderFigure!=='function')return;
     try{
       const node=t.renderFigure(workedOpen);
       if(node instanceof Element){
