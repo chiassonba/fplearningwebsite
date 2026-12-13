@@ -11,7 +11,7 @@ const models = {
    ['The slab descends','Water-rich fluids leave the descending slab. They lower the melting temperature of mantle rock above it, allowing some of that rock to melt.'],
    ['The margin changes','Convergence shortens and thickens the upper plate. Magma can rise into its crust, where some collects and some feeds eruptions inland.'],
    ['Two kinds of uplift','Compare the broad mountain belt with the individual volcanic cone. Crustal thickening helps raise the Andes; eruptions also build up the volcano.']],
-  key:[['Peru–Chile Trench','The Nazca Plate bends below the seafloor, offshore.'],['Downgoing Nazca slab','Thin oceanic crust and attached upper mantle descend to the east.'],['Earthquake zone','Markers trace the dipping slab from shallow to deeper locations.','earthquakes'],['Fluids and mantle wedge','Fluids (cyan) help mantle rock melt. Magma (orange) can rise.','melting'],['Andes and volcanic arc','Uplift raises the broad belt; a volcanic cone grows where magma reaches the surface.']]
+  key:[['Peru–Chile Trench','The Nazca Plate bends below the seafloor, offshore.'],['Downgoing Nazca slab','Thin oceanic crust and attached upper mantle descend to the east.'],['Earthquake zone','Red crosshairs mark earthquake locations from shallow to deep along the slab.','earthquakes'],['Fluids and mantle wedge','Fluids (cyan) help mantle rock melt. Magma (orange) can rise.','melting'],['Andes and volcanic arc','Uplift raises the broad belt; a volcanic cone grows where magma reaches the surface.']]
  },
  island: {
   type:'Convergent · ocean–ocean', heading:'A trench and a volcanic island arc', caption:'Can a volcano build an island?', view:'Cross-section · Mariana Trench and arc', rate:5, motion:'together', melts:true,
@@ -70,7 +70,7 @@ const models = {
  }
 };
 
-const inks={land:'#ccb78a',plate:'#436d82',mantle:'#584347',crust:'#91775e',silts:'#d4aa81',magma:'#ffae67',fluid:'#79eced',motion:'#a1f5d6',mantleFlow:'#f0d7c8',quake:'#ffe58c'};
+const inks={land:'#ccb78a',plate:'#436d82',mantle:'#584347',crust:'#91775e',silts:'#d4aa81',magma:'#ffae67',fluid:'#79eced',motion:'#a1f5d6',mantleFlow:'#f0d7c8',quake:'#ff535d'};
 const limit=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const f=(x)=>x.toFixed(2);
 const points=(coords)=>coords.map(([x,y])=>f(x)+' '+f(y)).join(' ');
@@ -79,7 +79,11 @@ const path=(d,stroke='none',width=1,fill='none',extra='')=>`<path d="${d}" fill=
 const guide=(x1,y1,x2,y2,stroke='#c5dded',width=2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
 const label=(x,y,string, opts='')=>`<text x="${x}" y="${y}" class="plate-diagram-label ${opts}" text-anchor="middle">${string}</text>`;
 const badge=(i,x,y)=>`<g><circle class="plate-diagram-badge" cx="${x}" cy="${y}" r="15"/><text class="plate-diagram-number" x="${x}" y="${y+7.3}" text-anchor="middle">${i}</text></g>`;
-const quake=(x,y)=>`<path d="M${x-7} ${y}h14M${x} ${y-7}v14" stroke="#101a24" stroke-width="7" stroke-linecap="round"/><path d="M${x-7} ${y}h14M${x} ${y-7}v14" stroke="${inks.quake}" stroke-width="3" stroke-linecap="round"/>`;
+const quake=(x,y)=>`<g data-earthquake-target="" transform="translate(${x} ${y})">
+ <g fill="none" stroke="#202032" stroke-width="3.3"><circle r="11"/><circle r="7.4"/><path d="M-15 0H-5M5 0H15M0 -15V-5M0 5V15"/></g>
+ <g fill="none" stroke="${inks.quake}" stroke-width="1.75"><circle r="11"/><circle r="7.4"/><path d="M-15 0H-5M5 0H15M0 -15V-5M0 5V15"/></g>
+ <path d="M-5 0H5M0 -5V5" stroke="${inks.quake}" stroke-width=".7"/><circle r="1.7" fill="${inks.quake}"/>
+ </g>`;
 const mintArrow=(x1,y1,x2,y2,prefix)=>guide(x1,y1,x2,y2,inks.motion,5,`marker-end="url(#${prefix}-arrow)"`);
 const flow=(d,c,p,more='')=>path(d,c,4,'none',`marker-end="url(#${p}-${c===inks.fluid?'fluid':c===inks.mantleFlow?'mantle-up':'lava'})" ${more}`);
 const ease=(u)=>{const t=limit(u);return t*t*(3-2*t)};
