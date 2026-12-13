@@ -50,6 +50,52 @@ const examples={
  ]
 };
 for(const e of examples.fit)for(const row of e.trace)row[1]=row[1].map(([a,b])=>unit(a,b));
+const explanations={
+ "match": [
+  "The continental margin off Brazil continues under the Atlantic. Compare its curve with the opposite African margin.",
+  "The continental margin off western Africa is the counterpart. The match is between broad submerged margins, not every bend of the exposed coast."
+ ],
+ "meso": [
+  "Early Permian Mesosaurus fossils occur in the Paraná Basin. Compare this freshwater or brackish-water animal with the same fossil on the African side.",
+  "Early Permian Mesosaurus fossils also occur in southern Africa. The fossil match makes more sense when there is no wide Atlantic between the two regions."
+ ],
+ "glos": [
+  "Glossopteris fossil leaves record the same seed plant on the South American part of Gondwana.",
+  "Fossil leaves in southern African rocks match the distinctive Glossopteris leaves on other Gondwanan continents.",
+  "Glossopteris fossils in Indian rocks link India to the other southern landmasses before it moved north.",
+  "Fossil leaves record a vegetation-rich past in Antarctica. The same plant appears elsewhere on Gondwana.",
+  "Glossopteris fossils in Australia extend the shared plant record across the eastern side of Gondwana."
+ ],
+ "lyst": [
+  "Early Triassic Lystrosaurus fossils in the Karoo are the southern African part of the match.",
+  "Early Triassic fossils of the same land animal in India fit a former overland connection.",
+  "Lystrosaurus fossils in Antarctica extend the pattern across landmasses now separated by ocean."
+ ],
+ "cyno": [
+  "Triassic Cynognathus fossils in South America match the record of this land animal in southern Africa.",
+  "Southern African Cynognathus fossils provide the other side of the match. An open Atlantic would be a barrier to this land animal."
+ ],
+ "mountains": [
+  "Older Appalachian rocks and structures record collisions that occurred before the Atlantic opened.",
+  "Rocks in this Atlantic Canadian region show the northern continuation of the old mountain-building pattern.",
+  "Scotland’s Caledonides preserve older geological structures related to the mountain-building events seen across the Atlantic.",
+  "The Scandinavian Caledonides continue the older European rock belt. Compare rock ages and structures, not present-day peak heights."
+ ],
+ "zircon": [
+  "Igneous rocks in eastern Brazil can be compared with rocks in west-central Africa using their ages and chemistry.",
+  "Rocks on the Congo side preserve a comparable geological record. Modern mineral dating helps test the link; it was not a measurement Wegener had."
+ ],
+ "glacial": [
+  "Glacial sediments and erosion features record ancient ice on the South American part of Gondwana.",
+  "Ancient glacial deposits and scratches in southern Africa show ice once travelled across a region far warmer today.",
+  "Ancient glacial deposits on the Indian landmass make more sense when India is restored to a southerly position in Gondwana.",
+  "Ancient glacial rocks in Antarctica fit the wider Gondwana pattern. They are not simply observations of the modern ice sheet.",
+  "Glacial evidence in Australian rocks extends the old ice record across Gondwana."
+ ],
+ "coal": [
+  "Coal beds and plant fossils in the Transantarctic Mountains record past vegetation and wet environments very different from today."
+ ]
+};
 const cats=[['fit','Continental fit'],['fossils','Fossils'],['rocks','Rocks & minerals'],['climate','Ancient climates']];
 const hues={fit:'#8be9cf',fossils:'#f7db8c',rocks:'#ffc5ae',climate:'#a8e7ff'};
 const labels=[
@@ -75,13 +121,39 @@ function setButtons(container,arr,onClick,key){
  }));
  if(focused!==null)[...node.children].find(b=>b.dataset.value===focused)?.focus({preventScroll:true});
 }
+
+function selectMarker(i){
+ const e=record(), point=e.landmarks[i];
+ if(!point)return;
+ stop();
+ $('markerTitle').textContent=(i+1)+'. '+point.label+' · '+e.label;
+ $('markerInfo').textContent=explanations[e.id][i];
+ const card=$('markerCard');card.hidden=false;
+ if(card.getBoundingClientRect().bottom>window.innerHeight)card.scrollIntoView({block:'nearest'});
+ for(const b of document.querySelectorAll('[data-marker-index]'))b.setAttribute('aria-expanded',Number(b.dataset.markerIndex)===i);
+}
+function markerButton(m,i,mapButton){
+ const b=document.createElement('button');b.type='button';b.dataset.markerIndex=i;
+ b.setAttribute('aria-controls','markerCard');b.setAttribute('aria-expanded','false');
+ b.onclick=()=>selectMarker(i);
+ if(mapButton){
+  b.className='map-marker'; b.style.setProperty('--marker-hue',hues[category]);
+  b.setAttribute('aria-label','Evidence '+(i+1)+': '+m.label);
+  const badge=document.createElement('span');badge.textContent=i+1;b.append(badge);
+ }else{
+  b.textContent=(i+1)+'. '+m.label;
+ }
+ return b
+}
 function updateClue(){
  setButtons('categories',cats,selectCategory,category);
  setButtons('examples',examples[category].map((x,i)=>[i,x.title]),selectExample,example);
  $('examples').hidden=examples[category].length<2;
  const e=record();$('clueTitle').textContent=e.label;$('evidenceSummary').textContent=e.short;
+ $('markerCard').hidden=true;
+ $('mapMarkers').replaceChildren(...e.landmarks.map((m,i)=>markerButton(m,i,true)));
  $('markers').replaceChildren(...e.landmarks.map((m,i)=>{
-  const li=document.createElement('li'),idx=document.createElement('b');idx.className='evidence-number';idx.textContent=String(i+1);idx.style.color=hues[category];li.append(idx,m.label);return li
+  const li=document.createElement('li');li.append(markerButton(m,i,false));return li
  }));
  $('shelfSketch').hidden=category!=='fit';
  $('distanceNote').textContent=category==='fit'?'Dashed lines are approximate margin guides. True shelf breaks are underwater; the lines do not measure them.':'The numbered dots represent regions, not exact find sites. They show where the fossil or rock-bearing crust moved, not when a species lived.';
@@ -157,17 +229,18 @@ function plot(){
  }
  const badges=[];
  rendered.forEach(([px,py],j)=>{
-  if(!full&&(px<-6||px>w+6||py<-6||py>h+6))return;
+  const target=$('mapMarkers').children[j];
+  if(!target)return;
+  target.hidden=false;
   const r=w>530?10:8;let bx=clamp(px,3+r,w-3-r),by=clamp(py,3+r,h-3-r);
   const spot=[bx,by];
   let a=0;
-  while(badges.some(([x,y])=>Math.hypot(x-bx,y-by)<2*r+3)&&a<18){
-    const angle=(a%6)*Math.PI/3,sp=(2*r+5)*(1+Math.floor(a/6));a++;
+  while(badges.some(([x,y])=>Math.hypot(x-bx,y-by)<Math.max(2*r+3,34))&&a<18){
+    const angle=(a%6)*Math.PI/3,sp=Math.max(2*r+5,35)*(1+Math.floor(a/6));a++;
     bx=clamp(spot[0]+Math.cos(angle)*sp,3+r,w-3-r);by=clamp(spot[1]+Math.sin(angle)*sp,3+r,h-3-r)
   }
   if(Math.hypot(px-bx,py-by)>3){c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);c.strokeStyle='#f1f4f8';c.lineWidth=1.3;c.stroke()}
-  c.beginPath();c.arc(bx,by,r,0,Math.PI*2);c.fillStyle=hues[category];c.fill();c.strokeStyle='#0a2031';c.lineWidth=1.7;c.stroke();
-  c.font='800 '+(r+2)+'px system-ui,sans-serif';c.fillStyle='#10202e';c.textAlign='center';c.textBaseline='middle';c.fillText(String(j+1),bx,by+.35);badges.push([bx,by])
+  target.style.left=bx+'px';target.style.top=by+'px';badges.push([bx,by]);
  });
 }
 function getEra(a){

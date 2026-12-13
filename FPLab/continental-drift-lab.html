@@ -18,7 +18,17 @@
 .drift .map-head{display:flex;gap:.7rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .drift .map-head h2,.drift .clues h2{margin:.05rem 0}
 .drift .time-tag{font-weight:750;color:var(--gold);font-variant-numeric:tabular-nums;font-size:1rem}
-.drift .map-frame{overflow:hidden;border:1px solid var(--border);border-radius:.6rem;margin:.55rem 0;background:var(--sea)}
+.drift .map-frame{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.6rem;margin:.55rem 0;background:var(--sea)}
+
+.drift #quizPanel{background:#15283e;border:1px solid #537596;border-radius:.7rem;padding:clamp(.75rem,2vw,1.15rem)}
+.drift .map-markers{position:absolute;inset:0;pointer-events:none}
+.fpl-preview .drift button.map-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:grid;place-items:center;width:34px;height:34px;min-height:0;min-width:0;padding:0;border:0;outline-offset:-4px;border-radius:50%;background:transparent!important;box-shadow:none;color:#10202e!important;touch-action:manipulation}
+.drift .map-marker span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid #0a2031;background:var(--marker-hue);font:800 12px/1 system-ui;color:#10202e}
+.drift .map-marker:is(:hover,:focus-visible,[aria-expanded="true"]) span{outline:2px solid #fff;outline-offset:1px}
+.drift .marker-card{background:#15283e;border:1px solid #537596;border-left:4px solid var(--mint);border-radius:.55rem;padding:.62rem .8rem}
+.drift .marker-card strong{display:block;color:#ffe5a4}.drift .marker-card p{margin:.15rem 0}
+.drift .marker-intro{margin:.35rem 0;color:var(--muted);font-size:.9rem}
+.drift .evidence-list button{width:100%;text-align:left;color:#eef8ff;background:#182f45;border:1px solid #537596;padding:.35rem .5rem;min-height:42px}
 .drift canvas{width:100%;aspect-ratio:2/1;display:block}
 .drift [aria-pressed="true"]{color:#eefaff!important;background:#214853!important;border-color:var(--mint)!important}
 .drift .row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.55rem 0}
@@ -49,7 +59,7 @@
 @media(max-width:410px){.drift .periods{grid-template-columns:repeat(3,1fr)}}
 </style>
 <script defer src="./fplab-assets/continental-drift-geometry.js?v=1"></script>
-<script defer src="./fplab-assets/continental-drift-lab.js?v=1"></script>
+<script defer src="./fplab-assets/continental-drift-lab.js?v=2"></script>
 </head>
 <body class="fpl-template-page">
 <main class="template-main drift">
@@ -62,7 +72,9 @@
 <div class="map-head"><h2 id="mapHeading">Reconstruct the continents</h2><output id="age" class="time-tag" for="timeline">250 Ma</output></div>
 <div id="categories" class="row minor" role="group" aria-label="Evidence layers"></div>
 <div id="examples" class="example-list minor" role="group" aria-label="Evidence examples"></div>
-<div class="map-frame"><canvas id="map" role="img" aria-label="A reconstruction of the continental blocks at 250 million years ago" aria-describedby="era evidenceSummary"></canvas></div>
+<div class="map-frame"><canvas id="map" role="img" aria-label="A reconstruction of the continental blocks at 250 million years ago" aria-describedby="era evidenceSummary"></canvas><div class="map-markers" id="mapMarkers" role="group" aria-label="Numbered evidence markers"></div></div>
+<p class="marker-intro">Click or tap a number to see what that spot shows.</p>
+<div class="marker-card" id="markerCard" aria-live="polite" hidden><strong id="markerTitle"></strong><p id="markerInfo"></p></div>
 <div class="row" role="group" aria-label="Animation controls">
 <button type="button" class="primary" id="play" aria-pressed="false">Play</button>
 <button type="button" id="restart">Reset to Pangaea</button>
