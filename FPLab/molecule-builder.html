@@ -10,6 +10,7 @@
 #diagram{touch-action:none}#diagram .atom{cursor:grab}#diagram.dragging .atom{cursor:grabbing}#diagram [data-bond-handle]{cursor:crosshair}#diagram [data-bond-handle]:hover{fill:#fff0c8}</style><style id="fpl-page-brand">body{background-color:#0c1422!important;background-image:linear-gradient(rgba(8,15,25,.77),rgba(8,15,25,.83)),url("./fplab-assets/background.webp")!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}.fpl-site-stamp{display:block;width:clamp(2.8rem,6vw,4.4rem);height:auto;margin:.2rem 0 .5rem;object-fit:contain}</style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 <style>
+#sharedShellDiagram{max-height:70vh}
 .mol-quiz-layout{display:none;align-items:start;gap:1rem;grid-template-columns:minmax(0,1fr)}
 .mol-quiz-layout:has(#mol-quiz-figure:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 .mol-quiz-layout #fplq-host{margin:0}
@@ -39,7 +40,7 @@ html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[
 <div class="layout">
 <div>
 <section class="panel" aria-label="Diagram">
-<div class="bar"><button id="lewisTab" aria-pressed="true">Lewis structure</button><button id="bohrTab" aria-pressed="false">Isolated atom (Bohr)</button></div>
+<div class="bar"><button id="lewisTab" aria-pressed="true">Lewis structure</button><button id="bohrTab" aria-pressed="false">Electron shells (Bohr-style)</button></div>
 <div id="lewis">
 <div class="bar"><label><input type="checkbox" id="bondHandles"> Show bond editing handles</label><label for="drawOrder">Draw a bond</label><select id="drawOrder"><option value="1">Single</option><option value="2">Double</option><option value="3">Triple</option><option value="0">Remove bond</option></select></div>
 <p id="pickHint" class="muted">Select one atom to edit its lone pairs. Select two to set their bond. Drag an atom to move it. Shift-drag between atoms to draw a bond, or turn on the optional editing handles.</p><p id="canvasStatus" class="muted" role="status"></p>
@@ -48,10 +49,21 @@ html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[
 <p class="legend">Each line is one pair of electrons shared in a bond. Two dots show a lone pair: two electrons on one atom that are not shared in a bond. Positions show connectivity in 2D, not the molecule’s actual 3D shape.</p>
 </div>
 <div id="bohr" hidden>
+<div class="bar" role="group" aria-label="Electron shell view">
+<button type="button" id="sharedShellsTab" aria-pressed="true">Shared shells</button>
+<button type="button" id="isolatedShellsTab" aria-pressed="false">Isolated atom</button>
+</div>
+<div id="sharedShells">
+<svg id="sharedShellDiagram" viewBox="0 0 600 420" role="img" aria-describedby="shellCaption"></svg>
+<p id="shellCaption"></p>
+<p class="muted">Gold pairs sit in the overlap of the two atoms’ outer shells. Pale teal pairs belong to one atom; grey dots are inner-shell electrons. Change bonds or lone pairs in Lewis structure to see the same edits here.</p>
+<p class="muted">This is a 2D electron-counting diagram, not an orbital model or the molecule’s 3D shape.</p>
+</div>
+<div id="isolatedShells" hidden>
 <label for="bohrElement">Element</label> <select id="bohrElement"></select>
 <svg id="bohrDiagram" viewBox="0 0 600 420" role="img" aria-label="Bohr model of an isolated atom"></svg>
 <p id="bohrCaption"></p><p class="muted">This is a simplified shell diagram for a single neutral, unbonded atom. Rings are schematic, not electron paths.</p>
-</div>
+</div></div>
 </section>
 
 </div>
@@ -65,6 +77,7 @@ html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[
 <p class="muted" id="shapeHint">Choose the centre atom first. For a diatomic molecule either atom works. In a larger example, the app can choose the first atom with two or more neighbours.</p><p id="shapeStatus" role="status"></p></section>
 <section class="panel audit" aria-labelledby="auditHeading"><h2 id="auditHeading">Electron check</h2><p id="result" role="status">Choose Check structure to count electrons in the drawing.</p><div id="auditTable"></div></section><section class="panel"><h2>What the check means</h2><p>For a neutral drawing, the number of electrons used should equal the sum of the atoms’ valence electrons. Each bond counts once toward that total, but its shared electrons count around both atoms.</p><p class="muted">This tool checks a simple model: connected, neutral covalent Lewis drawings for H, C, N, O and F. It excludes ions, radicals, resonance and octet exceptions. Passing the checks does not prove a molecule exists or is stable.</p><p>For carbon-chain naming and parent numbering, use the <a href="./organic-namer.html">Organic Namer</a>.</p></section></div>
 </div></div></main>
+<script src="./fplab-assets/molecule-shared-shells.js?v=1"></script>
 <script>
 'use strict';
 const elements={
@@ -107,7 +120,7 @@ const eq=(b,a,c)=>(b.a===a&&b.b===c)||(b.a===c&&b.b===a);
 const named=a=>a.symbol+' #'+a.id;
 const valence=s=>elements[s].shells.at(-1);
 const limit=11;
-let atoms=[],bonds=[],selection=[],nextId=1,bohrMode=false,drag=null,skipClick=false,drawAnchor=null;
+let atoms=[],bonds=[],selection=[],nextId=1,bohrMode=false,isolatedMode=false,drag=null,skipClick=false,drawAnchor=null;
 function makeSvg(parent,tag,attrs,text){
  const node=document.createElementNS(svgNS,tag);
  for(const [key,val] of Object.entries(attrs))node.setAttribute(key,val);
@@ -342,6 +355,9 @@ function pick(id,source){
 }
 function render(){
  drawLewis();drawBohr();
+ if(bohrMode&&!isolatedMode)FPLMoleculeShells.render($('sharedShellDiagram'),$('shellCaption'),{atoms,bonds,initial:atomPositions(),elements});
+ $('sharedShells').hidden=isolatedMode;$('isolatedShells').hidden=!isolatedMode;
+ $('sharedShellsTab').setAttribute('aria-pressed',!isolatedMode);$('isolatedShellsTab').setAttribute('aria-pressed',isolatedMode);
  const host=$('atomList');host.replaceChildren();
  for(const a of atoms){
   const b=document.createElement('button');b.type='button';b.textContent=named(a);b.dataset.atom=a.id;b.setAttribute('aria-pressed',selection.includes(a.id));b.onclick=()=>pick(a.id,'list');host.append(b);
@@ -401,6 +417,8 @@ for(const button of document.querySelectorAll('[data-order]'))button.onclick=()=
 $('bondHandles').onchange=()=>{drawAnchor=null;drawLewis();};
 $('lewisTab').onclick=()=>{bohrMode=false;render();};
 $('bohrTab').onclick=()=>{bohrMode=true;render();};
+$('sharedShellsTab').onclick=()=>{isolatedMode=false;render();};
+$('isolatedShellsTab').onclick=()=>{isolatedMode=true;render();};
 $('bohrElement').onchange=drawBohr;$('check').onclick=showCheck;$('shapeLink').onclick=openShape;
 $('diagram').addEventListener('pointerdown',dragStart);
 $('diagram').addEventListener('pointermove',dragMove);
