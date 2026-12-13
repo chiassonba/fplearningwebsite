@@ -62,6 +62,19 @@ function renderHeat(){
 const initialHeat={material:'water',mass:150,ti:20,tf:45,mh:100,mc:200,th:70,tc:20};
 const pressure=mi('P'), volume=mi('V'), amount=mi('n'), constant=mi('R');
 const pv=pressure+volume+eq+amount+constant+T;
+const kelvinOffset=273.15, roundTemp=x=>Number(x.toFixed(2));
+const toKelvin=c=>roundTemp(c+kelvinOffset), toCelsius=k=>roundTemp(k-kelvinOffset);
+const tK=T+par(mt('K')), tC=T+par(mt('°C'));
+const conversion=c=>[tK+eq+tC+plus+num(kelvinOffset),eq+num(c)+plus+num(kelvinOffset),eq+num(toKelvin(c))+mt(' K')];
+const tempBounds={min:240,max:450};
+let sliderUnit='K';
+const sliderKelvin=()=>sliderUnit==='C'?toKelvin(value('temp')):value('temp');
+function setTemperatureSlider(unit,kelvin){
+ const slider=$('temp'), shown=unit==='C'?toCelsius:x=>x;
+ for(const [key,k] of Object.entries(tempBounds))slider[key]=String(shown(k));
+ slider.value=String(shown(kelvin));
+ sliderUnit=unit;
+}
 let shape='balloon', state=null, dots=[], particles=[], last=null, frame=0;
 const diagramVisible=()=>!diagram.closest('section').hidden;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -124,18 +137,19 @@ function animationUI(){
 }
 function renderGas(){
  $('explore-gas-visual').append($('gas-visual'));
- const moles=value('amount'),temp=value('temp'),outside=value('outside'),capacity=value('capacity'),balloon=shape==='balloon';
+ const moles=value('amount'),temp=sliderKelvin(),outside=value('outside'),capacity=value('capacity'),balloon=shape==='balloon';
  for(const id of ['balloon','tank'])$(id).setAttribute('aria-pressed',String(id===shape));
  $('outside-field').hidden=!balloon;$('capacity-field').hidden=balloon;
- for(const [id,unit] of [['amount',' mol'],['temp',' K'],['outside',' kPa'],['capacity',' L']])updateOut(id,unit);
+ for(const [id,unit] of [['amount',' mol'],['temp',sliderUnit==='C'?' °C':' K'],['outside',' kPa'],['capacity',' L']])updateOut(id,unit);
+ $('temp').setAttribute('aria-valuetext',$('temp-out').value);
  const V=balloon?moles*R*temp/outside:capacity,P=balloon?outside:moles*R*temp/capacity;
  drawGas(shape,moles,temp,V,balloon?'Pressure held constant':'Volume held constant',
   (balloon?'Flexible balloon':'Rigid tank')+' contains '+fmt(moles)+' moles at '+temp+' K. Pressure is '+fmt(P,2)+' kPa and volume is '+fmt(V,2)+' litres.');
  $('invariant').textContent=balloon?'Hold pressure and temperature fixed. Adding gas increases volume.':'Hold volume and temperature fixed. Adding gas increases pressure.';
  $('thermal-caption').textContent=balloon?'The balloon can grow or shrink. For this model, inside pressure follows outside pressure.':'The walls do not move. Under identical temperature and amount, a smaller tank has higher pressure.';
- reads([['Pressure',fmt(P,2)+' kPa'],['Volume',fmt(V,2)+' L'],['Temperature',temp+' K ('+fmt(temp-273.15,2)+' °C)'],['Amount',fmt(moles)+' mol']]);
+ reads([['Pressure',fmt(P,2)+' kPa'],['Volume',fmt(V,2)+' L'],['Temperature',temp+' K ('+fmt(toCelsius(temp),2)+' °C)'],['Amount',fmt(moles)+' mol']]);
  const rhs=par(num(moles))+par(num(R))+par(num(temp));
- $('thermal-work').innerHTML=display(pv,balloon?volume+eq+frac(amount+constant+T,pressure):pressure+eq+frac(amount+constant+T,volume),eq+frac(rhs,num(balloon?P:V)),approx+num(balloon?V:P)+mt(balloon?' L':' kPa'));
+ $('thermal-work').innerHTML=display(...(sliderUnit==='C'?conversion(value('temp')):[]),pv,balloon?volume+eq+frac(amount+constant+T,pressure):pressure+eq+frac(amount+constant+T,volume),eq+frac(rhs,num(balloon?P:V)),approx+num(balloon?V:P)+mt(balloon?' L':' kPa'));
 }
 function drawGas(kind,moles,temp,litres,title,description){
  const balloon=kind==='balloon';
@@ -170,17 +184,18 @@ function renderQuizGas(question){
  const {kind,moles,temp,litres}=question.visual;
  const title=kind==='balloon'?'Flexible balloon':'Rigid tank';
  drawGas(kind,moles,temp,litres,title,title+' with particles moving in different directions and bouncing off the walls.');
- const withheld={P:'Pressure is not shown.',V:'The balloon size is illustrative.',n:'The dot count is illustrative.',T:'The particle speed is illustrative.'};
+ const withheld={P:'Pressure is not shown.',V:'The balloon size is illustrative.',n:'The dot count is illustrative.',T:'The particle speed is illustrative.',convert:'The particle speed is illustrative.'};
  $('thermal-caption').textContent='Each wall collision gives the wall a tiny push. Together those pushes create gas pressure. '+withheld[question.key];
 }
-const initialGas={amount:.5,temp:300,outside:100,capacity:12};
+const initialGas={amount:.5,outside:100,capacity:12};
 function resetFields(initial){for(const [id,v] of Object.entries(initial))$(id).value=v;}
 if(gas){
- on(Object.keys(initialGas),renderGas);
+ on([...Object.keys(initialGas),'temp'],renderGas);
+ $('temp-unit').addEventListener('change',()=>{const k=sliderKelvin();setTemperatureSlider($('temp-unit').value,k);renderGas();});
  for(const mode of ['balloon','tank'])$(mode).addEventListener('click',()=>{shape=mode;renderGas();});
  for(const [id,step] of [['pump',.1],['vent',-.1]])$(id).addEventListener('click',()=>{$('amount').value=String(Math.max(.1,Math.min(2,Math.round((value('amount')+step)*100)/100)));renderGas();});
  $('particles').addEventListener('click',()=>{running=!running;animationUI();});
- $('thermal-reset').addEventListener('click',()=>{shape='balloon';particles=[];resetFields(initialGas);renderGas();});
+ $('thermal-reset').addEventListener('click',()=>{shape='balloon';particles=[];resetFields(initialGas);setTemperatureSlider(sliderUnit,300);renderGas();});
  renderGas();
 }else{
  on(Object.keys(initialHeat),renderHeat);
@@ -202,16 +217,17 @@ function heatProblem(key){
  return mk('Mix '+mh+' g of water at '+th+' °C and '+mc+' g at '+tc+' °C in an insulated cup. Find the mixture temperature.',tf,'°C',[loss+plus+gain+eq+mn(0),Tf+eq+frac(par(num(mh))+par(num(th))+plus+par(num(mc))+par(num(tc)),num(mh)+plus+num(mc)),approx+num(tf)+mt(' °C')]);
 }
 function gasProblem(key){
- const P=rng(80,170),V=rng(6,22),TK=rng(268,325),M=rng(10,45)/25;
+ const P=rng(80,170),V=rng(6,22),TC=rng(-10,60),TK=toKelvin(TC),M=rng(10,45)/25;
+ if(key==='convert')return {...mk('A gas sample is at '+fmt(TC)+' °C. Convert its temperature to kelvin. Give your answer to two decimal places.',TK,'K',conversion(TC)),key,tolerance:.005,visual:{kind:'tank',moles:.5,temp:300,litres:12}};
  const symbols={P:pressure,V:volume,n:amount,T};
  const model={
-  P:[M*R*TK/V,'kPa','A '+V+' L rigid tank contains '+fmt(M)+' mol at '+TK+' K. Find the gas pressure.',frac(amount+constant+T,volume),frac(pot(M,R,TK),num(V))],
-  V:[M*R*TK/P,'L','A flexible balloon contains '+fmt(M)+' mol at '+TK+' K and tracks an outside pressure of '+P+' kPa. Find its volume.',frac(amount+constant+T,pressure),frac(pot(M,R,TK),num(P))],
-  n:[P*V/(R*TK),'mol','A '+V+' L rigid tank is at '+P+' kPa and '+fmt(TK-273.15,2)+' °C. Find the amount of gas. Convert temperature to kelvin first.',frac(pressure+volume,constant+T),frac(par(num(P))+par(num(V)),par(num(R))+par(num(TK)))],
+  P:[M*R*TK/V,'kPa','A '+V+' L rigid tank contains '+fmt(M)+' mol at '+fmt(TC)+' °C. Find the gas pressure. Convert the temperature to kelvin first.',frac(amount+constant+T,volume),frac(pot(M,R,TK),num(V))],
+  V:[M*R*TK/P,'L','A flexible balloon contains '+fmt(M)+' mol at '+fmt(TC)+' °C and tracks an outside pressure of '+P+' kPa. Find its volume. Convert the temperature to kelvin first.',frac(amount+constant+T,pressure),frac(pot(M,R,TK),num(P))],
+  n:[P*V/(R*TK),'mol','A '+V+' L rigid tank is at '+P+' kPa and '+fmt(TC)+' °C. Find the amount of gas. Convert temperature to kelvin first.',frac(pressure+volume,constant+T),frac(par(num(P))+par(num(V)),par(num(R))+par(num(TK)))],
   T:[P*V/(R*M),'K','A '+V+' L rigid tank contains '+fmt(M)+' mol at '+P+' kPa. Find the gas temperature in kelvin.',frac(pressure+volume,amount+constant),frac(par(num(P))+par(num(V)),par(num(M))+par(num(R)))]
  };
  const [v,unit,prompt,rel,subbed]=model[key],s=symbols[key];
- return {...mk(prompt,v,unit,[pv,...(key==='n'?[T+eq+num(TK-273.15)+plus+num(273.15),eq+num(TK)+mt(' K')]:[]),s+eq+rel,eq+subbed,approx+num(v)+mt(' '+unit)]),key,visual:{kind:key==='V'?'balloon':'tank',moles:key==='n'?.5:M,temp:key==='T'?300:TK,litres:key==='V'?12:V}};
+ return {...mk(prompt,v,unit,[...(key==='T'?[]:conversion(TC)),pv,s+eq+rel,eq+subbed,approx+num(v)+mt(' '+unit)]),key,visual:{kind:key==='V'?'balloon':'tank',moles:key==='n'?.5:M,temp:key==='T'?300:TK,litres:key==='V'?12:V}};
 }
 let current,deck=[],lastPrompt='';
 function newProblem(){
@@ -238,7 +254,7 @@ $('problem-form').addEventListener('submit',event=>{
  const raw=$('problem-answer').value.trim().replace(/−/g,'-');
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)||!finite(n(raw))){$('problem-feedback').textContent='Enter a number without units.';return;}
  const diff=Math.abs(n(raw)-current.answer);
- $('problem-feedback').textContent=diff<=Math.max(.0001,Math.abs(current.answer)*.01)?'Correct.':'Not quite. Check the sign, the units, and which quantity is unknown.';
+ $('problem-feedback').textContent=diff<=(current.tolerance??Math.max(.0001,Math.abs(current.answer)*.01))?'Correct.':'Not quite. Check the sign, the units, and which quantity is unknown.';
 });
 newProblem();
 function mode(quiz){

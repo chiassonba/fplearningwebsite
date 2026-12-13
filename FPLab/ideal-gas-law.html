@@ -9,16 +9,30 @@
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
 <link rel="stylesheet" href="./fplab-assets/thermal-explore.css?v=1">
+<style>
+.gas-formula-reference{margin:.75rem 0;padding:.65rem .85rem;border:1px solid #526a84;border-radius:.55rem;background:#0b1828;color:#eaf6ff;max-width:47rem}
+.gas-formula-reference h2{font-size:1rem;margin:0}
+.gas-formula-reference math{font-size:clamp(1.14rem,2vw,1.55rem);margin:.32rem 0}
+.gas-formula-reference p{margin:.35rem 0 0}
+</style>
 </head>
 <body class="fpl-template-page" data-lab="ideal-gas-law"><main class="template-main">
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p>Physics · Thermal physics · Under construction</p><h1>Ideal Gas Law Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="thermal-intro">Add gas or change the temperature. A flexible balloon can expand; a rigid tank cannot. Switch containers to compare what changes and what stays fixed.</p></header>
 <div class="thermal-actions" role="group" aria-label="Learning mode"><button id="thermal-explore-mode" class="fpl-native-quiz" type="button" aria-pressed="false">Explore</button><button id="thermal-quiz-mode" class="fpl-native-quiz" type="button" aria-pressed="true">Quiz mode</button></div>
+<aside class="gas-formula-reference" id="gas-formula-reference" aria-labelledby="gas-formula-heading">
+<h2 id="gas-formula-heading">Formula reference</h2>
+<math display="block"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></math>
+<math display="block"><mrow><mi>R</mi><mo>≈</mo><mn>8.31446</mn><mspace width=".25em"/><mfrac><mrow><mtext>kPa</mtext><mo>·</mo><mtext>L</mtext></mrow><mrow><mtext>mol</mtext><mo>·</mo><mtext>K</mtext></mrow></mfrac></mrow></math>
+<math display="block"><mrow><mi>T</mi><mo>(</mo><mtext>K</mtext><mo>)</mo><mo>=</mo><mi>T</mi><mo>(</mo><mtext>°C</mtext><mo>)</mo><mo>+</mo><mn>273.15</mn></mrow></math>
+<p>Use pressure in kPa, volume in L, amount in mol, and temperature in K.</p>
+</aside>
 <section id="thermal-explore-panel" class="panel" aria-labelledby="exp" hidden><h2 id="exp">Explore</h2>
 <div class="thermal-actions" role="group" aria-label="Container"><button id="balloon" type="button" aria-pressed="true">Flexible balloon</button><button id="tank" type="button" aria-pressed="false">Rigid tank</button><button id="thermal-reset" type="button">Reset</button></div>
 <div class="template-grid">
 <div class="thermal-controls" id="controls"><label for="amount">Amount of gas <output id="amount-out"></output><input id="amount" type="range" min="0.10" max="2" value="0.5" step=".05"></label>
  <div class="thermal-actions"><button id="pump" type="button">Add 0.10 mol</button><button id="vent" type="button">Release 0.10 mol</button></div>
+ <label for="temp-unit">Temperature slider units<select id="temp-unit"><option value="K">Kelvin (K)</option><option value="C">Celsius (°C)</option></select></label>
  <label for="temp">Temperature <output id="temp-out"></output><input id="temp" type="range" min="240" max="450" value="300" step="5"></label>
  <label for="outside" id="outside-field">Outside pressure <output id="outside-out"></output><input id="outside" type="range" min="60" max="180" value="100" step="5"></label>
  <label for="capacity" id="capacity-field" hidden>Tank capacity <output id="capacity-out"></output><select id="capacity"><option value="6">6 L</option><option value="12" selected>12 L</option><option value="24">24 L</option></select></label>
@@ -31,7 +45,7 @@
 <section id="thermal-quiz-panel" class="panel thermal-practice" aria-labelledby="practice-title">
 <h2 id="practice-title">Try a problem</h2>
 <div class="template-grid"><div>
-<div class="thermal-actions"><label for="problem-kind">Find:</label><select id="problem-kind"><option value="mixed">Mixed practice</option><option value="P">Pressure</option><option value="V">Volume</option><option value="n">Amount of gas</option><option value="T">Temperature</option></select><button type="button" id="problem-new">New problem</button></div>
+<div class="thermal-actions"><label for="problem-kind">Find:</label><select id="problem-kind"><option value="mixed">Mixed practice</option><option value="P">Pressure</option><option value="V">Volume</option><option value="n">Amount of gas</option><option value="T">Temperature</option><option value="convert">Convert Celsius to kelvin</option></select><button type="button" id="problem-new">New problem</button></div>
 <p class="thermal-question" id="problem-question"></p>
 <form id="problem-form" novalidate><label for="problem-answer">Answer</label><input id="problem-answer" type="text" inputmode="decimal" autocomplete="off"><span id="problem-unit"></span><button type="submit">Check</button></form>
 <p id="problem-feedback" role="status"></p>
@@ -41,7 +55,7 @@
 <p class="muted">Reference: <a href="https://openstax.org/books/college-physics-2e/pages/13-3-the-ideal-gas-law" target="_blank" rel="noopener noreferrer">OpenStax College Physics: The Ideal Gas Law</a></p>
 </main>
 <script defer src="./fplab-assets/chemistry-labs.js?v=5"></script>
-<script defer src="./fplab-assets/thermal-explore.js?v=4"></script>
+<script defer src="./fplab-assets/thermal-explore.js?v=5"></script>
 <script defer src="./fplab-assets/answer-next.js?v=1"></script>
 </body>
 </html>
