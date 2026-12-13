@@ -62,38 +62,63 @@ function renderHeat(){
 const initialHeat={material:'water',mass:150,ti:20,tf:45,mh:100,mc:200,th:70,tc:20};
 const pressure=mi('P'), volume=mi('V'), amount=mi('n'), constant=mi('R');
 const pv=pressure+volume+eq+amount+constant+T;
-let shape='balloon', state=null, dots=[], particleGroup=null, last=0, phase=0, frame=0;
+let shape='balloon', state=null, dots=[], particles=[], last=null, frame=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let running=!reduced.matches;
 const pcount=moles=>Math.max(4,Math.round(moles*40));
-function point(i) {
- const a=2*Math.PI*((i*.61803398875)%1);
- const u=(i*.38196601125+.37)%1,v=(i*.7548776662+.63)%1;
- if(shape==='balloon'){
-  const f=Math.sqrt(u)*.91, r=state.r;
-  return [260+r*f*Math.cos(a),134+r*f*Math.sin(a)];
+const wall = (box, mode) => mode==='balloon' ? box.r-5 : box.h-7;
+function newParticle(mode,bound){
+ const heading=Math.random()*2*Math.PI, speed=45+Math.random()*55;
+ const angle=Math.random()*2*Math.PI, r=bound*Math.sqrt(Math.random());
+ return {x:mode==='balloon'?r*Math.cos(angle):(2*Math.random()-1)*bound,
+  y:mode==='balloon'?r*Math.sin(angle):(2*Math.random()-1)*bound,
+  vx:speed*Math.cos(heading),vy:speed*Math.sin(heading)};
+}
+function stepParticle(p, dt, bound){
+ if(shape==='tank'){
+  for(const [axis,velocity] of [['x','vx'],['y','vy']]){
+   p[axis]+=dt*p[velocity];
+   while(Math.abs(p[axis])>bound){
+    p[axis]=Math.sign(p[axis])*2*bound-p[axis];
+    p[velocity]*=-1;
+   }
+  }
+  return;
  }
- return [260+(2*u-1)*state.h*.91,134+(2*v-1)*state.h*.91];
+ // Fly in straight lines until the particle reaches the circular wall.
+ const a=p.vx*p.vx+p.vy*p.vy;
+ while(dt>1e-8){
+  const nx=p.x+p.vx*dt, ny=p.y+p.vy*dt;
+  if(Math.hypot(nx,ny)<=bound){p.x=nx;p.y=ny;break;}
+  const b=p.x*p.vx+p.y*p.vy, c=p.x*p.x+p.y*p.y-bound*bound;
+  const hit=Math.max(0,(-b+Math.sqrt(Math.max(0,b*b-a*c)))/a);
+  const x=p.x+p.vx*hit, y=p.y+p.vy*hit, d=Math.hypot(x,y);
+  const ux=x/d, uy=y/d, normalSpeed=p.vx*ux+p.vy*uy;
+  p.vx-=2*normalSpeed*ux;p.vy-=2*normalSpeed*uy;
+  p.x=ux*(bound-1e-4);p.y=uy*(bound-1e-4);
+  dt-=hit;
+ }
 }
 function paintDots(){
- if(!particleGroup)return;
- const hotness=(state.temp-240)/210;
+ const colour=state.temp>360?'#ffc99a':'#90e4d3';
  for(const [i,dot] of dots.entries()){
-  const [x,y]=point(i+phase);
-  dot.setAttribute('cx',x);dot.setAttribute('cy',y);
-  dot.setAttribute('fill',hotness>.57?'#ffc99a':'#90e4d3');
+  dot.setAttribute('cx',260+particles[i].x);dot.setAttribute('cy',134+particles[i].y);
+  dot.setAttribute('fill',colour);
  }
 }
 function animate(t){
  frame=0;
  if(!running||!state||$('thermal-explore-panel').hidden)return;
- if(last)phase=(phase+Math.min(.05,(t-last)/1000)*Math.sqrt(state.temp/300)*1.6)%1000;
+ if(last!==null){
+  const dt=Math.min(.05,(t-last)/1000)*Math.sqrt(state.temp/300), bound=wall(state,shape);
+  for(const p of particles)stepParticle(p,dt,bound);
+ }
  last=t;paintDots();frame=requestAnimationFrame(animate);
 }
 function animationUI(){
  $('particles').textContent=running?'Pause particles':'Play particles';
  $('particles').setAttribute('aria-pressed',String(running));
- if(running&&!frame&&!$('thermal-explore-panel').hidden){last=0;frame=requestAnimationFrame(animate);}
+ if(running&&!frame&&!$('thermal-explore-panel').hidden){last=null;frame=requestAnimationFrame(animate);}
  if(!running&&frame){cancelAnimationFrame(frame);frame=0;}
 }
 function renderGas(){
@@ -102,7 +127,16 @@ function renderGas(){
  $('outside-field').hidden=!balloon;$('capacity-field').hidden=balloon;
  for(const [id,unit] of [['amount',' mol'],['temp',' K'],['outside',' kPa'],['capacity',' L']])updateOut(id,unit);
  const V=balloon?moles*R*temp/outside:capacity,P=balloon?outside:moles*R*temp/capacity;
- state={temp,r:24*Math.cbrt(V),h:76*Math.cbrt(capacity/12)};
+ const previous=state;
+ state={temp,r:24*Math.cbrt(V),h:76*Math.cbrt(capacity/12),shape};
+ const bound=wall(state,shape), count=pcount(moles);
+ if(previous?.shape!==shape)particles=[];
+ else{
+  const scale=bound/wall(previous,shape);
+  for(const p of particles){p.x*=scale;p.y*=scale;}
+ }
+ particles.length=Math.min(count,particles.length);
+ while(particles.length<count)particles.push(newParticle(shape,bound));
  const {add,line,label}=svgKit(diagram);
  if(balloon){
   add('circle',{cx:260,cy:134,r:state.r,fill:'#173c53',stroke:teal,'stroke-width':4});
@@ -111,7 +145,7 @@ function renderGas(){
   rect(add,260-state.h,134-state.h,2*state.h,2*state.h,{rx:13,fill:'#173c53',stroke:'#cbd7ec','stroke-width':5});
   line(260-state.h+10,134-state.h-8,260+state.h-10,134-state.h-8,'#8398bb',3);
  }
- particleGroup=add('g',{'aria-hidden':'true'});dots=Array.from({length:pcount(moles)},()=>{
+ const particleGroup=add('g',{'aria-hidden':'true','data-gas-particles':''});dots=particles.map(()=>{
   const v=document.createElementNS('http://www.w3.org/2000/svg','circle');v.setAttribute('r','2.55');particleGroup.append(v);return v;
  });
  text(label,260,287,balloon?'Pressure held constant':'Volume held constant',21);
@@ -130,7 +164,7 @@ if(gas){
  for(const mode of ['balloon','tank'])$(mode).addEventListener('click',()=>{shape=mode;renderGas();});
  for(const [id,step] of [['pump',.1],['vent',-.1]])$(id).addEventListener('click',()=>{$('amount').value=String(Math.max(.1,Math.min(2,Math.round((value('amount')+step)*100)/100)));renderGas();});
  $('particles').addEventListener('click',()=>{running=!running;animationUI();});
- $('thermal-reset').addEventListener('click',()=>{shape='balloon';phase=0;resetFields(initialGas);renderGas();});
+ $('thermal-reset').addEventListener('click',()=>{shape='balloon';particles=[];resetFields(initialGas);renderGas();});
  renderGas();
 }else{
  on(Object.keys(initialHeat),renderHeat);
