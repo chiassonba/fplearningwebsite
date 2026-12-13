@@ -1,0 +1,75 @@
+.plate-lab{--plate-mint:#9be7d0;--plate-amber:#ffce8d;--plate-muted:#bad0e5;--plate-edge:#496986;max-width:86rem}
+.plate-lab h2{font-size:clamp(1.2rem,2.2vw,1.55rem);line-height:1.22}
+.plate-lab h3{font-size:1.08rem;margin:.35rem 0 .3rem}
+.plate-lab a{color:#a0eada}
+.plate-layout{display:grid;grid-template-columns:minmax(16.25rem, .73fr) minmax(0, 2fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"pick model" "notes model" ". model";gap:.8rem 1.05rem;align-items:start}
+.plate-layout:has(> #fplq-host:not([hidden])){grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"quiz model" "pick model" "notes model" ". model"}
+.plate-layout>.panel,.plate-layout>#fplq-host{margin:0;min-width:0}
+.plate-layout>#fplq-host{grid-area:quiz}
+.plate-layout>.case-picker{grid-area:pick}
+.plate-layout>.diagram-panel{grid-area:model}
+.plate-layout>.case-details{grid-area:notes}
+.plate-lab #plate-case{display:block;width:100%;margin:.25rem 0 0;font:inherit}
+.plate-lab .plate-type{color:var(--plate-mint);font-weight:750;font-size:.76rem;letter-spacing:.095em;text-transform:uppercase}
+.plate-tip{border-left:3px solid var(--plate-amber);background:#192e42;color:#eaf5ff;padding:.62rem .75rem;margin:.85rem 0;font-size:.91rem;border-radius:0 .42rem .42rem 0}
+.plate-reading{display:grid;gap:.42rem;margin:0 0 .9rem;min-width:0}
+.plate-reading div{background:#102135;padding:.48rem .65rem;border:1px solid #395876;border-radius:.45rem}
+.plate-reading dt{color:var(--plate-muted);font-size:.83rem}
+.plate-reading dd{margin:0;font-size:1.03rem;font-weight:740;font-variant-numeric:tabular-nums}
+.plate-calc{padding-top:.65rem;border-top:1px solid #395876}
+.plate-calc p{font-size:.9rem}
+.plate-calc math{font-size:1.23rem;text-align:left;display:block;margin:.35rem 0;max-width:100%;overflow:auto}
+#plate-math{margin:.55rem 0}
+.plate-head,.plate-head-actions,.plate-controls,.plate-jumps,.plate-overlays{display:flex;align-items:center;flex-wrap:wrap;gap:.42rem .65rem}
+.plate-head{justify-content:space-between}
+.plate-head :is(h2,p){margin:.15rem 0}
+.plate-fig{margin:.5rem 0 0!important}
+.plate-fig svg,#plate-large{display:block;width:100%;height:auto;background:#10223a;border:1px solid #5c7d9b;border-radius:.62rem}
+.plate-fig figcaption{margin:.3rem 0;font-size:.84rem}
+.plate-diagram-label{fill:#f1f8ff;paint-order:stroke;stroke:#142033;stroke-width:4;stroke-linejoin:round;font:750 18px system-ui,sans-serif}
+.plate-diagram-label.small{font-size:15px}
+.plate-diagram-badge{fill:#0a1c2b;stroke:#f0fbff;stroke-width:2}
+.plate-diagram-number{fill:#f3fcff;font:800 21px system-ui,sans-serif}
+.plate-time{border-block:1px solid #486784;margin:.7rem 0;padding:.6rem 0}
+.plate-time label{font-weight:650}
+.plate-time output{color:var(--plate-mint);font-weight:750;font-variant-numeric:tabular-nums}
+.plate-time input[type=range]{width:100%;min-height:35px;margin:.15rem 0}
+.plate-controls,.plate-jumps{margin:0 0 .52rem}
+.plate-controls select{padding:.25rem .5rem;min-width:4.6rem;font:inherit}
+.plate-primary{min-width:4.8rem}
+.plate-lab .plate-play-compact{display:none}
+@media(max-width:840px){.plate-lab .plate-play-compact{display:inline-block}}
+html[data-fpl-view="mobile"] .plate-lab .plate-play-compact{display:inline-block}
+.fpl-preview .plate-lab button.plate-secondary:not(:disabled),.fpl-preview .plate-lab .plate-jumps button:not(:disabled){background:#132b43;border-color:#6b8aa6;color:#eff7ff}
+.fpl-preview .plate-lab button.plate-secondary:not(:disabled):hover,.fpl-preview .plate-lab .plate-jumps button:not(:disabled):hover{border-color:#b7f6e7;background:#243f56}
+.fpl-preview .plate-lab .plate-jumps button{font-size:.86rem;padding:.36rem .52rem;min-height:38px}
+.fpl-preview .plate-lab .plate-jumps button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--plate-mint);border-color:var(--plate-mint)}
+.plate-overlays{padding:.05rem 0;margin:.45rem 0 0;border:0}
+.plate-overlays legend{font-weight:700;font-size:.9rem}
+.plate-overlays label{display:inline-flex;align-items:center;gap:.28rem;font-weight:500;min-height:36px;font-size:.86rem;padding-right:.4rem}
+.plate-overlays input{width:1rem;height:1rem;margin:0}
+.plate-observation{background:#1b3850;border-left:3px solid var(--plate-mint);padding:.55rem .72rem;margin:.7rem 0;border-radius:0 .45rem .45rem 0}
+.plate-observation p{margin:.2rem 0 0}
+.plate-key{list-style:none;padding:0;margin:.75rem 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem .65rem}
+.plate-key li{background:#102137;border:1px solid #375975;border-radius:.45rem;padding:.42rem .52rem;display:flex;gap:.45rem;align-items:flex-start;min-width:0;font-size:.88rem;line-height:1.35}
+.plate-key li[data-active=false]{border-style:dashed}
+.plate-key strong{display:block;color:#f5fbff}
+.plate-key li span:nth-child(2){color:var(--plate-muted)}
+.plate-key .key-number{width:1.45rem;min-width:1.45rem;height:1.45rem;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;color:#cde6fa;font-weight:750}
+.plate-small{font-size:.86rem}
+.plate-reading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.plate-reading-panel ul{padding-left:1.5rem}
+#plate-dialog{color:#eef7ff;background:#0b1929;border:1px solid #6083a2;border-radius:.75rem;padding:clamp(.6rem,2vw,1.25rem);width:min(96vw,1150px);max-width:100%;max-height:95vh}
+#plate-dialog::backdrop{background:#070e1bdc}
+#plate-dialog .plate-head{margin-bottom:.6rem}
+#plate-large{max-height:78vh}
+@media(max-width:840px){
+ .plate-layout,.plate-layout:has(> #fplq-host:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .plate-layout{grid-template-areas:"pick" "model" "notes"}
+ .plate-layout:has(> #fplq-host:not([hidden])){grid-template-areas:"quiz" "pick" "model" "notes"}
+ .plate-reading-grid{grid-template-columns:minmax(0,1fr);gap:.45rem}
+}
+html[data-fpl-view="mobile"] .plate-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"pick" "model" "notes"}
+html[data-fpl-view="mobile"] .plate-layout:has(> #fplq-host:not([hidden])){grid-template-areas:"quiz" "pick" "model" "notes"}
+html[data-fpl-view="mobile"] .plate-reading-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:520px){.plate-key{grid-template-columns:minmax(0,1fr);gap:.28rem}.plate-fig .plate-diagram-label{display:none}.plate-overlays{gap:.2rem .55rem}.plate-jumps{gap:.28rem}.fpl-preview .plate-lab .plate-jumps button{min-height:44px}}

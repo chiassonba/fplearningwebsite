@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-CA" class="fpl-preview">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plate Interactions Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/plate-interactions-lab.css?v=1">
+<script defer src="./fplab-assets/plate-interactions-lab.js?v=1"></script>
+<script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1" data-default-mode="explore" data-quiz="plate-interactions-lab" data-quiz-anchor="plate-quiz-anchor" data-quiz-tools-target="plate-model" data-quiz-label="Quiz mode"></script>
+</head>
+<body class="fpl-template-page">
+<main class="template-main plate-lab">
+<div class="fpl-applet-masthead"><a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header>
+ <p>Earth Science</p>
+ <h1>Plate Interactions Lab</h1>
+ <p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p>
+ <p>Follow the Nazca Plate from the Pacific trench beneath southern Peru to the volcanic Andes. Then change the boundary and see what the same slow plate motion can do to the surface.</p>
+</header>
+<div class="plate-layout">
+ <span id="plate-quiz-anchor" hidden></span>
+ <section class="panel case-picker" aria-labelledby="case-title">
+   <h2 id="case-title">Choose a plate boundary</h2>
+   <label for="plate-case">Boundary and example</label>
+   <select id="plate-case">
+    <optgroup label="Convergent · plates move together">
+     <option value="peru">Ocean–continent · Southern Peru</option>
+     <option value="island">Ocean–ocean · Mariana Islands</option>
+     <option value="collision">Continent–continent · Himalayas</option>
+    </optgroup>
+    <optgroup label="Divergent · plates move apart">
+     <option value="rift">Continental rift · East African Rift</option>
+     <option value="ridge">Seafloor spreading · Mid-Atlantic Ridge</option>
+    </optgroup>
+    <optgroup label="Transform · plates slide past">
+     <option value="transform">Transform fault · San Andreas</option>
+    </optgroup>
+   </select>
+ </section>
+ <section class="panel diagram-panel" id="plate-model" data-quiz-tools-label="View the plate model" aria-labelledby="model-title">
+  <div class="plate-head">
+   <div><p class="plate-type" id="plate-view-type">West → east cross-section</p><h2 id="model-title">From the trench to the Andes</h2><p class="plate-small muted">Play or scrub to see the surface change.</p></div>
+   <div class="plate-head-actions"><button type="button" id="plate-play-compact" class="plate-primary plate-play-compact">Play</button><button type="button" id="plate-enlarge" class="plate-secondary">Enlarge diagram</button></div>
+  </div>
+  <figure class="plate-fig">
+   <svg id="plate-scene" viewBox="0 0 840 416" width="840" height="416" role="img" aria-labelledby="plate-svg-title plate-svg-desc"></svg>
+   <figcaption id="plate-model-caption">Schematic. Horizontal and vertical scales are different and landforms are exaggerated.</figcaption>
+  </figure>
+  <div class="plate-time">
+   <div class="plate-head"><label for="plate-timeline">Elapsed model time <span class="muted">· millions of years</span></label><output for="plate-timeline" id="plate-clock">0.0 Myr</output></div>
+   <input type="range" id="plate-timeline" min="0" max="10" step=".05" value="0" aria-valuetext="0 million years elapsed">
+   <div class="plate-controls">
+    <button id="plate-play" type="button" class="plate-primary">Play</button>
+    <button id="plate-reset" type="button" class="plate-secondary">Reset</button>
+    <label for="plate-speed">Speed</label>
+    <select id="plate-speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+   </div>
+   <nav class="plate-jumps" aria-label="Jump to model time">
+    <button type="button" data-plate-time="0" aria-pressed="true">0 · Start</button>
+    <button type="button" data-plate-time="2" aria-pressed="false">2 Myr</button>
+    <button type="button" data-plate-time="5" aria-pressed="false">5 Myr</button>
+    <button type="button" data-plate-time="10" aria-pressed="false">10 Myr</button>
+   </nav>
+   <fieldset class="plate-overlays"><legend>Show in the diagram</legend>
+    <label><input type="checkbox" id="plate-motion" checked> Plate motion</label>
+    <label><input type="checkbox" id="plate-earthquakes" checked> Earthquakes</label>
+    <label><input type="checkbox" id="plate-melting" checked> Melting and magma</label>
+   </fieldset>
+  </div>
+  <div class="plate-observation" aria-live="off"><strong id="stage-name">Starting surface</strong><p id="stage-note"></p></div>
+  <ol class="plate-key" id="plate-key" aria-label="Numbered diagram key"></ol>
+  <p class="muted plate-small">This lab compresses millions of years into seconds. No timestamp is a date in the history of Peru, and the earthquake markers are possible locations, not a forecast. Real faults can be locked for years and then slip in seconds; the timeline shows the much slower, long-term change.</p>
+ </section>
+ <section class="panel case-details" aria-labelledby="plate-caption">
+   <p class="plate-type" id="plate-type">Convergent · ocean–continent</p>
+   <h2 id="plate-caption">From the Pacific to the Andes</h2>
+   <p id="plate-context">The oceanic Nazca Plate descends east beneath the continental South American Plate. Look offshore for the trench and inland for the volcanic arc.</p>
+   <div class="plate-tip" id="plate-tip"></div>
+   <dl class="plate-reading">
+    <div><dt>Model time elapsed</dt><dd id="elapsed-readout">0.0 million years</dd></div>
+    <div><dt>Relative plate motion</dt><dd id="distance-readout">0 km together</dd></div>
+   </dl>
+   <details class="plate-calc">
+    <summary>How far can a plate move?</summary>
+    <p><strong id="rate-readout"></strong> is an illustrative relative rate for the selected model. It is not a measurement or assumed constant for a real plate boundary.</p>
+    <math display="block" aria-label="distance equals rate times elapsed time">
+       <mi>d</mi><mo>=</mo><mi>v</mi><mo>×</mo><mi>t</mi>
+    </math>
+    <div id="plate-math"></div>
+    <p class="muted">The distance is relative motion along the surface, not how far a slab has descended or how high a mountain rises.</p>
+   </details>
+ </section>
+</div>
+<section class="panel plate-reading-panel" aria-labelledby="plate-link-title">
+ <h2 id="plate-link-title">How the Peru model fits the real world</h2>
+ <div class="plate-reading-grid">
+  <div><h3>Mountains and volcanoes aren’t the same thing</h3><p>Convergence shortens and thickens the continental crust, helping raise the Andes. Magma can build individual volcanoes on top of that uplifted crust.</p></div>
+  <div><h3>Why the volcanoes are inland</h3><p>As the Nazca slab sinks, hydrated minerals release water-rich fluids. The fluids lower the melting temperature of rock in the mantle wedge <em>above</em> the slab. Some of that rock melts, and buoyant magma rises through the overlying plate.</p></div>
+  <div><h3>Not all of Peru is the same</h3><p>This diagram represents a volcanic segment in <strong>southern Peru</strong>. Farther north, parts of the slab flatten beneath South America; the volcanic chain is interrupted along that stretch.</p></div>
+ </div>
+ <details><summary>Sources and model limits</summary>
+  <ul>
+   <li><a href="https://pubs.usgs.gov/gip/dynamic/understanding.html" target="_blank" rel="noopener">USGS: Understanding plate motions</a> · boundary types, motion and surface features.</li>
+   <li><a href="https://pubs.usgs.gov/of/2015/1031/e/" target="_blank" rel="noopener">USGS: Seismotectonics of South America</a> · Nazca convergence, slab geometry and depth of earthquakes.</li>
+   <li><a href="https://pubs.usgs.gov/of/2003/ofr-03-451/OFR-03-451-text.htm" target="_blank" rel="noopener">USGS: Faults and folds in Peru</a> · active volcanic arc and changes in slab dip.</li>
+   <li><a href="https://www.usgs.gov/faqs/are-tectonic-plates-floating-magma" target="_blank" rel="noopener">USGS: Are tectonic plates floating on magma?</a> · how water helps rock melt above a sinking slab.</li>
+  </ul>
+  <p>The drawings show typical processes, not measured profiles, exact eruption timing or predictions of how these sites will look 10 million years from now. Solid rock can flow slowly over geological time. Coloured melt in the diagram is local and does not depict a global layer of magma.</p>
+ </details>
+</section>
+<dialog id="plate-dialog" aria-labelledby="plate-dialog-title">
+ <div class="plate-head"><h2 id="plate-dialog-title">Enlarged plate model</h2><button type="button" id="plate-close">Close</button></div>
+ <svg id="plate-large" viewBox="0 0 840 416" width="840" height="416" role="img" aria-labelledby="plate-large-title plate-large-desc"></svg>
+</dialog>
+<footer class="muted">Building Understanding. Developing Independence.</footer>
+</main>
+</body>
+</html>
