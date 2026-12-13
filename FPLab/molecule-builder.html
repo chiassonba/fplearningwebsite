@@ -16,9 +16,15 @@
 .mol-quiz-layout #fplq-host{margin:0}
 .mol-quiz-layout .panel:not(:has(#mol-quiz-figure:not([hidden]))){display:none}
 #mol-quiz-figure figure{margin:0}
+#mol-quiz-figure svg{display:block;width:100%!important;max-width:100%!important;height:auto!important}
+#mol-lab-tools{scroll-margin-top:.75rem}
+#mol-lab-tools:focus:not(:focus-visible){outline:none}
+#mol-lab-tools-intro{display:none}
+#mol-lab-tools-intro .return-quiz{font-size:.9rem}
+html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[data-fpl-quiz-answers="shown"]) #mol-lab-tools-intro{display:block;margin:1.25rem 0 .65rem}
+#presetStatus{margin-bottom:0}
 #mol-quiz-figure figcaption,#mol-quiz-figure>button{margin-top:.5rem}
 html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[data-fpl-quiz-answers="shown"]) .mol-quiz-layout{display:grid}
-html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[data-fpl-quiz-answers="shown"]) .mol-explore{display:none}
 @media(max-width:760px){.mol-quiz-layout:has(#mol-quiz-figure:not([hidden])){grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -28,15 +34,20 @@ html[data-fpl-quiz-lab="molecule-builder"]:is([data-fpl-quiz-answers="hidden"],[
 </div>
 <header><p class="eyebrow">FPLaboratory / Chemistry</p><h1>Molecule Builder</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Draw a Lewis structure, account for its electrons, then zoom in on an isolated atom.</p></header>
 <main>
-<div class="mol-quiz-layout">
+<div class="mol-quiz-layout" id="mol-quiz" tabindex="-1">
 <span id="mol-quiz-anchor" hidden></span>
 <section class="panel" aria-labelledby="mol-quiz-figure-title">
 <h2 id="mol-quiz-figure-title">Diagram for this question</h2>
 <div id="mol-quiz-figure" hidden></div>
 </section>
 </div>
-<div class="mol-explore">
-<div class="panel"><label for="preset">Start with</label> <select id="preset"><option value="water">H₂O · water</option><option value="hydrogen">H₂ · hydrogen</option><optgroup label="Organic examples"><option value="methane">CH₄ · methane</option><option value="ethane">C₂H₆ · ethane</option><option value="ethene">C₂H₄ · ethene</option><option value="ethyne">C₂H₂ · ethyne</option><option value="ethanol">C₂H₆O · ethanol</option><option value="methanal">CH₂O · methanal</option></optgroup><option value="carbonDioxide">CO₂ · carbon dioxide</option><option value="ammonia">NH₃ · ammonia</option><option value="nitrogenTrifluoride">NF₃ · nitrogen trifluoride</option><option value="nitrogen">N₂ · nitrogen</option><option value="oxygen">O₂ · oxygen</option><option value="blank">Blank canvas</option></select> <button id="load">Load example</button> <button id="arrangeMolecule" type="button" title="Rearrange the atoms without changing their bonds">Auto-arrange atoms</button></div>
+<div class="mol-explore" id="mol-lab-tools" tabindex="-1">
+<div id="mol-lab-tools-intro">
+<h2>Molecule Builder tools</h2>
+<p class="muted">Build or inspect a separate molecule here. The diagram beside the quiz is the one the question refers to.</p>
+<a class="return-quiz" href="#mol-quiz">Back to quiz</a>
+</div>
+<div class="panel"><label for="preset">Start with</label> <select id="preset" aria-describedby="presetStatus"><option value="water">H₂O · water</option><option value="hydrogen">H₂ · hydrogen</option><optgroup label="Organic examples"><option value="methane">CH₄ · methane</option><option value="ethane">C₂H₆ · ethane</option><option value="ethene">C₂H₄ · ethene</option><option value="ethyne">C₂H₂ · ethyne</option><option value="ethanol">C₂H₆O · ethanol</option><option value="methanal">CH₂O · methanal</option></optgroup><option value="carbonDioxide">CO₂ · carbon dioxide</option><option value="ammonia">NH₃ · ammonia</option><option value="nitrogenTrifluoride">NF₃ · nitrogen trifluoride</option><option value="nitrogen">N₂ · nitrogen</option><option value="oxygen">O₂ · oxygen</option><option value="blank">Blank canvas</option></select> <button id="load">Load example</button> <button id="arrangeMolecule" type="button" title="Rearrange the atoms without changing their bonds">Auto-arrange atoms</button><p id="presetStatus" class="muted" role="status" hidden></p></div>
 <div class="layout">
 <div>
 <section class="panel" aria-label="Diagram">
@@ -372,7 +383,14 @@ function render(){
  $('lewis').hidden=bohrMode;$('editing').hidden=bohrMode;$('bohr').hidden=!bohrMode;
  $('lewisTab').setAttribute('aria-pressed',!bohrMode);$('bohrTab').setAttribute('aria-pressed',bohrMode);
 }
+let loadedPreset;
+function indicatePendingPreset(){
+ const preset=$('preset'),status=$('presetStatus'),last=[...preset.options].find(option=>option.value===loadedPreset);
+ status.hidden=preset.value===loadedPreset||!last;
+ status.textContent=status.hidden?'':'Last loaded: '+last.textContent+'. Select Load example to switch.';
+}
 function loadPreset(){
+ loadedPreset=$('preset').value;indicatePendingPreset();
  const [aa,bb]=presets[$('preset').value];atoms=aa.map(([symbol,pairs,angle,x,y],i)=>({id:i+1,symbol,pairs,angle,x,y}));
  bonds=bb.map(([a,b,order])=>({a,b,order}));
  selection=[];drawAnchor=null;nextId=atoms.length+1;bohrMode=false;$('canvasStatus').textContent='';
@@ -384,6 +402,7 @@ for(const id of ['element','bohrElement'])for(const [s,e] of Object.entries(elem
 }
 $('element').value='H';
 $('load').onclick=loadPreset;
+$('preset').onchange=indicatePendingPreset;
 $('arrangeMolecule').onclick=()=>{
  if(!atoms.length)return;
  const [initial]=presets[$('preset').value];
@@ -427,7 +446,7 @@ for(const event of ['pointerup','pointercancel','lostpointercapture','pointerlea
  dragEnd(e);
 });
 loadPreset();
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/science-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1&amp;lewis-view=1" data-default-mode="quiz" data-quiz="molecule-builder" data-quiz-anchor="mol-quiz-anchor" data-quiz-figure-slot="mol-quiz-figure"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/science-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1&amp;lewis-view=1&amp;tools-target=1" data-default-mode="quiz" data-quiz="molecule-builder" data-quiz-anchor="mol-quiz-anchor" data-quiz-figure-slot="mol-quiz-figure" data-quiz-tools-target="mol-lab-tools"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>

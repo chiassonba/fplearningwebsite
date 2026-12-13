@@ -45,7 +45,9 @@
 
   const panel = el('section', null, { id: 'quiz', 'aria-labelledby': 'quiz-title', hidden: '' });
   const heading = el('h2', 'QUIZ', { id: 'quiz-title' });
-  const close = el('a', 'Back to lab tools', {href:'#fplq-lab-tools', class:'jump'});
+  const localToolsId=document.currentScript?.dataset.quizToolsTarget;
+  const localTools=localToolsId&&document.getElementById(localToolsId);
+  const close = el('a', 'Back to lab tools', {href:'#'+(localTools?.id||'fplq-lab-tools'), class:'jump'});
   const top = el('div', null, { class: 'row top' });
   const hideQuiz = btn('Explore');
   const explore = btn('Explore'); explore.id='fplq-explore'; explore.setAttribute('aria-pressed','true');
@@ -553,7 +555,13 @@
   }
   launch.addEventListener('click',()=>openQuiz(true));
   for(const b of [explore,hideQuiz])b.addEventListener('click',closeQuiz);
-  close.addEventListener('click',()=>tools.focus({preventScroll:true}));
+  close.addEventListener('click',event=>{
+    if(!localTools){tools.focus({preventScroll:true});return;}
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    localTools.focus({preventScroll:true});
+    localTools.scrollIntoView({block:'start'});
+  });
   if(startInQuiz){
     if(document.readyState==='complete')openQuiz(false);
     else document.addEventListener('DOMContentLoaded',()=>openQuiz(false),{once:true});
