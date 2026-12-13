@@ -111,14 +111,22 @@ function subduction(kind,v,p,opts){
  const peru=kind==='peru', growth=ease(v), trench=195+growth*12;
  const eruptions=arcEvents.map(t=>ease((v-t)/.075));
  const deck=eruptions.reduce((sum,n)=>sum+n,0),base=peru?143-21*growth:199-3*growth;
- const cone=deck*(peru?23:25),vegY=base-cone;
+ const cone=deck*(peru?11:25),summit=base-cone;
  const shoulder=base+3,cx=peru?602:574;
+ const craterDepth=peru?Math.min(5,cone*.39):0,vegY=summit+craterDepth;
+ // The Peru cone blankets a wide part of the raised terrain. A small summit crater and
+ // uneven flanks make it easier to distinguish from the broader uplifted mountain belt.
+ const profileLeft=530,profileRight=672;
+ const profile=`C545 ${base+3} 558 ${base-cone*.20} 572 ${base-cone*.37}
+ Q584 ${base-cone*.55} 589 ${base-cone*.77} Q594 ${summit-1} 598 ${summit}
+ Q602 ${vegY+1} 606 ${summit+1} Q612 ${summit-1} 618 ${base-cone*.74}
+ C635 ${base-cone*.26} 651 ${base+10} ${profileRight} ${base+9}`;
  const burstAt=arcEvents.find(t=>v>=t&&v<t+.075);
  const burst=burstAt===undefined?-1:(v-burstAt)/.075;
  const peakL=peru?142-40*growth:192-8*growth;
  const peakR=peru?141-56*growth:205-6*growth;
  const upper=peru?
-  `M288 ${trench}C315 ${trench-2} 337 182 368 175 Q395 164 414 145L475 136 514 ${peakL+16} 551 ${peakL} 574 ${shoulder} 602 ${vegY} 628 ${shoulder+5} 657 ${peakR+14} 684 ${peakR} 711 ${peakR+21} 752 ${peakR+14} 780 ${peakR+25} 840 ${peakR+23}`:
+  `M288 ${trench}C315 ${trench-2} 337 182 368 175 Q395 164 414 145L475 136 514 ${peakL+16} ${profileLeft} ${base+4} ${profile} L684 ${peakR} 711 ${peakR+21} 752 ${peakR+14} 780 ${peakR+25} 840 ${peakR+23}`:
   `M288 ${trench} C365 200 444 202 489 196 Q510 ${peakL} 530 ${peakL} L550 ${shoulder} 574 ${vegY} 598 ${shoulder+3} 625 ${peakR} Q737 201 840 198`;
  const geometry=upper+(peru?' L840 233 Q742 225 633 237 Q468 255 288 '+trench+'Z':' L840 219 Q733 219 630 228 Q435 236 288 '+trench+'Z');
  const lower=`M0 170 C97 168 188 173 238 181 Q264 187 288 ${trench} C349 ${trench+10} 397 230 446 263 C542 314 620 367 692 416 L648 416 C552 357 487 322 425 290 C369 262 333 ${trench+38} 277 ${trench+30} Q219 200 0 203 Z`;
@@ -137,11 +145,23 @@ function subduction(kind,v,p,opts){
   s+=path('M346 202 Q407 214 462 210 M649 209 Q720 210 837 207','#bf9c81',1.5);
  }
  if(cone>.5){
-   const width=peru?30:25;
-   s+=poly([[cx-width,shoulder],[cx-4,vegY+2],[cx+3,vegY+2],[cx+width,shoulder+3]],'#a16c53','data-arc-cone="" stroke="#ffc98a" stroke-width="1.35"');
-   for(let k=0;k<eruptions.length;k++)if(eruptions[k]>.09){
-     const mid=base-(k+.35)*(peru?23:25),w=width*(mid-vegY)/Math.max(1,base-vegY);
-     if(mid>vegY+2)s+=path(`M${cx-w} ${mid} Q${cx} ${mid+4} ${cx+w} ${mid}`,'#fac39d',1.4);
+   if(peru){
+     s+=path(`M${profileLeft} ${base+4} ${profile} Q638 ${base+12} 601 ${base+10} Q565 ${base+13} ${profileLeft} ${base+4} Z`,'#edb78a',1.1,'#a67056','data-arc-cone="" data-cone-profile="broad-crater"');
+     for(let k=0;k<eruptions.length;k++)if(eruptions[k]>.15){
+       const level=base-(k+.27)*11;
+       if(level>summit+2){
+         const reach=45*((level-summit)/Math.max(1,cone));
+         s+=path(`M${cx-reach} ${level+3} Q${cx-14} ${level-2} ${cx} ${level} T${cx+reach+3} ${level+5}`,'#efaf89',1.35);
+       }
+     }
+     if(cone>7)s+=path(`M598 ${summit+.9} Q602 ${vegY+1} 606 ${summit+2}`,'#513d39',1.8);
+   }else{
+     const width=25;
+     s+=poly([[cx-width,shoulder],[cx-4,vegY+2],[cx+3,vegY+2],[cx+width,shoulder+3]],'#a16c53','data-arc-cone="" stroke="#ffc98a" stroke-width="1.35"');
+     for(let k=0;k<eruptions.length;k++)if(eruptions[k]>.09){
+       const mid=base-(k+.35)*25,w=width*(mid-vegY)/Math.max(1,base-vegY);
+       if(mid>vegY+2)s+=path(`M${cx-w} ${mid} Q${cx} ${mid+4} ${cx+w} ${mid}`,'#fac39d',1.4);
+     }
    }
  }
  if(opts.melting && v>=.13){
