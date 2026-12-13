@@ -323,6 +323,7 @@ const bank = [
 const unit=new Intl.NumberFormat('en-CA',{maximumFractionDigits:2});
 const one=(n)=>Number(n).toFixed(1);
 const arcEvents=[.31,.56,.81];
+const playbackDurationMs=40000;
 const isArc=()=>type==='peru'||type==='island';
 const duration=()=>isArc()?200:10;
 const fraction=()=>limit(time/duration());
@@ -401,7 +402,7 @@ function stop(){
 function jump(to){stop();time=limit(to,0,duration());paint();}
 function step(now){
  if(!playing)return;
- if(last)time=limit(time+Math.min(50,now-last)*(duration()*.000075)*(+$('plate-speed').value),0,duration());
+ if(last)time=limit(time+Math.min(50,now-last)*(duration()/playbackDurationMs)*(+$('plate-speed').value),0,duration());
  last=now;
  if(!lastPaint||now-lastPaint>=30||time>=duration()){lastPaint=now;paint();}
  if(time>=duration()){stop();return;}
