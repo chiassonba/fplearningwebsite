@@ -11,12 +11,24 @@
 <script defer src="./fplab-assets/net-force.js?v=worked-4"></script>
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
+<style>.nf-quiz-stack{display:grid;align-content:start;gap:1rem;min-width:0}</style>
 </head>
 <body><main class="nf-main">
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header class="nf-heading"><p class="nf-eyebrow">FPLaboratory · Physics</p><h1>Force and Net Force Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <div data-fpl-mode-toolbar class="nf-row nf-mode" role="group" aria-label="Learning mode"><button id="nf-explore-mode" type="button" aria-pressed="true">Explore</button><button id="nf-quiz-mode" type="button" aria-pressed="false">Quiz mode</button><label class="nf-switch">Course <select id="nf-course"><option value="3u" selected>3U</option><option value="4u">4U</option></select></label><label class="nf-switch"><input id="nf-scientific" type="checkbox"> Scientific notation</label></div>
 <div class="nf-layout">
+<div class="nf-quiz-stack">
+<section id="nf-quiz" class="nf-card" aria-labelledby="nf-quiz-heading" hidden><h2 id="nf-quiz-heading">Quiz</h2>
+<div class="nf-row"><label for="nf-topic">Problem type</label><select id="nf-topic"><option value="mixed" selected>Mixed practice</option></select><button id="nf-next" type="button">New problem</button></div>
+<p id="nf-prompt" aria-live="polite"></p><p class="nf-direction" id="nf-direction">Use a positive sign for right and a negative sign for left. Round to at least 3 significant figures if needed.</p>
+<form id="nf-form">
+<label id="nf-answer-label" for="nf-answer">Answer</label>
+<div class="nf-row"><span id="nf-answer-number"><input id="nf-answer" type="text" inputmode="text" autocomplete="off" placeholder="e.g., −10 or −1e1"></span><select id="nf-answer-choice" hidden disabled><option value="">Choose one</option></select><button type="submit">Check answer</button></div>
+<p class="nf-feedback" id="nf-feedback" role="status"></p>
+</form>
+<details id="nf-worked"><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
+</section>
 <section class="nf-card" aria-labelledby="nf-panel-title">
 <p class="nf-eyebrow" id="nf-kicker">Newton’s second law in one dimension</p>
 <h2 id="nf-panel-title">Which way does the block accelerate?</h2>
@@ -38,17 +50,9 @@
 <div class="nf-result"><b>Net force</b><output id="nf-net"></output><b>Acceleration</b><output id="nf-acceleration"></output></div>
 <p id="nf-explore-explain"></p>
 </div>
-<div id="nf-quiz" hidden>
-<div class="nf-row"><label for="nf-topic">Problem type</label><select id="nf-topic"><option value="mixed" selected>Mixed practice</option></select><button id="nf-next" type="button">New problem</button></div>
-<p id="nf-prompt" aria-live="polite"></p><p class="nf-direction" id="nf-direction">Use a positive sign for right and a negative sign for left. Round to at least 3 significant figures if needed.</p>
-<form id="nf-form">
-<label id="nf-answer-label" for="nf-answer">Answer</label>
-<div class="nf-row"><span id="nf-answer-number"><input id="nf-answer" type="text" inputmode="text" autocomplete="off" placeholder="e.g., −10 or −1e1"></span><select id="nf-answer-choice" hidden disabled><option value="">Choose one</option></select><button type="submit">Check answer</button></div>
-<p class="nf-feedback" id="nf-feedback" role="status"></p>
-</form>
-<details id="nf-worked"><summary>Show worked solution</summary><ol id="nf-steps"></ol></details>
-</div>
+
 </section>
+</div>
 <section class="nf-card nf-visual" aria-labelledby="nf-visual-title">
 <h2 id="nf-visual-title">Free-body diagram</h2>
 <figure><svg id="nf-figure" viewBox="0 0 520 360" role="img" aria-labelledby="nf-svg-title nf-svg-desc"><title id="nf-svg-title">Block and horizontal forces</title><desc id="nf-svg-desc"></desc><g id="nf-diagram"></g></svg><figcaption id="nf-caption">The normal force and weight balance vertically.</figcaption></figure>

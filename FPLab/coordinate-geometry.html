@@ -15,6 +15,11 @@
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="eyebrow">FPLaboratory · Mathematics · Geometry</p><h1>Coordinate Geometry Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <div class="cg-row" role="group" aria-label="Learning mode"><button type="button" aria-pressed="true" id="cg-explore">Explore</button><button type="button" aria-pressed="false" class="fpl-native-quiz" id="cg-quiz">Quiz mode</button></div>
+
+<section id="cg-practice" hidden aria-labelledby="cg-practice-title" class="cg-panel">
+<h3 id="cg-practice-title">Quiz</h3>
+<form id="cg-form" novalidate><div class="cg-row" id="cg-fields"></div><button type="submit" class="cg-primary">Check answer</button><p id="cg-feedback" role="status"></p></form>
+</section>
 <section class="cg-panel" aria-labelledby="cg-title">
 <h2 id="cg-title">Measure and build shapes on the coordinate plane</h2>
 <div class="cg-row"><label for="cg-kind">Topic</label><select id="cg-kind">
@@ -30,10 +35,7 @@
 <div id="cg-adjust" class="cg-adjust" aria-label="Change the diagram"></div>
 <p id="cg-prompt"></p><p class="dim" id="cg-answer-shape"></p>
 <figure><svg id="cg-figure" viewBox="0 0 450 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cg-svg-title cg-svg-desc"><title id="cg-svg-title">Coordinate plane</title><desc id="cg-svg-desc"></desc><g id="cg-plot"></g></svg><figcaption id="cg-caption"></figcaption></figure>
-<section id="cg-practice" hidden aria-labelledby="cg-practice-title">
-<h3 id="cg-practice-title">Quiz</h3>
-<form id="cg-form" novalidate><div class="cg-row" id="cg-fields"></div><button type="submit" class="cg-primary">Check answer</button><p id="cg-feedback" role="status"></p></form>
-</section>
+
 <details id="cg-worked"><summary>Worked solution</summary><ol id="cg-steps"></ol></details>
 </section>
 <section class="cg-panel" aria-labelledby="cg-reference"><h2 id="cg-reference">Quick reference</h2>

@@ -13,6 +13,7 @@
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><div class="brand">First Principles Learning · Chemistry</div><h1>Equation Balancer</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="muted">Change coefficients, not formulas. Count the atoms on each side until every element balances.</p></header>
+<span id="equation-quiz-anchor" hidden></span>
 <section class="panel" aria-labelledby="inputHead"><h2 id="inputHead">Choose an equation</h2><div class="group example"><label for="example">Classroom example</label><select id="example"></select></div>
 <form id="equationForm"><div class="field"><label for="equationInput">Or type an equation</label><div class="reaction-entry"><input id="equationInput" type="text" maxlength="240" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="syntax"><button type="button" id="insertArrow" aria-label="Insert reaction arrow">Insert →</button></div><small id="syntax">Type the reactants, select Insert →, then type the products. Separate formulas on each side with +. You can also type -&gt;. Capitalisation matters; subscripts and state labels such as (aq) are accepted.</small></div><div class="group"><button type="submit" class="primary">Load equation</button></div><p id="parseError" class="warning" role="status" hidden></p></form>
 </section>
@@ -278,7 +279,7 @@ $('smallest').addEventListener('click',solve);
 $('reduce').addEventListener('click',()=>{if(update()&&common>1n){setValues(current.map(n=>n/common));check();}});
 $('reset').addEventListener('click',()=>{message('hintText','');setValues(loaded.all.map(()=>1n));feedback('Every coefficient is back to 1.');});
 example(0);
-</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/science-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1" data-default-mode="quiz" data-quiz="equation-balancer"></script>
+</script><script defer src="./fplab-assets/science-literacy-quiz-bank.js?clarity=1"></script><script defer src="./fplab-assets/science-diagram-quiz.js?v=1"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=shared-number-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1&amp;panel-placement=1" data-default-mode="quiz" data-quiz-anchor="equation-quiz-anchor" data-quiz="equation-balancer"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=shared-number-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
