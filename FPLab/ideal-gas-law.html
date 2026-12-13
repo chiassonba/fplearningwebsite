@@ -19,6 +19,7 @@
 <body class="fpl-template-page" data-lab="ideal-gas-law"><main class="template-main">
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p>Physics · Thermal physics · Under construction</p><h1>Ideal Gas Law Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="thermal-intro">Add gas or change the temperature. A flexible balloon can expand; a rigid tank cannot. Switch containers to compare what changes and what stays fixed.</p></header>
+<div id="lab-report-code"></div>
 <div class="thermal-actions" role="group" aria-label="Learning mode"><button id="thermal-explore-mode" class="fpl-native-quiz" type="button" aria-pressed="false">Explore</button><button id="thermal-quiz-mode" class="fpl-native-quiz" type="button" aria-pressed="true">Quiz mode</button></div>
 <section id="thermal-explore-panel" class="panel" aria-labelledby="exp" hidden><h2 id="exp">Explore</h2>
 <div class="thermal-actions" role="group" aria-label="Container"><button id="balloon" type="button" aria-pressed="true">Flexible balloon</button><button id="tank" type="button" aria-pressed="false">Rigid tank</button><button id="thermal-reset" type="button">Reset</button></div>
@@ -64,7 +65,9 @@
 <p class="muted">Reference: <a href="https://openstax.org/books/college-physics-2e/pages/13-3-the-ideal-gas-law" target="_blank" rel="noopener noreferrer">OpenStax College Physics: The Ideal Gas Law</a></p>
 </main>
 <script defer src="./fplab-assets/chemistry-labs.js?v=5"></script>
-<script defer src="./fplab-assets/thermal-explore.js?v=5"></script>
+<script defer src="./fplab-assets/solution-history.js?v=1"></script>
+<script defer src="./fplab-assets/progress-number.js?v=receiver-1" data-endpoint="https://fplcalendar.onrender.com" data-code-label="true" data-number-host="lab-report-code"></script>
+<script defer src="./fplab-assets/thermal-explore.js?v=6"></script>
 <script defer src="./fplab-assets/answer-next.js?v=1"></script>
 </body>
 </html>

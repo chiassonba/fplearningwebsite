@@ -229,8 +229,9 @@ function gasProblem(key){
  const [v,unit,prompt,rel,subbed]=model[key],s=symbols[key];
  return {...mk(prompt,v,unit,[...(key==='T'?[]:conversion(TC)),pv,s+eq+rel,eq+subbed,approx+num(v)+mt(' '+unit)]),key,visual:{kind:key==='V'?'balloon':'tank',moles:key==='n'?.5:M,temp:key==='T'?300:TK,litres:key==='V'?12:V}};
 }
-let current,deck=[],lastPrompt='';
+let current,deck=[],lastPrompt='',revealed=false,checked=false;
 function newProblem(){
+ revealed=false;checked=false;
  let kind=$('problem-kind').value;
  if(kind==='mixed'){
   if(!deck.length){deck=[...(gas?gasNames:heatNames)];for(let j=deck.length-1;j>0;j--){const k=rng(0,j);[deck[j],deck[k]]=[deck[k],deck[j]];}}
@@ -254,8 +255,14 @@ $('problem-form').addEventListener('submit',event=>{
  const raw=$('problem-answer').value.trim().replace(/−/g,'-');
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)||!finite(n(raw))){$('problem-feedback').textContent='Enter a number without units.';return;}
  const diff=Math.abs(n(raw)-current.answer);
- $('problem-feedback').textContent=diff<=(current.tolerance??Math.max(.0001,Math.abs(current.answer)*.01))?'Correct.':'Not quite. Check the sign, the units, and which quantity is unknown.';
+ const correct=diff<=(current.tolerance??Math.max(.0001,Math.abs(current.answer)*.01));
+ if($('problem-details').open&&!checked)revealed=true;
+ const steps=[...$('problem-work').querySelectorAll('math')].map(node=>globalThis.FPLMathText?.(node)||node.textContent);
+ globalThis.FPLTrackCheck?.('quiz',current,correct,{prompt:current.prompt,answer:raw+' '+current.unit,correctAnswer:current.answer+' '+current.unit,solution:steps,solutionRevealed:revealed});
+ checked=true;
+ $('problem-feedback').textContent=correct?'Correct.':'Not quite. Check the sign, the units, and which quantity is unknown.';
 });
+$('problem-details').addEventListener('toggle',()=>{if($('problem-details').open&&!checked&&!$('thermal-quiz-panel').hidden)revealed=true;});
 newProblem();
 function mode(quiz){
  $('thermal-explore-panel').hidden=quiz;

@@ -360,8 +360,9 @@ const quiz=[
  'Nothing: similar outlines prove drift by themselves.','Only whether the fit is pretty.','Whether fossils, rock belts and ancient climate clues agree with the fit.'
  ],2,'Several independent clues lining up is stronger than a good visual fit. Modern plate tectonics also explains how movement occurs; that mechanism was not established by Wegener.']
 ];
-let quizIndex=0;
+let quizIndex=0,revealed=false,checked=false;
 function loadQuiz(){
+ revealed=false;checked=false;const attempt={};
  const [cat,n,t,q,options,answer,solution]=quiz[quizIndex];category=cat;example=n;returnAge=null;updateClue();go(t);
  $('quizCount').textContent='Question '+(quizIndex+1)+' of '+quiz.length+' · Use the map to investigate.';
  $('question').textContent=q;$('solution').textContent=solution;$('worked').open=false;
@@ -370,9 +371,13 @@ function loadQuiz(){
   const l=document.createElement('label'),inp=document.createElement('input');l.className='quiz-option';inp.type='radio';inp.name='answer';inp.value=i;l.append(inp,s);return l
  }));
  $('checkForm').onsubmit=evt=>{evt.preventDefault();const choice=$('options').querySelector('input:checked'),out=$('feedback');if(!choice){out.textContent='Choose an answer first.';out.className='hint';return}
-  const correct=Number(choice.value)===answer;out.textContent=correct?'Correct. '+solution:'Not quite. Compare the clues on the map and try again.';out.className=correct?'good':'hint'
+  if($('worked').open&&!checked)revealed=true;
+  const correct=Number(choice.value)===answer;
+  globalThis.FPLTrackCheck?.('quiz',attempt,correct,{prompt:q,answer:options[Number(choice.value)],correctAnswer:options[answer],solution:[solution],solutionRevealed:revealed});
+  checked=true;out.textContent=correct?'Correct. '+solution:'Not quite. Compare the clues on the map and try again.';out.className=correct?'good':'hint'
  };
 }
+$('worked').addEventListener('toggle',()=>{if(mode==='quiz'&&$('worked').open&&!checked)revealed=true;});
 $('next').onclick=()=>{quizIndex=(quizIndex+1)%quiz.length;loadQuiz()};
 function setMode(m){
  if(mode===m)return;mode=m;stop();$('explore').setAttribute('aria-pressed',m==='explore');$('quizMode').setAttribute('aria-pressed',m==='quiz');$('quizPanel').hidden=m!=='quiz';$('layout').classList.toggle('swap',m==='quiz');

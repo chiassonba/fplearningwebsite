@@ -267,7 +267,8 @@
 
  globalThis.FPLTrackCheck=(skill,seed,correct,details)=>{
   const code=studentNumber();
-  if(!code||typeof correct!=='boolean'||!details)return;
+  const reading=lab==='double-slit'&&skill==='measurement'&&correct===null;
+  if(!code||(!reading&&typeof correct!=='boolean')||!details)return;
   // Shared quizzes pass their saved task. Native quizzes pass their givens.
   const byTask=seed!==null&&typeof seed==='object'&&!Array.isArray(seed)&&skill==='quiz';
   const ids=byTask?quizProblems:problems;
@@ -278,7 +279,7 @@
   const problem={prompt:clean(details.prompt,2450),formula:clean(details.formula,1050),correct_answer:clean(details.correctAnswer,780),solution:solution.length?solution:[clean(details.correctAnswer,750)],...(diagram?{diagram}:{})};
   const payload={code,lab,skill,problem_id:ids.get(problemKey),problem,event:crypto.randomUUID(),correct,...(globalThis.FPLSolutionHistory?.forReport(details,clean(details.answer,780))??{answer:clean(details.answer,780)})};
   const error=()=>{if(studentNumber()===code)status.textContent='This check could not be saved.';};
-  send('check',payload).then(saved=>{if(!saved)error();else if(studentNumber()===code){status.textContent='Checked answer saved for student '+code+'.';}},error);
+  send(reading?'reading':'check',payload).then(saved=>{if(!saved)error();else if(studentNumber()===code){status.textContent=(reading?'Reading':'Checked answer')+' saved for student '+code+'.';}},error);
  };
 
  globalThis.FPLTrackActivity=async (_number,analysis)=>{

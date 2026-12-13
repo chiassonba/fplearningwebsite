@@ -16,7 +16,7 @@ const axes=[[1,0,0],[0,1,0],[0,0,1]], diagonals=[[1,1,1],[-1,1,1],[1,-1,1],[1,1,
 const rhombAxes=[[1,0,0],[.259,.966,0],[.259,.199,.945]];
 const makeRhomb=point=>rhombAxes.reduce((p,a,i)=>add(p,mul(a,point[i])),[0,0,0]);
 const rhombNormals=rhombAxes.map((_,i)=>cross(rhombAxes[(i+1)%3],rhombAxes[(i+2)%3]));
-let m=all[0],quiz=false,view='habit',selected=0,deck=[],turned=false,checked=false,revealedEarly=false,tests=new Map();
+let m=all[0],quiz=false,view='habit',selected=0,deck=[],turned=false,checked=false,revealedEarly=false,tests=new Map(),attempt={};
 let ry=-.58,rx=.37,zoom=1,split=0,breakFrame=0,drag=null,lattice=null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 function el(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;}
@@ -137,7 +137,7 @@ function clearTests(){
  tests.clear();$('min-log').replaceChildren();$('min-result').textContent='No test yet.';$('min-scratch-stage').dataset.result='none';
 }
 function showSpecimen(d){
- m=d;selected=0;lattice=null;checked=false;revealedEarly=false;
+ m=d;selected=0;lattice=null;checked=false;revealedEarly=false;attempt={};
  changeTurn(false);split=0;clearTests();
  $('min-sample-title').textContent=quiz?'Mystery specimen':d.name;
  $('min-sample-context').textContent=quiz?'Try the scratch test and inspect the break pattern before naming this mineral.':d.lustre+'.';
@@ -181,6 +181,7 @@ $('min-scratch').addEventListener('click',()=>{
 $('min-answer-form').addEventListener('submit',e=>{
  e.preventDefault();const a=$('min-answer').value;if(!a)return;
  if($('min-solution').open&&!checked)revealedEarly=true;
+ globalThis.FPLTrackCheck?.('quiz',attempt,a===m.id,{prompt:'Identify the mystery mineral.'+ (tests.size?' Scratch tests: '+[...tests.values()].join('; '):''),answer:$('min-answer').selectedOptions[0].textContent,correctAnswer:m.name,solution:[$('min-worked').textContent],solutionRevealed:revealedEarly});
  checked=true;$('min-feedback').textContent=revealedEarly?'Practice: you viewed the solution before checking. '+(a===m.id?'That is the right mineral.':'That is not the right mineral.'):
  a===m.id?'Correct. Compare your reasoning with the worked solution.':'Not quite. Try another scratch test or compare cleavage.';
 });

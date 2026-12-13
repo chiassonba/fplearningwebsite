@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const key = document.currentScript?.dataset.quiz;
+  const firstCheckOnly = document.currentScript?.dataset.reportUntilFirstCheck === "true";
   const iroc=key==='iroc-first-principles';
   const startInQuiz=document.currentScript?.dataset.defaultMode==='quiz';
   const quizAnchor=document.currentScript?.dataset.quizAnchor;
@@ -466,13 +467,14 @@
         correct = Math.abs(guess - t.answer) <= tol + 8 * Number.EPSILON * Math.max(Math.abs(t.answer), Math.abs(guess), 1);
       }
     } else correct = [t.answer, ...(t.aliases ?? [])].some(candidate => normal(candidate) === normal(value));
-    if(reveal.open&&!panel.hidden&&!host.hidden)s.solutionRevealed=true;
+    if(reveal.open&&!panel.hidden&&!host.hidden&&(!firstCheckOnly||!s.reportChecked))s.solutionRevealed=true;
     if(!message)globalThis.FPLTrackCheck?.('quiz',t,correct,{prompt:t.prompt+(t.choices?'\nOptions: '+t.choices.join(' / '):''),formula:t.formula||'',answer:t.choices?t.choices[Number(value)]:typeof t.answer==='number'?value:correct?String(t.answer):'[Free text not retained]',correctAnswer:answerText(t),solution:t.explanation,solutionRevealed:!!s.solutionRevealed,diagram:reportDiagram(t)});
+    if(!message)s.reportChecked=true;
     s.status = correct ? 'right' : 'retry';
     s.message = message || (correct ? 'Correct.' : (t.formula ? 'Not quite. Try again using the formula above.' : 'Not quite. Try again.'));
     updateFeedback();
   });
-  reveal.addEventListener('toggle',()=>{if(reveal.open&&!panel.hidden&&!host.hidden)state[position].solutionRevealed=true;showWork();drawAssignedFigure(tasks[position],reveal.open);updateCoordinateVisibility();});
+  reveal.addEventListener('toggle',()=>{if(reveal.open&&!panel.hidden&&!host.hidden&&(!firstCheckOnly||!state[position].reportChecked))state[position].solutionRevealed=true;showWork();drawAssignedFigure(tasks[position],reveal.open);updateCoordinateVisibility();});
   prev.addEventListener('click', () => { if (position > 0) { position--; render(); useQuizGraph(); } });
   next.addEventListener('click', () => { if (position < tasks.length - 1) { position++; render(); useQuizGraph(); } });
   generate.addEventListener('click', () => { if (addTask()) { render(); useQuizGraph(); } });
@@ -512,7 +514,7 @@
 
   function reportDiagram(t){
     try{
-      return t.diagram??(key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t)??supplementalDiagram(t));
+      return t.diagram??(key==="plate-interactions-lab"?globalThis.FPLCaptureReportFigure?.("plate-scene","figure"):key==='linear-systems'?globalThis.FPLLinearReportGraph?.(t.graph):globalThis.FPLQuizReportDiagram?.(t)??supplementalDiagram(t));
     }catch{return undefined;}
   }
   let restoreExplore=null;

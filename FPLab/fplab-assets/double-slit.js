@@ -232,8 +232,8 @@ function drawScreen(){
  for(const frac of [-1,-.5,0,.5,1])canvasText(ctx,signed(frac*c.span*1000,1),p(frac),h-8*ratio,'#d7e4f5',11*ratio,'center');
  canvasText(ctx,'1',left-7*ratio,chartTop+4*ratio,'#d7e4f5',10*ratio,'right');canvasText(ctx,'0',left-7*ratio,chartBottom+4*ratio,'#d7e4f5',10*ratio,'right');
 }
-function drawGeometry(q,c){
- const svg=$('ds-geometry'),{add,line,label}=svgKit(svg);
+function drawGeometry(q,c,{svg=$('ds-geometry'),showAngle=true,showY=true,showL=true}={}){
+ const {add,line,label}=svgKit(svg);
  const ox=106,oy=113,sp=419,slit=30;
  const multiplier=10;
  const ang=q.angle===0?0:Math.sign(q.angle)*Math.atan(Math.abs(q.y)/c.L*multiplier+.19);
@@ -250,15 +250,15 @@ function drawGeometry(q,c){
   const xx=ox+rr*Math.cos(a),yy=oy+rr*Math.sin(a);
   add('path',{d:'M '+(ox+rr)+' '+oy+' A '+rr+' '+rr+' 0 0 '+(sign>0?1:0)+' '+xx+' '+yy,stroke:'#ffe6a6','stroke-width':2,fill:'none'});
  }
- label(203,sign<0?oy-16:oy+24,'θ = '+signed(q.angle*rad2deg,5)+'°','start',{'font-size':17,fill:'#ffe6a6'});
+ label(203,sign<0?oy-16:oy+24,showAngle?'θ = '+signed(q.angle*rad2deg,5)+'°':'θ','start',{'font-size':17,fill:'#ffe6a6'});
  line(80,oy-slit,80,oy+slit,'#c8dbec',1.3);
  line(74,oy-slit,86,oy-slit,'#c8dbec');line(74,oy+slit,86,oy+slit,'#c8dbec');
  label(72,oy-5,'d','end',{'font-size':21});label(72,oy+15,f(c.sep*1000,2)+' mm','end',{'font-size':14});
- line(ox,218,sp,218,'#afc9de');line(ox,211,ox,225,'#afc9de');line(sp,211,sp,225,'#afc9de');label((ox+sp)/2,214,'L = '+f(c.L,2)+' m','middle',{'font-size':16});
+ line(ox,218,sp,218,'#afc9de');line(ox,211,ox,225,'#afc9de');line(sp,211,sp,225,'#afc9de');label((ox+sp)/2,214,showL?'L = '+f(c.L,2)+' m':'L','middle',{'font-size':16});
  line(sp+24,oy,sp+24,py,'#ffbd89',1.3);if(sign){line(sp+18,oy,sp+30,oy,'#ffbd89');line(sp+18,py,sp+30,py,'#ffbd89');}
- label(sp+31,(py+oy)/2+4,'y','start',{'font-size':19,fill:'#ffbd89'});label(sp+31,(py+oy)/2+22,signed(q.y*1000,3)+' mm','start',{'font-size':12,fill:'#ffbd89'});
+ label(sp+31,(py+oy)/2+4,'y','start',{'font-size':19,fill:'#ffbd89'});if(showY)label(sp+31,(py+oy)/2+22,signed(q.y*1000,3)+' mm','start',{'font-size':12,fill:'#ffbd89'});
  add('circle',{cx:sp,cy:py,r:5,fill:'#ffbd89'});
- svg.setAttribute('aria-label','Slit separation '+f(c.sep*1000,2)+' millimetres, screen distance '+f(c.L,2)+' metres, displacement '+signed(q.y*1000,3)+' millimetres, angle '+signed(q.angle*rad2deg,5)+' degrees.');
+ svg.setAttribute('aria-label','Slit separation '+f(c.sep*1000,2)+ ' millimetres'+(showL?', screen distance '+f(c.L,2)+' metres':'')+(showY?', displacement '+signed(q.y*1000,3)+' millimetres':', screen displacement unknown')+(showAngle?', angle '+signed(q.angle*rad2deg,5)+' degrees.':', angle to the centre line marked theta.'));
 }
 function work(q,c){
  const ftheta=fn('arctan',frac(y,L)), fpath=d+fn('sin',th), inv=fn('arcsin',frac(K+lam,mn(2)+d));
@@ -348,7 +348,18 @@ function drawLog(){
  ['lambda','sep','L'].some(k=>a.c[k]!==b.c[k])?'The last two readings used different bench settings, so they are not a fringe spacing.':
  'Last two readings: '+f(Math.abs(a.q.y-b.q.y)*1000,4)+' mm apart.'+(a.solution_revealed&&b.solution_revealed?' Angular separation: '+f(Math.abs(a.q.angle-b.q.angle)*rad2deg,5)+'°.':'');
 }
-$('ds-save').addEventListener('click',()=>{const c=cfg(),q=read(selected,c);rememberReveal();log.push({c,q,solution_revealed:revealedProbes.has(probeKey(q,c))});if(log.length>80)log.shift();$('ds-log-detail').open=true;drawLog();});
+$('ds-save').addEventListener('click',()=>{
+ const c=cfg(),q=read(selected,c),key=probeKey(q,c);rememberReveal();
+ const exposed=revealedProbes.has(key);
+ log.push({c,q,solution_revealed:exposed});if(log.length>80)log.shift();$('ds-log-detail').open=true;drawLog();
+ const y=signed(q.y*1000,4)+' mm', angle=signed(q.angle*rad2deg,5)+'°', delta=signed(q.path*1e9,4)+' nm';
+ globalThis.FPLTrackCheck?.('measurement',key,null,{
+  prompt:'Double-slit screen reading: wavelength '+f(c.lambda*1e9,1)+' nm; slit separation '+f(c.sep*1000,2)+' mm; screen distance '+f(c.L,2)+' m.',
+  answer:y+' from centre; '+q.type,correctAnswer:'',
+  solution:['Angle from centre: '+angle,'Path difference: '+delta],
+  solutionRevealed:exposed,figure:['ds-geometry','figure']
+ });
+});
 $('ds-clear').addEventListener('click',()=>{log=[];drawLog();});
 $('ds-reset').addEventListener('click',()=>{
  for(const [id,v] of Object.entries({'ds-lambda':633,'ds-sep':.25,'ds-dist':1.5,'ds-zoom':15,'ds-snap':'fringe'}))$(id).value=v;
@@ -362,4 +373,149 @@ $('ds-formulas').innerHTML=[
  named('Predict where a fringe lands',th+eq+fn('arcsin',frac(K+lam,mn(2)+d)),y+eq+L+fn('tan',th),sub(mi('s'),mt('bright to bright'))+ap+frac(lam+L,d))
 ].join('');
 drawLog();setProbe(0);new ResizeObserver(drawScreen).observe(screen.el);
+const conceptQuestions=[
+ ['The two waves reach a spot in phase. What do the waves produce there?', ['A bright maximum','A dark minimum','No interference'],0,'The crests and troughs arrive together. Their amplitudes add, producing constructive interference.'],
+ ['The path difference is half a wavelength. What appears at that spot?', ['A bright maximum','A dark minimum','The central bright maximum'],1,'Half a wavelength gives a phase difference of half a cycle. A crest meets a trough and the two equal waves cancel.'],
+ ['What is the path difference at the central bright maximum?', ['One wavelength','Half a wavelength','Zero'],2,'The centre is equally far from both slits, so the two paths have the same length.'],
+ ['Which pair are neighbours along the screen, moving away from the centre?', ['The centre and the first off-centre bright fringe','The first dark and first off-centre bright fringes','The first and second dark fringes'],1,'Bright and dark fringes alternate. The first dark fringe lies between the centre and the first off-centre bright fringe.'],
+ ['If you increase the wavelength while keeping the slit separation and screen distance fixed, what happens to the fringe spacing near the centre?', ['It gets larger','It gets smaller','It stays the same'],0,'Close to the centre, the bright-to-bright spacing is approximately the wavelength times the screen distance divided by the slit separation.'],
+ ['What is the path difference at the second dark fringe from the centre?', ['One half of a wavelength','One wavelength','One and a half wavelengths'],2,'The first dark fringe occurs at half a wavelength. The next dark fringe is one full wavelength farther in path difference, at one and a half wavelengths.'],
+ ['Which change makes nearby fringes closer together, if the other settings stay fixed?', ['Use a shorter screen distance','Use a longer wavelength','Move the slits closer together'],0,'Near the centre, spacing is proportional to screen distance and wavelength, and inversely proportional to slit separation.']
+];
+const choose=xs=>xs[Math.floor(Math.random()*xs.length)];
+const shuffled=input=>{
+ const out=input.slice();
+ for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+};
+const ordinals=['','first','second','third','fourth','fifth'];
+const phi=fn('arcsin',frac(delta,d)), screenY=L+fn('tan',th), m=mi('m');
+const brightPath=m+lam,darkPath=par(m+mo('−')+frac(mn(1),mn(2)))+lam;
+const references=math(delta+eq+brightPath,delta+eq+darkPath,th+eq+phi,y+eq+screenY);
+const qWork=$('dsq-details'),qAngle=$('dsq-geometry');
+const modes=['concept','angle','position','concept','angle','position'];
+let quizDeck=[],quizProblem,quizChecked=false,quizExposed=false,lastConcept=-1,lastCalculation='';
+const configForQuiz=(wave,separation,distance)=>({lambda:wave*1e-9,sep:separation/1000,L:distance});
+function conceptProblem(){
+ let idx=choose(conceptQuestions.map((_,i)=>i).filter(i=>i!==lastConcept));
+ lastConcept=idx;
+ const [prompt,choices,index,explanation]=conceptQuestions[idx];
+ const context=configForQuiz(600,.24,1.5);
+ const q=read(fringeY(3,context),context);
+ return {prompt,choices:shuffled(choices),expected:choices[index],explanation,math:[],steps:[explanation],context,q,kind:'concept'};
+}
+function calculation(kind){
+ let wave,separation,distance,order,bright,signature;
+ do{
+  wave=choose([450,500,540,600,650]);separation=choose([.05,.08,.10,.12,.16,.20,.24,.30]);distance=choose([1,1.2,1.5,1.75,2]);
+  order=choose([1,2,3,4,5]);bright=choose([true,false]);signature=[kind,wave,separation,distance,order,bright].join(':');
+ }while(lastCalculation===signature);
+ lastCalculation=signature;
+ const context=configForQuiz(wave,separation,distance);
+ const multiple=bright?order:order-.5, k=2*multiple, q=read(fringeY(k,context),context);
+ const angle=q.angle*rad2deg,mm=q.y*1000,sepNm=separation*1e6,pathNm=multiple*wave,isAngle=kind==='angle';
+ const type=bright?'bright fringe':'dark fringe';
+ const start='Light of wavelength '+wave+' nm passes through slits '+f(separation,2)+' mm apart. ';
+ const question='Find '+(isAngle?'the angle from the centre line (degrees)':'the distance from the central maximum on a screen '+f(distance,2)+' m away (mm)')+' for the '+ordinals[order]+' '+type+' on the positive side'+(bright?', not counting the central maximum':'')+'.';
+ const prompt=start+question;
+ const angleText=angle.toFixed(4),posText=mm.toFixed(2);
+ const rule=bright?brightPath:darkPath;
+ const mathSteps=[
+  delta+eq+rule,
+  eq+par(n(multiple))+par(n(wave)+mt(' nm')),
+  eq+n(pathNm)+mt(' nm'),
+  d+eq+n(separation)+mt(' mm'),
+  eq+n(sepNm)+mt(' nm'),
+  th+eq+phi,
+  eq+fn('arcsin',frac(n(pathNm)+mt(' nm'),n(sepNm)+mt(' nm'))),
+  ap+n(angle,8)+mo('°')
+ ];
+ if(!isAngle)mathSteps.push(y+eq+screenY,eq+par(n(distance)+mt(' m'))+fn('tan',n(angle)+mo('°')),ap+n(mm)+mt(' mm'));
+ const steps=[
+  'Δ = '+(bright?'mλ':'(m − 0.5)λ'),
+  '= ('+multiple+')('+wave+' nm)',
+  '= '+pathNm+' nm',
+  'd = '+separation+' mm',
+  '= '+sepNm+' nm',
+  'θ = arcsin(Δ/d)',
+  '= arcsin(('+pathNm+' nm)/('+sepNm+' nm))',
+  '≈ '+angleText+'°'
+ ];
+ if(!isAngle)steps.push('y = L tan(θ)','= ('+distance+' m) tan('+angle.toPrecision(8)+'°)','≈ '+posText+' mm');
+ return {kind,prompt,context,q,expected:isAngle?angle:mm,precision:isAngle?4:2,unit:isAngle?'°':'mm',
+  expectedText:isAngle?angleText+'°':posText+' mm',math:mathSteps,steps,
+  explanation:'This is '+multiple+' wavelength'+(multiple===1?'':'s')+' of path difference. '+(bright?'The waves reinforce.':'The waves cancel.')};
+}
+function newQuizProblem(focus=false){
+ let kind=$('dsq-kind').value;
+ if(kind==='mixed'){
+  if(!quizDeck.length)quizDeck=shuffled(modes);
+  kind=quizDeck.pop();
+ }
+ quizProblem=kind==='concept'?conceptProblem():calculation(kind);
+ quizExposed=false;quizChecked=false;qWork.open=false;
+ $('dsq-work').replaceChildren();$('dsq-explanation').textContent='';
+ $('dsq-feedback').textContent='';
+ const p=quizProblem;
+ $('dsq-prompt').textContent=p.prompt;
+ $('dsq-options').hidden=!p.choices;$('dsq-entry').hidden=!!p.choices;
+ $('dsq-choices').replaceChildren(...(p.choices||[]).map((t,i)=>{
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='radio';input.name='choice';input.value=String(i);label.append(input,t);return label;
+ }));
+ $('dsq-answer').value='';$('dsq-unit').textContent=p.unit?' '+p.unit:'';
+ $('dsq-reference').replaceChildren();
+ if(!p.choices){
+  $('dsq-reference').innerHTML='<div class="ds-math">'+references+'</div><p class="ds-note">The first off-centre bright fringe or the first dark fringe uses <var>m</var> = 1, the second uses 2, and so on. Use degree mode. Round only your final answer to '+p.precision+' decimal places.</p>';
+ }
+ // For an angle problem, L and y are not part of the givens. For a position
+ // problem L is shown, but y and θ remain unknown in both the figure and its label.
+ drawGeometry(p.q,p.context,{svg:qAngle,showAngle:false,showY:false,showL:p.kind==='position'});
+ $('dsq-caption').textContent=p.choices?'Schematic of two paths to the same point on the screen. The wave demonstration below shows how the paths interfere.':'Schematic, not to scale. θ is measured from the centre line and y is measured along the screen.';
+ if(focus)(p.choices?$('dsq-choices').querySelector('input'):$('dsq-answer')).focus();
+}
+function switchMode(quiz){
+ $('dsq-panel').hidden=!quiz;
+ $('dsq-demo-note').hidden=!quiz;
+ $('dse-bench').hidden=quiz;
+ $('ds-solution').hidden=quiz;
+ $('dsq-mode').setAttribute('aria-pressed',String(quiz));
+ $('dse-mode').setAttribute('aria-pressed',String(!quiz));
+ if(!quiz)drawScreen();
+}
+$('dsq-mode').addEventListener('click',()=>switchMode(true));
+$('dse-mode').addEventListener('click',()=>switchMode(false));
+$('dsq-kind').addEventListener('change',()=>{quizDeck=[];newQuizProblem();});
+$('dsq-next').addEventListener('click',()=>newQuizProblem(true));
+qWork.addEventListener('toggle',()=>{
+ if(!qWork.open||$('dsq-panel').hidden)return;
+ if(!quizChecked)quizExposed=true;
+ $('dsq-work').innerHTML=math(...quizProblem.math);
+ $('dsq-explanation').textContent=quizProblem.explanation;
+});
+$('dsq-form').addEventListener('submit',e=>{
+ e.preventDefault();if($('dsq-panel').hidden)return;
+ const p=quizProblem,feedback=$('dsq-feedback');
+ let response,correct;
+ if(p.choices){
+  const index=new FormData(e.currentTarget).get('choice');
+  if(index===null){feedback.textContent='Choose an answer first.';return;}
+  response=p.choices[Number(index)];correct=response===p.expected;
+ }else{
+  const val=$('dsq-answer').value.trim().replace(/−/g,'-').replace(',','.');
+  if(val.length>48||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(val)||!Number.isFinite(Number(val))){
+   feedback.textContent='Enter a number without the unit.';return;
+  }
+  response=val+' '+p.unit;correct=Math.abs(Number(val)-p.expected)<=.5*10**(-p.precision)+1e-10;
+ }
+ if(qWork.open&&!quizChecked)quizExposed=true;
+ quizChecked=true;
+ feedback.textContent=correct?'Correct.':p.choices?'Not quite. Try another choice, or compare your reasoning with the worked solution.':'Not quite. Check the fringe order, units and degree mode.';
+ const prompt=p.prompt+(p.choices?'\nOptions: '+p.choices.join(' / '):'');
+ globalThis.FPLTrackCheck?.('quiz',p,correct,{prompt,
+  formula:p.choices?'':'Bright: Δ = mλ; Dark: Δ = (m − 0.5)λ; θ = arcsin(Δ/d); y = L tan(θ)',
+  answer:response,correctAnswer:p.expectedText??p.expected,solution:p.steps,
+  solutionRevealed:quizExposed,figure:['dsq-geometry','figure']});
+});
+newQuizProblem();switchMode(true);
 })();
