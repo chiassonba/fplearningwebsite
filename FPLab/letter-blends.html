@@ -34,7 +34,7 @@
 <div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
 <p id="status" class="status" role="status" aria-atomic="true"></p>
 <div class="toolbar"><button type="button" id="quiz-listen" hidden>Hear the word</button><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
-
+<div id="blend-quiz" hidden><h3 id="blend-quiz-question">Which picture matches the word you just read?</h3><div id="blend-quiz-choices" class="blend-quiz-choices" role="group" aria-labelledby="blend-quiz-question"></div></div>
 <div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong><button type="button" id="hear">Hear the whole word</button><p class="voice-note" id="voiceNote" role="status"></p></div>
 </div>
 <details class="controls" id="blend-adult"><summary>Grown-up cue and optional word voice</summary>
@@ -43,8 +43,6 @@
 <div class="toolbar"><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
 </details>
 </section>
-<div id="blend-quiz" hidden class="panel"><h3 id="blend-quiz-question">Which picture matches the word you just read?</h3><div id="blend-quiz-choices" class="blend-quiz-choices" role="group" aria-labelledby="blend-quiz-question"></div></div>
-
 <footer>First Principles Learning</footer>
 </main><script src="./fplab-assets/literacy-voice.js?v=pitch-preserved-2"></script><script src="./fplab-assets/literacy-word-art.js?v=picture-cards-3"></script><script src="./fplab-assets/literacy-native-quiz.js?v=3"></script><script>
 'use strict';

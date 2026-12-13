@@ -248,9 +248,8 @@
   };
   const parked = new Map();
   const footer = Array.from(workspace.children).find(child=>child.localName==='footer');
-  const quizAnchor=document.getElementById(document.currentScript?.dataset.quizAnchor||'');
   function placeQuiz() {
-    const visual = quizAnchor || (visuals[key] || []).map(selector => selector.startsWith('@')
+    const visual = (visuals[key] || []).map(selector => selector.startsWith('@')
       ? document.querySelector(selector.slice(1))?.closest('section') : document.querySelector(selector))
       .find(node => node && node.getClientRects().length);
     if (visual) { if (visual.nextElementSibling !== host) visual.after(host); }

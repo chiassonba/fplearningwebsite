@@ -12,17 +12,6 @@
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="eyebrow">FPLaboratory · Mathematics · Geometry</p><h1>Surface Area and Volume Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <div class="row" role="group" aria-label="Learning mode"><button type="button" aria-pressed="true" id="explore">Explore</button><button type="button" aria-pressed="false" class="fpl-native-quiz" id="quiz">Quiz mode</button></div>
-
-<section id="practice" class="quiz-panel panel" hidden aria-labelledby="quiz-title">
-<h2 id="quiz-title">Quiz</h2><p id="prompt"></p>
-<form id="response" novalidate><div class="row">
-<label id="area-entry" for="area-answer">Surface area <span id="area-unit"></span><input type="text" id="area-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
-<label id="volume-entry" for="volume-answer">Volume <span id="volume-unit"></span><input type="text" id="volume-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
-<label for="other-answer" id="other-entry" hidden><span id="other-label"></span> <span id="other-unit"></span><input type="text" id="other-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
-<label for="choice-answer" id="choice-entry" hidden>Which measure? <select id="choice-answer"><option value="">Choose one</option><option value="area">Surface area</option><option value="volume">Volume</option></select></label>
-<button type="submit" class="primary">Check answer</button></div>
-<p class="dim" id="answer-hint">Enter numbers only. Use the π key on your calculator and round to the nearest hundredth if needed.</p><div id="feedback" role="status" aria-live="polite"></div>
-</form></section>
 <section class="panel" aria-labelledby="tool-title">
 <h2 id="tool-title">From a flat net to a solid</h2>
 <p>Surface area measures the outside of a solid. Volume measures how much space the solid takes up.</p>
@@ -42,7 +31,16 @@
 <figure id="net-panel"><figcaption id="net-title">Flat net (2D)</figcaption><svg id="net-view" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" role="img"></svg></figure>
 </div>
 <p class="dim" id="diagram-note"></p>
-
+<section id="practice" class="quiz-panel" hidden aria-labelledby="quiz-title">
+<h2 id="quiz-title">Quiz</h2><p id="prompt"></p>
+<form id="response" novalidate><div class="row">
+<label id="area-entry" for="area-answer">Surface area <span id="area-unit"></span><input type="text" id="area-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
+<label id="volume-entry" for="volume-answer">Volume <span id="volume-unit"></span><input type="text" id="volume-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
+<label for="other-answer" id="other-entry" hidden><span id="other-label"></span> <span id="other-unit"></span><input type="text" id="other-answer" inputmode="decimal" autocomplete="off" maxlength="40" aria-describedby="answer-hint"></label>
+<label for="choice-answer" id="choice-entry" hidden>Which measure? <select id="choice-answer"><option value="">Choose one</option><option value="area">Surface area</option><option value="volume">Volume</option></select></label>
+<button type="submit" class="primary">Check answer</button></div>
+<p class="dim" id="answer-hint">Enter numbers only. Use the π key on your calculator and round to the nearest hundredth if needed.</p><div id="feedback" role="status" aria-live="polite"></div>
+</form></section>
 <section id="formula-reference" aria-labelledby="formula-title"><h3 id="formula-title">Formula reference</h3><ul id="formulae"></ul></section>
 <div id="results" class="row" aria-live="polite"><p id="area-result"></p><p id="volume-result"></p></div>
 <details id="worked"><summary>Worked solution</summary><div id="steps"></div></details>

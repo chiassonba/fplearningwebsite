@@ -61,15 +61,6 @@ html[data-fpl-view="mobile"] .mt-grid{grid-template-columns:minmax(0,1fr)}
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p class="kicker">FPLaboratory · Physics</p><h1>Distance and Time Graph Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p></header>
 <div class="mt-row" role="group" aria-label="Learning mode"><button class="fpl-native-quiz" id="mt-explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="mt-quiz" data-fpl-quiz-toggle type="button" aria-pressed="false">Quiz mode</button></div>
-
-<section id="mt-quiz-panel" hidden aria-labelledby="mt-question" class="mt-panel">
-<h3 id="mt-question"></h3>
-<p id="mt-guidance" class="mt-muted"></p>
-<form id="mt-form" novalidate>
-<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><select id="mt-answer-choice" aria-label="Your answer" hidden></select><span id="mt-units"></span><button type="submit">Check answer</button></div>
-<p role="status" id="mt-feedback"></p>
-</form>
-</section>
 <section class="mt-panel" aria-labelledby="mt-trip-heading">
 <h2 id="mt-trip-heading">One journey, three graphs</h2>
 <div class="mt-row">
@@ -89,7 +80,14 @@ html[data-fpl-view="mobile"] .mt-grid{grid-template-columns:minmax(0,1fr)}
 </div>
 <p class="mt-muted">Δt = t₂ − t₁. The subscripts 1 and 2 mark the start and end of the interval. x is position, d is distance travelled so far, v is signed velocity, and T is the total time, including stops.</p>
 </aside>
-
+<section id="mt-quiz-panel" hidden aria-labelledby="mt-question">
+<h3 id="mt-question"></h3>
+<p id="mt-guidance" class="mt-muted"></p>
+<form id="mt-form" novalidate>
+<div class="mt-row"><label for="mt-answer">Your answer</label><input id="mt-answer" type="text" autocomplete="off" maxlength="45" aria-describedby="mt-units mt-guidance"><select id="mt-answer-choice" aria-label="Your answer" hidden></select><span id="mt-units"></span><button type="submit">Check answer</button></div>
+<p role="status" id="mt-feedback"></p>
+</form>
+</section>
 <div class="mt-row" role="group" aria-label="Graph to display">
 <button type="button" data-mt-graph="position" aria-pressed="true">Position</button>
 <button type="button" data-mt-graph="distance" aria-pressed="false">Distance travelled</button>

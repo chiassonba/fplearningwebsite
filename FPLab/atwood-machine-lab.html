@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/atwood-lab.css?v=1">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
-<style>.force-quiz-box:has(> form[hidden]){display:none}</style>
 </head>
 <body data-lab="atwood"><main>
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
@@ -26,15 +25,13 @@
 <label for="force-sci"><input type="checkbox" id="force-sci"> Scientific notation</label>
 <button type="button" id="force-new">New example</button>
 </div></section>
-
-<section class="force-panel force-quiz-box" aria-labelledby="force-quiz-heading"><h2 id="force-quiz-heading">Quiz</h2><form id="force-form" novalidate hidden>
-<div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><small id="force-precision">Use at least 3 significant figures, or enter 0 if exactly zero.</small><p id="force-feedback" role="status"></p></form></section>
 <section class="force-panel" aria-labelledby="force-kind">
 <h2 id="force-kind"></h2><p id="force-category-tag" class="force-eyebrow"></p><p id="force-story"></p>
 <div class="force-grid">
 <div><ul id="force-facts" aria-label="Given information"></ul><p id="force-direction"></p>
 <p id="force-task"></p>
-</div>
+<form id="force-form" novalidate hidden>
+<div class="force-answer"><input type="text" id="force-response" aria-label="Your answer" autocomplete="off" spellcheck="false" aria-describedby="force-task force-unit"><select id="force-choice" aria-label="Your answer" aria-describedby="force-task" hidden></select><span id="force-unit"></span><button type="submit">Check answer</button></div><small id="force-precision">Use at least 3 significant figures, or enter 0 if exactly zero.</small><p id="force-feedback" role="status"></p></form></div>
 <figure class="atwood-setup"><button type="button" id="atwood-enlarge">Enlarge diagram</button><svg id="force-diagram" viewBox="0 0 530 315" role="img" aria-label="Setup diagram for the blocks and forces described in the problem"></svg><figcaption>Schematic, not to scale. Solid T₁ labels rope 1. Dashed T₂ labels the second rope or short cord. F marks a fixed pulley; P marks a movable pulley.</figcaption></figure>
 </div>
 <section class="atwood-reference" aria-labelledby="atwood-formula-title"><h3 id="atwood-formula-title">Formulas and rope constraints</h3><p id="atwood-formulas"></p><p id="atwood-constraint"></p></section>

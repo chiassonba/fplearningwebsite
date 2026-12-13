@@ -305,25 +305,12 @@
   };
   const parked = new Map();
   const footer = Array.from(workspace.children).find(child=>child.localName==='footer');
-  // A visual often lives inside a lab card. Mount the quiz after that card,
-  // never as one more control inside it. Grid and stack wrappers stay intact.
-  function outsideCard(visual) {
-    let target=visual;
-    for(let node=visual.parentElement;node&&node!==workspace&&node!==document.body;node=node.parentElement){
-      const css=getComputedStyle(node);
-      const surface=css.backgroundColor!=='transparent'&&css.backgroundColor!=='rgba(0, 0, 0, 0)'||css.backgroundImage!=='none';
-      const border=parseFloat(css.borderTopWidth)>0;
-      if(parseFloat(css.borderTopLeftRadius)>0&&(surface||border))target=node;
-    }
-    return target;
-  }
   function placeQuiz() {
-    const anchor=quizAnchor&&document.getElementById(quizAnchor);
-    const visual=anchor||(visuals[key]||[]).map(selector=>selector.startsWith('@')
-      ? document.querySelector(selector.slice(1))?.closest('section') : document.querySelector(selector))
-      .find(node=>node&&node.getClientRects().length);
-    const slot=anchor||(visual&&outsideCard(visual));
-    if (slot) { if (slot.nextElementSibling !== host) slot.after(host); }
+    const visual = (quizAnchor && document.getElementById(quizAnchor)) ||
+      (visuals[key] || []).map(selector => selector.startsWith('@')
+        ? document.querySelector(selector.slice(1))?.closest('section') : document.querySelector(selector))
+        .find(node => node && node.getClientRects().length);
+    if (visual) { if (visual.nextElementSibling !== host) visual.after(host); }
     else if (!host.isConnected) { if (footer) footer.before(host); else workspace.append(host); }
     if (!visual || host.hidden) return;
     let last = host;

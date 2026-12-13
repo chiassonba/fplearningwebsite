@@ -20,7 +20,6 @@ html.iroc-embed body{background:var(--base)}html.iroc-embed main{padding:.15rem;
 <div class="row presets" id="presets" aria-label="Example functions"></div>
 <div class="row" id="bridge-bar" hidden><button id="send-iroc" type="button">Use this function in IROC</button><output class="bridge-state" id="bridge-status" aria-live="polite"></output></div><p class="msg" id="error" role="alert"></p>
 <p class="muted">Use factored or expanded polynomials, including fractions such as <span class="math">(1/2)x</span>. Inputs support degree 6 or lower. Division arithmetic is exact for integer, decimal and fractional coefficients. Displayed real-root coordinates may be approximate.</p></section>
-<span id="rational-quiz-anchor" hidden></span>
 <div class="grid"><section class="panel"><h2>2 · Read the graph</h2>
 <p id="graph-clipped" class="muted" role="status" hidden></p><canvas id="graph" role="img" aria-label="Graph of the rational function"></canvas><div class="key"><span><b style="--swatch:#a3ecd3">━━</b> f(x)</span><span><b style="--swatch:#ffc2d7">┄┄</b> vertical asymptote</span><span><b style="--swatch:#ffda94">┄┄</b> quotient / end behaviour</span><span><b>○</b> hole</span><span><b>●</b> real zero</span><span><b style="--swatch:#c7b2ff">◆</b> critical point</span><span><b style="--swatch:#a5d6ff">▲</b> inflection point</span></div><div class="row zoom"><button id="zoomIn" type="button">Zoom in</button><button id="zoomOut" type="button">Zoom out</button><button id="fit" type="button">Fit features</button></div></section>
 <section class="panel"><h2>3 · Find the zeros, holes and asymptotes</h2><div class="facts">
@@ -363,7 +362,7 @@ if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='
  new ResizeObserver(()=>{const height=Math.ceil(document.querySelector('main').getBoundingClientRect().height+8);if(height!==last&&height<15000){last=height;send('fpl-rational-resize',{height})}}).observe(document.querySelector('main'));
  send('fpl-rational-ready');
 }
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1&amp;deck=1&amp;toolbar=2&amp;reveal=1&amp;answer-next=1&amp;panel-placement=1" data-quiz="rational-functions" data-quiz-anchor="rational-quiz-anchor"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;clarity=1"></script><script defer src="./fplab-assets/quiz-mode.js?v=visual-1&amp;deck=1&amp;toolbar=2&amp;reveal=1&amp;answer-next=1" data-quiz="rational-functions"></script>
 <script defer src="./fplab-assets/progress-config.js"></script><script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress.js?reveal=1"></script>
 </body></html>
