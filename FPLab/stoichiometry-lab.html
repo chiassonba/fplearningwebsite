@@ -27,6 +27,16 @@
 </div>
 <header><p class="eyebrow">FPLAB · CHEMISTRY</p><h1>Stoichiometry Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="note">A balanced equation works like a recipe. Change the starting amounts, predict what runs out first, and see how much product you can make.</p></header>
 <button id="quiz-mode" type="button" class="fpl-native-quiz primary quiz-launch" aria-expanded="false" aria-controls="stoich-quiz">Quiz mode</button>
+<section class="panel" id="stoich-quiz" aria-labelledby="quiz-title" hidden>
+<div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
+<fieldset style="min-inline-size:0"><legend>Use these starting amounts for this question</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p class="note">Your answers are checked against this equation and these amounts, even if you change the lab tools below.</p></fieldset>
+<p class="note">Use the numbers in front of the formulas in the balanced equation. Round any answer with more than three decimal places to three places.</p>
+<form id="quiz-check" novalidate><div class="grid quiz-fields">
+<label>Limiting reactant <select id="quiz-limit" required></select></label>
+<label><span id="quiz-target"></span> <input id="quiz-yield" type="number" min="0" step="any" inputmode="decimal" required></label>
+<label>Moles of the extra reactant remaining (enter 0 if both run out) <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label><label id="quiz-percent-label" hidden>Percentage yield (%) <input id="quiz-percent" type="number" min="0" max="100" step="any" inputmode="decimal" disabled></label>
+</div><button class="primary" type="submit">Check answers</button><p id="quiz-feedback" role="status"></p></form>
+<p id="quiz-reference" class="note">Reaction batches = available moles ÷ coefficient. Theoretical yield = smaller batch count × product coefficient.</p><details id="quiz-work"><summary>Show worked solution</summary><ol id="quiz-steps" class="math"></ol></details></section>
 <section class="panel" aria-labelledby="setup-heading">
 <h2 id="setup-heading">Set up a ratio</h2>
 <div class="flex"><label for="model">Mode</label><select id="model"><option value="moles">Real chemical equations</option><option value="recipe">Snack stack analogy</option><option value="particles">Advanced: model particles (X and Y)</option></select></div>
@@ -39,16 +49,6 @@
 <p id="amount-status" class="apply-status" role="status"></p>
 </form>
 </section>
-<section class="panel" id="stoich-quiz" aria-labelledby="quiz-title" hidden>
-<div class="flex"><h2 id="quiz-title" tabindex="-1">Stoichiometry quiz</h2><button type="button" id="new-problem">New problem</button><button type="button" id="hide-quiz">Hide quiz</button></div>
-<fieldset style="min-inline-size:0"><legend>Use these starting amounts for this question</legend><p id="quiz-equation" class="quiz-equation"></p><p id="quiz-givens"></p><p class="note">Your answers are checked against this equation and these amounts, even if you change the lab tools above.</p></fieldset>
-<p class="note">Use the numbers in front of the formulas in the balanced equation. Round any answer with more than three decimal places to three places.</p>
-<form id="quiz-check" novalidate><div class="grid quiz-fields">
-<label>Limiting reactant <select id="quiz-limit" required></select></label>
-<label><span id="quiz-target"></span> <input id="quiz-yield" type="number" min="0" step="any" inputmode="decimal" required></label>
-<label>Moles of the extra reactant remaining (enter 0 if both run out) <input id="quiz-spare" type="number" min="0" step="any" inputmode="decimal" required></label><label id="quiz-percent-label" hidden>Percentage yield (%) <input id="quiz-percent" type="number" min="0" max="100" step="any" inputmode="decimal" disabled></label>
-</div><button class="primary" type="submit">Check answers</button><p id="quiz-feedback" role="status"></p></form>
-<p id="quiz-reference" class="note">Reaction batches = available moles ÷ coefficient. Theoretical yield = smaller batch count × product coefficient.</p><details id="quiz-work"><summary>Show worked solution</summary><ol id="quiz-steps" class="math"></ol></details></section>
 <section class="panel" aria-labelledby="predict-heading">
 <h2 id="predict-heading">Make a prediction</h2>
 <p id="question"></p>
