@@ -4,6 +4,8 @@
 <style>
 :root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--sky:#9dc7ff;--gold:#fbd279;--rose:#ffb4cf}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423 linear-gradient(#0b1423a0,#0b1423e5);background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.18rem}h3{font-size:1rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer,small{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(16.5rem,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:650}button,input:not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,summary{cursor:pointer}button[aria-pressed=true]{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input[type=checkbox]{accent-color:var(--mint);width:1rem;height:1rem}input[type=number]{width:100%;font-variant-numeric:tabular-nums}.row,.panel p{overflow-wrap:anywhere}fieldset{margin:.6rem 0;padding:.55rem .65rem .7rem;border:1px solid var(--line);border-radius:.5rem;min-width:0}legend{font-weight:750;padding:0 .25rem}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.pair label{display:grid;gap:.2rem}.u{color:var(--mint)}.v{color:var(--sky)}.result{color:var(--gold)}.opread{font-weight:780;font-size:1.23rem;word-break:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.readout{border-left:3px solid var(--gold);padding:.45rem .7rem;margin:.75rem 0;background:var(--page);border-radius:.25rem}.readout p:last-child{margin-bottom:0}.facts{display:grid;gap:.45rem;margin:.7rem 0 0}.fact{background:var(--page);border:1px solid var(--line);border-radius:.45rem;padding:.5rem .65rem}.fact strong{display:block}.fact span{overflow-wrap:anywhere}.choices{margin:.6rem 0}.toggles{font-size:.92rem;margin:.6rem 0}.toggles label{display:inline-flex;align-items:center;gap:.27rem}.hint{font-size:.87rem}.quiet{font-size:.9rem}.grid-shell{margin:.6rem 0}.graph{display:block;width:100%;height:auto;background:#0c192a;border:1px solid var(--line);border-radius:.55rem;user-select:none;-webkit-user-select:none}.handle{cursor:grab;touch-action:none}.handle:active{cursor:grabbing}.graflabel{font-weight:790;paint-order:stroke;stroke:#0c192a;stroke-width:4;stroke-linejoin:round;pointer-events:none}.tips{margin:1rem 0 0}.tips summary{font-weight:750}.tips li{margin:.45rem 0}[hidden]{display:none!important}
+.graph-zoom{margin:.5rem 0}.graph-zoom button:disabled{opacity:.55;cursor:default}
+.vector-math{max-width:100%;overflow-x:auto;padding:.3rem 0 .15rem}.vector-math math{font-size:clamp(1.15rem,2vw,1.4rem)}
 @media(max-width:810px){.layout{grid-template-columns:1fr}.stack{margin-top:0}}@media(max-width:420px){button{padding:.32rem .45rem}.row{gap:.4rem}}
 </style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
@@ -20,7 +22,13 @@
 <p class="quiet dim">Drag the coloured tips, or type the exact components in Vector controls. One horizontal and one vertical unit have the same length.</p>
 <div class="row choices" aria-label="Choose a vector operation"><button type="button" data-mode="add" aria-pressed="true">Add</button><button type="button" data-mode="subtract" aria-pressed="false">Subtract</button><button type="button" data-mode="scale" aria-pressed="false">Scale</button><button type="button" data-mode="unit" aria-pressed="false">Unit vector</button></div>
 <p id="comparison-scale-note" class="quiet dim" hidden>When you change the scale factor k, the axes stay fixed so you can compare the new arrow length with the original.</p>
-<div class="grid-shell"><svg class="graph" id="graph" viewBox="0 0 560 440" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Coordinate grid with interactive vector arrows</title><desc id="graph-desc">Use Vector controls for exact or keyboard input.</desc><defs id="defs"></defs><g id="drawing"></g><g id="handles"></g></svg></div>
+<div class="row graph-zoom" role="group" aria-label="Vector graph zoom">
+<button type="button" id="zoom-in" aria-label="Zoom in on vector graph">Zoom +</button>
+<button type="button" id="zoom-out" aria-label="Zoom out on vector graph">Zoom −</button>
+<button type="button" id="zoom-reset">Reset zoom</button>
+</div>
+<p class="quiet dim">Scroll over the graph to zoom toward your pointer. Use Reset zoom to see the full diagram again.</p>
+<div class="grid-shell"><svg class="graph" id="graph" data-vector-zoom-box="0 0 560 440" viewBox="0 0 560 440" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Coordinate grid with interactive vector arrows</title><desc id="graph-desc">Use Vector controls for exact or keyboard input.</desc><defs id="defs"></defs><g id="drawing"></g><g id="handles"></g></svg></div>
 <div class="row quiet"><strong class="u">u &middot; first arrow</strong><strong class="v" id="v-legend" title="Vector v uses a dashed arrow">v &middot; second arrow</strong><strong class="result" id="result-legend">u + v &middot; result</strong></div>
 <div id="construction" class="row toggles"><label><input id="show-step" type="checkbox" checked> Show head-to-tail step</label><label><input id="show-parallel" type="checkbox"> Show parallelogram</label></div>
 <div class="readout"><p class="opread result" id="formula"></p><p id="explain"></p></div>
@@ -38,9 +46,9 @@
 <section class="panel" aria-labelledby="measures-title">
 <h2 id="measures-title">Length and direction</h2>
 <div class="facts">
-<div class="fact"><strong class="u" id="u-title"></strong><span id="u-length"></span></div>
-<div class="fact" id="v-fact"><strong class="v" id="v-title"></strong><span id="v-length"></span></div>
-<div class="fact"><strong>Unit vector along u</strong><span id="u-unit"></span></div>
+<div class="fact"><strong class="u" id="u-title"></strong><div class="vector-math" id="u-length"></div></div>
+<div class="fact" id="v-fact"><strong class="v" id="v-title"></strong><div class="vector-math" id="v-length"></div></div>
+<div class="fact"><strong>Unit vector along u</strong><div class="vector-math" id="u-unit"></div></div>
 </div>
 <p class="hint dim">A magnitude is a scalar. A unit vector preserves a nonzero vector’s direction and gives it magnitude 1.</p>
 </section>
@@ -56,10 +64,111 @@ const model={ux:3,uy:4,vx:-2,vy:1,k:-2,mode:"add",grid:true};
 const zero=[0,0], add=(p,q)=>[p[0]+q[0],p[1]+q[1]], scale=(p,k)=>[p[0]*k,p[1]*k], len=p=>Math.hypot(...p);
 const scalar=x=>{const y=Object.is(x,-0)?0:x;if(y&&Math.abs(y)<.0001)return y.toExponential(2).replace("-", "−");return new Intl.NumberFormat("en-CA",{maximumFractionDigits:4,useGrouping:false}).format(y).replace("-","−")};
 const coord=p=>"("+p.map(scalar).join(", ")+")";
-const fmtLength=p=>"√["+p.map(x=>coordTerm(x)+"²").join(" + ")+"]"+(Number(scalar(len(p)))===len(p)?" = ":" ≈ ")+scalar(len(p));
-function coordTerm(x){return x<0?"("+scalar(x)+")":scalar(x)}
+const mathNS="http://www.w3.org/1998/Math/MathML";
+function m(tag,...items){
+ const node=document.createElementNS(mathNS,tag);
+ node.append(...items);
+ return node;
+}
+const mo=s=>m("mo",s), mi=s=>m("mi",s), mn=n=>m("mn",scalar(n));
+const row=(...parts)=>m("mrow",...parts);
+const parens=(...parts)=>row(mo("("),...parts,mo(")"));
+const square=term=>m("msup",term,mn(2));
+const component=(v,axis)=>m("msub",mi(v),mi(axis));
+const bars=v=>row(mo("|"),mi(v),mo("|"));
+const radical=(...parts)=>m("msqrt",row(...parts));
+const vector=(x,y)=>parens(x,mo(","),y);
+const displayed=n=>Number(scalar(n).replace("−","-"));
+function showEquations(id, steps){
+ const table=m("mtable",...steps.map(([lhs,relation,rhs])=>m("mtr",m("mtd",...(lhs?[lhs]:[])),m("mtd",row(mo(relation),rhs)))));
+ table.setAttribute("columnalign","right left");
+ table.setAttribute("columnspacing",".15em");
+ table.setAttribute("rowspacing",".22em");
+ const math=m("math",table);
+ math.setAttribute("display","block");
+ $(id).replaceChildren(math);
+}
+function showMagnitude(id,v,[x,y]){
+ const radicand=x*x+y*y, length=len([x,y]);
+ const squared=n=>square(n<0?parens(mn(n)):mn(n));
+ const steps=[
+  [bars(v),"=",radical(square(component(v,"x")),mo("+"),square(component(v,"y")))],
+  [null,"=",radical(squared(x),mo("+"),squared(y))]
+ ];
+ // Do not print a rounded radicand as an exact equality.
+ if(displayed(radicand)===radicand)steps.push([null,"=",radical(mn(radicand))]);
+ steps.push([null,displayed(length)===length?"=":"≈",mn(length)]);
+ showEquations(id,steps);
+}
+function showUnit(u,length){
+ if(!length){$("u-unit").textContent="Undefined for the zero vector.";return}
+ const label=m("mover",mi("u"),mo("^"));
+ const values=u.map(x=>x/length),radicand=u[0]**2+u[1]**2;
+ const denominator=()=>Number.isInteger(length)?mn(length):displayed(radicand)===radicand?radical(mn(radicand)):bars("u");
+ showEquations("u-unit",[
+  [label,"=",m("mfrac",mi("u"),bars("u"))],
+  [null,"=",vector(...u.map(x=>m("mfrac",mn(x),denominator())))],
+  [null,values.every(x=>displayed(x)===x)?"=":"≈",vector(...values.map(mn))]
+ ]);
+}
 const el=(type,attrs={},text="")=>{const node=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text)node.textContent=text;return node};
 const defs=$("defs"), graph=$("graph"), drawing=$("drawing"), handles=$("handles");
+const zoomBox=svg=>svg.dataset.vectorZoomBox.split(" ").map(Number);
+const zoomLimits=[1,6];
+function syncZoomButtons(){
+ const ratio=zoomBox(graph)[2]/graph.viewBox.baseVal.width;
+ $("zoom-in").disabled=ratio>=zoomLimits[1]-.001;
+ $("zoom-out").disabled=ratio<=zoomLimits[0]+.001;
+ $("zoom-reset").disabled=$("zoom-out").disabled;
+}
+function tuneZoomMarks(){
+ const magnification=zoomBox(graph)[2]/graph.viewBox.baseVal.width;
+ for(const marker of defs.querySelectorAll("marker")){
+  marker.setAttribute("markerWidth",12/magnification);
+  marker.setAttribute("markerHeight",12/magnification);
+ }
+ for(const handle of Object.values(handleNodes)){
+  handle.children[0].setAttribute("r",22/magnification);
+  handle.children[1].setAttribute("r",8/magnification);
+  handle.children[1].setAttribute("stroke-width",2.7/magnification);
+ }
+ for(const arrow of drawing.querySelectorAll("line[data-vector-width]")){
+  arrow.setAttribute("stroke-width",Number(arrow.dataset.vectorWidth)/magnification);
+ }
+}
+function setZoomBox(svg,view){
+ svg.setAttribute("viewBox",view.join(" "));
+ if(svg===graph){syncZoomButtons();tuneZoomMarks();}
+}
+function zoomVector(svg,multiplier,clientPoint){
+ const [left,top,wide,tall]=zoomBox(svg), view=svg.viewBox.baseVal;
+ const {x,y,width,height}=view, ratio=wide/width;
+ const next=Math.max(zoomLimits[0],Math.min(zoomLimits[1],ratio*multiplier));
+ if(Math.abs(next-ratio)<.0001)return;
+ const matrix=clientPoint&&svg.getScreenCTM();
+ const focus=matrix?clientPoint.matrixTransform(matrix.inverse()):new DOMPoint(x+width/2,y+height/2);
+ const w=wide/next,h=tall/next,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ setZoomBox(svg,[clamp(focus.x-(focus.x-x)*w/width,left,left+wide-w),
+  clamp(focus.y-(focus.y-y)*h/height,top,top+tall-h),w,h]);
+}
+function zoomTarget(event){
+ return event.composedPath().find(node=>node instanceof SVGSVGElement&&node.dataset.vectorZoomBox);
+}
+document.addEventListener("wheel",event=>{
+ const svg=zoomTarget(event);
+ if(!svg||drag||event.ctrlKey||event.metaKey||!event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+ event.preventDefault();
+ const pixels=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?220:1);
+ zoomVector(svg,Math.exp(-Math.max(-240,Math.min(240,pixels))*.0028),new DOMPoint(event.clientX,event.clientY));
+},{passive:false});
+document.addEventListener("dblclick",event=>{
+ const svg=zoomTarget(event);
+ if(svg&&!event.composedPath().some(node=>node instanceof SVGElement&&node.classList.contains("handle")))setZoomBox(svg,zoomBox(svg));
+});
+$("zoom-in").onclick=()=>zoomVector(graph,1.3);
+$("zoom-out").onclick=()=>zoomVector(graph,1/1.3);
+$("zoom-reset").onclick=()=>setZoomBox(graph,zoomBox(graph));
+syncZoomButtons();
 for(const k of ["u","v","r","step"]){const tag=el("marker",{id:"arrow-"+k,viewBox:"0 0 14 14",refX:12,refY:7,markerWidth:12,markerHeight:12,markerUnits:"userSpaceOnUse",orient:"auto"});tag.append(el("path",{d:"M0 0L14 7L0 14L4 7Z",fill:colors[k]}));defs.append(tag)}
 const handleNodes={};
 for(const label of ["u","v"]){
@@ -80,7 +189,7 @@ function text(x,y,value,opts={}){drawing.append(el("text",{x,y,fill:colors.text,
 function arrow(a,b,key,dashed=false,wide=4,showZero=true){
  const length=len(add(b,scale(a,-1)));
  if(length===0){if(showZero){const [x,y]=px(a);drawing.append(el("circle",{cx:x,cy:y,r:5,fill:colors[key],stroke:"#0c192a","stroke-width":1.5}))}return}
- line(a,b,{stroke:colors[key],"stroke-width":wide,"stroke-linecap":"round",...(dashed?{"stroke-dasharray":"8 6"}:{}),"marker-end":"url(#arrow-"+key+")"});
+ line(a,b,{stroke:colors[key],"stroke-width":wide,"data-vector-width":wide,"stroke-linecap":"round",...(dashed?{"stroke-dasharray":"8 6"}:{}),"marker-end":"url(#arrow-"+key+")"});
 }
 function drawGrid(view){
  const {factor,step}=view,limX=248/factor,limY=183/factor;
@@ -113,7 +222,7 @@ function render(){
  const pairs=two?[["u",u],["v",v]]:[["u",u]];
  const close=two&&Math.hypot(...add(u,scale(v,-1)))*currentView.factor<52;
  for(const [label,p] of pairs){const [x,y]=px(p);handleNodes[label].setAttribute("transform","translate("+x+" "+y+")");const o=label==="u"?[11,close?-19:-10]:[11,close?29:19];const anchor=x>475?"end":"start";text(x+(anchor==="end"?-o[0]:o[0]),Math.max(24,Math.min(412,y+o[1])),label,{fill:colors[label],class:"graflabel","font-size":18,"text-anchor":anchor})}
- handleNodes.v.style.display=two?"":"none";
+ handleNodes.v.style.display=two?"":"none";tuneZoomMarks();
  if(final){const [x,y]=px(final);const same=(p,q)=>p[0]===q[0]&&p[1]===q[1];const label=same(final,u)?"result overlaps u":two&&same(final,v)?"result overlaps v":"result";text(x>380?x-12:x+12,y+32,label,{fill:colors.r,class:"graflabel","font-size":15,"text-anchor":x>380?"end":"start"})}
  if(sub&&($("show-step").checked||$("show-parallel").checked)&&len(v)){const [x,y]=px(tail);text(x-12,y-10,"−v",{fill:colors.step,class:"graflabel","font-size":15,"text-anchor":"end"})}
  $("construction").hidden=!two;$("second").hidden=!two;$("v-fact").hidden=!two;$("v-legend").hidden=!two;$("scale-controls").hidden=mode!=="scale";
@@ -130,9 +239,9 @@ function render(){
   $("formula").textContent=length?"u ÷ |u| = "+coord(u)+" ÷ "+scalar(length)+(final.every(x=>Number(scalar(x).replace("−","-"))===x)?" = ":" ≈ ")+coord(final):"unit(u) is undefined";
   $("explain").textContent=length?"Divide both components by the original magnitude. This keeps the direction and makes the exact new length 1.":"The zero vector has no direction. Dividing by its magnitude would mean dividing by zero.";
  }
- $("u-title").textContent="u = "+coord(u);$("u-length").textContent="|u| = "+fmtLength(u);
- $("v-title").textContent="v = "+coord(v);$("v-length").textContent="|v| = "+fmtLength(v);
- $("u-unit").textContent=length?coord(final&&mode==="unit"?final:scale(u,1/length))+" · length 1":"Undefined for the zero vector.";
+ $("u-title").textContent="u = "+coord(u);showMagnitude("u-length","u",u);
+ $("v-title").textContent="v = "+coord(v);showMagnitude("v-length","v",v);
+ showUnit(u,length);
  for(const button of document.querySelectorAll("[data-mode]"))button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
 }
 function checkInputs(){
@@ -149,7 +258,7 @@ function choose(mode){model.mode=mode;checkInputs();render()}
 for(const button of document.querySelectorAll("[data-mode]"))button.addEventListener("click",()=>choose(button.dataset.mode));
 for(const toggle of ["show-step","show-parallel"])$(toggle).addEventListener("change",render);
 $("toggle-grid").addEventListener("click",()=>{model.grid=!model.grid;$("toggle-grid").setAttribute("aria-pressed",String(model.grid));render()});
-function setState(mode, u, v, k=-2){Object.assign(model,{ux:u[0],uy:u[1],vx:v[0],vy:v[1],k,mode,grid:true});$("toggle-grid").setAttribute("aria-pressed","true");for(const id of ids){$(id).value=model[id];$(id).removeAttribute("aria-invalid")}$("show-step").checked=true;$("show-parallel").checked=false;checkInputs();render()}
+function setState(mode, u, v, k=-2){setZoomBox(graph,zoomBox(graph));Object.assign(model,{ux:u[0],uy:u[1],vx:v[0],vy:v[1],k,mode,grid:true});$("toggle-grid").setAttribute("aria-pressed","true");for(const id of ids){$(id).value=model[id];$(id).removeAttribute("aria-invalid")}$("show-step").checked=true;$("show-parallel").checked=false;checkInputs();render()}
 $("reset").addEventListener("click",()=>setState("add",[3,4],[-2,1]));
 const examples={route:["add",[3,4],[-2,1]],difference:["subtract",[3,2],[-2,3]],reverse:["scale",[3,4],[-2,1],-2],zero:["unit",[0,0],[-2,1]]};
 for(const button of document.querySelectorAll("[data-example]"))button.addEventListener("click",()=>{setState(...examples[button.dataset.example]);document.querySelector('[data-mode="'+model.mode+'"]').focus({preventScroll:true});$("plot-title").scrollIntoView({block:"nearest"})});
@@ -171,7 +280,7 @@ function freshExample(){
  setState(model.mode,v.slice(0,2),v.slice(2,4),v[4]);
 }
 $('fresh-example').addEventListener('click',freshExample);freshExample();
-</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1&amp;graph-arrows=1" data-lab="vector-basics"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1" data-default-mode="quiz" data-quiz="vector-basics"></script>
+</script><script defer src="./fplab-assets/math-quiz-bank.js?practice-variety=2&amp;v=notation-1&amp;clarity=1"></script><script defer src="./fplab-assets/vector-conic-practice.js?v=1&amp;graph-arrows=1&amp;vector-zoom=1" data-lab="vector-basics"></script><script defer src="./fplab-assets/quiz-mode-number.js?v=desktop-first-1&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1" data-default-mode="quiz" data-quiz="vector-basics"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=desktop-first-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com"></script>
 </body></html>
