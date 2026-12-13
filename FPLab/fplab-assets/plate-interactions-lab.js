@@ -80,7 +80,8 @@ const guide=(x1,y1,x2,y2,stroke='#c5dded',width=2,extra='')=>`<line x1="${x1}" y
 const label=(x,y,string, opts='')=>`<text x="${x}" y="${y}" class="plate-diagram-label ${opts}" text-anchor="middle">${string}</text>`;
 const badge=(i,x,y)=>`<g><circle class="plate-diagram-badge" cx="${x}" cy="${y}" r="15"/><text class="plate-diagram-number" x="${x}" y="${y+7.3}" text-anchor="middle">${i}</text></g>`;
 const quake=(x,y)=>`<g data-earthquake-target="" transform="translate(${x} ${y})">
- <g fill="none" stroke="#202032" stroke-width="3.3"><circle r="11"/><circle r="7.4"/><path d="M-15 0H-5M5 0H15M0 -15V-5M0 5V15"/></g>
+ <circle r="24" fill="transparent" class="plate-quake-halo"/>
+ <g pointer-events="none" fill="none" stroke="#202032" stroke-width="3.3"><circle r="11"/><circle r="7.4"/><path d="M-15 0H-5M5 0H15M0 -15V-5M0 5V15"/></g>
  <g fill="none" stroke="${inks.quake}" stroke-width="1.75"><circle r="11"/><circle r="7.4"/><path d="M-15 0H-5M5 0H15M0 -15V-5M0 5V15"/></g>
  <path d="M-5 0H5M0 -5V5" stroke="${inks.quake}" stroke-width=".7"/><circle r="1.7" fill="${inks.quake}"/>
  </g>`;
@@ -356,6 +357,7 @@ function arcCue(v){
  return 'The newest eruption layer stays on the cone. More melt can rise even while the vent is quiet.';
 }
 const cursor=$('plate-timeline'), buttons=[$('plate-play'),$('plate-play-compact')], dialog=$('plate-dialog');
+let selectedQuake=-1;
 let type='peru', time=0, raf=0, playing=false, last=0, lastPaint=0, lastRead='',keySignature='',initial=true;
 
 const escape=(s)=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -363,11 +365,54 @@ const currentOptions=()=>({
  motion:$('plate-motion').checked, earthquakes:$('plate-earthquakes').checked,
  melting:models[type].melts&&$('plate-melting').checked
 });
+function quakeDescription(index){
+ if(isArc()){
+  if(index===0)return ['Near the trench','The oceanic plate bends as it starts to dive. Faults in the bending plate can slip and produce shallow earthquakes.'];
+  if(index===1)return ['Shallow plate boundary','The two plates meet here. Parts of the boundary can lock, build stress, and then slip suddenly.'];
+  if(index<4)return ['Farther down the slab','The sinking oceanic plate is deeper at this point. Faults within the slab can still produce earthquakes.'];
+  return ['Deep within the slab','This marker follows the cold descending plate at greater depth. The pattern of earthquake locations helps trace the slab underground.'];
+ }
+ return {
+  collision:['Shallow continental fault','Compression squeezes and thickens the crust. Stress can build on faults until they slip.'],
+  rift:['Shallow rift fault','As the crust stretches, blocks can drop along faults. Sudden slip can produce a shallow earthquake.'],
+  ridge:['Shallow spreading-centre fault','As the plates pull apart, sudden slip on faults near the ridge can produce shallow earthquakes.'],
+  transform:['Shallow transform fault','The plates slide sideways past one another. A locked section can suddenly slip and release pent-up stress.']
+ }[type];
+}
+function refreshEarthquakeCard(prefix,enabled){
+ const card=$(prefix+'-quake-card'), detail=$(prefix+'-quake-detail'), example=$(prefix+'-quake-example');
+ card.hidden=!enabled;
+ const text=selectedQuake<0?'These are modelled locations, not recorded events. No magnitude or exact depth is assigned.':
+  (()=>{const [title,note]=quakeDescription(selectedQuake);return title+': '+note+' No magnitude is assigned to this modelled site.';})();
+ if(detail.textContent!==text)detail.textContent=text;
+ example.hidden=!(enabled&&type==='peru'&&selectedQuake===1);
+}
+function labelEarthquakeTargets(svg,prefix){
+ svg.querySelectorAll('[data-earthquake-target]').forEach((target,index)=>{
+  target.dataset.earthquakeTarget=String(index);
+  target.setAttribute('role','button');
+  target.setAttribute('tabindex','0');
+  target.setAttribute('aria-label','Earthquake site '+(index+1));
+  target.setAttribute('aria-controls',prefix+'-quake-detail');
+  target.setAttribute('aria-pressed',String(index===selectedQuake));
+ });
+}
+function selectEarthquake(target){
+ stop();
+ selectedQuake=Number(target.dataset.earthquakeTarget);
+ for(const [id,prefix] of [['plate-scene','plate-svg'],['plate-large','plate-large']]){
+  labelEarthquakeTargets($(id),prefix);
+  refreshEarthquakeCard(prefix,currentOptions().earthquakes);
+ }
+}
 function renderSvg(svg,prefix,opts){
  const model=models[type],v=fraction();
  const shape=type==='peru'||type==='island'?subduction(type,v,prefix,opts):
   type==='collision'?collision(v,prefix,opts):type==='rift'?rift(v,prefix,opts):type==='ridge'?ridge(v,prefix,opts):transform(v,prefix,opts);
  svg.innerHTML=`<title id="${prefix}-title">${escape(model.heading)}</title><desc id="${prefix}-desc">${escape(model.view+'. '+model.context+' '+model.stages[stageAt(v)][1])}</desc>`+defs(prefix)+shape;
+ for(const target of svg.querySelectorAll(':scope > [data-earthquake-target]'))svg.append(target);
+ labelEarthquakeTargets(svg,prefix);
+ refreshEarthquakeCard(prefix,opts.earthquakes);
 }
 function refreshMath(rate,elapsed,km){
  const mNumber=(n)=>'<mn>'+unit.format(n)+'</mn>';
@@ -434,6 +479,7 @@ function play(){
  playing=true;buttons.forEach(btn=>btn.textContent='Pause');paint();raf=requestAnimationFrame(step);
 }
 function choose(){
+ selectedQuake=-1;
  type=$('plate-case').value;
  cursor.max=duration();
  cursor.step=isArc()?.5:.05;
@@ -461,7 +507,20 @@ cursor.addEventListener('input',()=>jump(+cursor.value));
 buttons.forEach(btn=>btn.addEventListener('click',play));
 $('plate-reset').addEventListener('click',()=>jump(0));
 for(const el of document.querySelectorAll('[data-plate-time]'))el.addEventListener('click',()=>jump(+el.dataset.plateTime));
-for(const id of ['plate-motion','plate-earthquakes','plate-melting'])$(id).addEventListener('change',paint);
+for(const id of ['plate-motion','plate-earthquakes','plate-melting'])$(id).addEventListener('change',()=>{
+ if(id==='plate-earthquakes'&&!$(id).checked)selectedQuake=-1;
+ paint();
+});
+for(const id of ['plate-scene','plate-large']){
+ const svg=$(id);
+ svg.addEventListener('focusin',e=>{if(e.target.closest('[data-earthquake-target]'))stop();});
+ svg.addEventListener('pointerdown',e=>{if(e.target.closest('[data-earthquake-target]'))stop();});
+ svg.addEventListener('click',e=>{const target=e.target.closest('[data-earthquake-target]');if(target)selectEarthquake(target);});
+ svg.addEventListener('keydown',e=>{
+  const target=e.target.closest('[data-earthquake-target]');
+  if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectEarthquake(target);}
+ });
+}
 $('plate-math').parentElement.addEventListener('toggle',(e)=>{
  if(e.currentTarget.open){lastRead='';paint();}
 });

@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
-<link rel="stylesheet" href="./fplab-assets/plate-interactions-lab.css?v=1">
-<script defer src="./fplab-assets/plate-interactions-lab.js?v=5"></script>
+<link rel="stylesheet" href="./fplab-assets/plate-interactions-lab.css?v=2">
+<script defer src="./fplab-assets/plate-interactions-lab.js?v=6"></script>
 <script defer src="./fplab-assets/quiz-mode-number.js?v=report-followup-1-label2&amp;deck=1&amp;clarity=1&amp;audit-diagrams=1&amp;toolbar=2&amp;reveal=1&amp;start=quiz-1&amp;answer-next=1" data-default-mode="explore" data-quiz="plate-interactions-lab" data-quiz-anchor="plate-quiz-anchor" data-quiz-tools-target="plate-model" data-quiz-label="Quiz mode"></script>
 </head>
 <body class="fpl-template-page">
@@ -48,9 +48,14 @@
    <div class="plate-head-actions"><button type="button" id="plate-play-compact" class="plate-primary plate-play-compact">Play</button><button type="button" id="plate-enlarge" class="plate-secondary">Enlarge diagram</button></div>
   </div>
   <figure class="plate-fig">
-   <svg id="plate-scene" viewBox="0 0 840 416" width="840" height="416" role="img" aria-labelledby="plate-svg-title plate-svg-desc"></svg>
+   <svg id="plate-scene" viewBox="0 0 840 416" width="840" height="416" role="group" aria-labelledby="plate-svg-title" aria-describedby="plate-svg-desc plate-svg-quake-legend"></svg>
    <figcaption id="plate-model-caption">Schematic. Horizontal and vertical scales are different and landforms are exaggerated.</figcaption>
   </figure>
+  <div class="plate-quake-card" id="plate-svg-quake-card">
+ <p id="plate-svg-quake-legend"><strong><span aria-hidden="true" class="plate-quake-symbol">⊕</span> Red crosshairs: earthquake sites.</strong> Select one to see where and why a quake can start.</p>
+ <p id="plate-svg-quake-detail" role="status"></p>
+ <a id="plate-svg-quake-example" href="https://earthquake.usgs.gov/earthquakes/eventpage/us6000n8tq" target="_blank" rel="noopener" hidden>Compare a real event: 2024 southern Peru earthquake (M 7.2, USGS)</a>
+</div>
   <p id="arc-cue" class="plate-tip"></p>
   <div class="plate-time">
    <div class="plate-head"><label for="plate-timeline">Elapsed model time <span class="muted">· millions of years</span></label><output for="plate-timeline" id="plate-clock">0.0 Myr</output></div>
@@ -117,7 +122,12 @@
 </section>
 <dialog id="plate-dialog" aria-labelledby="plate-dialog-title">
  <div class="plate-head"><h2 id="plate-dialog-title">Enlarged plate model</h2><button type="button" id="plate-close">Close</button></div>
- <svg id="plate-large" viewBox="0 0 840 416" width="840" height="416" role="img" aria-labelledby="plate-large-title plate-large-desc"></svg>
+ <svg id="plate-large" viewBox="0 0 840 416" width="840" height="416" role="group" aria-labelledby="plate-large-title" aria-describedby="plate-large-desc plate-large-quake-legend"></svg>
+<div class="plate-quake-card" id="plate-large-quake-card">
+ <p id="plate-large-quake-legend"><strong><span aria-hidden="true" class="plate-quake-symbol">⊕</span> Red crosshairs: earthquake sites.</strong> Select one to see where and why a quake can start.</p>
+ <p id="plate-large-quake-detail" role="status"></p>
+ <a id="plate-large-quake-example" href="https://earthquake.usgs.gov/earthquakes/eventpage/us6000n8tq" target="_blank" rel="noopener" hidden>Compare a real event: 2024 southern Peru earthquake (M 7.2, USGS)</a>
+</div>
 </dialog>
 <footer class="muted">Building Understanding. Developing Independence.</footer>
 </main>

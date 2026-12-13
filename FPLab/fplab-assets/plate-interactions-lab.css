@@ -73,3 +73,11 @@ html[data-fpl-view="mobile"] .plate-layout{grid-template-columns:minmax(0,1fr);g
 html[data-fpl-view="mobile"] .plate-layout:has(> #fplq-host:not([hidden])){grid-template-areas:"quiz" "pick" "model" "notes"}
 html[data-fpl-view="mobile"] .plate-reading-grid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:520px){.plate-key{grid-template-columns:minmax(0,1fr);gap:.28rem}.plate-fig .plate-diagram-label{display:none}.plate-overlays{gap:.2rem .55rem}.plate-jumps{gap:.28rem}.fpl-preview .plate-lab .plate-jumps button{min-height:44px}}
+
+.plate-quake-card{margin:.55rem 0;padding:.5rem .7rem;border:1px solid #744858;border-radius:.45rem;background:#182942;color:#eaf5ff;font-size:.9rem}
+.plate-quake-card p{margin:.15rem 0}
+.plate-quake-card a{display:inline-block;margin:.18rem 0;color:#aae9f5}
+.plate-quake-card[hidden],.plate-quake-card a[hidden]{display:none}
+.plate-quake-symbol{color:#ff747c;margin-inline-end:.25em;font-size:1.2em}
+[data-earthquake-target]{cursor:pointer}
+[data-earthquake-target]:focus-visible .plate-quake-halo,[data-earthquake-target][aria-pressed="true"] .plate-quake-halo{stroke:#fff;stroke-width:2}

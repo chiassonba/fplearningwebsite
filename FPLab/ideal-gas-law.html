@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
 <link rel="stylesheet" href="./fplab-assets/thermal-explore.css?v=1">
 <style>
-.gas-formula-reference{margin:.75rem 0;padding:.65rem .85rem;border:1px solid #526a84;border-radius:.55rem;background:#0b1828;color:#eaf6ff;max-width:47rem}
-.gas-formula-reference h2{font-size:1rem;margin:0}
+.gas-formula-reference{margin:.55rem 0 1rem;color:inherit}
+.gas-formula-reference h4{font-size:1rem;margin:0}
 .gas-formula-reference math{font-size:clamp(1.14rem,2vw,1.55rem);margin:.32rem 0}
 .gas-formula-reference p{margin:.35rem 0 0}
 </style>
@@ -20,13 +20,6 @@
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p>Physics · Thermal physics · Under construction</p><h1>Ideal Gas Law Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="thermal-intro">Add gas or change the temperature. A flexible balloon can expand; a rigid tank cannot. Switch containers to compare what changes and what stays fixed.</p></header>
 <div class="thermal-actions" role="group" aria-label="Learning mode"><button id="thermal-explore-mode" class="fpl-native-quiz" type="button" aria-pressed="false">Explore</button><button id="thermal-quiz-mode" class="fpl-native-quiz" type="button" aria-pressed="true">Quiz mode</button></div>
-<aside class="gas-formula-reference" id="gas-formula-reference" aria-labelledby="gas-formula-heading">
-<h2 id="gas-formula-heading">Formula reference</h2>
-<math display="block"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></math>
-<math display="block"><mrow><mi>R</mi><mo>≈</mo><mn>8.31446</mn><mspace width=".25em"/><mfrac><mrow><mtext>kPa</mtext><mo>·</mo><mtext>L</mtext></mrow><mrow><mtext>mol</mtext><mo>·</mo><mtext>K</mtext></mrow></mfrac></mrow></math>
-<math display="block"><mrow><mi>T</mi><mo>(</mo><mtext>K</mtext><mo>)</mo><mo>=</mo><mi>T</mi><mo>(</mo><mtext>°C</mtext><mo>)</mo><mo>+</mo><mn>273.15</mn></mrow></math>
-<p>Use pressure in kPa, volume in L, amount in mol, and temperature in K.</p>
-</aside>
 <section id="thermal-explore-panel" class="panel" aria-labelledby="exp" hidden><h2 id="exp">Explore</h2>
 <div class="thermal-actions" role="group" aria-label="Container"><button id="balloon" type="button" aria-pressed="true">Flexible balloon</button><button id="tank" type="button" aria-pressed="false">Rigid tank</button><button id="thermal-reset" type="button">Reset</button></div>
 <div class="template-grid">
@@ -40,7 +33,15 @@
 <div id="explore-gas-visual"><figure id="gas-visual" class="thermal-visual"><div class="template-diagram-heading"><h3>Gas particles in the container</h3></div><svg id="thermal-figure" viewBox="0 0 520 320" role="img" aria-label="Gas particles in the container"></svg><figcaption id="thermal-caption"></figcaption><div class="thermal-actions"><button id="particles" type="button" aria-pressed="true">Pause particles</button></div></figure></div>
 </div>
 <dl class="thermal-readings" id="thermal-readings"></dl>
-<h3>Work it out</h3><div class="thermal-math" id="thermal-work"></div>
+<h3>Work it out</h3>
+<div class="gas-formula-reference">
+<h4>Formula reference</h4>
+<math display="block"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></math>
+<math display="block"><mrow><mi>R</mi><mo>≈</mo><mn>8.31446</mn><mspace width=".25em"/><mfrac><mrow><mtext>kPa</mtext><mo>·</mo><mtext>L</mtext></mrow><mrow><mtext>mol</mtext><mo>·</mo><mtext>K</mtext></mrow></mfrac></mrow></math>
+<math display="block"><mrow><mi>T</mi><mo>(</mo><mtext>K</mtext><mo>)</mo><mo>=</mo><mi>T</mi><mo>(</mo><mtext>°C</mtext><mo>)</mo><mo>+</mo><mn>273.15</mn></mrow></math>
+<p>Use pressure in kPa, volume in L, amount in mol, and temperature in K.</p>
+</div>
+<div class="thermal-math" id="thermal-work"></div>
 <p class="thermal-note">Temperature must be in kelvin. The balloon model neglects the pressure difference caused by stretching the rubber. The dots show relative particle count and motion, not individual molecules or measured speeds. When gas is added, the model keeps the selected temperature fixed.</p></section>
 <section id="thermal-quiz-panel" class="panel thermal-practice" aria-labelledby="practice-title">
 <h2 id="practice-title">Try a problem</h2>
@@ -49,7 +50,15 @@
 <p class="thermal-question" id="problem-question"></p>
 <form id="problem-form" novalidate><label for="problem-answer">Answer</label><input id="problem-answer" type="text" inputmode="decimal" autocomplete="off"><span id="problem-unit"></span><button type="submit">Check</button></form>
 <p id="problem-feedback" role="status"></p>
-<details id="problem-details"><summary>Show worked answer</summary><div class="thermal-math" id="problem-work"></div></details>
+<details id="problem-details"><summary>Show worked solution</summary>
+<div class="gas-formula-reference">
+<h4>Formula reference</h4>
+<math display="block"><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>n</mi><mi>R</mi><mi>T</mi></mrow></math>
+<math display="block"><mrow><mi>R</mi><mo>≈</mo><mn>8.31446</mn><mspace width=".25em"/><mfrac><mrow><mtext>kPa</mtext><mo>·</mo><mtext>L</mtext></mrow><mrow><mtext>mol</mtext><mo>·</mo><mtext>K</mtext></mrow></mfrac></mrow></math>
+<math display="block"><mrow><mi>T</mi><mo>(</mo><mtext>K</mtext><mo>)</mo><mo>=</mo><mi>T</mi><mo>(</mo><mtext>°C</mtext><mo>)</mo><mo>+</mo><mn>273.15</mn></mrow></math>
+<p>Use pressure in kPa, volume in L, amount in mol, and temperature in K.</p>
+</div>
+<div class="thermal-math" id="problem-work"></div></details>
 </div><div id="quiz-gas-visual"></div></div>
 </section>
 <p class="muted">Reference: <a href="https://openstax.org/books/college-physics-2e/pages/13-3-the-ideal-gas-law" target="_blank" rel="noopener noreferrer">OpenStax College Physics: The Ideal Gas Law</a></p>
