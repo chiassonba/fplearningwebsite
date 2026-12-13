@@ -17,8 +17,8 @@ button[aria-pressed=true],button.sl-primary{background:#a9ebce;color:#111;border
 <script defer src="./fplab-assets/graph-arrows.js?v=1"></script>
 <style>
 #sl-formula>.fpl-slope-calculation{display:grid;row-gap:.7rem}
-.sl-tip{background:linear-gradient(110deg,#2e2a25 0%,#18253a 58%);border-inline-start:3px solid #ffd785}
-.sl-tip h2{display:flex;align-items:center;gap:.55rem;color:#ffe4a8}
+main .sl-panel.sl-tip{border-inline-start:3px solid #ffeb00!important}
+.sl-tip h2{display:flex;align-items:center;gap:.55rem;color:#ffeb00}
 .sl-tip h2 svg{flex:none;margin-inline-end:0!important}
 </style>
 </head><body><main>
@@ -39,7 +39,7 @@ button[aria-pressed=true],button.sl-primary{background:#a9ebce;color:#111;border
 <p id="sl-warning" class="sl-error" role="status"></p><div id="sl-reading" class="sl-reading"></div></section>
 <section id="sl-feedback-panel" hidden aria-labelledby="sl-practice-heading"><h3 id="sl-practice-heading">Your answer</h3><form id="sl-form" novalidate><div class="sl-row"><label id="sl-answer-label" for="sl-answer">Enter your answer</label><select id="sl-answer-choice" hidden aria-describedby="sl-note"></select><input id="sl-answer" type="text" maxlength="35" autocomplete="off" aria-describedby="sl-note"><button class="sl-primary" type="submit">Check answer</button></div><p id="sl-note" class="sl-muted"></p><p id="sl-feedback" role="status"></p></form><details id="sl-worked"><summary>Worked solution</summary><ol id="sl-steps"></ol></details></section>
 </div></div></section>
-<section class="sl-panel sl-tip" aria-labelledby="sl-reference"><h2 id="sl-reference"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd785" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em;margin-inline-end:.42em"><path d="M9 18h6m-5 3h4m-5-6c0-1.8-3-2.8-3-6a6 6 0 1 1 12 0c0 3.2-3 4.2-3 6z"/></svg>Tip: Read the slope triangle</h2><p>The rise and run must both be measured in the same direction, for example, from A to B.</p><ul><li><strong>Positive:</strong> The line rises from left to right.</li><li><strong>Negative:</strong> The line falls from left to right.</li><li><strong>Zero:</strong> A horizontal line has no rise.</li><li><strong>Undefined:</strong> A vertical line has no run, and division by zero is undefined.</li></ul></section>
+<section class="sl-panel sl-tip" aria-labelledby="sl-reference"><h2 id="sl-reference"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.14em;margin-inline-end:.42em"><path d="M9 18h6m-5 3h4m-5-6c0-1.8-3-2.8-3-6a6 6 0 1 1 12 0c0 3.2-3 4.2-3 6zM2 9h2m16 0h2"/></svg>Tip: Read the slope triangle</h2><p>The rise and run must both be measured in the same direction, for example, from A to B.</p><ul><li><strong>Positive:</strong> The line rises from left to right.</li><li><strong>Negative:</strong> The line falls from left to right.</li><li><strong>Zero:</strong> A horizontal line has no rise.</li><li><strong>Undefined:</strong> A vertical line has no run, and division by zero is undefined.</li></ul></section>
 </main><script src="./fplab-assets/slope-presentation.js?v=2"></script><script src="./fplab-assets/slope-lab.js?v=slope-fractions-1&amp;graph-arrows=1&amp;delta-form=1"></script><script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="sl-quiz" data-code-label="true"></script>
 <script defer src="./fplab-assets/quiz-start.js?v=1" data-quiz-start="sl-quiz" data-explore-start="sl-explore"></script>
