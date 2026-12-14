@@ -22,7 +22,7 @@
   <a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a>
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
-<header><p class="eyebrow">FPLAB · LITERACY</p><h1>Sound Blending</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="lead">Say each letter sound in order. Then say the whole word and check the picture.</p></header>
+<header><p class="eyebrow">FPLAB · ABC CLUB</p><h1>Sound Blending</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="lead">Say each letter sound in order. Then say the whole word and check the picture.</p></header>
 <div class="fpl-literacy-quiz-toolbar"><button type="button" id="literacy-quiz-toggle" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div><p id="literacy-quiz-progress" role="status" hidden></p>
 <section class="panel" aria-label="Blend a word">
 <div class="toolbar" role="group" aria-label="Play mode"><button type="button" id="stepMode" aria-pressed="true">Blend a word</button><button type="button" id="exploreMode" aria-pressed="false">Word playground</button></div>
@@ -199,7 +199,6 @@ function question(focus=true){
   b.addEventListener('click',()=>{
    if(!quiz||revealed)return;
    const correct=spelling===candidate, reportDiagram=FPLLiteracyQuiz.pictures(options.map(row=>row[0].toLowerCase()));
-   globalThis.FPLTrackCheck?.('quiz',quizSeed,correct,{prompt:(quizListen?'Listen to “'+spelling.toLowerCase()+'” and find its picture. ':'Blend '+spelling.split('').join(' ')+' and find its picture. ')+'Picture choices: '+options.map(row=>row[2]).join('; ')+'.',answer:meaning,correctAnswer:current[2],solution:quizListen?'Match the recorded word to its picture.':'Say each marked sound in order, then slide them together to say “'+spelling.toLowerCase()+'”.',diagram:reportDiagram});
    if(correct){tally.mark(true);for(const option of choices.children)option.disabled=true;showPicture();}
    else note(quizListen?'Tap Hear the word again. Which picture fits?':'Try saying the whole word again. Which picture fits what you hear?');
   });
@@ -232,7 +231,5 @@ window.addEventListener('pagehide',stopVoice);
 nextWord();draw();
 </script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
-<script defer src="./fplab-assets/progress-number.js?v=shared-number-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="literacy-quiz-toggle" data-code-label="true"></script>
-<script defer src="./fplab-assets/quiz-start.js?v=1" data-quiz-start="literacy-quiz-toggle"></script>
 <script defer src="./fplab-assets/answer-next.js?v=1"></script>
 </body></html>

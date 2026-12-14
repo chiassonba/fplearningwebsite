@@ -186,7 +186,6 @@ function render(focus){
       :'Say “'+round.text+'” slowly. Its first sound is written with '+correctName+'.';
     const diagram=mode==='sounds'?(FPLLiteracyQuiz.picture(round.text)??FPLLiteracyQuiz.boxes(round.options.map(form)))
       :mode==='ears'?FPLLiteracyQuiz.pictures(round.options):FPLLiteracyQuiz.boxes(round.options.map(form));
-    globalThis.FPLTrackCheck?.('quiz',round,correct,{prompt,answer:mode==='ears'?item:visibleLetter,correctAnswer:correctName,solution,diagram});
    }
    if(correct){
     answered=true;if(quiz)tally.mark(true);el('next').textContent=mode==='names'?'Next letter':'Next word';b.classList.add('correct');
@@ -249,6 +248,4 @@ render(false);
 </html>
 
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
-<script defer src="./fplab-assets/progress-number.js?v=letters-palette-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="literacy-quiz-toggle" data-code-label="true"></script>
-<script defer src="./fplab-assets/quiz-start.js?v=1" data-quiz-start="literacy-quiz-toggle"></script>
 <script defer src="./fplab-assets/answer-next.js?v=1"></script>

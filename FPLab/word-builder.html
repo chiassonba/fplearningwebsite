@@ -244,7 +244,6 @@ $('check-word').addEventListener('click',()=>{
  if(!quiz||tally.over||solved||!built.every(Boolean)||!answer())return;
  const word=answer(),attempt=built.join(''),expected=quizType==='first'?word[0]:word,correct=attempt===expected;
  const task=quizType==='first'?'Choose its first letter.':quizType==='order'?'Put its tiles in order.':'Build its spelling.';
- globalThis.FPLTrackCheck?.('quiz',quizSeed,correct,{prompt:'Listen to “'+word.toLowerCase()+'”. '+task+' Tiles: '+quizTileOrder.join(', ')+'.',answer:attempt,correctAnswer:expected,solution:quizType==='first'?'The first letter is '+expected+'.':'The letters are '+word.split('').join(', ')+'.',diagram:FPLLiteracyQuiz.boxes(built)});
  if(correct){
   solved=true;tally.mark(true);paintBoard();updateVoice();
   say(quizType==='first'?expected+' starts '+word.toLowerCase()+'!':'You built '+word+'!');$('next').focus();
@@ -340,8 +339,6 @@ window.addEventListener('pagehide',()=>globalThis.FPLLiteracyVoice?.stop());
 teacherControls();load();
 </script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
-<script defer src="./fplab-assets/progress-number.js?v=word-contrast-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="literacy-quiz-toggle" data-code-label="true"></script>
-<script defer src="./fplab-assets/quiz-start.js?v=1" data-quiz-start="literacy-quiz-toggle"></script>
 <script defer src="./fplab-assets/answer-next.js?v=1"></script>
 </body>
 </html>
