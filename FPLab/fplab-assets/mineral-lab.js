@@ -1,8 +1,8 @@
 (() => {
 'use strict';
 const all=window.FPLMinerals,$=id=>document.getElementById(id),root=document.querySelector('.mineral-lab'),canvas=$('min-model'),ctx=canvas.getContext('2d');
-const palette={Ca:'#93d5aa',C:'#b6c8df',O:'#ff958c',Si:'#ffbe79',Na:'#b39df5',Cl:'#a9e47c',F:'#5be1d7',Fe:'#e88969',S:'#f5d66a'};
-const elementNames={Ca:'Calcium',C:'Carbon',O:'Oxygen',Si:'Silicon',Na:'Sodium',Cl:'Chloride',F:'Fluoride',Fe:'Iron',S:'Sulphur'};
+const palette={Ca:'#93d5aa',C:'#b6c8df',O:'#ff958c',Si:'#ffbe79',Na:'#b39df5',Cl:'#a9e47c',F:'#5be1d7',Fe:'#e88969',S:'#f5d66a',K:'#e7cd71',Al:'#90bfff',H:'#fafafa',Pb:'#b4b1d9',T:'#dcadff'};
+const elementNames={Ca:'Calcium',C:'Carbon',O:'Oxygen',Si:'Silicon',Na:'Sodium',Cl:'Chloride',F:'Fluoride',Fe:'Iron',S:'Sulphur',K:'Potassium',Al:'Aluminium',H:'Hydrogen',Pb:'Lead',T:'Mixed aluminium / silicon site'};
 const cube=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
 const cubeFaces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]];
 const oct=[[1.48,0,0],[-1.48,0,0],[0,1.48,0],[0,-1.48,0],[0,0,1.48],[0,0,-1.48]];
@@ -16,7 +16,9 @@ const axes=[[1,0,0],[0,1,0],[0,0,1]], diagonals=[[1,1,1],[-1,1,1],[1,-1,1],[1,1,
 const rhombAxes=[[1,0,0],[.259,.966,0],[.259,.199,.945]];
 const makeRhomb=point=>rhombAxes.reduce((p,a,i)=>add(p,mul(a,point[i])),[0,0,0]);
 const rhombNormals=rhombAxes.map((_,i)=>cross(rhombAxes[(i+1)%3],rhombAxes[(i+2)%3]));
-let m=all[0],quiz=false,view='habit',selected=0,deck=[],turned=false,checked=false,revealedEarly=false,tests=new Map(),attempt={};
+const formulaText=d=>d.formula.map(([symbol,n])=>symbol+(n===1?'':n)).join('');
+const feldAxes=d=>[[1,0,0],[0,1,0],[-.35,d.system==='Triclinic'?.075:0,1]];
+let m=all[0],quiz=false,view='habit',selected=0,deck=[],turned=false,checked=false,revealedEarly=false,chemTest=false,tests=new Map(),attempt={};
 let ry=-.58,rx=.37,zoom=1,split=0,breakFrame=0,drag=null,lattice=null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 function el(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;}
@@ -24,7 +26,7 @@ function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.re
 function hardText(d){return d.hard[0]===d.hard[1]?String(d.hard[0]):d.hard.join('–');}
 function mathFormula(d){
  const ns='http://www.w3.org/1998/Math/MathML', n=(tag,t)=>{const e=document.createElementNS(ns,tag);if(t)e.textContent=t;return e;},math=n('math'),row=n('mrow');
- for(const [symbol,count] of d.formula){const atom=n('mi',symbol);atom.setAttribute('mathvariant','normal');if(count===1)row.append(atom);else{const s=n('msub');s.append(atom,n('mn',String(count)));row.append(s);}}
+ for(const [symbol,count] of d.formula){if(symbol==='·'||/^\d+$/.test(symbol)){row.append(n(symbol==='·'?'mo':'mn',symbol));continue;}const atom=n('mi',symbol);atom.setAttribute('mathvariant','normal');if(count===1)row.append(atom);else{const s=n('msub');s.append(atom,n('mn',String(count)));row.append(s);}}
  math.append(row);return math;
 }
 function changeTurn(to){
@@ -38,11 +40,18 @@ function changeTurn(to){
  breakFrame=requestAnimationFrame(tick);
 }
 function normals(){
+ if(m.kind==='basal')return [axes[1]];
+ if(m.kind==='feldspar'){const [a,b,c]=feldAxes(m);return [cross(c,a),cross(a,b)];}
  return m.kind==='octa'?diagonals:m.kind==='rhombo'?rhombNormals:m.kind==='cubic'?axes:[[.42,.7,1]];
 }
 function geom(){
- const vertices=m.id==='quartz'?prism:m.id==='diamond'?oct:m.id==='calcite'?cube.map(makeRhomb):cube;
- const faces=m.id==='quartz'?prismFaces:m.id==='diamond'?octFaces:cubeFaces;
+ let vertices=cube,faces=cubeFaces;
+ if(m.id==='quartz'){vertices=prism;faces=prismFaces;}
+ if(m.id==='diamond'||m.shape==='oct'){vertices=oct;faces=octFaces;}
+ if(m.id==='calcite')vertices=cube.map(makeRhomb);
+ if(m.shape==='plate'){vertices=prism.slice(0,12).map(([x,y,z])=>[x*1.6,y*.35,z*1.6]);faces=[[0,1,2,3,4,5],[6,7,8,9,10,11],...prismFaces.filter(f=>f.length===4)];}
+ if(m.shape==='blade')vertices=cube.map(([x,y,z])=>[x*.76+z*.32,y*.35,z*1.37]);
+ if(m.shape==='feldspar')vertices=cube.map(p=>feldAxes(m).reduce((v,a,i)=>add(v,mul(a,p[i])),[0,0,0]));
  return faces.map(ix=>ix.map(i=>vertices[i]));
 }
 function cleavagePieces(faces,normal){
@@ -69,7 +78,7 @@ function cleavagePieces(faces,normal){
 }
 function fractional(p){return m.basis.reduce((a,b,i)=>add(a,mul(b,p[i])),[0,0,0]);}
 function buildLattice(){
- const counts=$('min-repeat').checked?(m.id==='calcite'?[2,2,1]:[2,2,2]):[1,1,1],centre=fractional(mul(counts,.5));
+ const counts=$('min-repeat').checked?(m.atoms.length>=48?[2,1,1]:m.id==='calcite'?[2,2,1]:[2,2,2]):[1,1,1],centre=fractional(mul(counts,.5));
  const origin=p=>sub(fractional(p),centre),pts=[];
  for(let i=0;i<counts[0];i++)for(let j=0;j<counts[1];j++)for(let k=0;k<counts[2];k++)for(const [symbol,x,y,z] of m.atoms)pts.push({symbol,pos:origin([x+i,y+j,z+k])});
  const connections=[];
@@ -125,30 +134,34 @@ function inspect(){
  $('min-plane-label').hidden=m.kind==='fracture';
  $('min-stage-tag').textContent=isLattice?'ATOMIC MODEL':isBreak?'BREAK PATTERN':'IDEALIZED GROWTH SHAPE';
  const legend=$('min-atoms');legend.replaceChildren();legend.hidden=!isLattice||quiz;
- if(isLattice&&!quiz)for(const atom of new Set(m.atoms.map(a=>a[0]))){const li=el('li'),swatch=el('span');swatch.style.setProperty('--swatch',palette[atom]);li.append(swatch,document.createTextNode(elementNames[atom]+' ('+atom+')'));legend.append(li);}
+ if(isLattice&&!quiz)for(const atom of new Set(m.atoms.map(a=>a[0]))){const li=el('li'),swatch=el('span');swatch.style.setProperty('--swatch',palette[atom]);li.append(swatch,document.createTextNode(elementNames[atom]+(atom==='T'?'':' ('+atom+')')));legend.append(li);}
  $('min-view-note').textContent=isLattice?(quiz?'The outline shows a repeating unit cell. Compare the pattern without relying on element names.':m.atomic+' One unit cell: '+m.space+'; '+m.cell.slice(0,3).join(' × ')+' Å.'):
- isBreak?(m.kind==='fracture'?'This schematic split is uneven rather than following a flat cleavage plane.':'The amber surface is a model cleavage plane. Choose another direction and rotate the pieces.'):
+ isBreak?(m.kind==='basal'?'The amber surface shows the dominant cleavage plane, where layers separate.':m.kind==='fracture'?'This schematic split is uneven rather than following a flat cleavage plane.':'The amber surface is a model cleavage plane. Choose another direction and rotate the pieces.'):
  quiz?'Rotate the idealized crystal to study its growth shape. Growth faces are not automatically cleavage planes.':m.habit+'. A mineral may grow in more than one shape; the photograph is one real example.';
  canvas.setAttribute('aria-label',view==='lattice'?'Rotatable atomic structure':view==='break'?'Rotatable cleavage or fracture model':'Rotatable model of a crystal');
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
  paint();
 }
 function clearTests(){
- tests.clear();$('min-log').replaceChildren();$('min-result').textContent='No test yet.';$('min-scratch-stage').dataset.result='none';
+ tests.clear();chemTest=false;$('min-chem-result').textContent='';$('min-log').replaceChildren();$('min-result').textContent='No test yet.';$('min-scratch-stage').dataset.result='none';
 }
 function showSpecimen(d){
  m=d;selected=0;lattice=null;checked=false;revealedEarly=false;attempt={};
  changeTurn(false);split=0;clearTests();
  $('min-sample-title').textContent=quiz?'Mystery specimen':d.name;
+ const titleFormula=$('min-title-formula');titleFormula.replaceChildren();titleFormula.hidden=quiz;
+ if(!quiz)titleFormula.append(mathFormula(d));
+ $('min-chemistry').hidden=!d.clue;
  $('min-sample-context').textContent=quiz?'Try the scratch test and inspect the break pattern before naming this mineral.':d.lustre+'.';
  const img=$('min-photo');img.alt=quiz?'Photograph of the mystery mineral specimen':'Photograph of a real '+d.name.toLowerCase()+' specimen';img.src='./fplab-assets/mineral-photos/'+d.id+'.webp';
  const credit=$('min-photo-credit');credit.replaceChildren();
  if(quiz)credit.textContent='Real specimen photograph. Credits in the field guide.';
  else credit.append(document.createTextNode('Photo: '+d.photo.Artist+' · '),link(d.photo.LicenseShortName+' (source)',d.photo.source));
  const facts=$('min-facts');facts.hidden=quiz;facts.replaceChildren();
- if(!quiz)facts.append(fact('Composition',mathFormula(d)),fact('Crystal system',d.system),fact('Mohs hardness',hardText(d)),fact('Cleavage / fracture',d.cleavage));
+ if(!quiz)facts.append(fact('Chemical formula',mathFormula(d)),fact('Crystal system',d.system),fact('Mohs hardness',hardText(d)),fact('Cleavage / fracture',d.cleavage));
  $('min-plane').replaceChildren(...normals().map((_,i)=>new Option('Direction '+(i+1),String(i))));
  $('min-feedback').textContent='';$('min-answer').value='';$('min-solution').open=false;
+ $('min-worked-formula').replaceChildren(document.createTextNode('Chemical formula: '),mathFormula(d));
  $('min-worked').textContent=d.name+' is the match. '+d.worked+' Mohs hardness: '+hardText(d)+'.';
  inspect();
 }
@@ -160,16 +173,17 @@ function mode(on,focus=true){
  quiz=on;root.dataset.mode=quiz?'quiz':'explore';$('min-explore').setAttribute('aria-pressed',String(!quiz));$('min-quiz').setAttribute('aria-pressed',String(quiz));
  for(const id of ['min-quiz-card','min-new'])$(id).hidden=!quiz;
  $('min-picker').hidden=quiz;
- if(quiz){$('min-table').open=false;next(focus);}else showSpecimen(all.find(x=>x.id===$('min-mineral').value)||all[0]);
+ if(quiz){deck=[];$('min-table').open=false;next(focus);}else showSpecimen(all.find(x=>x.id===$('min-mineral').value)||all[0]);
 }
 for(const d of all){
  $('min-mineral').add(new Option(d.name,d.id));$('min-answer').add(new Option(d.name,d.id));
- const tr=el('tr');for(const text of [d.name,hardText(d),d.cleavage])tr.append(el('td',text));$('min-table-body').append(tr);
- const li=el('li',d.name+': '+d.photo.Artist+' · ');li.append(link('Photograph',d.photo.source),document.createTextNode(' ('),d.photo.LicenseUrl?link(d.photo.LicenseShortName,d.photo.LicenseUrl):document.createTextNode(d.photo.LicenseShortName),document.createTextNode(') · '),link('COD '+d.cod,'https://www.crystallography.net/cod/'+d.cod+'.html'),document.createTextNode(' · '+d.author));$('min-credits').append(li);
+ const tr=el('tr'), formula=el('td');formula.append(mathFormula(d));tr.append(el('td',d.name),formula,el('td',hardText(d)),el('td',d.cleavage));$('min-table-body').append(tr);
+ const li=el('li',d.name+': '+d.photo.Artist+' · ');li.append(link('Photograph',d.photo.source),document.createTextNode(' ('),d.photo.LicenseUrl?link(d.photo.LicenseShortName,d.photo.LicenseUrl):document.createTextNode(d.photo.LicenseShortName),document.createTextNode(') · '),link('COD '+d.cod,'https://www.crystallography.net/cod/'+d.cod+'.html'),document.createTextNode(' · '+d.author));if(d.properties)li.append(document.createTextNode(' · '),link('Identification reference',d.properties));$('min-credits').append(li);
 }
 $('min-explore').addEventListener('click',()=>mode(false));$('min-quiz').addEventListener('click',()=>mode(true));
 for(const id of ['min-new','min-next'])$(id).addEventListener('click',next);
 $('min-mineral').addEventListener('change',e=>showSpecimen(all.find(d=>d.id===e.target.value)));
+$('min-chem-test').addEventListener('click',()=>{if(!m.clue)return;chemTest=true;$('min-chem-result').textContent='Simulated result: '+m.clue;});
 $('min-clear').addEventListener('click',clearTests);
 $('min-scratch').addEventListener('click',()=>{
  const tool=$('min-tool'),value=Number(tool.value),[low,high]=m.hard;
@@ -180,14 +194,14 @@ $('min-scratch').addEventListener('click',()=>{
 });
 $('min-answer-form').addEventListener('submit',e=>{
  e.preventDefault();const a=$('min-answer').value;if(!a)return;
- if($('min-solution').open&&!checked)revealedEarly=true;
- globalThis.FPLTrackCheck?.('quiz',attempt,a===m.id,{prompt:'Identify the mystery mineral.'+ (tests.size?' Scratch tests: '+[...tests.values()].join('; '):''),answer:$('min-answer').selectedOptions[0].textContent,correctAnswer:m.name,solution:[$('min-worked').textContent],solutionRevealed:revealedEarly});
+ if($('min-solution').open)revealedEarly=true;
+ globalThis.FPLTrackCheck?.('quiz',attempt,a===m.id,{prompt:'Identify the mystery mineral.'+ (tests.size?' Scratch tests: '+[...tests.values()].join('; '):'')+(chemTest?' Composition test: '+m.clue:''),answer:$('min-answer').selectedOptions[0].textContent,correctAnswer:m.name,formula:formulaText(m),solution:[$('min-worked').textContent],solutionRevealed:revealedEarly});
  checked=true;$('min-feedback').textContent=revealedEarly?'Practice: you viewed the solution before checking. '+(a===m.id?'That is the right mineral.':'That is not the right mineral.'):
  a===m.id?'Correct. Compare your reasoning with the worked solution.':'Not quite. Try another scratch test or compare cleavage.';
 });
 $('min-solution').addEventListener('toggle',()=>{
- if(quiz&&$('min-solution').open&&!checked){
-  revealedEarly=true;$('min-feedback').textContent='Solution revealed before checking. This attempt is for practice.';
+ if(quiz&&$('min-solution').open){
+  revealedEarly=true;if(checked)return;$('min-feedback').textContent='Solution revealed before checking. This attempt is for practice.';
  }
 });
 for(const b of document.querySelectorAll('[data-view]'))b.addEventListener('click',()=>{view=b.dataset.view;inspect();});

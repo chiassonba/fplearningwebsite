@@ -8,21 +8,21 @@
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
-<link rel="stylesheet" href="./fplab-assets/mineral-lab.css?v=1">
-<script defer src="./fplab-assets/mineral-data.js?v=1"></script>
+<link rel="stylesheet" href="./fplab-assets/mineral-lab.css?v=2">
+<script defer src="./fplab-assets/mineral-data.js?v=2"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=receiver-1" data-endpoint="https://fplcalendar.onrender.com" data-code-label="true" data-number-host="lab-report-code"></script>
-<script defer src="./fplab-assets/mineral-lab.js?v=2"></script>
+<script defer src="./fplab-assets/mineral-lab.js?v=3"></script>
 </head>
 <body class="fpl-template-page">
 <main class="template-main mineral-lab">
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
-<header class="min-header"><p class="min-kicker">Earth Sciences / Geography · Under construction</p><h1>Mineral Identification Lab</h1><p>Start with a real specimen. Scratch it, look at how it breaks, and zoom in on the repeating arrangement of atoms. Could two minerals look alike and still behave differently?</p></header>
+<header class="min-header"><p class="min-kicker">Earth Sciences / Geography</p><h1>Mineral Identification Lab</h1><p>Start with a real specimen. Scratch it, look at how it breaks, and zoom in on the repeating arrangement of atoms. Could two minerals look alike and still behave differently?</p></header>
 <div id="lab-report-code"></div>
 <div class="min-controls" role="group" aria-label="Learning mode"><button id="min-explore" type="button" aria-pressed="false">Explore</button><button id="min-quiz" type="button" aria-pressed="true">Identify a mystery specimen</button></div>
 <div class="min-grid">
 <section class="panel min-sample" aria-labelledby="min-sample-title">
- <div class="min-head"><h2 id="min-sample-title">Specimen tray</h2><button type="button" id="min-new" hidden>New specimen</button></div>
+ <div class="min-head"><div class="min-specimen-heading"><h2 id="min-sample-title">Specimen tray</h2><span id="min-title-formula" aria-label="Chemical formula" hidden></span></div><button type="button" id="min-new" hidden>New specimen</button></div>
  <div id="min-picker"><label for="min-mineral">Choose a mineral</label><select id="min-mineral"></select></div>
  <p class="min-context" id="min-sample-context"></p>
  <figure><img id="min-photo" width="620" height="465" alt=""><figcaption id="min-photo-credit"></figcaption></figure>
@@ -46,16 +46,18 @@
  <div class="min-scratch-stage" id="min-scratch-stage" data-result="none" aria-hidden="true"><span></span></div>
  <p id="min-result" class="min-context" role="status">No test yet.</p>
  <ul id="min-log" aria-label="Scratch test observations"></ul>
+ <div id="min-chemistry" hidden><button id="min-chem-test" type="button">Run composition test</button><p id="min-chem-result" class="min-context" role="status"></p></div>
 </section>
 <section class="panel min-quiz-card" id="min-quiz-card" hidden aria-labelledby="min-quiz-title">
  <h2 id="min-quiz-title">Identify the specimen</h2><p>Use at least two clues. Colour alone is not enough.</p>
  <form id="min-answer-form"><label for="min-answer">My identification</label><div class="min-controls"><select id="min-answer" required><option value="">Choose a mineral</option></select><button type="submit">Check answer</button><button id="min-next" type="button">New specimen</button></div></form>
  <p id="min-feedback" role="status"></p>
- <details id="min-solution"><summary>Show worked solution</summary><p id="min-worked"></p></details>
+ <details id="min-solution"><summary>Show worked solution</summary><p id="min-worked-formula"></p><p id="min-worked"></p></details>
 </section>
 <section class="panel min-ref" aria-labelledby="min-ref-title">
  <h2 id="min-ref-title">Field guide</h2><p>Hardness measures resistance to scratching, not breaking. Mohs ranks minerals in order; the steps are not equal in size. Cleavage is a break along a repeatable plane. A smooth face on a grown crystal is not automatically a cleavage plane.</p>
- <details id="min-table"><summary>Compare the six minerals</summary><div class="min-table-wrap"><table><caption>Identification reference</caption><thead><tr><th>Mineral</th><th>Mohs</th><th>Cleavage or fracture</th></tr></thead><tbody id="min-table-body"></tbody></table></div></details>
+ <details id="min-table"><summary>Compare the minerals</summary><div class="min-table-wrap"><table><caption>Identification reference</caption><thead><tr><th>Mineral</th><th>Chemical formula</th><th>Mohs</th><th>Cleavage or fracture</th></tr></thead><tbody id="min-table-body"></tbody></table></div></details>
+ <details><summary>Compare the feldspars</summary><p>Orthoclase is a potassium feldspar. Albite and anorthite mark the sodium-rich and calcium-rich ends of the plagioclase series. Feldspars have two cleavage directions close to a right angle; that clue helps identify the family, but chemistry distinguishes the end members. In this lab, a simulated composition test provides that extra clue.</p><p><a href="https://p1acollections.esc.cam.ac.uk/p1acollections/exhibits/show/minerals/plagioclase.html" target="_blank" rel="noopener noreferrer">Cambridge teaching collection: Plagioclase</a></p></details>
  <details><summary>Image credits and crystal data</summary><p>Photos below are of real mineral specimens and have been resized and converted to WebP. Crystal growth and fracture models are simplified. The atomic positions come from diffraction-based structures; displayed atom sizes, colours, and selected neighbour lines are illustrative.</p><ul id="min-credits"></ul><p>Diagnostic properties: <a href="https://opengeology.org/Mineralogy/3-mineral-properties/" target="_blank" rel="noopener">Mineralogy: Mineral Properties (Dexter Perkins and co-authors)</a> and the <a href="https://handbookofmineralogy.org/" target="_blank" rel="noopener">Handbook of Mineralogy</a>.</p></details>
 </section>
 </div>
