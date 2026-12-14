@@ -8,11 +8,12 @@
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
-<link rel="stylesheet" href="./fplab-assets/mineral-lab.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/mineral-lab.css?v=3">
 <script defer src="./fplab-assets/mineral-data.js?v=2"></script>
+<script defer src="./fplab-assets/mineral-gallery.js?v=1"></script>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=receiver-1" data-endpoint="https://fplcalendar.onrender.com" data-code-label="true" data-number-host="lab-report-code"></script>
-<script defer src="./fplab-assets/mineral-lab.js?v=3"></script>
+<script defer src="./fplab-assets/mineral-lab.js?v=4"></script>
 </head>
 <body class="fpl-template-page">
 <main class="template-main mineral-lab">
@@ -25,7 +26,14 @@
  <div class="min-head"><div class="min-specimen-heading"><h2 id="min-sample-title">Specimen tray</h2><span id="min-title-formula" aria-label="Chemical formula" hidden></span></div><button type="button" id="min-new" hidden>New specimen</button></div>
  <div id="min-picker"><label for="min-mineral">Choose a mineral</label><select id="min-mineral"></select></div>
  <p class="min-context" id="min-sample-context"></p>
- <figure><img id="min-photo" width="620" height="465" alt=""><figcaption id="min-photo-credit"></figcaption></figure>
+ <figure id="min-photo-gallery" aria-label="Specimen photos">
+  <div class="min-gallery-frame">
+   <img id="min-photo" width="620" height="465" alt="" decoding="async">
+   <button id="min-photo-prev" class="min-photo-arrow" type="button" aria-label="Previous specimen photo" aria-controls="min-photo" hidden>‹</button>
+   <button id="min-photo-next" class="min-photo-arrow" type="button" aria-label="Next specimen photo" aria-controls="min-photo" hidden>›</button>
+  </div>
+  <figcaption class="min-photo-caption"><span id="min-photo-count" role="status" aria-live="polite" aria-atomic="true"></span><span id="min-photo-credit"></span></figcaption>
+ </figure>
  <dl class="min-facts" id="min-facts"></dl>
 </section>
 <section class="panel min-view" aria-labelledby="min-view-title">
@@ -58,7 +66,7 @@
  <h2 id="min-ref-title">Field guide</h2><p>Hardness measures resistance to scratching, not breaking. Mohs ranks minerals in order; the steps are not equal in size. Cleavage is a break along a repeatable plane. A smooth face on a grown crystal is not automatically a cleavage plane.</p>
  <details id="min-table"><summary>Compare the minerals</summary><div class="min-table-wrap"><table><caption>Identification reference</caption><thead><tr><th>Mineral</th><th>Chemical formula</th><th>Mohs</th><th>Cleavage or fracture</th></tr></thead><tbody id="min-table-body"></tbody></table></div></details>
  <details><summary>Compare the feldspars</summary><p>Orthoclase is a potassium feldspar. Albite and anorthite mark the sodium-rich and calcium-rich ends of the plagioclase series. Feldspars have two cleavage directions close to a right angle; that clue helps identify the family, but chemistry distinguishes the end members. In this lab, a simulated composition test provides that extra clue.</p><p><a href="https://p1acollections.esc.cam.ac.uk/p1acollections/exhibits/show/minerals/plagioclase.html" target="_blank" rel="noopener noreferrer">Cambridge teaching collection: Plagioclase</a></p></details>
- <details><summary>Image credits and crystal data</summary><p>Photos below are of real mineral specimens and have been resized and converted to WebP. Crystal growth and fracture models are simplified. The atomic positions come from diffraction-based structures; displayed atom sizes, colours, and selected neighbour lines are illustrative.</p><ul id="min-credits"></ul><p>Diagnostic properties: <a href="https://opengeology.org/Mineralogy/3-mineral-properties/" target="_blank" rel="noopener">Mineralogy: Mineral Properties (Dexter Perkins and co-authors)</a> and the <a href="https://handbookofmineralogy.org/" target="_blank" rel="noopener">Handbook of Mineralogy</a>.</p></details>
+ <details><summary>Image credits and crystal data</summary><p>Photos below are of real mineral specimens and have been resized, cropped where needed, and converted to WebP. Crystal growth and fracture models are simplified. The atomic positions come from diffraction-based structures; displayed atom sizes, colours, and selected neighbour lines are illustrative.</p><ul id="min-credits"></ul><p>Diagnostic properties: <a href="https://opengeology.org/Mineralogy/3-mineral-properties/" target="_blank" rel="noopener">Mineralogy: Mineral Properties (Dexter Perkins and co-authors)</a> and the <a href="https://handbookofmineralogy.org/" target="_blank" rel="noopener">Handbook of Mineralogy</a>.</p></details>
 </section>
 </div>
 <footer class="muted">Building Understanding. Developing Independence.</footer>

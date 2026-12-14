@@ -65,3 +65,16 @@ html.iroc-graph-expanded #function-explorer .lab-probe {
     position: static;
   }
 }
+
+/* Keep the applet action controls in the FPLab palette without recolouring the plot or themes. */
+.function-explorer button,
+.theme-selector button[aria-pressed="true"],
+.function-explorer .iroc-graph-size-toggle[aria-pressed="true"] {
+  color: #081511;
+  background: #8be9cf;
+  border-color: #8be9cf;
+}
+.function-explorer button:hover,
+.theme-selector button[aria-pressed="true"]:hover {
+  background: #b2f5e5;
+}

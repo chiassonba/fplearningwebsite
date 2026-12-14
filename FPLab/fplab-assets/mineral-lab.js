@@ -19,6 +19,7 @@ const rhombNormals=rhombAxes.map((_,i)=>cross(rhombAxes[(i+1)%3],rhombAxes[(i+2)
 const formulaText=d=>d.formula.map(([symbol,n])=>symbol+(n===1?'':n)).join('');
 const feldAxes=d=>[[1,0,0],[0,1,0],[-.35,d.system==='Triclinic'?.075:0,1]];
 let m=all[0],quiz=false,view='habit',selected=0,deck=[],turned=false,checked=false,revealedEarly=false,chemTest=false,tests=new Map(),attempt={};
+let photoIndex=0;
 let ry=-.58,rx=.37,zoom=1,split=0,breakFrame=0,drag=null,lattice=null;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 function el(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;}
@@ -145,6 +146,28 @@ function inspect(){
 function clearTests(){
  tests.clear();chemTest=false;$('min-chem-result').textContent='';$('min-log').replaceChildren();$('min-result').textContent='No test yet.';$('min-scratch-stage').dataset.result='none';
 }
+function photosFor(d){
+ return [{...d.photo,file:d.id+'.webp'},...(globalThis.FPLMineralGallery?.[d.id]??[])];
+}
+function photoCredit(parent,photo){
+ parent.append(document.createTextNode('Photo: '+photo.Artist+' · '),link('Source',photo.source),document.createTextNode(' · '),photo.LicenseUrl?link(photo.LicenseShortName,photo.LicenseUrl):document.createTextNode(photo.LicenseShortName));
+}
+function showPhoto(){
+ const photos=photosFor(m),p=photos[photoIndex],img=$('min-photo');
+ img.alt=quiz?'Mystery specimen photograph '+(photoIndex+1):m.name+' specimen'+(p.caption?': '+p.caption:'');
+ img.src='./fplab-assets/mineral-photos/'+p.file;
+ $('min-photo-count').textContent='Photo '+(photoIndex+1)+' of '+photos.length;
+ $('min-photo-prev').hidden=photos.length<2;$('min-photo-next').hidden=photos.length<2;
+ const credit=$('min-photo-credit');credit.replaceChildren();
+ if(quiz){credit.textContent='Different examples of the same mystery mineral.';return;}
+ if(p.caption){const note=el('span',p.caption);note.className='min-photo-note';credit.append(note);}
+ photoCredit(credit,p);
+}
+function shiftPhoto(delta){
+ const total=photosFor(m).length;
+ if(total<2)return;
+ photoIndex=(photoIndex+delta+total)%total;showPhoto();
+}
 function showSpecimen(d){
  m=d;selected=0;lattice=null;checked=false;revealedEarly=false;attempt={};
  changeTurn(false);split=0;clearTests();
@@ -153,10 +176,7 @@ function showSpecimen(d){
  if(!quiz)titleFormula.append(mathFormula(d));
  $('min-chemistry').hidden=!d.clue;
  $('min-sample-context').textContent=quiz?'Try the scratch test and inspect the break pattern before naming this mineral.':d.lustre+'.';
- const img=$('min-photo');img.alt=quiz?'Photograph of the mystery mineral specimen':'Photograph of a real '+d.name.toLowerCase()+' specimen';img.src='./fplab-assets/mineral-photos/'+d.id+'.webp';
- const credit=$('min-photo-credit');credit.replaceChildren();
- if(quiz)credit.textContent='Real specimen photograph. Credits in the field guide.';
- else credit.append(document.createTextNode('Photo: '+d.photo.Artist+' · '),link(d.photo.LicenseShortName+' (source)',d.photo.source));
+ photoIndex=0;showPhoto();
  const facts=$('min-facts');facts.hidden=quiz;facts.replaceChildren();
  if(!quiz)facts.append(fact('Chemical formula',mathFormula(d)),fact('Crystal system',d.system),fact('Mohs hardness',hardText(d)),fact('Cleavage / fracture',d.cleavage));
  $('min-plane').replaceChildren(...normals().map((_,i)=>new Option('Direction '+(i+1),String(i))));
@@ -178,8 +198,15 @@ function mode(on,focus=true){
 for(const d of all){
  $('min-mineral').add(new Option(d.name,d.id));$('min-answer').add(new Option(d.name,d.id));
  const tr=el('tr'), formula=el('td');formula.append(mathFormula(d));tr.append(el('td',d.name),formula,el('td',hardText(d)),el('td',d.cleavage));$('min-table-body').append(tr);
- const li=el('li',d.name+': '+d.photo.Artist+' · ');li.append(link('Photograph',d.photo.source),document.createTextNode(' ('),d.photo.LicenseUrl?link(d.photo.LicenseShortName,d.photo.LicenseUrl):document.createTextNode(d.photo.LicenseShortName),document.createTextNode(') · '),link('COD '+d.cod,'https://www.crystallography.net/cod/'+d.cod+'.html'),document.createTextNode(' · '+d.author));if(d.properties)li.append(document.createTextNode(' · '),link('Identification reference',d.properties));$('min-credits').append(li);
+ const li=el('li',d.name+' · ');li.append(link('COD '+d.cod,'https://www.crystallography.net/cod/'+d.cod+'.html'),document.createTextNode(' · '+d.author));if(d.properties)li.append(document.createTextNode(' · '),link('Identification reference',d.properties));
+ const credits=el('ul');for(const [i,photo] of photosFor(d).entries()){const row=el('li','Photo '+(i+1)+' · ');photoCredit(row,photo);credits.append(row);}li.append(credits);$('min-credits').append(li);
 }
+$('min-photo-prev').addEventListener('click',()=>shiftPhoto(-1));
+$('min-photo-next').addEventListener('click',()=>shiftPhoto(1));
+$('min-photo-gallery').addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();shiftPhoto(e.key==='ArrowLeft'?-1:1);
+});
 $('min-explore').addEventListener('click',()=>mode(false));$('min-quiz').addEventListener('click',()=>mode(true));
 for(const id of ['min-new','min-next'])$(id).addEventListener('click',next);
 $('min-mineral').addEventListener('change',e=>showSpecimen(all.find(d=>d.id===e.target.value)));
