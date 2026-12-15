@@ -103,11 +103,10 @@ function generate(kind) {
  const m=rnd(2,26)*.5*mUnit;
  const a=rnd(1,44)*.25*(fUnit/mUnit)*sign();
  const total=m*a;
- const round=x=>Number(x.toPrecision(11));
  const f1=rnd(1,60)*.5*fUnit*sign();
  const f2=(rnd(1,7)===1?-f1:rnd(1,60)*.5*fUnit*sign());
  const prefix='A block is on a frictionless horizontal surface. ';
- let question='',steps=[],value,unit='N',rows=[],mass=m,top=false,choices=null,hint='',result=null,workedRows=null,draft=false;
+ let trigResult=false,question='',steps=[],value,unit='N',rows=[],mass=m,top=false,choices=null,hint='',result=null,workedRows=null,draft=false;
  switch(kind){
   case 'force':
    question=prefix+'Its mass is '+fmt(m)+' kg and its acceleration is '+signed(a,'m/s²')+'. What is its signed net force?';
@@ -227,10 +226,11 @@ function generate(kind) {
    const t=pick(angles),w=pick(angles.filter(y=>y!==t&&(y+180)%360!==t));
    const g=Math.abs(f1),h=Math.abs(f2), what=pick(['x-component','y-component','magnitude']);
    const [x,y]=vectorSum(g,t,h,w), [gx,gy]=components(g,t), [hx,hy]=components(h,w);
+   trigResult=what!=='magnitude';
    value=what==='magnitude'?Math.hypot(x,y):what==='x-component'?x:y;
    question='Viewed from above, two forces act on a block on a frictionless horizontal surface. Force 1 is '+fmt(g)+' N at '+t+'°, and force 2 is '+fmt(h)+' N at '+w+'°. Find the '+what+' of the net force.';
    rows=[row(g,'F₁',blue,t),row(h,'F₂',red,w)];mass=null;top=true;result=[x,y];
-   steps=['Resolve both forces along the axes: Fₓ = F cos θ and Fᵧ = F sin θ.', showComponents('Force 1',g,t,gx,gy),showComponents('Force 2',h,w,hx,hy),'Add signed components: Fₓ = '+term(gx)+' + '+term(hx)+' = '+fmt(x)+' N; Fᵧ = '+term(gy)+' + '+term(hy)+' = '+fmt(y)+' N.',what==='magnitude'?'Use √(Fₓ² + Fᵧ²). The magnitude is '+fmt(value)+' N.':'The '+what+' of the net force is '+fmt(value)+' N.'];break;
+   steps=['Resolve both forces along the axes: Fₓ = F cos θ and Fᵧ = F sin θ.', showComponents('Force 1',g,t,gx,gy),showComponents('Force 2',h,w,hx,hy),'Add signed components: Fₓ = '+term(gx)+' + '+term(hx)+' = '+fmt(x)+' N; Fᵧ = '+term(gy)+' + '+term(hy)+' = '+fmt(y)+' N.',what==='magnitude'?'Use √(Fₓ² + Fᵧ²). The magnitude is '+fmt(value)+' N.':'The '+what+' of the net force is '+FPLAnswerRounding.format(value,1)+' N.'];break;
   }
  }
  if(advanced()&&!top&&kind!=='force'&&rows.length){
@@ -240,7 +240,7 @@ function generate(kind) {
   const angle=a<0?180:0, absA=Math.abs(a);
   steps.splice(1,0,'Resolve the acceleration: aₓ = '+fmt(absA)+' cos('+angle+'°) = '+fmt(a)+' m/s²; aᵧ = '+fmt(absA)+' sin('+angle+'°) = 0 m/s².');
  }
- return {kind,category:categoryOf(kind),question,steps,value:choices?value:zero(round(value)),unit,rows,mass,top,choices,hint,result,workedRows,draft};
+ return {kind,category:categoryOf(kind),question,steps,trigResult,value:choices?value:zero(value),unit,rows,mass,top,choices,hint,result,workedRows,draft};
 }
 function setMode(which){
  quiz=which==='quiz';
@@ -265,7 +265,7 @@ function newProblem(){
  problem=candidate;last=candidate.question;
  put('kicker',advanced()?'4U · One and two dimensional forces':'3U · Forces in one dimension');
  put('panel-title',kinds[kind]);put('prompt',candidate.question);
- put('direction',candidate.hint|| (candidate.choices?'Select the best explanation.':candidate.top?'Take +x to the right and +y upward on the diagram. All angles start at +x. Round to at least 3 significant figures if needed.':kind==='mass'?'Enter a positive mass. Round to at least 3 significant figures if needed.':'Use a positive sign for right and a negative sign for left. Round to at least 3 significant figures if needed.'));
+ put('direction',candidate.trigResult?'Take +x to the right and +y upward. Round your final answer to one decimal place.':candidate.hint|| (candidate.choices?'Select the best explanation.':candidate.top?'Take +x to the right and +y upward on the diagram. All angles start at +x. Round to at least 3 significant figures if needed.':kind==='mass'?'Enter a positive mass. Round to at least 3 significant figures if needed.':'Use a positive sign for right and a negative sign for left. Round to at least 3 significant figures if needed.'));
  put('answer-label',candidate.choices?'Choose your answer':candidate.unit?'Enter your answer ('+candidate.unit+')':'Enter your answer');
  id('answer-number').hidden=!!candidate.choices;id('answer').disabled=!!candidate.choices;
  const select=id('answer-choice');
@@ -273,6 +273,7 @@ function newProblem(){
  select.replaceChildren(new Option('Choose one',''),...(candidate.choices||[]).map(x=>new Option(x,x)));
  id('answer-label').htmlFor=candidate.choices?'nf-answer-choice':'nf-answer';
  id('answer').value='';put('feedback','');delete id('feedback').dataset.ok;
+ if(!candidate.choices)candidate.steps.push('Final answer: '+(candidate.trigResult?FPLAnswerRounding.format(candidate.value,1):FPLAnswerRounding.formatSignificant(candidate.value,3))+' '+candidate.unit+'.');
  id('worked').open=false;id('steps').replaceChildren(...candidate.steps.map(s=>{const li=document.createElement('li');li.textContent=s;return li}));
  drawProblem();
 }
@@ -295,17 +296,16 @@ function check(e){
  const n=problem.choices?response:parse(response);
  if(problem.choices?!response:!Number.isFinite(n)){put('feedback',problem.choices?'Choose an answer first.':'Enter a number, for example −12 or −1.2e1. Leave the units out.');delete id('feedback').dataset.ok;return}
  const v=problem.value;
- const tol=typeof v==='number'&&v?0.50001*10**(Math.floor(Math.log10(Math.abs(v)))-2):1e-10;
- const ok=problem.choices?n===v:Math.abs(n-v)<=tol;
+ const ok=problem.choices?n===v:problem.trigResult?FPLAnswerRounding.matches(n,v,1):FPLAnswerRounding.matchesSignificant(n,v,3);
  if(globalThis.FPLTrackCheck){
   // Store the question diagram, not solution-only arrows from an open disclosure.
   sketch(problem.rows,{mass:problem.mass,top:problem.top,draft:problem.draft});
-  try{globalThis.FPLTrackCheck('quiz',problem,ok,{prompt:problem.question,answer:response,correctAnswer:problem.choices?v:[fmt(v),problem.unit].filter(Boolean).join(' '),solution:problem.steps.join(' '),figure:['nf-figure','figure',true]});}
+  try{globalThis.FPLTrackCheck('quiz',problem,ok,{prompt:problem.question,answer:response,correctAnswer:problem.choices?v:[(problem.trigResult?FPLAnswerRounding.format(v,1):FPLAnswerRounding.formatSignificant(v,3)),problem.unit].filter(Boolean).join(' '),solution:problem.steps.join(' '),figure:['nf-figure','figure',true]});}
   finally{drawProblem();}
  }
  id('feedback').dataset.ok=String(ok);
  if(ok)put('feedback','Correct.');
- else if(!problem.choices&&!problem.top&&problem.kind!=='mass'&&v&&Math.abs(n+v)<=tol)put('feedback','The magnitude is right. Check which direction is positive.');
+ else if(!problem.choices&&!problem.top&&problem.kind!=='mass'&&v&&FPLAnswerRounding.matchesSignificant(n,-v,3))put('feedback','The magnitude is right. Check which direction is positive.');
  else put('feedback','Not quite. Check your calculation, or open the worked solution.');
 }
 function explore(){

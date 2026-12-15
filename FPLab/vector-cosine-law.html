@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-CA"><head><script src="./fplab-assets/explore-state.js?v=1"></script>
+<!doctype html><html lang="en-CA"><head><script src="./fplab-assets/answer-rounding.js?v=1"></script><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only dark"><meta name="robots" content="noindex"><title>Vector Cosine Law Lab | FPLaboratory</title><style>
 :root{color-scheme:only dark;--page:#0b1423;--panel:#152437;--line:#465e7c;--ink:#f4f8ff;--muted:#c2d2e4;--mint:#8be9cf;--amber:#fbd279;--rose:#ffb4cf}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#0b1423;background-image:linear-gradient(#0b1423a0,#0b1423e5),url("./fplab-assets/background.webp");background-position:center;background-size:cover;background-attachment:fixed;font:1rem/1.5 system-ui,sans-serif}main{max-width:76rem;margin:auto;padding:clamp(.8rem,3.5vw,2.15rem)}header{border-top:3px solid var(--mint);padding-top:.8rem}header img{width:3.5rem;height:auto;display:block;margin:.35rem 0}a{color:var(--mint)}h1,h2,h3,p{margin:.3em 0 .55em}h1{font-size:clamp(2.1rem,6vw,4rem);line-height:1.02;letter-spacing:-.048em}h2{font-size:1.21rem}h3{font-size:1.03rem}.eyebrow{color:var(--mint);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.12em}.dim,footer{color:var(--muted)}footer{margin-top:1.4rem}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:1rem}.stack{display:grid;gap:1rem;min-width:0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:clamp(.76rem,2vw,1.25rem);min-width:0}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}label{font-weight:640}button,select,input:not([type=range]):not([type=checkbox]){font:inherit;color:inherit;background:var(--page);border:1px solid var(--line);border-radius:.4rem;padding:.36rem .55rem;min-height:42px}button,select,summary{cursor:pointer}button[aria-pressed=true],button.primary{color:#062821;background:var(--mint);font-weight:770;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover{border-color:var(--mint)}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--mint)}.sliders label{display:grid;grid-template-columns:minmax(0,1fr) 4ch;gap:.15rem .4rem;margin:.58rem 0}.sliders input{width:100%;grid-column:1/-1;min-height:24px}.sliders output{text-align:right;color:var(--mint);font-variant-numeric:tabular-nums}.stage{display:block;width:100%;height:auto;aspect-ratio:530/377;margin:.8rem 0;background:#0d1b2e;border:1px solid var(--line);border-radius:.45rem}.key button{font-size:.84rem;min-height:38px}.key span{font-weight:800;margin-right:.35em}.readout{font-size:1.29rem;font-weight:780;color:var(--mint);overflow-wrap:anywhere}.step{border-left:3px solid var(--mark);padding:.32rem .55rem;margin:.35rem 0;color:var(--muted)}.step strong{color:var(--ink)}.answer input{width:9ch}.answer .dim{font-size:.9rem}.answer #feedback{min-height:1.5em}.answer .wrong{color:var(--rose)}.answer .right{color:var(--mint)}.inline{display:inline-flex;gap:.3rem;align-items:center}details ol{padding-left:1.45rem}details li{margin:.45rem 0}@media(max-width:830px){.layout{grid-template-columns:1fr}}
@@ -26,7 +26,7 @@
 <div class="row learn-mode" role="group" aria-label="Learning mode"><button id="explore" type="button" aria-pressed="true">Explore</button><button class="fpl-native-quiz" id="quiz-mode" type="button" aria-pressed="false">Quiz mode</button><button id="new-problem" type="button">New example</button></div>
 <nav class="row mode" aria-label="Choose what you know"><label id="mix-quiz-setting" hidden><input type="checkbox" id="mix-quiz" checked> Mix question types</label><button id="components-mode" aria-pressed="true">Vector components</button><button id="distance-mode" aria-pressed="false">Find distance between tips</button><button id="angle-mode" aria-pressed="false">Find angle between arrows</button></nav>
 <div class="workspace">
-<div class="stack cosine-left"><section class="panel" id="cosine-quiz" aria-label="Quiz" hidden><form id="practice" class="practice" hidden novalidate><h3>Try it yourself</h3><p class="dim quiet">Round to the nearest hundredth if needed. Enter angles in degrees.</p><div class="practice-grid" id="answer-fields"></div><button class="primary" type="submit">Check answer</button><p id="quiz-feedback" role="status" aria-live="polite"></p></form></section>
+<div class="stack cosine-left"><section class="panel" id="cosine-quiz" aria-label="Quiz" hidden><form id="practice" class="practice" hidden novalidate><h3>Try it yourself</h3><p class="dim quiet">Round to one decimal place if needed. Enter angles in degrees.</p><div class="practice-grid" id="answer-fields"></div><button class="primary" type="submit">Check answer</button><p id="quiz-feedback" role="status" aria-live="polite"></p></form></section>
 <section class="panel"><h2>Build the triangle</h2><p id="input-note" class="dim quiet"></p>
 <div id="components"><fieldset><legend>Vector a</legend><div class="fields"><label>x component<input id="ax" type="number" step="any" value="5"></label><label>y component<input id="ay" type="number" step="any" value="1"></label></div></fieldset><fieldset><legend>Vector b</legend><div class="fields"><label>x component<input id="bx" type="number" step="any" value="2"></label><label>y component<input id="by" type="number" step="any" value="4"></label></div></fieldset></div>
 <div id="lengths" hidden><label>Length |a|<input id="a" type="number" step="any" min="0" value="5"></label><label>Length |b|<input id="b" type="number" step="any" min="0" value="8"></label><label id="theta-label">Included angle (degrees)<input id="theta" type="number" step="any" min="0" max="180" value="60"></label><label id="d-label" hidden>Distance between the tips<input id="d" type="number" step="any" min="0" value="7"></label></div>
@@ -114,9 +114,10 @@ function diagram(a,b,t,angleDefined){
   tips[i].setAttribute('cx',p[0]);tips[i].setAttribute('cy',p[1]);
  });
 }
+const finalValue=v=>quiz?globalThis.FPLAnswerRounding.format(v,1):f(v);
 function angleSteps(a,b,d,t,c){
  step('Substitute the three lengths','cos θ ≈ ('+f(a)+'² + '+f(b)+'² − '+f(d)+'²) / [2('+f(a)+')('+f(b)+')] ≈ '+f(c));
- step('Use inverse cosine (cos⁻¹) to find the angle in degrees','θ ≈ cos⁻¹('+f(c)+') ≈ '+f(t/rad)+'°');
+ step('Use inverse cosine (cos⁻¹) to find the angle in degrees',quiz?'Use the full cosine ratio before rounding. θ ≈ '+finalValue(t/rad)+'°':'θ ≈ cos⁻¹('+f(c)+') ≈ '+f(t/rad)+'°');
 }
 
 function quizFields(entries){
@@ -152,10 +153,10 @@ $('practice').addEventListener('submit',e=>{
  if(missing){fb.className='wrong';fb.textContent='Complete each answer field before checking.';missing.focus();return;}
  const misses=[];
  boxes.forEach((box,i)=>{const [name,want]=expected[i],v=box.valueAsNumber;
-  const ok=typeof want==='string'?box.value===want:v>=0&&(!name.includes('degrees')||v<=180)&&Math.abs(v-want)<=.005+2*Number.EPSILON*Math.abs(want);
+  const ok=typeof want==='string'?box.value===want:v>=0&&(!name.includes('degrees')||v<=180)&&globalThis.FPLAnswerRounding.matches(v,want,1);
   if(ok)box.removeAttribute('aria-invalid');else{box.setAttribute('aria-invalid','true');misses.push(name);}
  });
-globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find the length of each vector and the distance between their tips. If both arrows have a direction, give their angle in degrees. Otherwise state whether an angle is defined. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find d, the straight-line distance between the arrow tips in the same units as the given vector lengths. Length of a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the angle between the arrows at their shared starting point. Give the angle in degrees. Length of a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+(typeof n==='string'?n:f(n))),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
+globalThis.FPLTrackCheck?.(mode,(mode==='components'?componentIds:mode==='distance'?['a','b','theta']:['a','b','d']).map(x=>$(x).value),!misses.length,{prompt:mode==='components'?'Find the length of each vector and the distance between their tips. If both arrows have a direction, give their angle in degrees. Otherwise state whether an angle is defined. a = '+vec(componentIds.slice(0,2).map(x=>$(x).valueAsNumber))+'; b = '+vec(componentIds.slice(2).map(x=>$(x).valueAsNumber)):mode==='distance'?'Find d, the straight-line distance between the arrow tips in the same units as the given vector lengths. Length of a = '+$('a').value+', b = '+$('b').value+', angle = '+$('theta').value+' degrees.':'Find the angle between the arrows at their shared starting point. Give the angle in degrees. Length of a = '+$('a').value+', b = '+$('b').value+', c = '+$('d').value+'.',formula:[...document.querySelectorAll('.formulae .eq')].filter(x=>x.getClientRects().length).map(x=>globalThis.FPLMathText?.(x)??x.textContent).join('\n'),answer:boxes.map((x,i)=>expected[i][0]+': '+x.value),correctAnswer:expected.map(([key,n])=>key+': '+(typeof n==='string'?n:finalValue(n))),solution:globalThis.FPLReadWork?.("#steps","li"),figure:['chart','vector']});
  fb.className=misses.length?'wrong':'right';
  fb.textContent=misses.length?'Recheck: '+misses.join(', ')+'.':'Correct. Open the worked solution to compare your steps.';
 });
@@ -213,10 +214,10 @@ function draw(){
   const v=values(componentIds);if(!v){bad('Enter four numbers within ±2 000 000. Use 0 or a magnitude of at least 10⁻¹².');return;}
   const a=v.slice(0,2),b=v.slice(2),l=len(a),m=len(b),delta=b.map((x,i)=>x-a[i]),d=len(delta),valid=l>0&&m>0,u=valid?a.map(x=>x/l):[0,0],w=valid?b.map(x=>x/m):[0,0];
   const c=cl(u[0]*w[0]+u[1]*w[1],-1,1),t=Math.atan2(Math.abs(u[0]*w[1]-u[1]*w[0]),c);
-  diagram(a,b,t,valid);$('result').textContent='Tip distance ≈ '+f(d)+' units · '+(valid?'θ ≈ '+f(t/rad)+'°':'Angle undefined');
-  for(const [label,v,magnitude] of [['a',a,l],['b',b,m]])step('Find the magnitude of vector '+label,'|'+label+'| = √[('+f(v[0])+')² + ('+f(v[1])+')²] ≈ '+f(magnitude));
+  diagram(a,b,t,valid);$('result').textContent='Tip distance ≈ '+f(d)+' units · '+(valid?'θ ≈ '+finalValue(t/rad)+'°':'Angle undefined');
+  for(const [label,v,magnitude] of [['a',a,l],['b',b,m]])step('Find the magnitude of vector '+label,'|'+label+'| = √[('+f(v[0])+')² + ('+f(v[1])+')²] ≈ '+finalValue(magnitude));
   step('Subtract corresponding tip coordinates','b − a = '+vec(b)+' − '+vec(a)+' = '+vec(delta));
-  step('Find the tip distance','d = √[('+f(delta[0])+')² + ('+f(delta[1])+')²] ≈ '+f(d)+' units');
+  step('Find the tip distance','d = √[('+f(delta[0])+')² + ('+f(delta[1])+')²] ≈ '+finalValue(d)+' units');
   if(valid)angleSteps(l,m,d,t,c);else{
    step('Check whether both arrows have a direction','A zero vector has no direction, so their angle is undefined. The tip distance still exists.');
    if(!quiz)warn('A zero vector has no direction. The tip distance still exists.');
@@ -225,12 +226,12 @@ function draw(){
  }else if(mode==='distance'){
   const v=values(['a','b','theta']);if(!v||v.some(x=>x<0)||v[2]>180){bad('Use non-negative lengths up to 2 000 000 and an angle from 0° through 180°.');return;}
   const [a,b,degrees]=v,t=degrees*rad,valid=a>0&&b>0,d=Math.hypot(a-b,2*Math.sqrt(a)*Math.sqrt(b)*Math.sin(t/2));
-  diagram([a,0],pt(b,t),t,valid);$('result').textContent='Tip distance ≈ '+f(d)+' units';
+  diagram([a,0],pt(b,t),t,valid);$('result').textContent='Tip distance ≈ '+finalValue(d)+' units';
   if(valid){
    step('Substitute your lengths and angle','d² = c² = ('+f(a)+')² + ('+f(b)+')² − 2('+f(a)+')('+f(b)+') cos '+f(degrees)+'° ≈ '+f(d*d));
-   step('Take the non-negative square root','d ≈ √('+f(d*d)+') ≈ '+f(d)+' units');
+   step('Take the non-negative square root',quiz?'Take the square root before rounding. d ≈ '+finalValue(d)+' units':'d ≈ √('+f(d*d)+') ≈ '+f(d)+' units');
    if(degrees===0||degrees===180)warn('The two arrows form a flat triangle. The cosine law still gives the distance.');
-  }else{warn('Zero has no direction, so the angle input does not affect the distance.');step('One tip is the shared tail','d = |a| + |b| = '+f(d)+' units');}
+  }else{warn('Zero has no direction, so the angle input does not affect the distance.');step('One tip is the shared tail','d = |a| + |b| = '+finalValue(d)+' units');}
   quizFields([['Distance between tips (units)',d]]);
  }else{
   const v=values(['a','b','d']);if(!v||v.some(x=>x<0)){bad('Use non-negative lengths up to 2 000 000.');return;}
@@ -238,7 +239,7 @@ function draw(){
   if(d<lo-tol||d>hi+tol){bad('These lengths cannot meet. The allowed tip distance is '+f(lo)+' through '+f(hi)+' units.');return;}
   if(!a||!b){diagram([a,0],[b,0],0,false);$('result').textContent='Angle undefined';warn('A zero vector has no direction. Its tip is the shared tail.');step('Check the distance','d = |a| + |b| = '+f(hi)+' units');quizFields([]);return;}
   const x=cl(d,lo,hi),t=2*Math.atan2(Math.sqrt((x-lo)*(x+lo)),Math.sqrt((hi-x)*(hi+x)));
-  diagram([a,0],pt(b,t),t,true);$('result').textContent='Included angle θ ≈ '+f(t/rad)+'°';angleSteps(a,b,d,t,Math.cos(t));
+  diagram([a,0],pt(b,t),t,true);$('result').textContent='Included angle θ ≈ '+finalValue(t/rad)+'°';angleSteps(a,b,d,t,Math.cos(t));
   quizFields([['Included angle (degrees)',t/rad]]);
   if(x===lo||x===hi)warn('This is a flat triangle. The arrows point along the same line.');
  }

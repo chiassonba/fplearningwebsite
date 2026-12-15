@@ -179,7 +179,7 @@
    ...(!strongAcidExcess?[{text:'Convert pOH to pH.',lines:[pH,mn(14)+minus+pOH,num(14)+minus+num(round(14-answer,4)),'~'+num(round(answer,3))]}]:[])];
   }
   if(id==='half'){
-   targetVolume=midpoint;prompt='Estimate '+(acid?'pKa':'pKb')+' from the half-equivalence pH reading.';answer=-Math.log10(c.k);
+   targetVolume=midpoint;prompt='Estimate '+(acid?'pKa':'pKb')+' from the half-equivalence pH reading.';const reading=Number(half.toFixed(2));answer=acid?reading:14-reading;
    work=[{text:'At half-equivalence, roughly half the original sample has been converted to its conjugate. With nearly equal concentrations, the logarithmic ratio is approximately zero.',lines:[acid?sub(mi('pK'),mi('a')):sub(mi('pK'),mi('b')),acid?pH:mn(14)+minus+pH,'~'+num(round(answer,3))]}];
   }
   if(id==='eqclass'){
@@ -192,7 +192,7 @@
   }
   const givens=['Sample: '+f.sample+' mL of '+(unknown?'an unknown monoprotic acid or base':c.name)+'. Titrant: '+fmt(f.titrant)+' mol/L '+f.titrantName+'. Model at 25 °C.',
    ...(['conc','half','identify'].includes(id)?['Equivalence volume: '+fmt(f.eq)+' mL.']:[]),
-   ...(id==='volume'?['Sample concentration: '+fmt(f.conc)+' mol/L.']:[]),
+   ...(id==='volume'?['Sample concentration: '+f.conc.toFixed(8)+' mol/L.']:[]),
    ...(['half','identify'].includes(id)?['Half-equivalence reading: pH '+half.toFixed(2)+'.']:[]),
    ...(id==='identify'?['Reference set: HCl (strong acid), acetic acid (pKa 4.76), formic acid (pKa 3.75), NaOH (strong base), ammonia (pKb 4.74).']:[])];
   return {id,prompt,answer,choices,givens,unit,work,targetVolume,figure:f,solution:[...work.map(s=>s.text),'Result: '+(choices?answer:fmt(answer)+' '+unit)],formula:'C(sample) × V(sample) = C(titrant) × V(eq) for 1:1 reactions; pH = −log₁₀[H₃O⁺].',tolerance:id==='half'?0.06:undefined};
@@ -221,7 +221,7 @@
   for(const v of q.points||[])add('circle',{cx:x(v),cy:y(calc(f,v)),r:4,fill:'#eaf5ff',stroke:'#162537'});
   return {labels:['pH curve'],note:explored?'Add titrant to trace the curve. The shaded band, when shown, is the indicator transition range. The worked solution reveals equivalence.':'The steep region helps locate equivalence. At 25 °C, equivalence is not necessarily at pH 7.'};
  }
- C.mount({types,draw,reference:[
+ C.mount({places:q=>({conc:6,volume:1,strongph:2,half:2})[q.id]??2,types,draw,reference:[
   {title:'At 1:1 equivalence',lines:[cs+vs,ct+ve],note:'Both volumes must use the same units.'},
   {title:'pH and pOH',lines:[pH,minus+log+par(H)],note:'At 25 °C, pH + pOH is 14.00.'},
   {title:'Weak acid at half-equivalence',lines:[pH,'~'+sub(mi('pK'),mi('a'))],note:'For a weak base, use pOH and pKb instead.'}

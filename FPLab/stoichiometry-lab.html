@@ -110,6 +110,7 @@
 </section>
 <section class="panel" aria-labelledby="try-heading"><h2 id="try-heading">Try this next</h2><p id="prompt"></p><div class="flex" id="try-values" role="group" aria-label="Suggested starting amounts"></div></section>
 </main>
+<script src="./fplab-assets/answer-rounding.js?v=1"></script>
 <script src="./fplab-assets/stoich-factors.js?v=3"></script>
 <script>
 'use strict';
@@ -127,6 +128,7 @@ const examples={
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const colours=['a','b','p'];
 const unitName=(unit,n)=>n===1?({crackers:'cracker',slices:'slice',stacks:'stack',particles:'particle'}[unit]??unit):unit;
+const roundAnswer=(n,p=3)=>FPLAnswerRounding.format(n,p);
 const fmt=n=>new Intl.NumberFormat('en-CA',{maximumFractionDigits:3}).format(Math.abs(n)<1e-9?0:n);
 let model='moles', values=[], predict='', revealed=false;
 function result(m,q){
@@ -344,9 +346,9 @@ function quizWork({q,m,ans,percentage,measured}){
   m.labels[0]+': '+fmt(q[0])+' ÷ '+a+' = '+fmt(ans.caps[0])+' batches.',
   m.labels[1]+': '+fmt(q[1])+' ÷ '+b+' = '+fmt(ans.caps[1])+' batches.',
   ans.kind==='tie'?'Both reactants are used up.':m.labels[ans.kind==='a'?0:1]+' limits the reaction because it supports fewer batches.',
-  'Theoretical yield: '+fmt(ans.batch)+' × '+z+' = '+fmt(ans.product)+' mol '+m.labels[2]+'.',
-  'Left over: '+fmt(q[spare])+' − '+fmt(ans.used[spare])+' = '+fmt(Math.max(0,ans.left[spare]))+' mol '+m.labels[spare]+'.',
-  ...(percentage===null?[]:['Percentage yield: '+fmt(measured)+' ÷ '+fmt(ans.product)+' × 100% = '+percentage+'%.'])
+  'Theoretical yield: '+fmt(ans.batch)+' × '+z+' = '+roundAnswer(ans.product)+' mol '+m.labels[2]+'.',
+  'Left over: '+fmt(q[spare])+' − '+fmt(ans.used[spare])+' = '+roundAnswer(Math.max(0,ans.left[spare]))+' mol '+m.labels[spare]+'.',
+  ...(percentage===null?[]:['Percentage yield: '+roundAnswer(measured)+' ÷ ('+fmt(q[ans.kind==='b'?1:0])+' ÷ '+(ans.kind==='b'?b:a)+' × '+z+')'+' × 100% ≈ '+roundAnswer(percentage,1)+'%. Keep full precision for the theoretical yield.'])
  ];
 }
 function fillSteps(steps){$('quiz-steps').replaceChildren(...steps.map(line=>{const li=document.createElement('li');li.textContent=line;return li;}));}
@@ -401,7 +403,7 @@ function checkAppliedQuiz(q){
   return;
  }
  const {r,target,pattern,inputs,info,expectedYield,expectedLeft,species,kind,setup,text,massList}=q;
- const close=(field,wanted)=>Math.abs(field.valueAsNumber-wanted)<.00050001;
+ const close=(field,wanted)=>FPLAnswerRounding.matches(field.valueAsNumber,wanted,3);
  const verdict=[limit.value===kind,close(yieldField,expectedYield),close(leftField,expectedLeft)];
  const labels=['Limiting reactant','Theoretical yield','Excess left'];
  const correct=verdict.every(Boolean),calc=FPLStoichFactors,s=info.source,other=1-s;
@@ -412,14 +414,14 @@ function checkAppliedQuiz(q){
   'Possible yield from '+species[0]+': '+trace(0,target,'mol'),
   'Possible yield from '+species[1]+': '+trace(1,target,'mol'),
   info.tie?'Both reactants run out together.':species[s]+' runs out first.',
-  'Theoretical yield: '+trace(s,target,pattern.yield),
-  ...(info.tie?['Neither reactant is left over.']:['Moles of '+species[other]+' used: '+trace(s,other,'mol'), 'Excess left: '+fmt(expectedLeft)+' '+pattern.left+' '+species[other]+'.'])
+  'Theoretical yield: '+trace(s,target,pattern.yield)+' Final answer: '+roundAnswer(expectedYield)+' '+pattern.yield+'.',
+  ...(info.tie?['Neither reactant is left over.']:['Moles of '+species[other]+' used: '+trace(s,other,'mol'), 'Excess left: '+roundAnswer(expectedLeft)+' '+pattern.left+' '+species[other]+'.'])
  ];
  globalThis.FPLTrackCheck?.('real-reaction',['applied',eq(r),inputs,target,pattern.yield,pattern.left],correct,{
   prompt:eq(r)+'. '+setup+' '+text,
   formula:'Convert mass to moles, compare possible yields, use the balanced equation ratio, then convert to the requested units. Molar masses: '+massList,
   answer:[limit.selectedOptions[0].textContent,yieldField.value+' '+pattern.yield,leftField.value+' '+pattern.left],
-  correctAnswer:[limiting,fmt(expectedYield)+' '+pattern.yield+' '+species[target],fmt(expectedLeft)+' '+pattern.left+' left over'],
+  correctAnswer:[limiting,roundAnswer(expectedYield)+' '+pattern.yield+' '+species[target],roundAnswer(expectedLeft)+' '+pattern.left+' left over'],
   solution
  });
 }
@@ -433,8 +435,9 @@ function startQuiz(){
  const i=draw(),r=reactions[i],q=amounts(r,true),target=Math.random()<.35?3:2;
  install(i,q,target);
  const m=models.moles,ans=result(m,q);
- const percentage=Math.random()<.35?60+Math.floor(Math.random()*37):null;
- const measured=percentage===null?null:ans.product*percentage/100;
+ const percentTarget=Math.random()<.35?60+Math.floor(Math.random()*37):null;
+ const measured=percentTarget===null?null:Number(roundAnswer(ans.product*percentTarget/100));
+ const percentage=measured===null?null:100*measured/ans.product;
  const showPercent=percentage!==null;
  $('quiz-percent-label').hidden=!showPercent;$('quiz-percent').disabled=!showPercent;$('quiz-percent').required=showPercent;
  $('quiz-reference').textContent='Reaction batches = available moles ÷ coefficient. Theoretical yield = smaller batch count × product coefficient.'+(showPercent?' Percentage yield = measured yield ÷ theoretical yield × 100%.':'');
@@ -460,16 +463,16 @@ $('quiz-check').addEventListener('submit',event=>{
  if(invalid){const [field,message]=invalid;$('quiz-feedback').textContent=message;field.focus();return;}
  const spare=ans.kind==='b'?0:1,left=Math.max(0,ans.left[spare]);
  const limiting=ans.kind==='tie'?'Neither is in excess':m.labels[ans.kind==='a'?0:1];
- const close=(field,n)=>Math.abs(field.valueAsNumber-n)<.00050001;
+ const close=(field,n)=>FPLAnswerRounding.matches(field.valueAsNumber,n,3);
  const labels=['Limiting reactant','Theoretical yield','Leftover',...(percentage===null?[]:['Percentage yield'])];
- const verdict=[limit.value===ans.kind,close(yieldField,ans.product),close(leftField,left),...(percentage===null?[]:[Math.abs(percentField.valueAsNumber-percentage)<=.05])],correct=verdict.every(Boolean);
+ const verdict=[limit.value===ans.kind,close(yieldField,ans.product),close(leftField,left),...(percentage===null?[]:[FPLAnswerRounding.matches(percentField.valueAsNumber,percentage,1)])],correct=verdict.every(Boolean);
  $('quiz-feedback').textContent=correct?'All answers are correct.':verdict.map((v,i)=>labels[i]+': '+(v?'correct':'try again')).join(' · ');
  const steps=quizWork(challenge);
  globalThis.FPLTrackCheck?.('real-reaction',[eq(r),...q,target,percentage],correct,{
   prompt:eq(r)+'. Start with '+q[0]+' mol '+m.labels[0]+' and '+q[1]+' mol '+m.labels[1]+'. Find the limiting reactant, yield of '+m.labels[2]+', and excess left over.'+(percentage===null?'':' The measured yield is '+fmt(measured)+' mol. Find percent yield.'),
   formula:'Reaction units = moles / coefficient. Yield = smaller extent × product coefficient.'+(percentage===null?'':' Percent yield = measured ÷ theoretical × 100%.'),
   answer:[limit.selectedOptions[0].textContent,yieldField.value+' mol',leftField.value+' mol',...(percentage===null?[]:[percentField.value+'%'])],
-  correctAnswer:[limiting,fmt(ans.product)+' mol '+m.labels[2],fmt(left)+' mol left over',...(percentage===null?[]:[percentage+'%'])],solution:steps
+  correctAnswer:[limiting,roundAnswer(ans.product)+' mol '+m.labels[2],roundAnswer(left)+' mol left over',...(percentage===null?[]:[roundAnswer(percentage,1)+'%'])],solution:steps
  });
 });
 $('reaction').addEventListener('change',()=>{const i=Number(chooser.value);install(i,amounts(reactions[i],false));});

@@ -7,7 +7,7 @@
     for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]];}
     return a;
   }
-  const fmt=n=>String(Number(n.toFixed(2))).replace('-','−');
+  const fmt=n=>String(Number(globalThis.FPLAnswerRounding.format(n,2))).replace('-','−');
   const signed=n=>(n>0?'+':'')+fmt(n);
   const box=n=>n<0?'('+fmt(n)+')':fmt(n);
   const reference='1/f = 1/dₒ + 1/dᵢ; m = −dᵢ/dₒ = hᵢ/hₒ. For mirrors, R = 2|f|.';
@@ -31,11 +31,11 @@
     const {f,d,di,m}=q;
     return '1. Rearrange: 1/dᵢ = 1/f − 1/dₒ.\n2. Substitute: 1/dᵢ = 1/'+box(f)+' − 1/'+box(d)+'.\n'+
       (q.infinite?'3. The result is zero, so the outgoing rays are parallel. No finite image forms.':
-        '3. Invert: dᵢ = '+box(f)+' × '+fmt(d)+' / ('+fmt(d)+' − '+box(f)+') = '+signed(di)+' cm.\n4. m = −dᵢ/dₒ = −'+box(di)+' / '+fmt(d)+' ≈ '+signed(m)+'.');
+        '3. Invert: dᵢ = '+box(f)+' × '+fmt(d)+' / ('+fmt(d)+' − '+box(f)+') = '+signed(di)+' cm.\n4. m = −dᵢ/dₒ = −'+box(di)+' / '+fmt(d)+' ≈ '+signed(m)+'. Keep unrounded values until the final answer.');
   }
   const fields=q=>({optics:q,formula:reference});
   function numeric(q,prompt,answer,explanation){
-    return {...fields(q),prompt,answer,explanation,tolerance:.0051};
+    return {...fields(q),prompt,answer,explanation,decimalPlaces:2};
   }
   function choice(q,prompt,answer,distractors,explanation){
     const choices=shuffle([answer,...shuffle(distractors.filter(x=>x!==answer)).slice(0,3)]);

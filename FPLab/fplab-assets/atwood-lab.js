@@ -286,7 +286,7 @@ function fresh(){
  $('force-form').hidden=!quiz;
  setup($('force-diagram'),q,d); fbd($('force-bodies'),q);
  $('force-work').replaceChildren(...detail(q).map(s=>{const li=document.createElement('li');li.textContent=s;return li;}));
- $('force-answer-display').textContent='Answer: '+(q.options?q.expected:f(q.expected,q.unit));
+ $('force-answer-display').textContent='Answer: '+(q.options?q.expected:FPLAnswerRounding.formatSignificant(q.expected,3)+' '+q.unit);
  $('force-solution').open=false;
 }
 $('force-form').addEventListener('submit',e=>{
@@ -294,7 +294,7 @@ $('force-form').addEventListener('submit',e=>{
  const raw=q.options?choice.value:input.value, number=q.options?null:answerValue(raw);
  const feedback=$('force-feedback');
  if(!raw||(!q.options&&!Number.isFinite(number))){feedback.dataset.state='wrong';feedback.textContent=q.options?'Choose an answer.':'Enter a signed number, without units.';return;}
- const pass=q.options?raw===q.expected:Math.abs(number-q.expected)<=Math.max(5e-7,Math.abs(q.expected)*.006);
+ const pass=q.options?raw===q.expected:FPLAnswerRounding.matchesSignificant(number,q.expected,3);
  feedback.dataset.state=pass?'right':'wrong';feedback.textContent=pass?'Correct.':'Not quite. Check the signs and which strands share a tension.';
  const {kind,paths,labels}=d;
  globalThis.FPLTrackCheck?.('quiz',{type:q.type,task:q.kind,target:q.target,block:q.block,masses:q.m,turn},pass,{

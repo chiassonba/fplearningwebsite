@@ -84,7 +84,7 @@ function make(key){
    prompt:`A ${supplied(m)} kg block ${calc?'slides down':'remains at rest on'} a ${calc?'smooth':'rough'} ramp that rises to the right at ${angle}°. No rope or applied push acts on it. ${calc?'Ignore friction.':'The coefficient of static friction is '+staticMu+'.'} Draw the forces on the block.`,
    dir:{...base.dir,n:90+angle,...(calc?{}:{k:angle})},
    extra:{[90+angle]:'Perpendicular out from ramp',[angle]:'Up the ramp',[180+angle]:'Down the ramp'},
-   ...(calc?{question:'What is the normal force (N)? Use g = 9.81 m/s².',unit:'N',number:w*Math.cos(r)}:{}),
+   ...(calc?{question:'What is the normal force (N)? Use g = 9.81 m/s².',unit:'N',number:w*Math.cos(r),trigResult:true}:{}),
    why:[...base.why,'The normal force points perpendicular out of the ramp.',calc?'The block has no acceleration normal to the ramp, so N = mg cos θ.':'Without static friction the block would slide down. Static friction points uphill and balances the downslope component of the gravitational force.'],
    component:`Take +∥ uphill and +⊥ away from the ramp. W∥ = −mg sin ${angle}° ≈ −${supplied(w*Math.sin(r))} N; W⊥ = −mg cos ${angle}° ≈ −${supplied(w*Math.cos(r))} N.`};
  }
@@ -133,7 +133,7 @@ function fresh(){
  $('solution').open=false;
  $('numeric-row').hidden=current.number==null;
  $('fbd-number-answer').disabled=current.number==null;
- $('fbd-number-answer').value='';$('fbd-number-prompt').textContent=current.question||'';
+ $('fbd-number-answer').value='';$('fbd-number-prompt').textContent=current.question?(current.question+(quiz?(current.trigResult?' Round to one decimal place.':' Round to 3 significant figures if needed.'):'')):'';
  $('scenario').textContent=current.title;$('prompt').textContent=current.prompt;
  const opts={...dirNames,...current.extra};
  $('choices').replaceChildren();$('feedback').textContent='';
@@ -148,6 +148,7 @@ function fresh(){
  if($('level').value==='4'){
   why.push(current.component??'Using +x right and +y up, Fᵍₓ = mg cos 270° = 0 and Fᵍᵧ = mg sin 270° = −mg. A rightward force is at 0°; a leftward force is at 180°.');
  }
+ if(quiz&&current.number!=null)why.push('Final answer: '+(current.trigResult?FPLAnswerRounding.format(current.number,1):FPLAnswerRounding.formatSignificant(current.number,3))+' '+current.unit+'.');
  current.solution=why; $('reason').replaceChildren(...why.map(t=>{const l=document.createElement('li');l.textContent=t;return l;}));draw();
 }
 function el(tag,attrs,txt){
@@ -181,14 +182,14 @@ $('builder').addEventListener('submit',e=>{
  const n=current.number==null?null:checkNumber(raw);
  if(current.number!=null&&!Number.isFinite(n)){out.textContent='Enter a number without units before checking.';out.className='incorrect';return;}
  const tolerance=current.number==null?0:.5001*10**(Math.floor(Math.log10(Math.abs(current.number)))-2);
- const numericWrong=current.number!=null&&Math.abs(n-current.number)>tolerance;
+ const numericWrong=current.number!=null&&(quiz?!(current.trigResult?FPLAnswerRounding.matches(n,current.number,1):FPLAnswerRounding.matchesSignificant(n,current.number,3)):Math.abs(n-current.number)>tolerance);
  const correct=!wrong&&!numericWrong;
  out.textContent=correct?'Correct: all answers match.':[wrong?`Check ${wrong} of your force choices.`:'',numericWrong?'Recheck the numerical answer.':'','Look at what acts on the isolated object and the directions involved.'].filter(Boolean).join(' ');
  out.className=correct?'correct':'incorrect';
  if(quiz){
   const summary=dirs=>ftypes.map(([id,label])=>label+': '+(current.extra[dirs[id]]||dirNames[dirs[id]]||'Not acting')).join('; ');
   const answerText=summary(answer)+(current.number==null?'':'; '+raw+' '+current.unit);
-  const expected=summary(current.dir)+(current.number==null?'':'; '+format(current.number)+' '+current.unit);
+  const expected=summary(current.dir)+(current.number==null?'':'; '+(current.trigResult?FPLAnswerRounding.format(current.number,1):FPLAnswerRounding.formatSignificant(current.number,3))+' '+current.unit);
   if(globalThis.FPLTrackCheck){
    const before=shown;shown=true;draw();
    try{globalThis.FPLTrackCheck('quiz',current,correct,{prompt:[current.prompt,current.question].filter(Boolean).join(' '),answer:answerText,correctAnswer:expected,solution:current.solution,figure:['drawing','vector',true]});}

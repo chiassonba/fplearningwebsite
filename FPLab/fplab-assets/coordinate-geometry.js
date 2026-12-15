@@ -38,13 +38,14 @@
   return selected;
  }
  let quiz=false, data, problem, exampleId=0, saved;
- const numeric=(label,n,tolerance=1e-9)=>({label,n,tolerance});
+ const numeric=(label,n,tolerance=1e-9)=>({label,n,tolerance,places:tolerance===.00500000001?2:null});
+ const rounded=x=>globalThis.FPLAnswerRounding.format(x,2);
  function compute(d){
   const {kind,A,B,C,O,r}=d;
   const [dx,dy]=diff(A,B), M=midpoint(A,B), D=dist(A,B);
   const midFields=[numeric('Midpoint x-coordinate',M[0]),numeric('Midpoint y-coordinate',M[1])];
   const midSteps=['Average the x-coordinates: ('+signed(A[0])+' + '+signed(B[0])+') ÷ 2 = '+signed(M[0])+'.','Average the y-coordinates: ('+signed(A[1])+' + '+signed(B[1])+') ÷ 2 = '+signed(M[1])+'.','The midpoint is M'+coord(M)+'.'];
-  const lenSteps=['The horizontal change is Δx = '+signed(dx)+' and the vertical change is Δy = '+signed(dy)+'.','Use the Pythagorean theorem: AB = √('+sq(dx)+' + '+sq(dy)+') = √'+(sq(dx)+sq(dy))+'.','The positive length is '+(Number.isInteger(D)?'':'about ')+fmt(D)+' '+(kind==='applications'?'metres':'units')+'.'];
+  const lenSteps=['The horizontal change is Δx = '+signed(dx)+' and the vertical change is Δy = '+signed(dy)+'.','Use the Pythagorean theorem: AB = √('+sq(dx)+' + '+sq(dy)+') = √'+(sq(dx)+sq(dy))+'.','The positive length is '+(Number.isInteger(D)?'':'about ')+(quiz?rounded(D):fmt(D))+' '+(kind==='applications'?'metres':'units')+'.'];
   const lenPrompt='Round to the nearest hundredth if needed.';
   const loc='A'+coord(A)+' and B'+coord(B);
   if(kind==='midpoint'||(kind==='applications'&&d.variant==='halfway')){
@@ -58,8 +59,8 @@
   if(kind==='median'){
    const [u,v,w]=d.names,base=u+v,median=w+'M',med=dist(C,M);
    const vertices=Object.entries({[u]:A,[v]:B,[w]:C}).sort(([a],[b])=>a.localeCompare(b)).map(([name,pt])=>name+coord(pt));
-   const steps=midSteps.slice(0,2).concat(['Draw the median from vertex '+w+' to M'+coord(M)+', the midpoint of opposite side '+base+'.','From '+w+' to M, Δx = '+signed(M[0]-C[0])+' and Δy = '+signed(M[1]-C[1])+'. The length '+median+' is '+(Number.isInteger(med)?'':'about ')+fmt(med)+' units.']);
-   return {ask:'Triangle ABC has vertices '+vertices[0]+', '+vertices[1]+' and '+vertices[2]+'. Find the midpoint M of side '+base+' and the length of the median from '+w+' to M. '+lenPrompt,fields:[...midFields,numeric('Median length '+median+' (units)',med,.00500000001)],solution:steps,answer:'M'+coord(M)+'; '+median+' = '+fmt(med)+' units',mid:M,median:true,formula:'Find the midpoint of '+base+', then use '+median+' = √((Δx)² + (Δy)²).'};
+   const steps=midSteps.slice(0,2).concat(['Draw the median from vertex '+w+' to M'+coord(M)+', the midpoint of opposite side '+base+'.','From '+w+' to M, Δx = '+signed(M[0]-C[0])+' and Δy = '+signed(M[1]-C[1])+'. The length '+median+' is '+(Number.isInteger(med)?'':'about ')+(quiz?rounded(med):fmt(med))+' units.']);
+   return {ask:'Triangle ABC has vertices '+vertices[0]+', '+vertices[1]+' and '+vertices[2]+'. Find the midpoint M of side '+base+' and the length of the median from '+w+' to M. '+lenPrompt,fields:[...midFields,numeric('Median length '+median+' (units)',med,.00500000001)],solution:steps,answer:'M'+coord(M)+'; '+median+' = '+(quiz?rounded(med):fmt(med))+' units',mid:M,median:true,formula:'Find the midpoint of '+base+', then use '+median+' = √((Δx)² + (Δy)²).'};
   }
   if(kind==='bisector'||(kind==='applications'&&d.variant==='equidistant')){
    const vertical=dy===0,m=vertical?null:-dx/dy,b=vertical?M[0]:M[1]-m*M[0];
@@ -319,7 +320,7 @@
   const inputs=[...$('fields').querySelectorAll('input')],vals=inputs.map(f=>value(f.value));
   const first=vals.findIndex(n=>!Number.isFinite(n)),feedback=$('feedback');
   if(first>=0){feedback.dataset.state='wrong';feedback.textContent='Enter a number or fraction in each answer box. Do not enter units.';inputs[first].focus();return;}
-  const results=vals.map((n,i)=>Math.abs(n-problem.fields[i].n)<=problem.fields[i].tolerance),correct=results.every(Boolean);
+  const results=vals.map((n,i)=>problem.fields[i].places===null?Math.abs(n-problem.fields[i].n)<=problem.fields[i].tolerance:globalThis.FPLAnswerRounding.matches(n,problem.fields[i].n,problem.fields[i].places)),correct=results.every(Boolean);
   if(typeof globalThis.FPLTrackCheck==='function'){
    // Capture the worked construction in the PDF without exposing it in a closed solution.
    let diagram;const open=$('worked').open;

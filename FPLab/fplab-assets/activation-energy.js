@@ -49,7 +49,7 @@
   }
   return {labels:compare?['Uncatalysed','Catalysed']:['Uncatalysed'],note:'The vertical differences are energies. The horizontal axis shows progress along a reaction pathway, not elapsed time.'};
  }
- C.mount({types,draw,reference:[
+ C.mount({exactAnswers:true,types,draw,reference:[
   {title:'Forward barrier',lines:[sub(mi('E'),mt('a, forward')),Et+minus+Er]},
   {title:'Reverse barrier',lines:[sub(mi('E'),mt('a, reverse')),Et+minus+Ep]},
   {title:'Enthalpy change',lines:[H,Ep+minus+Er],note:'Negative: exothermic. Positive: endothermic.'}

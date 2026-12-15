@@ -28,7 +28,7 @@
   return {add,line,label,path};
  }
  function renderWork(container,q){container.replaceChildren(...q.work.map(step=>{const li=el('li');li.append(el('p',step.text));if(step.lines)li.append(wrap(block(step.lines),'chem-math'));if(step.table)li.append(step.table());return li;}));}
- function mount({types,draw,reference,mixedPick}){
+ function mount({types,draw,reference,mixedPick,places,exactAnswers}){
   for(const r of reference){const card=el('section');card.append(el('h3',r.title),wrap(block(r.lines),'chem-math'));if(r.note)card.append(el('p',r.note));$('chem-reference').append(card);}
   const select=$('chem-example'),details=$('chem-example-details'),svg=$('chem-example-svg');
   if(types.some(t=>t.menu)){
@@ -49,7 +49,7 @@
   function legend(target,labels,note){target.replaceChildren();const key=el('div');key.className='chem-legend';labels.forEach((l,i)=>{const n=el('span');n.className='chem-key';const sw=el('i');sw.style.color=colour[i];sw.ariaHidden='true';n.append(sw,el('span',l));key.append(n);});if(labels.length)target.append(key);target.append(el('p',note));}
   const plot=draw;
   draw=(fig,q,reveal)=>{const {labels,note}=plot(fig,q,reveal);legend($(fig===svg?'chem-example-caption':'chem-quiz-caption'),labels,note);};
-  globalThis.FPLabQuiz.mount({types,draw,renderWork,mixedPick});
+  globalThis.FPLabQuiz.mount({types,draw,renderWork,mixedPick,places,exactAnswers});
   $('chem-enlarge').addEventListener('click',()=>{
    const viewer=$('lab-viewer'),clone=svg.cloneNode(true);clone.removeAttribute('id');$('lab-viewer-stage').replaceChildren(clone);viewer.showModal();$('lab-viewer-close').focus();
    viewer.addEventListener('close',()=>$('chem-enlarge').focus(),{once:true});

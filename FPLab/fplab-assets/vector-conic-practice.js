@@ -7,6 +7,7 @@
   const svgNS='http://www.w3.org/2000/svg';
   const mint='#8be9cf', blue='#9dc7ff', gold='#fbd279', axis='#839bb8';
   const fmt=n=>String(n).replace('-','−');
+  const trigPlaces=1;
   const pair=p=>'('+p.map(fmt).join(', ')+')';
   const paths=(points,role='outline',closed=false)=>({points,role,closed});
   const label=(x,y,text,role='outline')=>({x,y,text,role});
@@ -26,7 +27,7 @@
       ()=>{const parts=['1','i','−1','−i'],start=rand(0,3),count=rand(1,18),dir=pick([-1,1]),end=start+dir*count,landing=(end%4+4)%4;
         return MC('Start at '+parts[start]+'. Where do you land after '+count+' '+(dir>0?'counterclockwise':'clockwise')+' quarter '+(count===1?'turn':'turns')+'?',parts[landing],parts,'Each quarter turn changes the angle by '+fmt(90*dir)+'°. Every four turns returns you to the same point. The terminal point is '+parts[landing]+'.','Quarter turns = 90°; real = cos θ and imaginary = sin θ.',{kind:'complex',start:start*90,angle:end*90});},
       ()=>{const a=pick([0,30,60,90,120,150,180,210,240,270,300,330]),angle=a+360*pick([-2,-1,0,1,2]),imag=!!rand(0,1),v=imag?Math.sin(a*Math.PI/180):Math.cos(a*Math.PI/180),answer=Math.abs(v)<1e-10?0:v;
-        return {prompt:'At '+fmt(angle)+'°, find the '+(imag?'imaginary':'real')+' component of the point. Round to the nearest hundredth if needed.',answer,formula:'Real component = cos θ. Imaginary component = sin θ.',explanation:'Remove any full turns to land at '+a+'°. Read the '+(imag?'vertical':'horizontal')+' component of the endpoint: '+fmt(+answer.toFixed(3))+'.',model:{kind:'complex',start:0,angle,showEndpoint:true}};},
+        return {prompt:'At '+fmt(angle)+'°, find the '+(imag?'imaginary':'real')+' component of the point. Round to one decimal place.',answer,decimalPlaces:trigPlaces,formula:'Real component = cos θ. Imaginary component = sin θ.',explanation:'Remove any full turns to land at '+a+'°. Read the '+(imag?'vertical':'horizontal')+' component of the endpoint: '+fmt(FPLAnswerRounding.format(answer,trigPlaces))+'.',model:{kind:'complex',start:0,angle,showEndpoint:true}};},
       ()=>{const start=pick([15,30,60,120,150,210,240,300,330]),dir=pick([-1,1]),steps=rand(1,3),angle=start+dir*90*steps,imag=!!rand(0,1),val=imag?Math.sin(angle*Math.PI/180):Math.cos(angle*Math.PI/180),ans=Math.abs(val)<1e-9?'Zero':val>0?'Positive':'Negative';
         return MC('Start at '+start+'° and turn '+(dir>0?'counterclockwise':'clockwise')+' by '+steps+' quarter '+(steps===1?'turn':'turns')+'. What is the sign of the '+(imag?'imaginary':'real')+' component?',ans,signNames,'The terminal angle is '+fmt(angle)+'°, equivalent to '+((angle%360+360)%360)+'°. Read the '+(imag?'vertical':'horizontal')+' projection of that same endpoint.','Real component = cos θ. Imaginary component = sin θ.',{kind:'complex',start,angle});},
       ()=>{const a=pick([30,45,60,120,135,150,210,225,240,300,315,330]),whole=pick([-2,-1,1,2]),angle=a+360*whole,imag=!!rand(0,1),v=imag?Math.sin(a*Math.PI/180):Math.cos(a*Math.PI/180),ab=Math.abs(v),term=ab<.6?'1/2':ab<.8?'√2/2':'√3/2',opposites=['1/2','√2/2','√3/2'].filter(s=>s!==term),ans=(v<0?'−':'')+term;
@@ -96,7 +97,7 @@
         mark(b,'P',mint,b[0]>75?-20:6,b[1]<-78?16:-6);
         data.paths.push(line([[b[0],0],b,[0,b[1]]],blue));
         if(reveal){
-          const component=x=>fmt(Math.abs(x)<1e-9?0:+x.toFixed(2));
+          const component=x=>fmt(FPLAnswerRounding.format(x,trigPlaces));
           data.labels.push(word(54,83,'Re(P) ≈ '+component(b[0]/95),blue),word(54,101,'Im(P) ≈ '+component(-b[1]/95),blue));
         }
       }else data.labels.push(word(90,92,m.angle>m.start?'↺ CCW':'↻ CW',gold));

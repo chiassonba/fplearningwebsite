@@ -63,7 +63,7 @@
 </section>
 </div>
 <footer>Building Understanding. Developing Independence.</footer></main>
-<script src="./fplab-assets/math-examples.js?v=1"></script><script>
+<script src="./fplab-assets/answer-rounding.js?v=1"></script><script src="./fplab-assets/math-examples.js?v=1"></script><script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const TH='\u03b8', DEG='\u00b0', NEAR='\u2248', MUL='\u00d7', R=Math.PI/180;
@@ -81,8 +81,8 @@ const configs={
 const TFORM={O:{H:'H '+MUL+' sin '+TH,A:'A '+MUL+' tan '+TH},A:{H:'H '+MUL+' cos '+TH,O:'O / tan '+TH},H:{O:'O / sin '+TH,A:'A / cos '+TH}};
 const f=x=>String(x);
 // One rounding rule for the displayed result and the submitted value.
-const answerFormat=new Intl.NumberFormat('en-CA',{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false});
-const formatAnswer=x=>answerFormat.format(x===0?0:x);
+const answerPlaces=1;
+const formatAnswer=x=>FPLAnswerRounding.format(x,answerPlaces);
 const display=(k,v)=>f(v)+(k==='T'?DEG:'');
 const ordered=['O','A','H','T'];
 let quiz=false,expected=null,exploreChoice=null, identification=false, mirror=false;

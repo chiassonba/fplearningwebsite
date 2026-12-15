@@ -50,8 +50,9 @@ function generate([group,layout,type]){
  const eq=layout==='series'?a+b:layout==='parallel'?par(a,b):layout==='mixed'?a+par(b,c):par(a+b,c+d);
  const total=v/eq, vA=layout==='mixed'?total*par(b,c):layout==='branches'||layout==='series'?v*b/(a+b):0, vB=v*d/(c+d);
  if(type==='junction'){
-  const i2=vA/b*1000,i3=vA/c*1000;
-  return {layout,type,rs,v,unit:' mA',answer:i3,formula:'KCL: I₁ = I₂ + I₃ at the split.',prompt:'At node A, '+n(total*1000)+' mA enters through R₁ and '+n(i2)+' mA leaves through R₂. Use Kirchhoff’s junction law to find the current leaving through R₃, in mA.',steps:['At node A, the current entering through R₁ splits into the two outgoing currents. I₁ = I₂ + I₃.','Subtract: I₃ = '+n(total*1000)+' − '+n(i2)+' ≈ '+fmt(i3,' mA')+'.']};
+  const incoming=Number(n(total*1000)),i2=Number(n(vA/b*1000));
+  const i3=(Math.round(incoming*1000)-Math.round(i2*1000))/1000;
+  return {layout,type,rs,v,unit:' mA',answer:i3,formula:'KCL: I₁ = I₂ + I₃ at the split.',prompt:'At node A, '+n(total*1000)+' mA enters through R₁ and '+n(i2)+' mA leaves through R₂. Use Kirchhoff’s junction law to find the current leaving through R₃, in mA.',steps:['At node A, the current entering through R₁ splits into the two outgoing currents. I₁ = I₂ + I₃.','Subtract: I₃ = '+n(incoming)+' − '+n(i2)+' ≈ '+fmt(i3,' mA')+'.']};
  }
  const steps=layout==='series'?['Add the resistances on the same path: '+a+' + '+b+' = '+fmt(eq,Ω)+'.']
  :layout==='parallel'?['The parallel resistors share both nodes. Rₑq = ('+a+' × '+b+') ÷ ('+a+' + '+b+') = '+fmt(eq,Ω)+'.']
@@ -90,7 +91,7 @@ function generate([group,layout,type]){
   else steps.push('V at A = '+v+' × '+b+' ÷ ('+a+' + '+b+') ≈ '+fmt(vA,unit)+'. V at B = '+v+' × '+d+' ÷ ('+c+' + '+d+') ≈ '+fmt(vB,unit)+'.');
   steps.push('Subtract black from red. Vreading ≈ '+fmt(answer,unit)+'.');
  }
- return {layout,type,rs,v,answer,unit,choices,steps,formula:formulas[type],prompt:ask+(unit?' Give your answer in '+unit.trim()+' (round to at least two decimal places if needed).':'')};
+ return {layout,type,rs,v,answer,unit,choices,steps,formula:formulas[type],prompt:ask+(unit?' Give your answer in '+unit.trim()+' (round your final answer to two decimal places).':'')};
 }
 function drawing(q){
  const paths=[],labels=[];
@@ -144,6 +145,7 @@ function renderDiagram(q,d){
  for(const t of d.labels)add('text',{x:t.x,y:t.y,fill:'#f3f7ff','font-size':16,'text-anchor':'middle'},t.text);
 }
 let current,deck=[],past=[],diagram;
+const roundedAnswer=q=>globalThis.FPLAnswerRounding.format(q.answer,2)+q.unit;
 function fresh(){
  const topic=$('dc-topic').value;
  if(!deck.length){
@@ -158,6 +160,10 @@ function fresh(){
   if(!past.includes(fp)||i===29){past=[fp,...past].slice(0,16);break;}
  }
  diagram=drawing(current);renderDiagram(current,diagram);
+ if(!current.choices){
+  current.prompt=current.prompt.replace(/ \(round your final answer to two decimal places\)(?=\.$)/,'')+' Round only your final answer to two decimal places.';
+  current.steps.push('Final answer (two decimal places): '+roundedAnswer(current)+'.');
+ }
  $('dc-question').textContent=current.prompt;
  $('dc-response').hidden=!!current.choices;$('dc-response').disabled=!!current.choices;$('dc-response').value='';
  $('dc-options').hidden=!current.choices;$('dc-options').disabled=!current.choices;
@@ -186,9 +192,9 @@ $('dc-answer').addEventListener('submit',ev=>{
  const value=current.choices?$('dc-options').value:$('dc-response').value.trim().replace(/−/g,'-');
  const numeric=/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)?Number(value):NaN;
  if(!value||(!current.choices&&!Number.isFinite(numeric))){$('dc-feedback').textContent=current.choices?'Choose one answer.':'Enter a number without units.';return;}
- const correct=current.choices?value===current.answer:Math.abs(numeric-current.answer)<=Math.max(.015,Math.abs(current.answer)*.002);
+ const correct=current.choices?value===current.answer:globalThis.FPLAnswerRounding.matches(numeric,current.answer,2);
  $('dc-feedback').textContent=correct?'Correct.':'Not quite. Try again or open the worked solution.';
  const givens=title[current.layout]+(current.w?'; left supply '+current.v+' V and right supply '+current.w+' V; ':'; supply '+current.v+' V; ')+current.rs.map((r,i)=>ids[i]+' = '+r+Ω).join(', ')+'. ';
- globalThis.FPLTrackCheck?.('quiz',current,correct,{prompt:givens+current.prompt,formula:current.formula,answer:value,correctAnswer:current.choices?current.answer:fmt(current.answer,current.unit),solution:current.steps.join('\n'),diagram});
+ globalThis.FPLTrackCheck?.('quiz',current,correct,{prompt:givens+current.prompt,formula:current.formula,answer:value,correctAnswer:current.choices?current.answer:roundedAnswer(current),solution:current.steps.join('\n'),diagram});
 });
 })();

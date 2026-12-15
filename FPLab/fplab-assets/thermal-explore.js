@@ -204,7 +204,7 @@ if(gas){
  renderHeat();
 }
 const pot=(a,b,c)=>par(num(a))+par(num(b))+par(num(c));
-const mk=(prompt,answer,unit,steps)=>({prompt,answer,unit,steps});
+const mk=(prompt,answer,unit,steps,places=3)=>({prompt,promptWithRounding:prompt+' Round the final answer to '+places+' decimal places.',answer,unit,places,steps:[...steps.slice(0,-1),approx+mn(FPLAnswerRounding.format(answer,places))+mt(' '+unit)]});
 const heatNames=['q','tf','m','c','mix'],gasNames=['P','V','n','T'];
 function heatProblem(key){
  const grams=rng(11,37)*5, a=rng(18,38), delta=(rng(0,1)?1:-1)*rng(7,15), b=a+delta, names=Object.keys(MASS),[name,specific]=MASS[names[rng(0,names.length-1)]],q=heatKnown(grams,specific,a,b);
@@ -218,7 +218,7 @@ function heatProblem(key){
 }
 function gasProblem(key){
  const P=rng(80,170),V=rng(6,22),TC=rng(-10,60),TK=toKelvin(TC),M=rng(10,45)/25;
- if(key==='convert')return {...mk('A gas sample is at '+fmt(TC)+' °C. Convert its temperature to kelvin. Give your answer to two decimal places.',TK,'K',conversion(TC)),key,tolerance:.005,visual:{kind:'tank',moles:.5,temp:300,litres:12}};
+ if(key==='convert')return {...mk('A gas sample is at '+fmt(TC)+' °C. Convert its temperature to kelvin.',TK,'K',conversion(TC),2),key,visual:{kind:'tank',moles:.5,temp:300,litres:12}};
  const symbols={P:pressure,V:volume,n:amount,T};
  const model={
   P:[M*R*TK/V,'kPa','A '+V+' L rigid tank contains '+fmt(M)+' mol at '+fmt(TC)+' °C. Find the gas pressure. Convert the temperature to kelvin first.',frac(amount+constant+T,volume),frac(pot(M,R,TK),num(V))],
@@ -240,7 +240,7 @@ function newProblem(){
  const fn=gas?gasProblem:heatProblem;
  for(let i=0;i<12;i++){current=fn(kind);if(current.prompt!==lastPrompt)break;}
  lastPrompt=current.prompt;
- $('problem-question').textContent=current.prompt;
+ $('problem-question').textContent=current.promptWithRounding;
  $('problem-unit').textContent=current.unit;
  $('problem-answer').value='';
  $('problem-feedback').textContent='';
@@ -254,11 +254,10 @@ $('problem-form').addEventListener('submit',event=>{
  event.preventDefault();
  const raw=$('problem-answer').value.trim().replace(/−/g,'-');
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)||!finite(n(raw))){$('problem-feedback').textContent='Enter a number without units.';return;}
- const diff=Math.abs(n(raw)-current.answer);
- const correct=diff<=(current.tolerance??Math.max(.0001,Math.abs(current.answer)*.01));
+ const correct=FPLAnswerRounding.matches(n(raw),current.answer,current.places);
  if($('problem-details').open&&!checked)revealed=true;
  const steps=[...$('problem-work').querySelectorAll('math')].map(node=>globalThis.FPLMathText?.(node)||node.textContent);
- globalThis.FPLTrackCheck?.('quiz',current,correct,{prompt:current.prompt,answer:raw+' '+current.unit,correctAnswer:current.answer+' '+current.unit,solution:steps,solutionRevealed:revealed});
+ globalThis.FPLTrackCheck?.('quiz',current,correct,{prompt:current.promptWithRounding,answer:raw+' '+current.unit,correctAnswer:FPLAnswerRounding.format(current.answer,current.places)+' '+current.unit,solution:steps,solutionRevealed:revealed});
  checked=true;
  $('problem-feedback').textContent=correct?'Correct.':'Not quite. Check the sign, the units, and which quantity is unknown.';
 });

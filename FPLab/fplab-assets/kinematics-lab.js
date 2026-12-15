@@ -19,6 +19,9 @@ function format(n,d=3){
  const superDigits="⁰¹²³⁴⁵⁶⁷⁸⁹";
  return m+" × 10"+String(Number(e)).replace(/-/g,"⁻").replace(/\d/g,x=>superDigits[x]);
 }
+const trigResult=q=>q.unit==="°"||q.target==="vx";
+const gradeText=(n,q)=>trigResult(q)?FPLAnswerRounding.format(n,1):FPLAnswerRounding.formatSignificant(n,3);
+const gradeHint=(q,choice)=>{$("rounding-help").hidden=!!choice;$("rounding-help").textContent=trigResult(q)?"Round your final answer to one decimal place.":"Use at least 3 significant figures. You can type scientific notation as 4.2e-3.";};
 function stop(){
  if(frame)cancelAnimationFrame(frame);
  frame=0;$("play").textContent="Play flight";
@@ -99,13 +102,13 @@ function showBasicQuestion(){
  const display=s=>$("sci").checked?s.replace(/\d+(?:\.\d+)?(?=\s(?:m\/s²|m\/s|m\b|s\b))/g,x=>format(Number(x))):s;
  $("story").textContent=display(story);
  $("question").textContent=text;
- $("unit").textContent=unit;
+ $("unit").textContent=unit;gradeHint(question,choice);
  $("unit-wrap").hidden=!unit;
  $("entry").hidden=!!choice;
  $("entry").required=!choice;
  $("entry-choice").hidden=!choice;
  $("entry-choice").replaceChildren(new Option("Choose an answer",""),...(choice?choice[1].map((item,i)=>new Option(item,String(i))):[]));
- renderWork($("work"),work.map(display));
+ renderWork($("work"),[...work.map(display),...(choice?[]:["Final answer: "+gradeText(question.ans,question)+" "+unit+"."])]);
 }
 
 function makeQuestion() {
@@ -153,10 +156,10 @@ function makeQuestion() {
     range:["How far horizontally does the ball travel before it "+event+"?","m",f.range],
     peak:["What is the ball’s maximum height above the ground?","m",f.peak],
     rising:["How long does the ball take to reach its highest point?","s",f.peakTime],
-    vx:["Find the horizontal component of the ball’s initial velocity.","m/s",f.vx],
+    vx:["Find the horizontal component of the ball’s initial velocity. Round to one decimal place.","m/s",f.vx],
     impact:["Find the ball’s vertical velocity just before it "+event+". Use a negative sign for downward motion.","m/s",f.impactVy],
     speed:["Find the ball’s speed just before it "+event+".","m/s",Math.hypot(f.vx,f.impactVy)],
-    direction:["Find the angle the ball’s velocity makes below the horizontal just before it "+event+". Give a positive angle.","°",Math.atan2(-f.impactVy,f.vx)*180/Math.PI]
+    direction:["Find the angle the ball’s velocity makes below the horizontal just before it "+event+". Give a positive angle rounded to one decimal place.","°",Math.atan2(-f.impactVy,f.vx)*180/Math.PI]
    }[selected];
    seen=[...seen.slice(-15),fp];
    return {f,type,target:selected,targetX,targetY,category,scene,sample,choice,text:choice?choice[0]:q[0],unit:choice?"":q[1],ans:choice?choice[2]:q[2]};
@@ -179,7 +182,7 @@ function quizText(){
  $("entry-choice").hidden=!choice;
  $("entry-choice").replaceChildren(new Option("Choose an answer",""),...(choice?choice[1].map((item,i)=>new Option(item,String(i))):[]));
  $("question").textContent=question.text;
- $("unit").textContent=unit;
+ $("unit").textContent=unit;gradeHint(question,choice);
  $("unit-wrap").hidden=!unit;
  const components=is4?"Take right and up as positive, so θ = "+fmt(a)+"°. Resolve the initial velocity: vₓ = v₀ cos θ = "+fmt(s)+" cos("+fmt(a)+"°) = "+fmt(vx)+" m/s; vᵧ₀ = v₀ sin θ = "+fmt(s)+" sin("+fmt(a)+"°) = "+fmt(vy)+" m/s. ":"Take right and up as positive. Start with vₓ = "+fmt(vx)+" m/s and vᵧ₀ = "+fmt(vy)+" m/s. ";
  const landing="Set the final height y_f = "+fmt(land)+" m. Solve y_f = y₀ + vᵧ₀t − ½gt². Use the later root for the descending crossing: t = (vᵧ₀ + √(vᵧ₀² + 2g(y₀ − y_f)))/g = ("+fmt(vy)+" + √(("+fmt(vy)+")² + 2("+fmt(g)+")("+fmt(h)+" − "+fmt(land)+")))/"+fmt(g)+" = "+fmt(t)+" s.";
@@ -195,10 +198,10 @@ function quizText(){
    vx:"The horizontal component stays constant throughout the flight.",
    impact:"Then vᵧ = vᵧ₀ − gt = "+fmt(vy)+" − ("+fmt(g)+")("+fmt(t)+") = "+fmt(ans)+" m/s.",
    speed:"The components at that time are vₓ = "+fmt(vx)+" m/s and vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. Speed = √(vₓ² + vᵧ²) = "+fmt(ans)+" m/s.",
-   direction:"Then vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. The downward angle is arctan(|vᵧ|/vₓ) = "+fmt(ans)+"°."
+   direction:"Then vᵧ = vᵧ₀ − gt = "+fmt(f.impactVy)+" m/s. The downward angle is arctan(|vᵧ|/vₓ) = "+gradeText(ans,question)+"°."
  }[target];
  const usesLanding=["time","range","impact","speed","direction"].includes(target);
- question.work=choice?[choice[3]]:[components,...(usesLanding?[landing]:[]),...(solution?[solution]:[])];
+ question.work=choice?[choice[3]]:[components,...(usesLanding?[landing]:[]),...(solution?[solution]:[]),"Final answer: "+gradeText(ans,question)+" "+unit+"."];
  renderWork($("work"),question.work);
 }
 function regenerate(){
@@ -422,9 +425,9 @@ $("answer").addEventListener("submit",e=>{
  const raw=$("entry").value.trim().replace(/[−⁻]/g,"-").replace(/⁺/g,"+").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>digits.indexOf(c)).replace(/\s+/g,"").replace(/(?:[×x*])10\^?/i,"e");
  const val=question.choice?($("entry-choice").value===""?NaN:Number($("entry-choice").value)):/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
  if(!Number.isFinite(val)){$("feedback").textContent=question.choice?"Choose an answer.":"Enter a number, without units.";return}
- const {ans}=question, correct=question.choice?val===ans:Math.abs(val-ans)<=Math.max(0.005,Math.abs(ans)*0.008);
+ const {ans}=question, correct=question.choice?val===ans:(trigResult(question)?FPLAnswerRounding.matches(val,ans,1):FPLAnswerRounding.matchesSignificant(val,ans,3));
  const choice=question.choice;
- globalThis.FPLTrackCheck?.("quiz",question,correct,{prompt:$("story").textContent+" "+question.text,formula:question.basic?basicFormulas:"vₓ₀ = v₀ cos θ; vᵧ₀ = v₀ sin θ. Δx = vₓ₀t; y = y₀ + vᵧ₀t − ½gt²; vᵧ = vᵧ₀ − gt.",answer:choice?choice[1][val]:$("entry").value,correctAnswer:choice?choice[1][ans]:format(ans)+" "+question.unit,solution:question.work.join("\n"),figure:["plot","figure",true]});
+ globalThis.FPLTrackCheck?.("quiz",question,correct,{prompt:$("story").textContent+" "+question.text,formula:question.basic?basicFormulas:"vₓ₀ = v₀ cos θ; vᵧ₀ = v₀ sin θ. Δx = vₓ₀t; y = y₀ + vᵧ₀t − ½gt²; vᵧ = vᵧ₀ − gt.",answer:choice?choice[1][val]:$("entry").value,correctAnswer:choice?choice[1][ans]:gradeText(ans,question)+" "+question.unit,solution:question.work.join("\n"),figure:["plot","figure",true]});
  $("feedback").textContent=correct?"Correct.":choice?"Not quite. Try another answer.":"Not quite. Check your sign, units and rounding, then try again.";
 });
 $("setup-label").hidden=true;

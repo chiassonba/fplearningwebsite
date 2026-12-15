@@ -413,12 +413,13 @@ function calculation(kind){
  lastCalculation=signature;
  const context=configForQuiz(wave,separation,distance);
  const multiple=bright?order:order-.5, k=2*multiple, q=read(fringeY(k,context),context);
- const angle=q.angle*rad2deg,mm=q.y*1000,sepNm=separation*1e6,pathNm=multiple*wave,isAngle=kind==='angle';
+ const angle=q.angle*rad2deg,angleMrad=q.angle*1000,mm=q.y*1000,sepNm=separation*1e6,pathNm=multiple*wave,isAngle=kind==='angle';
  const type=bright?'bright fringe':'dark fringe';
  const start='Light of wavelength '+wave+' nm passes through slits '+f(separation,2)+' mm apart. ';
- const question='Find '+(isAngle?'the angle from the centre line (degrees)':'the distance from the central maximum on a screen '+f(distance,2)+' m away (mm)')+' for the '+ordinals[order]+' '+type+' on the positive side'+(bright?', not counting the central maximum':'')+'.';
+ const question='Find '+(isAngle?'the angle from the centre line (milliradians)':'the distance from the central maximum on a screen '+f(distance,2)+' m away (mm)')+' for the '+ordinals[order]+' '+type+' on the positive side'+(bright?', not counting the central maximum':'')+'.';
  const prompt=start+question;
- const angleText=angle.toFixed(4),posText=mm.toFixed(2);
+ const {format}=globalThis.FPLAnswerRounding;
+ const angleText=format(angleMrad,1),posText=format(mm,2);
  const rule=bright?brightPath:darkPath;
  const mathSteps=[
   delta+eq+rule,
@@ -428,9 +429,10 @@ function calculation(kind){
   eq+n(sepNm)+mt(' nm'),
   th+eq+phi,
   eq+fn('arcsin',frac(n(pathNm)+mt(' nm'),n(sepNm)+mt(' nm'))),
-  ap+n(angle,8)+mo('°')
+  ap+(isAngle?n(q.angle,8)+mt(' rad'):n(angle,8)+mo('°'))
  ];
- if(!isAngle)mathSteps.push(y+eq+screenY,eq+par(n(distance)+mt(' m'))+fn('tan',n(angle)+mo('°')),ap+n(mm)+mt(' mm'));
+ if(isAngle)mathSteps.push(eq+par(n(q.angle,8)+mt(' rad'))+times+frac(n(1000)+mt(' mrad'),mt('rad')),ap+mn(angleText)+mt(' mrad'));
+ if(!isAngle)mathSteps.push(y+eq+screenY,eq+par(n(distance)+mt(' m'))+fn('tan',n(angle,8)+mo('°')),ap+mn(posText)+mt(' mm'));
  const steps=[
   'Δ = '+(bright?'mλ':'(m − 0.5)λ'),
   '= ('+multiple+')('+wave+' nm)',
@@ -439,11 +441,12 @@ function calculation(kind){
   '= '+sepNm+' nm',
   'θ = arcsin(Δ/d)',
   '= arcsin(('+pathNm+' nm)/('+sepNm+' nm))',
-  '≈ '+angleText+'°'
+  isAngle?'≈ '+q.angle.toPrecision(8)+' rad':'≈ '+angle.toPrecision(8)+'°'
  ];
+ if(isAngle)steps.push('Multiply the unrounded angle in radians by 1,000 to convert to milliradians.','≈ '+angleText+' mrad');
  if(!isAngle)steps.push('y = L tan(θ)','= ('+distance+' m) tan('+angle.toPrecision(8)+'°)','≈ '+posText+' mm');
- return {kind,prompt,context,q,expected:isAngle?angle:mm,precision:isAngle?4:2,unit:isAngle?'°':'mm',
-  expectedText:isAngle?angleText+'°':posText+' mm',math:mathSteps,steps,
+ return {kind,prompt,context,q,expected:isAngle?angleMrad:mm,precision:isAngle?1:2,unit:isAngle?'mrad':'mm',
+  expectedText:isAngle?angleText+' mrad':posText+' mm',math:mathSteps,steps,
   explanation:'This is '+multiple+' wavelength'+(multiple===1?'':'s')+' of path difference. '+(bright?'The waves reinforce.':'The waves cancel.')};
 }
 function newQuizProblem(focus=false){
@@ -466,7 +469,7 @@ function newQuizProblem(focus=false){
  $('dsq-answer').value='';$('dsq-unit').textContent=p.unit?' '+p.unit:'';
  $('dsq-reference').replaceChildren();
  if(!p.choices){
-  $('dsq-reference').innerHTML='<div class="ds-math">'+references+'</div><p class="ds-note">The first off-centre bright fringe or the first dark fringe uses <var>m</var> = 1, the second uses 2, and so on. Use degree mode. Round only your final answer to '+p.precision+' decimal places.</p>';
+  $('dsq-reference').innerHTML='<div class="ds-math">'+references+'</div><p class="ds-note">The first off-centre bright fringe or the first dark fringe uses <var>m</var> = 1, the second uses 2, and so on. '+(p.kind==='angle'?'Use radian mode, then multiply by 1,000 to get milliradians. Round only your final answer to one decimal place.':'Use degree mode. Round only your final answer to two decimal places.')+'</p>';
  }
  // For an angle problem, L and y are not part of the givens. For a position
  // problem L is shown, but y and θ remain unknown in both the figure and its label.
@@ -506,7 +509,7 @@ $('dsq-form').addEventListener('submit',e=>{
   if(val.length>48||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(val)||!Number.isFinite(Number(val))){
    feedback.textContent='Enter a number without the unit.';return;
   }
-  response=val+' '+p.unit;correct=Math.abs(Number(val)-p.expected)<=.5*10**(-p.precision)+1e-10;
+  response=val+' '+p.unit;correct=globalThis.FPLAnswerRounding.matches(Number(val),p.expected,p.precision);
  }
  if(qWork.open&&!quizChecked)quizExposed=true;
  quizChecked=true;

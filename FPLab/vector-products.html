@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-CA"><head><script src="./fplab-assets/explore-state.js?v=1"></script>
+<html lang="en-CA"><head><script src="./fplab-assets/answer-rounding.js?v=1"></script><script src="./fplab-assets/explore-state.js?v=1"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/FPLab/fplab-assets/favicon-fplab.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><title>Vector Products Lab | FPLaboratory</title>
 <style>
 :root{color-scheme:dark;--page:#0b1423;--panel:#152437;--grid:#334961;--line:#49647f;--ink:#f4f8ff;--dim:#bcd0e6;--a:#8be9cf;--b:#85baff;--p:#ffd279;--n:#ffa5df}
@@ -116,6 +116,8 @@ function setLearning(on){
  }
 }
 let practiceKey;
+const finalValue=x=>quiz?globalThis.FPLAnswerRounding.format(x,2):pretty(x);
+const finalVector=v=>'('+v.map(finalValue).join(', ')+')';
 function fillPractice(data){
  const descriptions={dot:'Find the dot product a · b. Enter one number.',component:'Find the signed length of the part of a along b. Enter one number; a negative result points opposite b.',projection:'Find the projection of a onto b. Enter the x, y and z components of the resulting vector.',cross:'Find a × b. Enter the x, y and z components of the cross product.',area:'Find the area of the parallelogram formed by a and b. Enter the area in square units.'};
  const {d,hasDir,comp,p,n,ln}=data,
@@ -145,8 +147,8 @@ function fillPractice(data){
   form.addEventListener('submit',e=>{
    e.preventDefault();
    if(!$('invalid').hidden||(isDirection&&!$(ids[0]).value))return;
-   const correct=isDirection?directionChoices[Number($(ids[0]).value)]===orientation:values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&Math.abs(x-v)<=Math.max(.005+1e-12,Math.abs(v)*Number.EPSILON*4)});
-globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:descriptions[key]+' Vector a = ('+vals.slice(0,3).join(', ')+'); vector b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:isDirection?[directionChoices[Number($(ids[0]).value)]]:ids.map(id=>$(id).value),correctAnswer:isDirection?[orientation]:values.map(pretty),solution:key==='turn'?('Curl your right-hand fingers from a toward b. Your thumb points '+(orientation==='No direction'?'in no unique direction because the cross product is zero':orientation.toLowerCase())+'.'):globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
+   const correct=isDirection?directionChoices[Number($(ids[0]).value)]===orientation:values.every((v,i)=>{const x=$(ids[i]).valueAsNumber;return Number.isFinite(x)&&globalThis.FPLAnswerRounding.matches(x,v,2)});
+globalThis.FPLTrackCheck?.(key,vals,correct,{prompt:descriptions[key]+' Vector a = ('+vals.slice(0,3).join(', ')+'); vector b = ('+vals.slice(3,6).join(', ')+').',formula:globalThis.FPLMathText?.('#reference')??$('reference').textContent,answer:isDirection?[directionChoices[Number($(ids[0]).value)]]:ids.map(id=>$(id).value),correctAnswer:isDirection?[orientation]:values.map(finalValue),solution:key==='turn'?('Curl your right-hand fingers from a toward b. Your thumb points '+(orientation==='No direction'?'in no unique direction because the cross product is zero':orientation.toLowerCase())+'.'):globalThis.FPLReadWork?.("#math","p"),figure:['scene','vector']});
    feedback.dataset.state=correct?'right':'wrong';
    feedback.textContent=correct?'Correct.':isDirection?'Not quite. Curl from a toward b, not from b toward a.':many?'Not quite. Check the order and signs of the three components, then try again.':'Not quite. Compare each input component with the formula, then try again.';
   });
@@ -171,10 +173,10 @@ function render(){
  if(dotMode){
  const products=a.map((x,i)=>factor(x)+' &times; '+factor(b[i])).join(' + ');
  $('math').innerHTML='<p class="formula result">a &middot; b = '+products+' = '+pretty(d)+'</p><p><strong>Work interpretation</strong><br>When a is a force in N and b is a displacement in m, W = '+pretty(d)+' J.</p><p class="flow">'+angleLine+'</p><p><strong>Magnitude of b</strong><br>|b| = '+root(b)+' &asymp; '+pretty(lb)+'</p>'+
- (hasDir?'<p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = '+factor(d)+' / '+factor(lb)+' &asymp; <span class="projection">'+pretty(comp)+'</span></p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = ['+factor(d)+' / '+factor(lb)+'<sup>2</sup>]'+vec(b)+' &asymp; '+factor(coeff)+vec(b)+' &asymp; <span class="projection">'+vec(p)+'</span></p><p class="flow">'+(comp<0?'Negative: the projection points opposite b.':comp>0?'Positive: the projection points in the direction of b.':'Zero: a has no component in the direction of b.')+'</p>':'<p>Projection is undefined because b has zero length and cannot supply a direction. The dot product is still zero.</p>');
+ (hasDir?'<p><strong>Signed scalar component</strong><br>comp<sub>b</sub>(a) = '+factor(d)+' / '+factor(lb)+' &asymp; <span class="projection">'+finalValue(comp)+'</span></p><p><strong>Vector projection</strong><br>proj<sub>b</sub>(a) = ['+factor(d)+' / '+factor(lb)+'<sup>2</sup>]'+vec(b)+' &asymp; '+factor(coeff)+vec(b)+' &asymp; <span class="projection">'+finalVector(p)+'</span></p><p class="flow">'+(comp<0?'Negative: the projection points opposite b.':comp>0?'Positive: the projection points in the direction of b.':'Zero: a has no component in the direction of b.')+'</p>':'<p>Projection is undefined because b has zero length and cannot supply a direction. The dot product is still zero.</p>');
  }else{
  const diff=(i,j)=>factor(a[i])+' &times; '+factor(b[j])+' &minus; '+factor(a[j])+' &times; '+factor(b[i]);
- $('math').innerHTML='<p class="small">x: '+diff(1,2)+' = '+pretty(n[0])+'<br>y: '+diff(2,0)+' = '+pretty(n[1])+'<br>z: '+diff(0,1)+' = '+pretty(n[2])+'</p><p class="formula result">a &times; b = <span class="normal">'+vec(n)+'</span></p><p><strong>Parallelogram area</strong><br>|a &times; b| = '+root(n)+' &asymp; '+pretty(ln)+' square units.</p><p class="flow">'+angleLine+' '+(hasPlane?turns+' Perpendicularity check: a &middot; n = 0, b &middot; n = 0. Depending on scale, the diagram may shorten the drawn normal; the calculations above use the unshortened vector.':'The parallelogram collapses. The zero cross product has no direction, so no normal arrow or unique spanned plane is shown.')+'</p>';
+ $('math').innerHTML='<p class="small">x: '+diff(1,2)+' = '+pretty(n[0])+'<br>y: '+diff(2,0)+' = '+pretty(n[1])+'<br>z: '+diff(0,1)+' = '+pretty(n[2])+'</p><p class="formula result">a &times; b = <span class="normal">'+vec(n)+'</span></p><p><strong>Parallelogram area</strong><br>|a &times; b| = '+root(n)+' &asymp; '+finalValue(ln)+' square units.</p><p class="flow">'+angleLine+' '+(hasPlane?turns+' Perpendicularity check: a &middot; n = 0, b &middot; n = 0. Depending on scale, the diagram may shorten the drawn normal; the calculations above use the unshortened vector.':'The parallelogram collapses. The zero cross product has no direction, so no normal arrow or unique spanned plane is shown.')+'</p>';
  }
  const valid=$('invalid').hidden;
  $('worked').hidden=!valid;$('practice').hidden=!quiz||!valid;

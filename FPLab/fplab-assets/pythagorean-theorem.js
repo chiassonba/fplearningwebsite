@@ -1,6 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg', nf=new Intl.NumberFormat('en-CA',{maximumFractionDigits:2,useGrouping:false});
+ const rounded=n=>practice?globalThis.FPLAnswerRounding.format(n,2):fmt(n);
  const fmt=n=>nf.format(n),sq=n=>n*n,between=(a,b,t=.5)=>a.map((x,i)=>x+(b[i]-x)*t);
  const node=(g,tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;g.append(e);return e;};
  const poly=(g,pts,fill,stroke='#d6e5f4',width=2)=>node(g,'polygon',{points:pts.map(x=>x.join(',')).join(' '),fill,stroke,'stroke-width':width,'stroke-linejoin':'round'});
@@ -58,12 +59,12 @@
     missing='BC';answer=v;
     ask='A '+fmt(long)+' m ladder leans against a vertical wall. Its foot is '+fmt(u)+' m from the wall. How high above the ground does the ladder reach? Find x in metres.';
     formula='Height² = ladder length² − horizontal distance²';
-    steps=['The ground and wall make a right angle, so the ladder is the hypotenuse.','Subtract: x² = '+fmt(long)+'² − '+fmt(u)+'² = '+sq(v)+'.','Take the positive square root: x = '+fmt(v)+' m.'];
+    steps=['The ground and wall make a right angle, so the ladder is the hypotenuse.','Subtract: x² = '+fmt(long)+'² − '+fmt(u)+'² = '+sq(v)+'.','Take the positive square root: x = '+rounded(v)+' m.'];
    }else{
     missing='AC';answer=long;
     ask='A rectangular room is '+fmt(u)+' m long and '+fmt(v)+' m wide. A cable runs straight across the floor between opposite corners. Find its length x in metres.';
     formula='Diagonal² = length² + width²';
-    steps=['The room’s adjacent edges make a right angle. The diagonal is the hypotenuse.','Add: x² = '+fmt(u)+'² + '+fmt(v)+'² = '+sq(long)+'.','Take the positive square root: x = '+fmt(long)+' m.'];
+    steps=['The room’s adjacent edges make a right angle. The diagonal is the hypotenuse.','Add: x² = '+fmt(u)+'² + '+fmt(v)+'² = '+sq(long)+'.','Take the positive square root: x = '+rounded(long)+' m.'];
    }
   }else if(kind==='exact'){
    let k=roll(1,4),rad;
@@ -77,7 +78,7 @@
    missing='AC';answer=long;
    ask='In triangle ABC, ∠ABC is a right angle. The legs are AB = '+u+' '+unit+' and BC = '+v+' '+unit+'. Find x, the length of AC (the hypotenuse), in '+unit+'.';
    formula='AC² = AB² + BC²';
-   steps=['Identify the hypotenuse: AC is across from ∠ABC, the right angle.','Square each leg and add: AC² = '+u+'² + '+v+'² = '+(sq(u)+sq(v))+'.','Take the positive square root: AC = √'+(sq(u)+sq(v))+(Number.isInteger(answer)?' = ':' ≈ ')+fmt(answer)+' '+unit+'.'];
+   steps=['Identify the hypotenuse: AC is across from ∠ABC, the right angle.','Square each leg and add: AC² = '+u+'² + '+v+'² = '+(sq(u)+sq(v))+'.','Take the positive square root: AC = √'+(sq(u)+sq(v))+(Number.isInteger(answer)?' = ':' ≈ ')+rounded(answer)+' '+unit+'.'];
   }else if(kind==='leg'){
    // A Pythagorean triple fixes an integer hypotenuse; changing the given leg creates both exact and radical answers.
    const m=roll(2,6),n=roll(1,m-1),scale=roll(1,3),triple=[(m*m-n*n)*scale,2*m*n*scale];
@@ -87,7 +88,7 @@
    const named=known?'BC':'AB';
    ask='In triangle ABC, ∠ABC is a right angle. The hypotenuse is AC = '+long+' '+unit+' and leg '+named+' is '+given+' '+unit+'. Find x, the length of leg '+missing+' in '+unit+'.';
    formula=missing+'² = AC² − '+named+'²';
-   steps=['AC is the hypotenuse because it is opposite ∠ABC, the right angle.','Subtract the square of the given leg: '+missing+'² = '+long+'² − '+given+'² = '+(sq(long)-sq(given))+'.','Take the positive square root: '+missing+' = √'+(sq(long)-sq(given))+(Number.isInteger(answer)?' = ':' ≈ ')+fmt(answer)+' '+unit+'.'];
+   steps=['AC is the hypotenuse because it is opposite ∠ABC, the right angle.','Subtract the square of the given leg: '+missing+'² = '+long+'² − '+given+'² = '+(sq(long)-sq(given))+'.','Take the positive square root: '+missing+' = √'+(sq(long)-sq(given))+(Number.isInteger(answer)?' = ':' ≈ ')+rounded(answer)+' '+unit+'.'];
   }else{
    const m=roll(2,5),n=roll(1,m-1),k=roll(1,4);
    u=(m*m-n*n)*k;v=2*m*n*k;long=(m*m+n*n)*k;yes=roll(0,1)===1;
@@ -178,9 +179,9 @@
    return;
   }
   if(numeric?(!Number.isFinite(g)||g<=0):!g){m.dataset.state='wrong';m.textContent=numeric?'Enter a positive length.':'Choose Yes or No before checking.';f.focus();return;}
-  const correct=numeric?Math.abs(g-p.answer)<=.00500000001:g===p.answer;
+  const correct=numeric?globalThis.FPLAnswerRounding.matches(g,p.answer,2):g===p.answer;
   const label=value=>numeric?value+' '+p.unit:value==='yes'?'Yes, a right triangle':'No, not a right triangle';
-  globalThis.FPLTrackCheck?.(p.kind,[id,p.u,p.v,p.long,p.missing,p.unit],correct,{prompt:p.ask,formula:p.formula,answer:label(numeric?f.value:g),correctAnswer:label(numeric?fmt(p.answer):p.answer),solution:p.steps,figure:['triangle','triangle']});
+  globalThis.FPLTrackCheck?.(p.kind,[id,p.u,p.v,p.long,p.missing,p.unit],correct,{prompt:p.ask,formula:p.formula,answer:label(numeric?f.value:g),correctAnswer:label(numeric?rounded(p.answer):p.answer),solution:p.steps,figure:['triangle','triangle']});
   m.dataset.state=correct?'right':'wrong';
   m.textContent=correct?'Correct. Open Worked solution to compare your steps.':numeric?'Not quite. Check which side is the hypotenuse and whether to add or subtract the squared lengths.':'Not quite. Square the longest side and compare it with the sum of the other two squares.';
  });

@@ -22,6 +22,7 @@
 #net-quiz-work li{margin:.48rem 0}.net-math{overflow-x:auto;max-width:100%;margin:.35rem 0}.net-math math{font-size:1.1rem}.net-math-line{margin:.24rem 0}.total .net-math math{font-size:clamp(1rem,2vw,1.35rem)}
 #net-quiz-givens{color:var(--mint);font-weight:750}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<script src="./fplab-assets/answer-rounding.js?v=1"></script>
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head><body><main>
 
@@ -84,7 +85,7 @@ function mathLines(lhs,steps){
 }
 function areaMath(mode,v,total){
  const {L,W,H,S,R}=v, n2=mn(2),n4=mn(4),n6=mn(6),half=frac(mn(1),n2);
- const final=(exact=false)=>(exact?'':'~')+mn(total)+cm2;
+ const final=(exact=false)=>(exact?'':'~')+mm('mn',globalThis.FPLAnswerRounding.format(total,2))+cm2;
  const a=(text,lhs,steps)=>({text,html:mathLines(lhs,steps)});
  if(mode==='box')return [a('Match the opposite faces to make three pairs.',SA,[
   sum(n2+mi('l')+mi('w'),n2+mi('l')+mi('h'),n2+mi('w')+mi('h')),
@@ -396,7 +397,7 @@ function workSteps({mode,v,prediction,kind,target,pair,answer}){
  if(kind==='opposite')return ['Trace the hinges from Square '+(target+1)+' using the flat net.','After folding, the face across from it is parallel and shares no edge with it.','Square '+answer+' is opposite Square '+(target+1)+'.'];
  if(kind==='adjacent')return ['Track Square '+(target+1)+' and Square '+(pair+1)+' as the hinges fold.','Square '+(opposite[target]+1)+' is opposite Square '+(target+1)+'.','The selected faces '+(answer==='yes'?'are not an opposite pair, so they share a cube edge.':'are opposite, so they do not share an edge.')];
  if(mode==='near')return ['Find the 2 × 2 block. Four different squares surround its central corner.','Only three faces can share any cube corner. Folding along the hinge chain puts Square 4 on Square 1.','No: this is not a valid cube net.'];
- const {L,W,H,S,R}=v,total=fmt(model(mode,0).total);
+ const {L,W,H,S,R}=v,total=globalThis.FPLAnswerRounding.format(model(mode,0).total,2);
  if(mode==='strip')return [
   'Count all six squares, then check where they go when they fold.',
   'Squares 5 and 6 overlap squares 1 and 2. That leaves two ends open.',
@@ -452,14 +453,14 @@ get('net-quiz-form').onsubmit=e=>{
   out.dataset.result='retry';out.textContent=prediction?'Choose a prediction first.':'Enter the total surface area in square centimetres. Use zero or a positive number.';return;
  }
  const total=model(problem.mode,0).total;
- const correct=prediction?val===problem.answer:Math.abs(val-total)<=.005+Number.EPSILON*Math.max(1,total);
+ const correct=prediction?val===problem.answer:globalThis.FPLAnswerRounding.matches(val,total,2);
  out.dataset.result=correct?'correct':'retry';out.textContent=correct?'Correct.':'Not quite. Try again or open Worked solution.';
 const state=[fold.value,az.value,tilt.value,get('labels').checked];
  if(globalThis.FPLCaptureReportFigure){fold.value=0;setAngle(problem.turn,0);get('labels').checked=true;render();}
  const snapshot=globalThis.FPLCaptureReportFigure?.('view','net');
  if(globalThis.FPLCaptureReportFigure){const [p,a,t,l]=state;fold.value=p;setAngle(a,t);get('labels').checked=l;render();}
  const named=x=>problem.kind==='opposite'?'Square '+x:x==='yes'?'Yes':'No';
- globalThis.FPLTrackCheck?.(prediction?'net-'+problem.kind:'surface-area',[problem.kind,problem.v,problem.lid,problem.turn,problem.target,problem.pair],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:get('net-reference').textContent,answer:prediction?named(val):String(val)+' cm²',correctAnswer:prediction?named(problem.answer):String(total)+' cm²',solution:workSteps(problem),diagram:snapshot,figure:['view','net']});
+ globalThis.FPLTrackCheck?.(prediction?'net-'+problem.kind:'surface-area',[problem.kind,problem.v,problem.lid,problem.turn,problem.target,problem.pair],correct,{prompt:get('net-quiz-prompt').textContent+' '+get('net-quiz-givens').textContent,formula:get('net-reference').textContent,answer:prediction?named(val):String(val)+' cm²',correctAnswer:prediction?named(problem.answer):globalThis.FPLAnswerRounding.format(total,2)+' cm²',solution:workSteps(problem),diagram:snapshot,figure:['view','net']});
 };
 get('net-quiz-work').addEventListener('toggle',()=>{
  if(problem?.prediction&&get('net-quiz-work').open){stop();foldTo(100);}

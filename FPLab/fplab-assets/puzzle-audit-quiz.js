@@ -61,6 +61,7 @@
   const task = (prompt, answer, explanation, formula, d, choices, tolerance) => {
     if (key==='fastest-slide' && d) prompt += ' ' + d.title;
     const result = {prompt,answer,explanation,formula};
+    if (!choices && typeof answer === 'number' && /round to the nearest hundredth/i.test(prompt)) result.decimalPlaces = 2;
     if (choices) {
       result.choices = shuffle(choices);
       result.answer = result.choices.indexOf(answer);
@@ -154,7 +155,7 @@
         `Within each group, ${players[c.first+1]} leads. ${c.summary} ${flipped?'The heavier weight on easy shots flips the ranking.':'Combining the groups does not reverse the ranking.'}`,pooling,c.fig,opts);},
     ()=>{const c=simpsonCase(0), who=pick(['A','B']), counts=who==='A'?c.A:c.B, easy=c.g[who==='A'?0:1];
       return task(`For Player ${who}, what percentage of their attempts were easy shots? Round to the nearest hundredth.`,100*easy[1]/counts[1],
-        `The weights count attempts, not baskets. ${easy[1]} of Player ${who}’s ${counts[1]} attempts were easy, or ${pct(easy[1]/counts[1])}.`,
+        `The weights count attempts, not baskets. ${easy[1]} of Player ${who}’s ${counts[1]} attempts were easy, or ${FPLAnswerRounding.format(100*easy[1]/counts[1],2)}%.`,
         'Weight of a group = its attempts ÷ the player’s total attempts.',c.fig);},
     ()=>{const c=simpsonCase(0), opts=['One player took a larger share of shots in the easier group','Players changed their shot totals when we combined results','The easy and hard rates must be averaged equally'];
       return task('The ranking reverses when the shots are pooled. Which feature of the data explains why?',opts[0],
@@ -187,7 +188,7 @@
     ()=>{const c=slideCase();return task(`Both riders end ${c.drop} m below the start. Which rider has the greater finish speed?`,trackNames[2],
       `The same final height means the same kinetic energy per unit mass. Both finish at √(2 × 9.81 × ${c.drop}) ≈ ${fmt(velocity(c.drop))} m/s, even though the times differ.`,slideRule,c.d,trackNames);},
     ()=>{const c=slideCase(), who=pick([0,1]), depth=c.tracks[who][1][1];return task(`At the halfway point across, how fast is the rider on ${trackNames[who]} moving? Use g = 9.81 m/s² and round to the nearest hundredth of a metre per second.`,
-      velocity(depth),`${trackNames[who]} has fallen ${fmt(depth)} m at the dashed line. Its speed there is √(2 × 9.81 × ${fmt(depth)}) ≈ ${fmt(velocity(depth))} m/s.`,slideRule,c.d);}
+      velocity(depth),`${trackNames[who]} has fallen ${fmt(depth)} m at the dashed line. Its speed there is √(2 × 9.81 × ${fmt(depth)}) ≈ ${FPLAnswerRounding.format(velocity(depth),2)} m/s.`,slideRule,c.d);}
   ];
 
   const hostRules=[

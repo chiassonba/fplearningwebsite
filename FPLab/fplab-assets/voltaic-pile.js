@@ -106,7 +106,7 @@
   key.forEach(([name,fill],i)=>{const x=[64,175,344][i];add('rect',{x,y:253,width:15,height:13,rx:2,fill});label(x+21,265,name,'start',{'font-size':14});});
   return {labels:showFlow?['Electrons in external wire','Positive ions','Negative ions']:[],note:note+(showFlow?' Electrons travel from − to + through the load. In each wet separator, positive ions move toward the top of the stack and negative ions toward the bottom. Motion is schematic.':'')};
  }
- C.mount({types,draw,reference:[
+ C.mount({places:q=>q.id==='count'?null:({emf:2,reversed:2,loaded:6,terminal:3})[q.id],types,draw,reference:[
   {title:'Aligned cells in series',lines:[stack,N+e],note:'Reverse one cell and its voltage subtracts instead of adds.'},
   {title:'Current through a load',lines:[I,frac(stack,R+N+r)],note:'R is the external load; r is the internal resistance of one cell.'},
   {title:'Voltage across the load',lines:[V,I+R],note:'A real zinc–copper pile’s voltage and resistance depend on its electrolyte, construction, and condition. The model uses fixed measured values.'}

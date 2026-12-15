@@ -188,6 +188,7 @@ function render(open=!mode){
  for(const [title,step] of problem.steps){
   const li=document.createElement('li'),heading=document.createElement('strong');heading.textContent=title+': ';li.append(heading,step);$('steps').append(li)
  }
+ if(mode&&numeric){const li=document.createElement('li');li.textContent='Final answer: '+globalThis.FPLAnswerRounding.format(problem.answer,2)+' '+problem.unit+'.';$('steps').append(li);}
  clear();
 }
 function goQuiz(yes){
@@ -225,8 +226,8 @@ $('submit').addEventListener('submit',e=>{
  const numeric=typeof problem.answer==='number',field=$(numeric?'answer':'proof'),raw=field.value;
  const answer=numeric?field.valueAsNumber:raw;
  if(numeric?(!Number.isFinite(answer)||answer<=0):!answer){m.dataset.state='wrong';m.textContent=numeric?'Enter a positive length.':'Choose a criterion before checking.';field.focus();return;}
- const correct=numeric?Math.abs(answer-problem.answer)<=.0050000001:answer===problem.answer;
- globalThis.FPLTrackCheck?.(id,[idx,attemptKey],correct,{prompt:problem.prompt,formula:problem.formula,answer:numeric?raw+' '+problem.unit:raw,correctAnswer:numeric?f(problem.answer)+' '+problem.unit:problem.answer,solution:problem.steps.map(a=>a.join(': ')),figure:['triangle-diagram','triangle']});
+ const correct=numeric?globalThis.FPLAnswerRounding.matches(answer,problem.answer,2):answer===problem.answer;
+ globalThis.FPLTrackCheck?.(id,[idx,attemptKey],correct,{prompt:problem.prompt,formula:problem.formula,answer:numeric?raw+' '+problem.unit:raw,correctAnswer:numeric?globalThis.FPLAnswerRounding.format(problem.answer,2)+' '+problem.unit:problem.answer,solution:problem.steps.map(a=>a.join(': ')),figure:['triangle-diagram','triangle']});
  m.dataset.state=correct?'right':'wrong';m.textContent=correct?'Correct. Open Worked solution to compare steps.':numeric?'Not quite. Check which sides correspond, then try again.':'Not quite. Check what the givens establish, then try again.';
 });
 fresh();

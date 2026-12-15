@@ -206,7 +206,7 @@ function newQuestion(){
  const scope=get('quiz-habitat').value,pool=chains.filter(c=>scope==='mixed'||c.hab===scope),fresh=pool.filter(c=>c.id!==lastChain);
  const c=pick(fresh.length?fresh:pool),e=pick([1000,2000,3000,4000,5000,10000,12000,20000]),r=pick([5,10,10,10,15,20]),depth=1+Math.floor(Math.random()*Math.min(2,c.org.length-1)),kind=nextKind(scope==='mixed');let q;
  lastChain=c.id;
- if(kind===0){const steps=Array.from({length:depth},(_,i)=>({level:i+2,before:e*(r/100)**i,after:e*(r/100)**(i+1),rate:r})),exact=steps.at(-1).after;
+ if(kind===0){const steps=Array.from({length:depth},(_,i)=>({level:i+2,before:e*r**i/100**i,after:e*r**(i+1)/100**(i+1),rate:r})),exact=steps.at(-1).after;
   q={prompt:'Producers start with '+clean(e)+' kJ. With '+r+'% transferred at each link, how much energy reaches '+c.org[depth]+' at level '+(depth+1)+'? Give your answer in kJ.',answer:exact,seed:[c.id,e,r,depth],formula:'Energy at next level = energy at previous level × transfer fraction',steps,work:steps.map((step,i)=>'Level '+step.level+' ('+c.org[i+1]+'): '+clean(step.before)+' kJ × '+r+'% = '+clean(step.after)+' kJ.')};}
  else if(kind===1){const n=pick(c.org),idx=c.org.indexOf(n);q={prompt:'What feeding role does '+n+' have in the food chain shown in this question?',answer:tierNames[idx],choices:tierNames.slice(0,c.org.length),seed:[c.id,n],work:['Count the producer as level 1. '+n+' is at level '+(idx+1)+'.',c.why[idx]]};}
  else if(kind===2){const roles=[['Which organism makes organic matter from sunlight?',c.org[0],[...new Set([c.org[0],c.org[1],c.org.at(-1)])]],['Which way do the arrows show energy moving in the food chain?', 'Energy travels from food to eater',['Energy travels from food to eater','Energy travels from eater to food','Energy moves in both directions equally']]];const [prompt,answer,choices]=pick(roles);q={prompt,answer,choices,seed:[c.id,prompt==='Which way do the arrows show energy moving in the food chain?'?'Which direction does the arrow show?':prompt],work:['The arrow starts at the food and points toward its consumer. Photosynthetic producers form the base.']};}
@@ -244,7 +244,7 @@ mode.onclick=()=>{if(quiz.hidden)setExtras(true);quiz.hidden=false;mode.setAttri
 get('hideQuiz').onclick=()=>{quiz.hidden=true;setExtras(false);mode.setAttribute('aria-expanded','false');mode.focus();};get('next').onclick=newQuestion;get('quiz-habitat').onchange=newQuestion;
 get('practice').onsubmit=e=>{e.preventDefault();if(!problem)return;const raw=new FormData(e.currentTarget).get('answer'),f=get('feedback');if(raw===null||!raw.trim()){f.textContent='Enter or choose an answer first.';return;}
  const numeric=typeof problem.answer==='number',v=numeric?Number(raw):raw,allowed=numeric?Number.isFinite(v):problem.choices.includes(v);if(!allowed){f.textContent='Enter a valid answer.';return;}
- const correct=numeric?Math.abs(v-problem.answer)<=Math.max(1e-12,Math.abs(problem.answer)*.0005):v===problem.answer;
+ const correct=numeric?v===problem.answer:v===problem.answer;
  f.className=correct?'right':'retry';f.textContent=correct?'Correct.':'Not quite. Try again or open Worked solution.';
  globalThis.FPLTrackCheck?.(numeric?'energy-transfer':'feeding-roles',problem.seed,correct,{prompt:problem.prompt,formula:problem.formula||'',answer:String(v),correctAnswer:numeric?clean(problem.answer)+' kJ':problem.answer,solution:problem.work,diagram:reportPyramid(problem)});
 };

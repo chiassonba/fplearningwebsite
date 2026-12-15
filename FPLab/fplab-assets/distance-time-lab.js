@@ -12,7 +12,7 @@
     return normal(Number(coefficient)) + ' × 10' + power;
   };
   const fmt = v => byId('sci').checked ? sci(v) : normal(v);
-  const approximately = (a,b) => Math.abs(a-b) <= Math.max(Math.abs(b)*.005, 1e-10);
+  const quizAnswer = q => (q.unit==='m/s'?FPLAnswerRounding.formatSignificant(q.answer,3):normal(q.answer))+' '+q.unit;
   const parseAnswer = value => {
     const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹';
     const cleaned = value.trim().replace(/−|⁻/g,'-').replace(/⁺/g,'+').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>String(superscripts.indexOf(c))).replace(/\s+/g,'').replace(/(?:×|[x*])10\^?/i,'e');
@@ -304,6 +304,7 @@ const practiceMix=topic=>{
     putText('guidance',question.choices?'Choose the statement that best explains the graph.':question.unit==='s'?'Enter the total time in seconds.':question.unit==='m/s'?'Use a signed value when direction matters. Round to 3 significant digits if needed.':'For displacement, the sign specifies the direction.');
     byId('answer').value='';
     putText('feedback','');
+    if(!question.choices)question.steps.push('Final answer: '+quizAnswer(question)+'.');
     setSteps(question.steps);
     }
     present();
@@ -329,19 +330,19 @@ const practiceMix=topic=>{
     if(!quiz||!question)return;
     const choices=question.choices, entry=choices?byId('answer-choice'):byId('answer');
     const answer=choices?(entry.value===""?NaN:Number(entry.value)):parseAnswer(entry.value), feedback=byId('feedback');
-    const ok=Number.isFinite(answer)&&(choices?answer===question.answer:approximately(answer,question.answer));
+    const ok=Number.isFinite(answer)&&(choices?answer===question.answer:(question.unit==='m/s'?FPLAnswerRounding.matchesSignificant(answer,question.answer,3):Math.abs(answer-question.answer)<=1e-10));
     if(Number.isFinite(answer)){
       // Save the question's graph, even if the student opened a different graph to check their reasoning.
       const activeGraph=graph;
       try {
         if(graph!==question.graph){graph=question.graph;present();}
-        globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,formula:question.second?'Average speed = total distance ÷ total elapsed time. Average velocity = displacement ÷ total elapsed time.':{position:'Δx = x₂ − x₁; average velocity = Δx ÷ Δt.',distance:'Δd = d₂ − d₁; average speed = Δd ÷ Δt.',velocity:'Displacement over one leg = signed area = v × Δt.'}[question.graph],answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:f(question.answer,question.unit),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
+        globalThis.FPLTrackCheck?.('quiz',question,ok,{prompt:byId('context').textContent+' '+question.prompt,formula:question.second?'Average speed = total distance ÷ total elapsed time. Average velocity = displacement ÷ total elapsed time.':{position:'Δx = x₂ − x₁; average velocity = Δx ÷ Δt.',distance:'Δd = d₂ − d₁; average speed = Δd ÷ Δt.',velocity:'Displacement over one leg = signed area = v × Δt.'}[question.graph],answer:choices?choices[answer]:entry.value,correctAnswer:choices?choices[question.answer]:quizAnswer(question),solution:question.steps.join(' '),figure:['mt-figure','chart',true]});
       } finally {
         if(graph!==activeGraph){graph=activeGraph;present();}
       }
     }
     feedback.className=ok?'mt-ok':'mt-error';
-    feedback.textContent=ok?(choices?'Correct. '+question.steps[0]:'Correct. '+f(question.answer,question.unit)+'.'):choices?(Number.isFinite(answer)?'Not quite. Try another answer.':'Choose an answer.'):Number.isFinite(answer)?'Not quite. Check which graph you are reading and whether the answer needs a sign.':'Enter a number such as −3, 0.42 or 4.2e-3.';
+    feedback.textContent=ok?(choices?'Correct. '+question.steps[0]:'Correct. '+quizAnswer(question)+'.'):choices?(Number.isFinite(answer)?'Not quite. Try another answer.':'Choose an answer.'):Number.isFinite(answer)?'Not quite. Check which graph you are reading and whether the answer needs a sign.':'Enter a number such as −3, 0.42 or 4.2e-3.';
   });
   document.querySelectorAll('[data-mt-graph]').forEach(el=>el.addEventListener('click',()=>{graph=el.dataset.mtGraph;present();}));
   byId('time').addEventListener('input',()=>{stop();time=Number(byId('time').value);draw();updateTrack();});

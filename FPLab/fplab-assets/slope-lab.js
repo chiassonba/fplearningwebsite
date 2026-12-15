@@ -48,7 +48,7 @@ function generate(kind){
   const note={walk:'Answer in m/s. Enter an exact value or round to the nearest hundredth.',ramp:'Enter the percentage without the % sign. Use an exact value or round to the nearest hundredth. Convert the run to centimetres before finding the percentage.',water:'Answer in L/min. Enter an exact value or round to the nearest hundredth.',battery:'Answer in percentage points per minute. Enter an exact value or round to the nearest hundredth. A drop has a negative rate.'}[kind];
   const exactValue=fraction(factor*scaledRise,scaledRun), rate=factor*scaledRise/scaledRun;
   const result=(kind==='ramp'&&Math.abs(rate*100-Math.round(rate*100))<1e-9?int(rate):exactValue)+units[4];
-  return {A,B,run,rise,missingCoordinate:'',answer:rate,result,chart,prompt:description,kind,bucket:'application',note,steps:[
+  return {A,B,run,rise,missingCoordinate:'',answer:rate,result,unit:units[4],chart,prompt:description,kind,bucket:'application',note,steps:[
     'The change in the quantity is '+int(scaledRise)+' '+units[2]+'.',
     kind==='ramp'?'Convert the run to centimetres: '+(x*2)+' m = '+scaledRun+' cm.':'The corresponding time change is '+int(scaledRun)+' '+units[3]+'.',
     {lines:[kind==='ramp'?'Grade':'Rate',
@@ -81,7 +81,7 @@ function generate(kind){
  };
 }
 function worked(){
- if(task.steps)return task.steps;
+ if(task.steps)return task.bucket==='application'?[...task.steps,'To the nearest hundredth: '+globalThis.FPLAnswerRounding.format(task.answer,2)+task.unit+'.']:task.steps;
  const {A,B,rise,run,missingCoordinate}=task, m=fraction(rise,run);
  const deltaX=int(B.x)+' − ('+int(A.x)+') = '+int(run),deltaY=int(B.y)+' − ('+int(A.y)+') = '+int(rise);
  if(missingCoordinate==='y')return [{lines:['m',[bar('rise','run')]]},'Subtract the x-coordinates to get run: '+deltaX+'.',
@@ -259,7 +259,7 @@ el('form').addEventListener('submit',evt=>{
  evt.preventDefault();
  const raw=task.options?el('answer-choice').value:el('answer').value;
  const value=task.options?(raw?Number(raw):NaN):parse(raw),valid=value===null||Number.isFinite(value);
- const ok=valid&&(task.answer===null?value===null:value!==null&&Math.abs(value-task.answer)<=(task.bucket==='application'?.0050000001:1e-10));
+ const ok=valid&&(task.answer===null?value===null:value!==null&&(task.bucket==='application'?globalThis.FPLAnswerRounding.matches(value,task.answer,2):Math.abs(value-task.answer)<=1e-10));
  if(valid){
   const expected=task.options?task.options[task.answer-1]:task.answer===null?'undefined':task.missingCoordinate?int(task.answer):task.bucket==='algebra'?fraction(task.rise,task.run):task.result;
   if(globalThis.FPLTrackCheck){

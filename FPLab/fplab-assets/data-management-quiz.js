@@ -21,7 +21,7 @@ const rules={
  direction:'Positive association: y generally increases as x increases. Negative association: y generally decreases as x increases. Association alone does not prove causation.'
 };
 const median=a=>{const i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2;};
-const shown=n=>String(Number(n.toFixed(2)));
+const shown=n=>globalThis.FPLAnswerRounding.format(n,2);
 const dataText=(name,data)=>name+': '+data.join(', ')+'.';
 const result=(prompt,data,answer,work,options={})=>({prompt,data,answer,work,...options});
 const locations=[['bike racks','library','gym'],['puzzles','drawing','reading'],['soccer','tennis','swimming']];
@@ -38,7 +38,7 @@ const formats=[
 function build(type) {
  if(type==='mean'){
   const data=Array.from({length:rand(5,9)},()=>rand(9,52)),sum=data.reduce((a,b)=>a+b,0);
-  return result('What is the mean travel time? Round to two decimal places.',dataText('Travel times (minutes)',data),sum/data.length,[data.join(' + ')+' = '+sum+' minutes in total.','Mean = '+sum+' ÷ '+data.length+' = '+shown(sum/data.length)+' minutes.'],{unit:'min'});
+  return result('What is the mean travel time? Round to two decimal places.',dataText('Travel times (minutes)',data),sum/data.length,[data.join(' + ')+' = '+sum+' minutes in total.','Mean = '+sum+' ÷ '+data.length+' = '+shown(sum/data.length)+' minutes.'],{unit:'min',places:2});
  }
  if(type==='mode'){
   const m=rand(5,25),data=shuffle([m,m,m,m,m-1,m+1,m+2,m-2,m+4]);
@@ -71,7 +71,7 @@ function build(type) {
   const names=locations[rand(0,locations.length-1)],counts=names.map(()=>rand(4,16)),index=rand(0,2),total=counts.reduce((a,b)=>a+b,0),k=counts[index];
   const chart={kind:'bars',names,counts,caption:'Counts by category.'}, data=names.map((n,i)=>n+': '+counts[i]).join('; ')+'.';
   if(type==='bar')return result('How many observations were recorded altogether?','',total,['Read the three bar heights: '+counts.join(', ')+'.','Total = '+counts.join(' + ')+' = '+total+'.'],{chart,reportData:data});
-  return result('What percent of the observations were for '+names[index]+'? Round to two decimal places.','',100*k/total,['Read '+k+' for '+names[index]+'. The total is '+counts.join(' + ')+' = '+total+'.','Relative frequency = '+k+' ÷ '+total+' × 100% = '+shown(100*k/total)+'%.'],{chart,unit:'%',reportData:data});
+  return result('What percent of the observations were for '+names[index]+'? Round to two decimal places.','',100*k/total,['Read '+k+' for '+names[index]+'. The total is '+counts.join(' + ')+' = '+total+'.','Relative frequency = '+k+' ÷ '+total+' × 100% = '+shown(100*k/total)+'%.'],{chart,unit:'%',reportData:data,places:2});
  }
  const start=rand(1,4),step=rand(1,3),m=rand(2,5)*(rand(0,1)?1:-1),quadratic=type==='model'&&rand(0,1)===1;
  const baseline=rand(24,35),points=Array.from({length:5},(_,i)=>[start+i*step,baseline+(quadratic?2*(i-2)**2:m*i)]);
@@ -83,7 +83,7 @@ function build(type) {
  }
  if(type==='direction')return result('What association does the scatter plot show?',dataText('Pairs (time, score)',[paired]),m>0?'Positive':'Negative',[m>0?'The scores increase as practice time increases.':'The scores decrease as practice time increases.','This is a '+(m>0?'positive':'negative')+' association. It neither proves nor explains a causal effect.'],{chart,choices:shuffle(['Positive','Negative','No association'])});
  const i=rand(0,2),j=rand(i+1,4),[x1,y1]=points[i],[x2,y2]=points[j];
- return result('What is the average rate of change between ('+x1+', '+y1+') and ('+x2+', '+y2+')? Round to two decimal places.',dataText('Pairs (time, score)',[paired]),(y2-y1)/(x2-x1),['Change in score = '+y2+' − '+y1+' = '+(y2-y1)+' points. Change in practice time = '+x2+' − '+x1+' = '+(x2-x1)+' minutes.','Rate = '+(y2-y1)+' ÷ '+(x2-x1)+' = '+shown((y2-y1)/(x2-x1))+' points per minute.'],{chart,unit:'points/min'});
+ return result('What is the average rate of change between ('+x1+', '+y1+') and ('+x2+', '+y2+')? Round to two decimal places.',dataText('Pairs (time, score)',[paired]),(y2-y1)/(x2-x1),['Change in score = '+y2+' − '+y1+' = '+(y2-y1)+' points. Change in practice time = '+x2+' − '+x1+' = '+(x2-x1)+' minutes.','Rate = '+(y2-y1)+' ÷ '+(x2-x1)+' = '+shown((y2-y1)/(x2-x1))+' points per minute.'],{chart,unit:'points/min',places:2});
 }
 function chartSVG(chart){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -144,12 +144,12 @@ $('dm-quiz-form').addEventListener('submit',e=>{
  const value=q.choices?raw:/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)?Number(raw):NaN;
  const status=$('dm-quiz-feedback');
  if(q.choices?!q.choices.includes(value):!Number.isFinite(value)){delete status.dataset.result;status.textContent=q.choices?'Choose an answer first.':'Enter a number without units.';return;}
- const correct=q.choices?value===q.answer:Math.abs(value-q.answer)<=.005001;
+ const correct=q.choices?value===q.answer:q.places===2?globalThis.FPLAnswerRounding.matches(value,q.answer,2):value===q.answer;
  status.dataset.result=correct?'correct':'incorrect';
  status.textContent=correct?'Correct.':'Not quite. Try again or open the worked solution.';
  globalThis.FPLTrackCheck?.('quiz',q,correct,{
   prompt:[q.prompt,q.data||q.reportData].filter(Boolean).join('\n'),formula:$('dm-quiz-rules').innerText,answer:raw,
-  correctAnswer:q.choices?q.answer:shown(q.answer)+(q.unit?' '+q.unit:''),solution:q.work,figure:q.chart?['dm-quiz-graphic','chart',true]:undefined
+  correctAnswer:q.choices?q.answer:(q.places===2?shown(q.answer):String(q.answer))+(q.unit?' '+q.unit:''),solution:q.work,figure:q.chart?['dm-quiz-graphic','chart',true]:undefined
  });
 });
 })();

@@ -327,7 +327,7 @@ function render(){
 }
 function answerDisplay(){
  if(card)return card.options.find(o=>o.value===card.value).label;
- const unit=names[target][1];return fmt(expectedAnswer())+(unit?' '+unit:'');
+ const unit=names[target][1];return globalThis.FPLAnswerRounding.format(expectedAnswer(),2)+(unit?' '+unit:'');
 }
 function expectedAnswer(){
  if(target==='kinetic-coeff')return problem.mk;
@@ -372,8 +372,7 @@ by('force-form').addEventListener('submit',ev=>{
  const feedback=by('force-feedback');
  if(card?!ans:!Number.isFinite(ans)){feedback.textContent=card?'Choose an answer before checking.':'Enter a number. Scientific notation like 4.2e-3 also works.';feedback.dataset.state='wrong';return;}
  const expected=card?card.value:expectedAnswer();
- const tolerance=card?0:Math.max(.005+1e-10,Math.abs(expected)*.0015);
- const okay=card?ans===expected:Math.abs(ans-expected)<=tolerance;
+ const okay=card?ans===expected:globalThis.FPLAnswerRounding.matches(ans,expected,2);
  feedback.textContent=okay?'Correct. Open the worked solution to compare your steps.':card?'Not quite. Try again, or compare with the explanation.':'Not quite. Check your signs, givens and units; then try again.';
  feedback.dataset.state=okay?'right':'wrong';
  const prompt=[by('force-story').textContent,...[...by('force-facts').children].map(li=>li.textContent),by('force-direction').textContent,by('force-task').textContent].filter(Boolean).join(' ');

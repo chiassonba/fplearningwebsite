@@ -37,7 +37,10 @@ const descriptions={
 };
 const fmt = x => String(Number(x.toFixed(2)));
 const product=(...xs)=>xs.map(v=>typeof v==='number'?fmt(v):v).join(' × ');
-const eq=(label,x,u)=>label+(Math.abs(x-Number(fmt(x)))<1e-9?' = ':' ≈ ')+fmt(x)+' '+u;
+const eq=(label,x,u,quiz=false)=>{
+ const displayed=quiz?globalThis.FPLAnswerRounding.format(x,2):fmt(x);
+ return label+(Math.abs(x-Number(displayed))<1e-9?' = ':' ≈ ')+displayed+' '+u;
+};
 const entries = Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,{...v}]));
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const round4=x=>Number(x.toFixed(4));
@@ -451,7 +454,7 @@ function study(item,m){
  }
  return {fields,prompt,formula,reference,givens};
 }
-const fieldResult=f=>f.key==='choice'?(f.value==='area'?'Surface area':'Volume'):eq(f.label,f.value,f.u);
+const fieldResult=f=>f.key==='choice'?(f.value==='area'?'Surface area':'Volume'):f.label+(f.value===Number(globalThis.FPLAnswerRounding.format(f.value,2))?' = ':' ≈ ')+globalThis.FPLAnswerRounding.format(f.value,2)+' '+f.u;
 function clearAnswers(){
  $('response').reset();$('feedback').replaceChildren();$('worked').open=false;
 }
@@ -506,7 +509,7 @@ function render(){
  $('prompt').textContent=prompt;
  $('answer-hint').textContent=item.family==='decide'?'Choose what you are measuring. No calculation is needed.':'Enter numbers only. Use the π key on your calculator and round to the nearest hundredth if needed.';
  $('formulae').replaceChildren(...reference.map(value=>Object.assign(document.createElement('li'),{textContent:value})));
- $('area-result').textContent=eq('Surface area',m.area,unit+'²');$('volume-result').textContent=eq('Volume',m.volume,unit+'³');
+ $('area-result').textContent=eq('Surface area',m.area,unit+'²',atQuiz);$('volume-result').textContent=eq('Volume',m.volume,unit+'³',atQuiz);
  $('steps').innerHTML=fields.map(f=>'<section><h3>'+escape(f.label)+'</h3><ol>'+
    [...f.work,fieldResult(f)].map(s=>'<li>'+escape(s)+'</li>').join('')+'</ol></section>').join('');
  updateZoom();
@@ -552,7 +555,7 @@ $('response').addEventListener('submit',ev=>{
  }
  let all=true;
  for(const f of fields){
-  const correct=f.key==='choice'?f.submitted===f.value:Math.abs(f.submitted-f.value)<=.005000001;
+  const correct=f.key==='choice'?f.submitted===f.value:globalThis.FPLAnswerRounding.matches(f.submitted,f.value,2);
   all&&=correct;
   const row=document.createElement('p');
   row.className=correct?'ok':'retry';

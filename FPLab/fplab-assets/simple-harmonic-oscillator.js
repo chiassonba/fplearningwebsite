@@ -237,6 +237,10 @@ function fresh(){
  el('answer').hidden=!!problem.choices;
  el('answer-choice').hidden=!problem.choices;
  el('answer-choice').replaceChildren(new Option('Choose an answer',''),...(problem.choices||[]).map((v,i)=>new Option(v,String(i))));
+ if(!problem.choices){
+   set('problem',problem.prompt+=' Round to 3 significant figures if needed.');
+   problem.steps.push('Final answer: '+FPLAnswerRounding.formatSignificant(problem.val,3)+' '+problem.u+'.');
+ }
  set('feedback','');el('answer').value='';el('solution').open=false;
  el('steps').replaceChildren(...problem.steps.map(value=>{const li=document.createElement('li');li.textContent=value;return li;}));
 }
@@ -254,8 +258,8 @@ const parse=str=>{
 el('form').addEventListener('submit',evt=>{
  evt.preventDefault(); if(!problem||el('practice').hidden)return;
  const choices=problem.choices, field=el(choices?'answer-choice':'answer'), n=choices?(field.value===""?NaN:Number(field.value)):parse(field.value), valid=Number.isFinite(n),
- correct=valid&&(choices?n===problem.val:Math.abs(n-problem.val)<=Math.max(1e-11,Math.abs(problem.val)*.005));
- if(valid)globalThis.FPLTrackCheck?.('quiz',problem,correct,{prompt:problem.prompt,answer:choices?choices[n]:field.value,correctAnswer:choices?choices[problem.val]:show(problem.val,problem.u),solution:problem.steps.join(' '),...(problem.report?{diagram:problem.report}:{figure:['sh-quiz-figure','figure',true]})});
+ correct=valid&&(choices?n===problem.val:FPLAnswerRounding.matchesSignificant(n,problem.val,3));
+ if(valid)globalThis.FPLTrackCheck?.('quiz',problem,correct,{prompt:problem.prompt,answer:choices?choices[n]:field.value,correctAnswer:choices?choices[problem.val]:FPLAnswerRounding.formatSignificant(problem.val,3)+' '+problem.u,solution:problem.steps.join(' '),...(problem.report?{diagram:problem.report}:{figure:['sh-quiz-figure','figure',true]})});
  el('feedback').className=correct?'sh-ok':'sh-error';
  set('feedback',correct?'Correct.':choices?(valid?'Not quite. Try another answer.':'Choose an answer.'):valid?'Not quite. Check your units and the sign.':'Enter a number such as −0.35, or use scientific notation such as 4.2e-3.');
 });

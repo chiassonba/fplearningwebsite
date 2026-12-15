@@ -5,7 +5,8 @@ const mode=el("sunlight-quiz-mode"), level=el("ssq-level"), topic=el("ssq-topic"
 const kinds={angle:"Dates and Sun angle",area:"Ground footprint",air:"Air-path distance",intensity:"Light intensity"};
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[rand(0,a.length-1)];
-const fixed=(x,n=2)=>Number(x.toFixed(n)).toString();
+const {format,matches}=globalThis.FPLAnswerRounding;
+const fixed=(x,n=2)=>format(x,n);
 const sine=x=>Math.sin(x*radians);
 const stamp=d=>new Intl.DateTimeFormat("en-CA",{month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(2025,0,d+1)));
 const dateText=d=>stamp(d)+" (day "+(d+1)+")";
@@ -66,15 +67,15 @@ function numerical(kind){
   const q=h*(2*R0+h), rs=R0*sine(x.elevation);
   return tag+": R sin θ ≈ "+fixed(rs,3)+" km, so L = "+q+" ÷ [√("+fixed(rs,3)+"² + "+q+") + "+fixed(rs,3)+"] ≈ "+fixed(x.length,3)+" km.";
  };
- const ratios=(x,A,B)=>fixed(x,4)+" = "+fixed(A,5)+" ÷ "+fixed(B,5);
+ const ratios=(x,A,B)=>fixed(A,5)+" ÷ "+fixed(B,5)+" ≈ "+fixed(x,1);
  const banks={
  angle:[
-  ()=>setup({question:"By how many degrees does the noon Sun rise or fall from Date A to Date B? Give B − A, with its sign.",unit:"°",answer:b.elevation-a.elevation,steps:[...explain,"Subtract A from B: "+fixed(b.elevation,3)+"° − "+fixed(a.elevation,3)+"° = "+fixed(b.elevation-a.elevation)+"°."]}),
-  ()=>setup({question:"What is the Sun’s elevation above the horizon at local solar noon on Date B?",unit:"°",answer:b.elevation,steps:[explain[1],"The noon elevation is "+fixed(b.elevation)+"° above the horizon."]}),
+  ()=>setup({question:"By how many degrees does the noon Sun rise or fall from Date A to Date B? Give B − A, with its sign.",unit:"°",answer:b.elevation-a.elevation,steps:[...explain,"Subtract A from B: "+fixed(b.elevation,3)+"° − "+fixed(a.elevation,3)+"° = "+fixed(b.elevation-a.elevation,1)+"°."]}),
+  ()=>setup({question:"What is the Sun’s elevation above the horizon at local solar noon on Date B?",unit:"°",answer:b.elevation,steps:[explain[1],"The noon elevation is "+fixed(b.elevation,1)+"° above the horizon."]}),
   ()=>{const day=rand(338,364),phi=rand(69,82),p=seasonal(day,phi,h);return {givens:"At latitude "+latitude(phi)+", use "+dateText(day)+" at local solar noon.",question:"Find the signed noon Sun elevation. A negative answer means below the horizon.",unit:"°",answer:p.elevation,steps:[explanation(p,phi,"Date"),"A negative θ means no direct sunlight reaches level ground. Don’t use the footprint division with a negative elevation."],a:p,lat:phi};}
  ],
  area:[
-  ()=>setup({extra:"The beam has a cross-sectional area A₀ of "+area+" m² measured perpendicular to the rays.",question:"What is the ground footprint on Date B?",unit:"m²",answer:area/sb,steps:[explain[1],"Use A = A₀/sin θ = "+area+" ÷ sin("+fixed(b.elevation,3)+"°) ≈ "+fixed(area/sb)+" m²."]}),
+  ()=>setup({extra:"The beam has a cross-sectional area A₀ of "+area+" m² measured perpendicular to the rays.",question:"What is the ground footprint on Date B?",unit:"m²",answer:area/sb,steps:[explain[1],"Use A = A₀/sin θ = "+area+" ÷ sin("+fixed(b.elevation,3)+"°) ≈ "+fixed(area/sb,1)+" m²."]}),
   ()=>setup({extra:"Both dates use a beam with the same perpendicular cross section.",question:"Find the ground footprint ratio Aᴮ/Aᴬ (Date B divided by Date A).",unit:"ratio",answer:sa/sb,steps:[...explain,"Aᴮ/Aᴬ = (A₀/sin θᴮ)/(A₀/sin θᴬ) = sin θᴬ ÷ sin θᴮ = "+ratios(sa/sb,sa,sb)+"."]})
  ],
  air:[
@@ -82,8 +83,8 @@ function numerical(kind){
   ()=>setup({extra:"Model the atmosphere as a shell "+h+" km thick.",question:"Find the factor Lᴮ/Lᴬ by which the air path on Date B differs from Date A.",unit:"ratio",answer:b.length/a.length,steps:[...explain,"q = "+h*(2*R0+h)+" km² for both rays.",lstep(a,"A"),lstep(b,"B"),"Lᴮ ÷ Lᴬ ≈ "+fixed(b.length/a.length,4)+"."]})
  ],
  intensity:[
-  ()=>setup({extra:"For both dates, intensity perpendicular to the beam is 1 relative unit per m². Ignore absorption and scattering.",question:"What percentage of the perpendicular intensity reaches each square metre of level ground on Date A?",unit:"%",answer:100*sa,steps:[explain[0],"The same energy is spread over A₀/sin θᴬ. Divide one by the area-stretch factor: Iᴬ/I⊥ = sin θᴬ ≈ "+fixed(sa,5)+".","Convert the fraction to a percentage: "+fixed(100*sa)+"%."]}),
-  ()=>setup({extra:"For both dates, intensity perpendicular to the beam is 1 relative unit per m². Ignore absorption and scattering.",question:"Find the signed percentage change in geometric intensity from A to B, using Date A as the baseline.",unit:"%",answer:100*(sb/sa-1),steps:[...explain,"Iᴬ/I⊥ = sin θᴬ ≈ "+fixed(sa,5)+"; Iᴮ/I⊥ = sin θᴮ ≈ "+fixed(sb,5)+".","100 × (Iᴮ − Iᴬ)/Iᴬ ≈ "+fixed(100*(sb/sa-1))+"%. A negative result means a decrease."]}),
+  ()=>setup({extra:"For both dates, intensity perpendicular to the beam is 1 relative unit per m². Ignore absorption and scattering.",question:"What percentage of the perpendicular intensity reaches each square metre of level ground on Date A?",unit:"%",answer:100*sa,steps:[explain[0],"The same energy is spread over A₀/sin θᴬ. Divide one by the area-stretch factor: Iᴬ/I⊥ = sin θᴬ ≈ "+fixed(sa,5)+".","Convert the fraction to a percentage: "+fixed(100*sa,1)+"%."]}),
+  ()=>setup({extra:"For both dates, intensity perpendicular to the beam is 1 relative unit per m². Ignore absorption and scattering.",question:"Find the signed percentage change in geometric intensity from A to B, using Date A as the baseline.",unit:"%",answer:100*(sb/sa-1),steps:[...explain,"Iᴬ/I⊥ = sin θᴬ ≈ "+fixed(sa,5)+"; Iᴮ/I⊥ = sin θᴮ ≈ "+fixed(sb,5)+".","100 × (Iᴮ − Iᴬ)/Iᴬ ≈ "+fixed(100*(sb/sa-1),1)+"%. A negative result means a decrease."]}),
   ()=>{const f=rand(125,425)/100;return {givens:"A sunlight beam has perpendicular intensity 1 relative unit per m². Its level ground footprint is "+f+" times its perpendicular cross-sectional area.",question:"What is the relative intensity per square metre of level ground?",unit:"relative units/m²",answer:1/f,steps:["A/A₀ = "+f+". Only geometric spreading changes the energy per square metre.","I/I⊥ = A₀/A = 1 ÷ "+f+" ≈ "+fixed(1/f,4)+"."],lat};}
  ]};
  return pick(banks[kind])();
@@ -114,6 +115,12 @@ function render(){
  const kind=selectKind(), create=level.value==="3U"?conceptual:numerical;
  let q=create(kind);
  for(let i=0;current&&signature(q)===signature(current)&&i<6;i++)q=create(kind);
+ if(!q.choices){
+  q.precision=(kind==='angle'||kind==='area'||(kind==='intensity'&&q.a))?1:q.unit==='km'?3:4;
+  q.final=format(q.answer,q.precision)+(q.unit==='ratio'?'':' '+q.unit);
+  q.question+=' Round only the final answer to '+q.precision+' decimal place'+(q.precision===1?'':'s')+'.';
+  q.steps.push('Final answer: '+q.final+'.');
+ }
  current=q;
  el("ssq-kind").textContent=level.value+" · "+kinds[kind];
  el("ssq-formulas").textContent=formulas[level.value];
@@ -145,8 +152,8 @@ form.addEventListener("submit",event=>{
  let raw=q.choices?form.querySelector('input:checked')?.value:el("ssq-answer").value.trim().replace(/−/g,"-");
  const val=q.choices?raw:/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
  if(q.choices?!val:!Number.isFinite(val)){feedback.textContent=q.choices?"Choose an answer first.":"Enter a number without units.";return;}
- const correct=q.choices?val===q.answer:Math.abs(val-q.answer)<=Math.max(.018,Math.abs(q.answer)*.006);
+ const correct=q.choices?val===q.answer:matches(val,q.answer,q.precision);
  feedback.textContent=correct?"Correct.":"Not quite. Check the signs, ratio order and rounding, or open the worked solution.";
- globalThis.FPLTrackCheck?.("quiz",q,correct,{prompt:q.givens+"\n"+q.question,formula:formulas[level.value],answer:raw,correctAnswer:q.choices?q.answer:fixed(q.answer,4)+" "+q.unit,solution:q.steps,figure:["ssq-diagram","figure",true]});
+ globalThis.FPLTrackCheck?.("quiz",q,correct,{prompt:q.givens+"\n"+q.question,formula:formulas[level.value],answer:raw,correctAnswer:q.choices?q.answer:q.final,solution:q.steps,figure:["ssq-diagram","figure",true]});
 });
 })();

@@ -398,8 +398,18 @@
     const n = state.filter(q => q.status === 'right').length;
     progress.textContent = 'Problem ' + (position + 1) + ' · ' + n + ' correct';
   }
+  function roundedTask(t) {
+    return typeof t.answer === 'number' && !Array.isArray(t.choices)
+      && globalThis.FPLAnswerRounding?.supports(t.decimalPlaces);
+  }
   function answerText(t) {
-    return t.choices ? t.choices[t.answer] : t.answer;
+    if (Array.isArray(t.choices)) return t.choices[t.answer];
+    return roundedTask(t) ? FPLAnswerRounding.format(t.answer, t.decimalPlaces) : t.answer;
+  }
+  function roundingHint(places) {
+    return places === 0 ? 'Round the final answer to the nearest whole number.'
+      : places === 1 ? 'Round the final answer to one decimal place.'
+      : 'Round the final answer to ' + places + ' decimal places.';
   }
   function showWork() {
     const t = tasks[position];
@@ -435,7 +445,7 @@
       input.value = s.value;
       fields.append(label, input);
       if(numeric){
-        const help=el('p','Leave out units. A fraction such as 7/2 is fine. If rounding is needed, follow the question; otherwise round to the nearest hundredth.',{class:'quiet',id:'fplq-answer-help'});
+        const help=el('p','Leave out units. A fraction such as 7/2 is fine. ' + (roundedTask(t) ? roundingHint(t.decimalPlaces) : t.tolerance === 0 ? 'Give the exact value.' : 'If rounding is needed, follow the question; otherwise round to the nearest hundredth.'),{class:'quiet',id:'fplq-answer-help'});
         input.setAttribute('aria-describedby',help.id);
         fields.append(help);
       }
@@ -462,6 +472,7 @@
     else if (typeof t.answer === 'number') {
       const guess = numerical(value);
       if (!Number.isFinite(guess)) message = 'Enter a number, such as 3.5 or 7/2.';
+      else if (roundedTask(t)) correct = FPLAnswerRounding.matches(guess, t.answer, t.decimalPlaces);
       else {
         const tol = typeof t.tolerance === 'number' && t.tolerance >= 0 ? t.tolerance : .005;
         correct = Math.abs(guess - t.answer) <= tol + 8 * Number.EPSILON * Math.max(Math.abs(t.answer), Math.abs(guess), 1);

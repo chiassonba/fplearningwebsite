@@ -19,6 +19,7 @@
 #solution:not([open])>:not(summary){display:none}#work{margin:.2rem 0}.work-line{overflow-wrap:anywhere}.work-line>*{display:block}
 [hidden]{display:none!important}@media(max-width:760px){.cos-workspace{grid-template-columns:minmax(0,1fr)}.cos-column{display:contents}.cos-givens{order:1}.cos-figure{order:2}.cos-practice{order:3}.cos-formula{order:4}}
 </style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<script src="./fplab-assets/answer-rounding.js?v=1"></script>
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
@@ -48,7 +49,7 @@
 <p id="warning" class="cos-warn" role="status" hidden></p><p id="case-context" class="dim" hidden></p></section>
 <section class="panel cos-practice" aria-label="Quiz"><form id="quiz" class="cos-quiz" novalidate hidden><h3>Try it yourself</h3>
 <label for="answer" id="answer-label"></label>
-<p class="dim quiet" id="precision">Enter a decimal or round to the nearest hundredth.</p>
+<p class="dim quiet" id="precision">Round your final answer to one decimal place.</p>
 <div class="row"><input id="answer" type="number" step="any" inputmode="decimal" aria-describedby="precision feedback"><button class="primary" type="submit">Check answer</button></div><p><button id="new-problem" type="button">New problem</button></p>
 <p id="feedback" role="status" aria-live="polite"></p></form></section>
 </div>
@@ -181,7 +182,7 @@ function update(){
   step('Start with the cosine law','c\u00b2 = a\u00b2 + b\u00b2 \u2212 2ab cos(∠C)');
   step('Substitute the lengths of sides a and b and the measure of ∠ACB','c\u00b2 = ('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 2('+f(a)+')('+f(b)+') cos('+f(n)+'\u00b0)');
   step('Take the positive square root','c \u2248 \u221a('+f(d*d)+') \u2248 '+f(d));
-  $('result').textContent='Side c \u2248 '+f(d)+' '+unit();
+  $('result').textContent='Side c \u2248 '+(quiz ? globalThis.FPLAnswerRounding.format(d,1) : f(d))+' '+unit();
  }else{
   const lo=Math.abs(a-b),hi=a+b;
   if(n<=lo||n>=hi){
@@ -194,7 +195,7 @@ function update(){
   step('Isolate cos(∠C)','cos(∠C) = (a\u00b2 + b\u00b2 \u2212 c\u00b2) / (2ab)');
   step('Substitute the three lengths','cos(∠C) = [('+f(a)+')\u00b2 + ('+f(b)+')\u00b2 \u2212 ('+f(n)+')\u00b2] / [2('+f(a)+')('+f(b)+')] \u2248 '+f(Math.cos(theta)));
   step('Use inverse cosine in degree mode to find ∠ACB','∠C \u2248 '+f(expected)+'\u00b0');
-  $('result').textContent='∠C \u2248 '+f(expected)+'\u00b0';
+  $('result').textContent='∠C \u2248 '+(quiz ? globalThis.FPLAnswerRounding.format(expected,1) : f(expected))+'\u00b0';
  }
  $('solution').hidden=false;showQuiz();
 }
@@ -252,7 +253,7 @@ $('quiz').addEventListener('submit',e=>{
  if(!Number.isFinite(val)||val<0||(mode==='angle'&&val>180)){
   out.dataset.level='error';out.textContent=mode==='side'?'Enter a non-negative side length.':'Enter an angle from 0 to 180 degrees.';return;
  }
- const correct=Math.abs(val-expected)<=.005+Number.EPSILON*Math.max(1,expected);
+ const correct=globalThis.FPLAnswerRounding.matches(val,expected,1);
 globalThis.FPLTrackCheck?.(mode,(mode==='side'?['a','b','C']:['a','b','c']).map(x=>$(x).value),correct,{prompt:context!=='triangle'?$('case-context').textContent:mode==='side'?'Find the length of side c, across from the given angle ∠ACB at vertex C. Side a = '+$('a').value+', b = '+$('b').value+', ∠ACB = '+$('C').value+' degrees.':'Find the measure of ∠ACB in degrees. Vertex C is the middle letter, and side c is across from the angle. Side a = '+$('a').value+', b = '+$('b').value+', c = '+$('c').value+'.',formula:mode==='side'?'c² = a² + b² − 2ab cos(∠C)':'∠C = cos⁻¹[(a² + b² − c²)/(2ab)]',answer:$('answer').value,correctAnswer:$('result').textContent,solution:globalThis.FPLReadWork?.("#work","li"),figure:['diagram','triangle']});
  out.dataset.level=correct?'success':'error';
  out.textContent=correct?'Correct. Nice work.':'Not quite. Check that you paired side c with the angle across from it, ∠ACB, and that your calculator is in degree mode.';

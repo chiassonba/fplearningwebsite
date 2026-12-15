@@ -87,7 +87,7 @@
   if(answer){label(72,137,f.aLeft?'Anode (−)':'Cathode (+)','middle',{'font-size':13});label(387,137,f.aLeft?'Cathode (+)':'Anode (−)','middle',{'font-size':13});}
   return {labels:answer&&live?['Electron flow','Ion migration']:[],note:answer?(live?'Wire: electrons. Bridge: ions. Both paths are needed for sustained current. Motion is schematic, not to scale.':'Open path: no sustained current.'):'Use the reduction potentials and the cell diagram. Open the worked solution to reveal the directions.'};
  }
- C.mount({types,draw,reference:[
+ C.mount({places:()=>2,types,draw,reference:[
   {title:'Standard cell voltage',lines:[E('cell'),E('cathode')+minus+E('anode')],note:'Use reduction potentials for both values. A positive result favours the reaction as written.'},
   {title:'At the anode',lines:[mi('M')+mt('(s)')+mo('→')+sup(mi('M'),mt('n+'))+mt('(aq)')+mo('+')+mi('n')+sup(mi('e'),mo('−'))],note:'Oxidation releases electrons into the wire.'},
   {title:'At the cathode',lines:[sup(mi('M'),mt('n+'))+mt('(aq)')+mo('+')+mi('n')+sup(mi('e'),mo('−'))+mo('→')+mi('M')+mt('(s)')],note:'Reduction consumes electrons. Bridge ions maintain charge balance.'}

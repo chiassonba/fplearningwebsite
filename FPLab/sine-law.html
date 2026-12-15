@@ -29,6 +29,7 @@ select{white-space:normal}
 @media(max-width:760px){.lab-grid{grid-template-columns:minmax(0,1fr)}.lab-grid>.stack{display:contents}.lab-grid [aria-labelledby=givens-title]{order:1}.lab-grid [aria-labelledby=triangle-title]{order:2}.lab-grid #practice{order:3}.lab-grid [aria-labelledby=formulas-title]{order:4}}
 @media(max-width:350px){.inputs{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<script src="./fplab-assets/answer-rounding.js?v=1"></script>
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
@@ -137,8 +138,8 @@ const sin = x => Math.sin(x * E);
 const num = id => $(id).valueAsNumber;
 const fmt = x => !x ? '0' : Math.abs(x) < .0001 || Math.abs(x) >= 1e8 ? x.toExponential(5) : String(Number(x.toFixed(5)));
 const dv = x => fmt(x) + '\u00b0';
-const trim = x => Math.round((x + EPS * Math.max(1, Math.abs(x))) * 100) / 100;
-const agrees = (x, result) => Number.isFinite(x) && x >= 0 && (Math.abs(x - trim(result)) <= 1e-10 || Math.abs(x - result) <= .005 + EPS * Math.max(1, Math.abs(result)));
+const rounded = x => globalThis.FPLAnswerRounding.format(x, 1);
+const agrees = (x, result) => Number.isFinite(x) && x >= 0 && globalThis.FPLAnswerRounding.matches(x, result, 1);
 const advice = {
   aas: 'Find side b. You know two angles and side a, which is not between the given angles.',
   asa: 'Find side b. You know two angles and side c (AB), which joins the vertices of ∠A and ∠B.',
@@ -188,7 +189,7 @@ function draw() {
       const ox=56+260*i, oy=148+top*k/2, map=points.map(([x,y])=>[ox+x*k,oy-y*k]);
       drawTriangle(map,input,true);
       add('text',{x:130+260*i,y:43,'text-anchor':'middle',fill:'#f4f8ff','font-size':18},'Triangle '+(i+1));
-      add('text',{x:130+260*i,y:272,'text-anchor':'middle',fill:'#b2d4ff','font-size':17},'∠B ≈ '+dv(trim(solutions[i].B)));
+      add('text',{x:130+260*i,y:272,'text-anchor':'middle',fill:'#b2d4ff','font-size':17},'∠B ≈ '+(quiz ? rounded(solutions[i].B)+'°' : dv(Math.round((solutions[i].B + EPS * Math.max(1, Math.abs(solutions[i].B))) * 100) / 100)));
     });
     $('diagram-label').textContent='Same scale in both panels. Vertex B can sit in two places along the same ray from A, while side a (BC) stays '+fmt(input.a)+' units long and side b (AC) is '+fmt(input.b)+' units.';
     svg.setAttribute('aria-label','Two triangles drawn to the same scale. Vertex B has two placements.');
@@ -278,7 +279,7 @@ function worked() {
     const t=c.solutions[0], inc=mode==='asa';
     step('Find the measure of the third angle, ∠C','C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(k.B)+' = '+dv(t.C));
     step('Substitute into the rearranged sine law','b = '+fmt(inc?k.c:k.a)+' sin('+dv(k.B)+') / sin('+dv(inc?t.C:k.A)+')');
-    result.textContent='Side b \u2248 '+fmt(t.b)+' units.';
+    result.textContent='Side b \u2248 '+(quiz ? rounded(t.b) : fmt(t.b))+' units.';
     return;
   }
   step('Substitute the known opposite pair','sin B = '+fmt(k.b)+' sin('+dv(k.A)+') / '+fmt(k.a)+' \u2248 '+fmt(c.s));
@@ -294,7 +295,7 @@ function worked() {
     const C=180-k.A-B, accepted=C > 1e-12;
     step('Check candidate '+(i+1),'C = 180\u00b0 \u2212 '+dv(k.A)+' \u2212 '+dv(B)+' \u2248 '+dv(C)+'. '+(accepted?'This makes a triangle.':'Reject: the remaining angle must be positive.'));
   });
-  result.textContent=c.solutions.length ? c.solutions.length+' possible '+(c.solutions.length===1?'triangle':'triangles')+': the measure of ∠B is approximately '+c.solutions.map(t=>dv(t.B)).join(' or ')+'.' : 'No triangle fits.';
+  result.textContent=c.solutions.length ? c.solutions.length+' possible '+(c.solutions.length===1?'triangle':'triangles')+': the measure of ∠B is approximately '+c.solutions.map(t=>quiz ? rounded(t.B)+'°' : dv(t.B)).join(' or ')+'.' : 'No triangle fits.';
 }
 function feedback(message,klass='') {
   $('feedback').className='feedback'+(klass?' '+klass:'');
@@ -318,8 +319,8 @@ function refresh(reset=true) {
   $('worked').hidden=!!calculation.error;
   $('practice').hidden=!quiz||!!calculation.error;
   $('prompt').textContent=mode==='ssa'
-    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of ∠ABC (∠B) for each triangle that fits. If there are two, explain how you found the second angle. Use degrees and round to the nearest hundredth if needed.'
-    : 'Find the length of side b (AC), across from ∠ABC (∠B). Round to the nearest hundredth if needed.';
+    ? 'Decide whether zero, one or two triangles fit the given measurements. Enter the measure of ∠ABC (∠B) for each triangle that fits. If there are two, explain how you found the second angle. Use degrees and round each angle to one decimal place.'
+    : 'Find the length of side b (AC), across from ∠ABC (∠B). Round your final answer to one decimal place.';
   $('count-row').hidden=mode!=='ssa';
   draw(); worked();
 }

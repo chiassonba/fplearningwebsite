@@ -6,6 +6,7 @@
 
 .volume-nets{border-top:1px solid var(--edge);margin-top:.9rem;padding-top:.85rem}.volume-nets h3{margin:0 0 .45rem;font-size:1rem}.volume-net-switch{margin-bottom:.6rem;gap:.3rem}.volume-net-switch button{font-size:.86rem;min-height:36px;padding:.35rem .48rem}.volume-flat-net{min-height:0;max-height:255px;cursor:default;aspect-ratio:1.55}.volume-flat-net:active{cursor:default}.volume-net-caption{font-size:.86rem;color:var(--muted);margin:.5rem 0 0}
 </style><link rel="stylesheet" href="./fplab-assets/drag-surfaces.css"><link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<script src="./fplab-assets/answer-rounding.js?v=1"></script>
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head><body><main>
 <div class="fpl-applet-masthead">
@@ -18,7 +19,7 @@
 <label for="separate">Separate the parts</label><input type="range" id="separate" min="0" max="100" value="0"><label for="rotate">Turn the model</label><input type="range" aria-describedby="model-rotate-help" id="rotate" min="-180" max="180" value="-35"><small>Use the sliders or their arrow keys. Drag the model to rotate it.</small>
 <div class="volume-nets"><h3>2D net of the selected piece</h3><div id="volume-net-switch" class="row volume-net-switch" role="group" aria-label="Choose a piece to unfold"></div><svg id="volume-flat-net" class="volume-flat-net" viewBox="0 0 360 230" role="img" aria-label="Flat net"></svg><p id="volume-net-caption" class="volume-net-caption" aria-live="polite"></p></div></section>
 <section class="panel" aria-labelledby="view-title"><h2 id="view-title">Solid model</h2><p id="model-rotate-help" class="dim">Use the Turn the model slider to rotate the solid. With a mouse, you can also drag the model.</p><svg id="model" viewBox="0 0 640 370" role="img" aria-label="Rotatable drawing of the selected composite solid"></svg><p id="legend" class="legend"></p><p id="prompt" class="muted"></p><div class="row" id="mode-row" hidden><label for="method">Find the volume by</label><select id="method" style="width:auto"><option value="add">Adding two prisms</option><option value="subtract">Subtracting a corner</option></select></div></section>
-<section id="volume-answer-panel" class="panel" aria-label="Try it yourself"><form class="challenge" id="check"><label for="guess">Total volume of the solid (cm³)</label><div class="row"><input type="number" id="guess" min="0" step="any" required><button>Check volume</button></div><p class="muted">Decimals are accepted within 0.01 cm³. In Quiz mode, open Worked solution if you want the steps.</p><p id="feedback" role="status"></p></form></section>
+<section id="volume-answer-panel" class="panel" aria-label="Try it yourself"><form class="challenge" id="check"><label for="guess">Total volume of the solid (cm³)</label><small id="volume-precision" hidden>Round to the nearest hundredth if needed.</small><div class="row"><input type="number" id="guess" min="0" step="any" required><button>Check volume</button></div><p class="muted">Decimals are accepted within 0.01 cm³. In Quiz mode, open Worked solution if you want the steps.</p><p id="feedback" role="status"></p></form></section>
 </div>
 <section class="panel output"><h2 id="volumeTitle">Find the volume</h2><label class="row" id="showLabel"><input type="checkbox" id="show" checked> Show worked calculation</label><p id="quizReference" class="math" hidden></p>
 <div id="calculation"><p id="formula" class="math"></p><p id="workings" class="math"></p><p id="answer" class="math result"></p></div><details id="volume-solution" hidden><summary>Worked solution</summary></details>
@@ -88,9 +89,10 @@ function updateMath(){
  const revealed=volumeSolution.open;
  $('calculation').hidden=!quiz&&!$('show').checked;
  $('mode-row').hidden=kind!=='step'||(quiz&&!revealed);
+ $('volume-precision').hidden=!quiz;
  if(quiz)$('quizMeasure').innerHTML=presets[kind].fields.map(([k,label])=>'<li><strong>'+label+' ('+k+'):</strong> '+fmt(dims[k])+' cm</li>').join('');
  $('workings').textContent='V = ('+middle[0]+') '+middle[2]+' ('+middle[1]+')';
- $('answer').textContent=exact?'V = ('+exact+') cm³ ≈ '+total.toFixed(2)+' cm³':'V = '+fmt(a)+' '+middle[2]+' '+fmt(b)+' = '+fmt(total)+' cm³';
+ $('answer').textContent=exact?'V = ('+exact+') cm³ ≈ '+(quiz?globalThis.FPLAnswerRounding.format(total,2):total.toFixed(2))+' cm³':'V = '+fmt(a)+' '+middle[2]+' '+fmt(b)+' = '+fmt(total)+' cm³';
  $('legend').innerHTML=kind==='cylinder'&&quiz&&!revealed?'<span class="a">Circular base and four equal layers</span>':kind==='cylinder'?'<span class="a">Circular base: '+fmt(r*r)+'π cm²</span> &nbsp; <span class="b">Four equal slices: '+fmt(r*r*H/4)+'π cm³ each</span>':'<span class="a">A · '+keys[0]+'</span> &nbsp; <span class="b">B · '+keys[1]+'</span>';
  if(!quiz)$('feedback').textContent='';
 }
@@ -116,7 +118,7 @@ volumeSolution.addEventListener('toggle',()=>{if(quiz){updateMath();draw();}});
 $('quizMode').addEventListener('click',()=>volumeMode(true));$('exploreMode').addEventListener('click',()=>volumeMode(false));$('newProblem').addEventListener('click',newVolume);$('quizScope').addEventListener('change',newVolume);
 $('solid').addEventListener('change',event=>select(event.target.value));$('reset').addEventListener('click',()=>select(kind));$('method').addEventListener('change',()=>{updateMath();draw();});
 $('show').addEventListener('change',event=>{$('calculation').hidden=!event.target.checked;});
-$('check').addEventListener('submit',event=>{event.preventDefault();const g=$('guess').valueAsNumber;if(!Number.isFinite(g))return;if(!quiz&&dimensionsPending()){$('feedback').textContent='Apply your edited dimensions, or change them back, before checking the volume.';delete $('feedback').dataset.correct;return;}const correct=Math.abs(g-total)<=.00500000001;if(quiz)globalThis.FPLTrackCheck?.(kind,dims,correct,{prompt:'Find the volume of the given figure (cm). '+Object.entries(dims).map(([k,v])=>k+' = '+v).join('; ')+'.',formula:$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:[$('workings').textContent,$('answer').textContent],figure:['model','figure']});
+$('check').addEventListener('submit',event=>{event.preventDefault();const g=$('guess').valueAsNumber;if(!Number.isFinite(g))return;if(!quiz&&dimensionsPending()){$('feedback').textContent='Apply your edited dimensions, or change them back, before checking the volume.';delete $('feedback').dataset.correct;return;}const correct=quiz?globalThis.FPLAnswerRounding.matches(g,total,2):Math.abs(g-total)<=.00500000001;if(quiz)globalThis.FPLTrackCheck?.(kind,dims,correct,{prompt:'Find the volume of the given figure (cm). '+Object.entries(dims).map(([k,v])=>k+' = '+v).join('; ')+'.',formula:$('formula').textContent,answer:$('guess').value,correctAnswer:$('answer').textContent,solution:[$('workings').textContent,$('answer').textContent],figure:['model','figure']});
 $('feedback').dataset.correct=String(correct);$('feedback').textContent=correct?(quiz?'Correct.':'Correct. Your volume matches the model.'):(g<total?'Your result is too small. ':'Your result is too large. ')+(quiz?'Check which volumes to add and which to subtract.':'Check which volumes to add and which to subtract.');});
 $('separate').addEventListener('input',draw);$('rotate').addEventListener('input',draw);
 let drag=null;

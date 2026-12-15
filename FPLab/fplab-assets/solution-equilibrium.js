@@ -216,7 +216,7 @@
   });
   return {labels:f.names,note:show?(f.pressure?'The plateaus show constant partial pressures, not necessarily equal ones.':'The plateaus show constant concentrations, not necessarily equal ones.')+' The timing is illustrative, not a fitted rate law.':'The graph shows only the starting values. Open the worked solution to reveal the curves.'};
  }
- C.mount({types,draw,mixedPick,reference:[
+ C.mount({places:q=>q.unit==='mol/L'?3:Math.max(0,5-Math.floor(Math.log10(Math.abs(q.answer)||1))),types,draw,mixedPick,reference:[
   {title:'Equilibrium constant',lines:[K,frac(sup(bracket('C'),mi('c'))+sup(bracket('D'),mi('d')),sup(bracket('A'),mi('a'))+sup(bracket('B'),mi('b')))],note:'For aA + bB ⇌ cC + dD. Use equilibrium concentrations for K, current concentrations for Q. Omit pure solids and liquids.'},
   {title:'Partial pressures',lines:[sub(mi('K'),mi('p')),frac(sup(sub(mi('P'),mt('C')),mi('c'))+sup(sub(mi('P'),mt('D')),mi('d')),sup(sub(mi('P'),mt('A')),mi('a'))+sup(sub(mi('P'),mt('B')),mi('b')))],note:'For gas partial pressures, use K with subscript p and an ICE table in pressure units. Do not mix pressure with concentration.'},
   {title:'ICE table',lines:[sub(bracket('X'),mt('eq')),sub(bracket('X'),mt('initial'))+plus+mo('Δ')+bracket('X')],note:'Multiply x by each stoichiometric coefficient. The signs depend on the direction.'},
