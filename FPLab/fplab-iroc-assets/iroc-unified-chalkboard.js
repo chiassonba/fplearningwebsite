@@ -161,7 +161,7 @@ function infinity(a){
  const r=q0.at(-1)[0]>0n?1:-1,l=degree%2?-r:r;
  return {left:l<0?'−∞':'+∞',right:r<0?'−∞':'+∞'};
 }
-return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z,q}
+return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z,q,add,scale,multiply,deriv,realRoots,plus,mul,div}
 })();
 
 const script=document.currentScript, assetBase=script.src;
@@ -499,13 +499,201 @@ function renderGraph(svg,e){
   layer.append(svgNode('path',{'data-rational-mark':name,class:'iroc-rational-'+name,d}));
  }
 }
+const polynomialFamilies={linear:[0,1],quadratic:[0,0,1],cubic:[0,0,0,1],quartic:[0,0,0,0,1]};
+const trigFamilies={sine:'sin',cosine:'cos',tangent:'tan'};
+const guide=node('section');guide.id='iroc-feature-guide';guide.hidden=true;guide.setAttribute('aria-labelledby','iroc-feature-title');
+const styleGuide=node('link');styleGuide.rel='stylesheet';styleGuide.href=new URL('iroc-feature-guide.css?v=1',assetBase).href;
+document.head.append(styleGuide);
+const M='http://www.w3.org/1998/Math/MathML';
+function mn(tag,...kids){const n=document.createElementNS(M,tag);for(const k of kids)n.append(k);return n}
+const mval=(v)=>mn('mn',String(v).replaceAll('-','−'));
+const mrow=(...v)=>mn('mrow',...v);
+const frac=(n,d)=>d===1n?n:mn('mfrac',n,mval(d));
+function term(v,symbol){
+ const [n,d]=v, ab=n<0n?-n:n;
+ if(!n)return mval(0);
+ const top=symbol?mrow(...(ab===1n?[]:[mval(ab)]),symbol):mval(ab);
+ const value=frac(top,d);
+ return n<0n?mrow(mn('mo','−'),value):value;
+}
+function math(...parts){return mn('math',mrow(...parts))}
+function pq(n){
+ const [whole,frac='']=decimal(n).split('.');
+ return R.q((n<0?-1n:1n)*BigInt(whole+frac),10n**BigInt(frac.length));
+}
+const Q0=R.z,Q1=R.q(1n);
+function sumTerms(a,b,sign=1){
+ if(!b)return a;
+ if(!a)return sign===1?b:mrow(mn('mo','−'),b);
+ return mrow(a,mn('mo',sign===1?'+':'−'),b);
+}
+const absq=([n,d])=>R.q(n<0n?-n:n,d);
+function scalarPlusSymbol(base,coef,symbol){
+ return sumTerms(base[0]?term(base):null,coef[0]?term(absq(coef),symbol):null,coef[0]<0n?-1:1)??mval(0);
+}
+function tableFor(title,heads,rows){
+ const sc=node('div');sc.className='iroc-guide-scroll';sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label',title);
+ const t=node('table');const cap=node('caption',title);const thead=node('thead'), tbody=node('tbody');
+ function cells(target,array,head){
+  const tr=node('tr');
+  for(let i=0;i<array.length;i++){const c=node(head||!i?'th':'td');if(head||!i)c.scope=head?'col':'row';c.append(array[i]);tr.append(c)}
+  target.append(tr);
+ }
+ cells(thead,heads,true);rows.forEach(r=>cells(tbody,r,false));t.append(cap,thead,tbody);sc.append(t);return sc;
+}
+// Standard angles encoded in units of π/12 (15 degrees).
+const angleTicks=[0,2,3,4,6,8,9,10,12,14,15,16,18,20,21,22,24];
+const firstQuadrant=[[0,1,0],[1,2,0],[1,2,2],[1,2,3],[1,1,0]];
+function sineInfo(t){
+ t=(t%24+24)%24;const sign=t>12?-1:1;if(t>12)t-=12;if(t>6)t=12-t;
+ const [n,d,r]=firstQuadrant[[0,2,3,4,6].indexOf(t)];return [R.q(BigInt(n*sign),BigInt(d)),r];
+}
+function trigAt(kind,t){
+ const [a,p]=sineInfo(t),[b,r]=sineInfo(t+6);
+ if(kind==='sin')return [a,p];if(kind==='cos')return [b,r];
+ if(!b[0])return null;if(!a[0])return [Q0,0];
+ const c=R.div(a,b);
+ if(p===r)return [c,0];if(!p)return [R.div(c,R.q(BigInt(r))),r];if(!r)return [c,p];
+ return [R.div(c,R.q(BigInt(r))),p*r];
+}
+const radical=x=>mn('msqrt',mval(x));
+const exactTrig=(v)=>v?math(term(v[0],v[1]?radical(v[1]):null)):'Undefined';
+function drawTrig(e){
+ const a=pq(e.a), b=pq(e.b), h=pq(e.h), k=pq(e.k), isDeg=e.angleUnit==='degrees', name=trigFamilies[e.family];
+ const transform=e.a!==1||e.b!==0||e.k!==1||e.h!==0;
+ guide.append(node('p',transform?'Exact reference values for the input angle θ, with the corresponding x and transformed output below.':'Exact values at the standard angles, from 0 to one full turn.'));
+ for(const [label,ticks] of [['First half turn',angleTicks.slice(0,9)],['Second half turn',angleTicks.slice(9)]]){
+  const theta=t=>isDeg?R.q(BigInt(t*15)):R.q(BigInt(t),12n);
+  const pi=()=>isDeg?null:mn('mi','π');
+  const heads=['θ',...ticks.map(t=>math(term(theta(t),pi()),...(isDeg?[mn('mo','°')]:[])))];
+  const rows=[];
+  if(transform&&k[0])rows.push(['x',...ticks.map(t=>{const d=R.div(theta(t),k);return math(isDeg?term(R.plus(h,d)):scalarPlusSymbol(h,d,pi()))})]);
+  for(const f of ['sin','cos',...(name==='tan'?['tan']:[])])rows.push([f+' θ',...ticks.map(t=>exactTrig(trigAt(f,t)))]);
+  if(transform)rows.push(['f(x)',...ticks.map(t=>{
+   const v=trigAt(name,k[0]?t:0);if(!v)return 'Undefined';
+   const coef=R.mul(a,v[0]);
+   return math(v[1]?scalarPlusSymbol(b,coef,radical(v[1])):term(R.plus(b,coef)));
+  })]);
+  guide.append(tableFor(label,heads,rows));
+ }
+ if(!k[0])guide.append(node('p','The input angle is fixed at zero for this graph, so there is no x row for the reference angles.'));
+}
+function polynomialExact(e){
+ const base=e.family==='polynomial'?e.coefficients:polynomialFamilies[e.family];
+ // Compose the displayed transformation in exact decimal arithmetic, not floats.
+ const ax=[R.mul(pq(-e.h),pq(e.k)),pq(e.k)];
+ let p=[Q0];
+ for(const v of [...base].reverse())p=R.add(R.multiply(p,ax),[pq(v)]);
+ p=R.add(R.scale(p,pq(e.a)),[pq(e.b)]);
+ let applied=null;try{applied=JSON.parse(mountNode.querySelector('#function-line')?.form?.dataset.fplApplied||'null')}catch{}
+ if(applied?.model&&polyKey(e)===polyKey(applied.model)){
+  try{
+   const input=applied.raw.replace(/^\s*(?:y|f\s*\(\s*x\s*\))\s*=\s*/i,'');
+   const exact=parse(input);
+   if(same(exact,p.map(R.num)))return exact;
+  }catch{}
+ }
+ return p;
+}
+const polyKey=e=>JSON.stringify([e.family,e.a,e.k,e.h,e.b,e.coefficients]);
+const round=x=>fmt(x).replaceAll('-','−');
+function mathPolynomial(p){
+ let expr=null;
+ for(let i=p.length-1;i>=0;i--){
+  const v=p[i];if(!v[0])continue;
+  const x=i===0?null:i===1?mn('mi','x'):mn('msup',mn('mi','x'),mval(i));
+  expr=sumTerms(expr,term(absq(v),x),v[0]<0n?-1:1);
+ }
+ return expr??mval(0);
+}
+function rootLabels(p,roots){
+ return roots.map(r=>{
+  for(let den=1;den<=128;den++){
+   const n=Math.round(r.x*den);if(!Number.isSafeInteger(n)||Math.abs(n/den-r.x)>1e-8*Math.max(1,Math.abs(r.x)))continue;
+   const a=R.q(BigInt(n),BigInt(den));
+   if(p.reduceRight((b,c)=>R.plus(R.mul(b,a),c),Q0)[0]===0n)return {...r,exact:a,display:()=>term(a),text:qs(a).replaceAll('-','−')};
+  }
+  return {...r,display:()=>mval(round(r.x)),text:'≈ '+round(r.x),approximate:true};
+ });
+}
+const signLabel=v=>v<0?'−':v>0?'+':'0';
+const boundWord=v=>v<0?'−∞':'+∞';
+function intervalTable(title,rowLabels,roots,rows){
+ const heads=['Interval'];
+ for(let i=0;i<=roots.length;i++){
+  const left=roots[i-1],right=roots[i];
+  heads.push(math(mn('mo','('),left?left.display():mn('mi','−∞'),mn('mo',','),right?right.display():mn('mi','+∞'),mn('mo',')')));
+ }
+ return tableFor(title,heads,rows.map((row,i)=>[rowLabels[i],...row]));
+}
+function torpedo(p,zeros,signs,end){
+ const fig=node('figure');fig.className='iroc-torpedo';const cap=node('figcaption','Torpedo');
+ const width=212+Math.max(0,zeros.length-1)*89, mid=42, first=width*.5-(zeros.length-1)*44.5;
+ const svg=svgNode('svg',{viewBox:'0 0 '+width+' 77',width,height:77,role:'img','aria-label':'Torpedo. Left end '+end.left+'; '+(zeros.length?zeros.map((z,i)=>'zero '+z.text+', multiplicity '+z.m+', '+(signs[i]===signs[i+1]?'touches the axis':'crosses the axis')).join('; '):'no isolated zeros')+'; right end '+end.right});
+ const text=(x,y,v,anchor='middle',cls='')=>{const t=svgNode('text',{x,y,'text-anchor':anchor,class:cls});t.textContent=v;svg.append(t)};
+ const line=(d,cls)=>svg.append(svgNode('path',{d,class:cls}));
+ line('M 18 20 H '+(width-18)+' L '+(width-2)+' '+mid+' L '+(width-18)+' 64 H 18 L 2 '+mid+' Z','torpedo-shell');
+ text(45,mid+5,end.left);text(width-45,mid+5,end.right);
+ function arrow(x1,y1,x2,y2){
+  const a=Math.atan2(y2-y1,x2-x1),c=7,k=.54;
+  line('M '+x1+' '+y1+' L '+x2+' '+y2+' M '+(x2-c*Math.cos(a-k))+' '+(y2-c*Math.sin(a-k))+' L '+x2+' '+y2+' L '+(x2-c*Math.cos(a+k))+' '+(y2-c*Math.sin(a+k)),'torpedo-arrow');
+ }
+ if(!zeros.length)text(width/2,mid+5,isZ(p)?'= 0':signLabel(signs[0]));
+ for(let i=0;i<zeros.length;i++){
+  const r=zeros[i],cx=first+i*89,left=signs[i],right=signs[i+1];
+  text(cx,14,r.text,'middle','torpedo-root');
+  for(let j=0;j<r.m;j++){const x=cx+4*(j-(r.m-1)/2);line('M '+x+' 27 V 57','torpedo-bar');}
+  const pad=8+2*(r.m-1);
+  arrow(cx-pad,mid,cx-34,mid-13*left);
+  arrow(cx+pad,mid,cx+34,mid-13*right);
+ }
+ const sc=node('div');sc.className='iroc-guide-scroll';sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Torpedo diagram');sc.append(svg);
+ fig.append(cap,sc,node('p','Bars count multiplicity. Odd crosses; even touches. Arrows show the sides of the axis near each zero, and the labels at the tips show end behaviour. Use the derivative chart below for increasing and decreasing intervals.'));
+ return fig;
+}
+function drawPoly(e){
+ const p=polynomialExact(e), dp=R.deriv(p), zeros=rootLabels(p,R.realRoots(p)), crit=rootLabels(dp,R.realRoots(dp));
+ const leading=p.at(-1)[0];
+ const right=leading>0n?1:leading<0n?-1:0;
+ const signs=rs=>{let s=rs===zeros?right:dp.at(-1)[0]>0n?1:dp.at(-1)[0]<0n?-1:0;
+  const v=[s];for(let i=rs.length-1;i>=0;i--){if(rs[i].m%2)s=-s;v.unshift(s)}return v;};
+ const f=signs(zeros),d=signs(crit);
+ const end=p.length===1?{left:round(R.num(p[0])),right:round(R.num(p[0]))}:{left:boundWord(f[0]),right:boundWord(f.at(-1))};
+ guide.append(torpedo(p,zeros,f,end));
+ guide.append(intervalTable('Function sign', ['Sign of f(x)','Graph'],zeros,[f.map(signLabel),f.map(s=>s>0?'Above the x-axis':s<0?'Below the x-axis':'On the x-axis')]));
+ const equation=node('p');equation.className='iroc-guide-derivative';
+ equation.append(math(mn('mi','f'),mn('mo','′'),mn('mo','('),mn('mi','x'),mn('mo',')'),mn('mo','='),mathPolynomial(dp)));
+ guide.append(equation);
+ guide.append(intervalTable('First derivative sign', ['Sign of f′(x)','Behaviour of f'],crit,[d.map(signLabel),d.map(s=>s>0?'Increasing ↗':s<0?'Decreasing ↘':'Constant')]));
+ const explain=isZ(p)?'Every x is a zero; the function is constant.':isZ(dp)?'The derivative is zero everywhere; the function is constant.':crit.length?'A turning point changes direction. A stationary point can flatten without turning.':'No critical points: the derivative does not vanish.';
+ guide.append(node('p',explain));
+ if(crit.length)guide.append(tableFor('Critical points', ['x','f(x)','f′ sign, left → right','What happens'],crit.map((r,i)=>[math(r.display()),r.exact?math(term(p.reduceRight((v,c)=>R.plus(R.mul(v,r.exact),c),Q0))):'≈ '+round(R.evalp(p,r.x)),signLabel(d[i])+' → '+signLabel(d[i+1]),d[i]===d[i+1]?'Flattens; no turn':d[i]>0?'Local maximum; turns down':'Local minimum; turns up'])));
+ if(zeros.length)guide.append(tableFor('Real zeros', ['x','Multiplicity','At the axis'],zeros.map(r=>[math(...(r.approximate?[mn('mo','≈')]:[]),r.display()),String(r.m),r.m%2?(r.m>1?'Crosses and flattens':'Crosses'):'Touches and turns'])));
+ guide.append(tableFor('End behaviour',['As x approaches','−∞','+∞'],[['f(x) approaches',end.left,end.right]]));
+ if([...zeros,...crit].some(r=>r.approximate))guide.append(node('p','Approximate boundaries are shown rounded; the intervals use the unrounded roots.'));
+}
+let guideKey='';
+function updateGuide(e, graphRow){
+ const trig=Object.hasOwn(trigFamilies,e.family), polyMode=e.family==='polynomial'||Object.hasOwn(polynomialFamilies,e.family);
+ // Keep graph in quiz; these completed answer tables are for Explore only.
+ const explore=document.documentElement.dataset.fplQuizAnswers==='explore';
+ guide.hidden=!(explore&&(trig||polyMode));
+ if(guide.hidden)return;
+ if(guide.previousElementSibling!==graphRow)graphRow.after(guide);
+ const key=polyKey(e)+'|'+e.angleUnit+'|'+(mountNode.querySelector('#function-line')?.form?.dataset.fplApplied||'');
+ if(guideKey===key)return;
+ guideKey=key;const h=node('h2',trig?'Exact trig values':'Polynomial signs and turning points');h.id='iroc-feature-title';guide.replaceChildren(h);
+ try{trig?drawTrig(e):drawPoly(e)}catch(err){guide.replaceChildren(h,node('p','The function is still on the graph. These tables could not be completed: '+err.message))}
+}
+
 function update(){
  pending=false;
  const svg=mountNode.querySelector('.lab-graph[data-fpl-state]'),card=svg?.closest('.lab-graph-card');
  if(!card)return;
  const e=JSON.parse(svg.dataset.fplState);
  const graphRow=card.closest('.lab-investigation')??card;
- if(panel.previousElementSibling!==graphRow)graphRow.after(panel);
+ updateGuide(e,graphRow);
+ if(families.has(e.family)&&panel.previousElementSibling!==graphRow)graphRow.after(panel);
  if(!families.has(e.family)){
   panel.hidden=true;data=null;stateKey='';layer?.remove();layer=null;drawKey='';return;
  }
@@ -529,6 +717,10 @@ function update(){
 function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}
 new MutationObserver(changes=>{if(changes.some(x=>!x.target.closest?.('[data-fpl-rational]')))queue()})
  .observe(mountNode,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fpl-state','data-fpl-applied']});
+document.addEventListener('fpl-quiz-answer-visibility',()=>{
+ if(document.documentElement.dataset.fplQuizAnswers!=='explore')guide.hidden=true;
+ queue();
+});
 queue();
 
 })();
