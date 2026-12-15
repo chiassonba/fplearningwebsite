@@ -33,7 +33,7 @@
 <form id="entry" class="entry" hidden>
 <div id="role-check" class="row" hidden><label>Opposite leg <select id="label-opposite"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label><label>Adjacent leg <select id="label-adjacent"><option value="">Choose</option><option>PQ</option><option>QR</option></select></label></div>
 <div class="row"><label><span id="guess-label">Your answer</span><input id="guess" type="number" step="any" inputmode="decimal" autocomplete="off" aria-describedby="round-note"></label><button id="check" type="submit">Check answer</button></div>
-<p class="dim" id="round-note">Use degrees for angles. Round to two decimal places if needed.</p><p id="feedback" class="feedback" role="status"></p>
+<p class="dim" id="round-note">Use degrees for angles. Round your final answer to one decimal place.</p><p id="feedback" class="feedback" role="status"></p>
 </form>
 <div id="quiz-actions" class="row" hidden><button type="button" id="next">New problem</button></div>
 </section>
@@ -79,8 +79,10 @@ const configs={
  T:{OH:'sin',AH:'cos',OA:'tan'}
 };
 const TFORM={O:{H:'H '+MUL+' sin '+TH,A:'A '+MUL+' tan '+TH},A:{H:'H '+MUL+' cos '+TH,O:'O / tan '+TH},H:{O:'O / sin '+TH,A:'A / cos '+TH}};
-const fmt=new Intl.NumberFormat('en-CA',{maximumFractionDigits:4,useGrouping:false});
-const f=x=>x!==0&&Math.abs(x)<.0001?x.toExponential(3):fmt.format(x);
+const f=x=>String(x);
+// One rounding rule for the displayed result and the submitted value.
+const answerFormat=new Intl.NumberFormat('en-CA',{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false});
+const formatAnswer=x=>answerFormat.format(x===0?0:x);
 const display=(k,v)=>f(v)+(k==='T'?DEG:'');
 const ordered=['O','A','H','T'];
 let quiz=false,expected=null,exploreChoice=null, identification=false, mirror=false;
@@ -172,7 +174,7 @@ function render(){
  $('work').hidden=!!error;$('entry').hidden=!!error||!quiz;
  $('guess-label').textContent=depression?'Angle of depression (degrees)':angleTask?'Measure of '+angleName()+' (degrees)':'Length of side '+sideName(t)+(quiz?' (metres)':' (same units as the given side)');
  if(error){expected=null;details([],'');draw(t,giv,null);return}
- let sides={...giv},substitute,written;
+ let sides={...giv},substitute;
  if(angleTask){
    const q=a/b;
    sides.T=inv[r](q)/R;
@@ -180,7 +182,6 @@ function render(){
    else if(r==='cos')sides.O=Math.sqrt((b-a)*(b+a));
    else sides.H=Math.hypot(a,b);
    substitute=TH+' = '+r+'\u207b\u00b9('+f(a)+' / '+f(b)+')';
-   written='Measure of '+angleName()+' '+NEAR+' '+display('T',sides.T);
  }else{
    let q=Math[r](a*R),prod=(t==='O')||(t==='A'&&k==='H');
    sides[t]=prod?b*q:b/q;
@@ -193,12 +194,13 @@ function render(){
    }else{
      if(k==='O')sides.A=b/Math.tan(a*R);else sides.O=b*Math.tan(a*R);
    }
-   written='Length of '+sideName(t)+' '+NEAR+' '+f(sides[t])+' units';
  }
- expected=depression?90-sides.T:sides[t];
- if(depression)written='Angle of depression ≈ '+display('T',expected);
+ const exact=depression?90-sides.T:sides[t];
+ expected=formatAnswer(exact);
+ const subject=depression?'Angle of depression':angleTask?'Measure of '+angleName():'Length of '+sideName(t);
+ const written=subject+' '+NEAR+' '+expected+(angleTask?DEG:quiz?' m':' units');
 
- details(['θ is the measure of '+angleName()+'. '+knownName[pair[0]]+' is side '+sideName(pair[0])+', and '+knownName[pair[1]]+' is side '+sideName(pair[1])+'.',r+' '+TH+' = '+pair.join('/'),target,substitute,...(depression?['The horizontal through R is perpendicular to RQ, so the angle of depression = 90° − '+display('T',sides.T)+'.']:[])],written);
+ details(['θ is the measure of '+angleName()+'. '+knownName[pair[0]]+' is side '+sideName(pair[0])+', and '+knownName[pair[1]]+' is side '+sideName(pair[1])+'.',r+' '+TH+' = '+pair.join('/'),target,substitute,...(depression?['The horizontal through R is perpendicular to RQ, so the angle of depression = 90° − '+TH+'. Use the unrounded value of '+TH+' before rounding the final answer.']:[])],written);
  draw(t,giv,sides);
 }
 let exploreSnapshot;
@@ -269,7 +271,7 @@ $('entry').addEventListener('submit',e=>{
  const rolesCorrect=!identification||(o===sideName('O')&&a===sideName('A'));
  if(!Number.isFinite(val)){msg.textContent=field.value==='T'?'Enter the measure of '+angleName()+' in degrees.':'Enter the length of side '+sideName(field.value)+'.';return;}
  if(val<0){msg.textContent='Enter a non-negative answer.';return;}
- const numericCorrect=Math.abs(val-expected)<=.005+Math.abs(expected)*Number.EPSILON*8;
+ const numericCorrect=formatAnswer(val)===expected;
  const correct=rolesCorrect&&numericCorrect;
  globalThis.FPLTrackCheck?.(({O:'opposite',A:'adjacent',H:'hypotenuse',T:'angle'})[field.value],[$('reference').value,$('plan').value,$('first').value,$('second').value,identification],correct,{prompt:$('problem').textContent+(identification?' Identify the opposite and adjacent legs.':''),formula:identification?'sin θ = O/H; cos θ = A/H; tan θ = O/A.':globalThis.FPLMathText?.('#formula')??$('formula').textContent,answer:identification?['Opposite: '+o,'Adjacent: '+a,$('guess').value]:$('guess').value,correctAnswer:$('answer').textContent,solution:globalThis.FPLReadWork?.("#steps","li"),figure:['diagram','triangle']});
  if(correct){msg.textContent='Correct.';msg.classList.add('good');return;}
