@@ -8,7 +8,7 @@
   const quizAnchor=document.currentScript?.dataset.quizAnchor;
   const useLabGraph=document.currentScript?.hasAttribute('data-quiz-use-lab-graph');
   const quizRevealSlot=document.getElementById(document.currentScript?.dataset.quizRevealSlot||'');
-  const styleLink=(name)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v=1'});
+  const styleLink=(name,version=1)=>el('link',null,{rel:'stylesheet',href:'./fplab-assets/'+name+'?v='+version});
   const bank = globalThis.FPLQuizBank;
   const templates = key && bank && Object.hasOwn(bank, key) && Array.isArray(bank[key]) ? bank[key] : [];
   if (!templates.length || !document.body || document.getElementById('fplq-host')) return;
@@ -137,7 +137,7 @@
   const mountNumber=()=>globalThis.FPLMountStudentNumber?.(numberSlot);
   if(document.readyState==='complete')mountNumber();
   else document.addEventListener('DOMContentLoaded',mountNumber,{once:true});
-  nav.append(iroc?styleLink('iroc-quiz-toolbar.css'):el('style', ':host{display:block;margin:.5rem 0 1rem}.quiz-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem .85rem}.number-slot:empty{display:none}.number-slot{max-width:100%;min-width:0}.number-slot label{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap}.number-slot input{font:inherit}.number-slot button{margin-left:.4rem;padding:.2rem .45rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}button[hidden]{display:none!important}'), quizBar);
+  nav.append(iroc?styleLink('iroc-quiz-toolbar.css',2):el('style', ':host{display:block;margin:.5rem 0 1rem}.quiz-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.5rem .85rem}.number-slot:empty{display:none}.number-slot{max-width:100%;min-width:0}.number-slot label{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap}.number-slot input{font:inherit}.number-slot button{margin-left:.4rem;padding:.2rem .45rem}button{display:inline-block;border:0;cursor:pointer;color:#062821;background:#8be9cf;border-radius:.5rem;padding:.45rem .75rem;text-decoration:none;font-weight:750;font:700 1rem/1.4 system-ui}button:focus-visible{outline:3px solid #fbd279;outline-offset:3px}button[hidden]{display:none!important}'), quizBar);
   nav.append(el('link',null,{rel:'stylesheet',href:'./fplab-assets/applet-toolbar.css?v=2'}));
   nav.append(el('style','#fplq-explore{display:inline-block;cursor:pointer;color:#062821;background:#8be9cf;border:0;border-radius:.5rem;padding:.45rem .75rem;font:700 1rem/1.4 system-ui} :host-context(html:not([data-fpl-view="mobile"])) #fplq-explore{font-size:12px;min-height:0;height:36.8px;box-sizing:border-box} @media(max-width:680px){#fplq-explore{font-size:1rem!important;height:auto!important;min-height:44px!important}} #fplq-explore[aria-pressed="true"],#launch[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #205449}'));
   if (iroc && document.getElementById('iroc-quiz-toolbar')) document.getElementById('iroc-quiz-toolbar').append(navHost);
@@ -551,6 +551,7 @@
     localTools.focus({preventScroll:true});
     localTools.scrollIntoView({block:'start'});
   });
+  if(iroc && !startInQuiz)updateCoordinateVisibility();
   if(startInQuiz){
     if(document.readyState==='complete')openQuiz(false);
     else document.addEventListener('DOMContentLoaded',()=>openQuiz(false),{once:true});
