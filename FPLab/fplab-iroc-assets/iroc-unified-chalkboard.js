@@ -161,7 +161,7 @@ function infinity(a){
  const r=q0.at(-1)[0]>0n?1:-1,l=degree%2?-r:r;
  return {left:l<0?'−∞':'+∞',right:r<0?'−∞':'+∞'};
 }
-return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z,q,add,scale,multiply,deriv,realRoots,plus,mul,div}
+return {parse,split,poly,qs,fmt,num,evalp,analyze,synth,gsynth,divide,derivativeData,directionalPole,infinity,isZ,z,q,add,scale,multiply,deriv,realRoots,plus,mul,div,checkSeparations,signAt,midpoint}
 })();
 
 const script=document.currentScript, assetBase=script.src;
@@ -387,7 +387,7 @@ function calculus(a){
  const direction=s=>s===0?'undetermined':s<0?'−∞':'+∞';
  const sides=R.directionalPole(a);set('pole-limits',sides.length?sides.map(p=>'At x = '+fmt(p.x)+': left → '+direction(p.left)+', right → '+direction(p.right)).join('; '):'None');
  let data;try{data=R.derivativeData(a)}catch(e){data={first:{error:e.message},second:{error:e.message}}}
- a.critical=[];a.inflection=[];
+ a.critical=[];a.inflection=[];a.derivatives=data;
  const ss=x=>x===-Infinity?'−∞':x===Infinity?'+∞':fmt(x), xy=p=>'('+fmt(p.x)+', '+fmt(p.y)+')';
  for(const second of [false,true]){
   const info=second?data.second:data.first,out=second?'infl':'crit',pre=second?'second':'first';
@@ -464,14 +464,13 @@ function decimal(n){
  if(dot>=digits.length)return digits+'0'.repeat(dot-digits.length);
  return digits.slice(0,dot)+'.'+digits.slice(dot);
 }
-function textPoly(a){return a.map((n,i)=>n===0?'':(n<0?'-':'+')+(i&&Math.abs(n)===1?'':decimal(n))+(i===1?'x':i?'x^'+i:'')).reverse().join('').replace(/^\+/,'')||'0'}
 const same=(p,a)=>Array.from({length:Math.max(p.length,a.length)},(_,i)=>{const n=p[i]?R.num(p[i]):0,m=a[i]??0;return Math.abs(n-m)<=64*Number.EPSILON*Math.max(Math.abs(n),Math.abs(m),1e-20)}).every(Boolean);
 function readPair(e,applied){
  const pair=coefficientPair(e);
  if(applied?.raw&&signature(e)===signature(applied.model)){
   try{const exact=split(applied.raw).map(parse);if(exact.every((p,i)=>same(p,pair[i])))return exact;}catch{}
  }
- return pair.map(p=>parse(textPoly(p)));
+ return pair.map(p=>R.add(p.map(pq),[R.z]));
 }
 const NS='http://www.w3.org/2000/svg';
 const svgNode=(tag,attrs)=>{const o=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>o.setAttribute(k,String(v)));return o};
@@ -502,7 +501,7 @@ function renderGraph(svg,e){
 const polynomialFamilies={linear:[0,1],quadratic:[0,0,1],cubic:[0,0,0,1],quartic:[0,0,0,0,1]};
 const trigFamilies={sine:'sin',cosine:'cos',tangent:'tan'};
 const guide=node('section');guide.id='iroc-feature-guide';guide.hidden=true;guide.setAttribute('aria-labelledby','iroc-feature-title');
-const styleGuide=node('link');styleGuide.rel='stylesheet';styleGuide.href=new URL('iroc-feature-guide.css?v=1',assetBase).href;
+const styleGuide=node('link');styleGuide.rel='stylesheet';styleGuide.href=new URL('iroc-feature-guide.css?v=2',assetBase).href;
 document.head.append(styleGuide);
 const M='http://www.w3.org/1998/Math/MathML';
 function mn(tag,...kids){const n=document.createElementNS(M,tag);for(const k of kids)n.append(k);return n}
@@ -616,7 +615,7 @@ function rootLabels(p,roots){
   return {...r,display:()=>mval(round(r.x)),text:'≈ '+round(r.x),approximate:true};
  });
 }
-const signLabel=v=>v<0?'−':v>0?'+':'0';
+const signLabel=v=>v===null?'?':v<0?'−':v>0?'+':'0';
 const boundWord=v=>v<0?'−∞':'+∞';
 function intervalTable(title,rowLabels,roots,rows){
  const heads=['Interval'];
@@ -626,29 +625,41 @@ function intervalTable(title,rowLabels,roots,rows){
  }
  return tableFor(title,heads,rows.map((row,i)=>[rowLabels[i],...row]));
 }
-function torpedo(p,zeros,signs,end){
+function torpedo(p,zeros,signs,end,rational=false){
  const fig=node('figure');fig.className='iroc-torpedo';const cap=node('figcaption','Torpedo');
- const width=212+Math.max(0,zeros.length-1)*89, mid=42, first=width*.5-(zeros.length-1)*44.5;
- const svg=svgNode('svg',{viewBox:'0 0 '+width+' 77',width,height:77,role:'img','aria-label':'Torpedo. Left end '+end.left+'; '+(zeros.length?zeros.map((z,i)=>'zero '+z.text+', multiplicity '+z.m+', '+(signs[i]===signs[i+1]?'touches the axis':'crosses the axis')).join('; '):'no isolated zeros')+'; right end '+end.right});
+ const span=rational?100:89, wing=rational?Math.max(110,53+8*Math.max(end.left.length,end.right.length)):106;
+ const width=2*wing+Math.max(0,zeros.length-1)*span, mid=42, first=wing;
+ const svg=svgNode('svg',{viewBox:'0 0 '+width+' 77',width,height:77,role:'img','aria-label':'Torpedo. Left end '+end.left+'; '+(zeros.length?zeros.map((z,i)=>z.kind==='hole'?'hole at '+z.text:z.kind==='pole'?'vertical asymptote at '+z.text+', pole order '+z.m:'zero '+z.text+', multiplicity '+z.m+', '+(signs[i]===signs[i+1]?'touches the axis':'crosses the axis')).join('; '):'no isolated zeros')+'; right end '+end.right});
  const text=(x,y,v,anchor='middle',cls='')=>{const t=svgNode('text',{x,y,'text-anchor':anchor,class:cls});t.textContent=v;svg.append(t)};
  const line=(d,cls)=>svg.append(svgNode('path',{d,class:cls}));
  line('M 18 20 H '+(width-18)+' L '+(width-2)+' '+mid+' L '+(width-18)+' 64 H 18 L 2 '+mid+' Z','torpedo-shell');
- text(45,mid+5,end.left);text(width-45,mid+5,end.right);
+ text((wing-17)/2,mid+5,end.left);text(width-(wing-17)/2,mid+5,end.right);
  function arrow(x1,y1,x2,y2){
   const a=Math.atan2(y2-y1,x2-x1),c=7,k=.54;
   line('M '+x1+' '+y1+' L '+x2+' '+y2+' M '+(x2-c*Math.cos(a-k))+' '+(y2-c*Math.sin(a-k))+' L '+x2+' '+y2+' L '+(x2-c*Math.cos(a+k))+' '+(y2-c*Math.sin(a+k)),'torpedo-arrow');
  }
  if(!zeros.length)text(width/2,mid+5,isZ(p)?'= 0':signLabel(signs[0]));
  for(let i=0;i<zeros.length;i++){
-  const r=zeros[i],cx=first+i*89,left=signs[i],right=signs[i+1];
+  const r=zeros[i],cx=first+i*span,left=signs[i],right=signs[i+1];
   text(cx,14,r.text,'middle','torpedo-root');
+  if(r.kind==='hole'){
+   svg.append(svgNode('circle',{cx,cy:mid,r:6,class:'torpedo-hole'}));
+   text(cx-21,mid+5,signLabel(left));text(cx+21,mid+5,signLabel(right));
+   continue;
+  }
+  if(r.kind==='pole'){
+   line('M '+cx+' 24 V 60','torpedo-pole');
+   if(left!==null)arrow(cx-34,mid,cx-9,mid-14*left);else text(cx-21,mid+5,'?');
+   if(right!==null)arrow(cx+34,mid,cx+9,mid-14*right);else text(cx+21,mid+5,'?');
+   continue;
+  }
   for(let j=0;j<r.m;j++){const x=cx+4*(j-(r.m-1)/2);line('M '+x+' 27 V 57','torpedo-bar');}
   const pad=8+2*(r.m-1);
-  arrow(cx-pad,mid,cx-34,mid-13*left);
-  arrow(cx+pad,mid,cx+34,mid-13*right);
+  if(left!==null)arrow(cx-pad,mid,cx-34,mid-13*left);else text(cx-26,mid+5,'?');
+  if(right!==null)arrow(cx+pad,mid,cx+34,mid-13*right);else text(cx+26,mid+5,'?');
  }
  const sc=node('div');sc.className='iroc-guide-scroll';sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Torpedo diagram');sc.append(svg);
- fig.append(cap,sc,node('p','Bars count multiplicity. Odd crosses; even touches. Arrows show the sides of the axis near each zero, and the labels at the tips show end behaviour. Use the derivative chart below for increasing and decreasing intervals.'));
+ fig.append(cap,sc,node('p',rational?'Solid bars are zeros (one per multiplicity). A hollow circle is a hole; a dashed bar is a vertical asymptote. Arrows at asymptotes show the one-sided limits. Tip labels give end behaviour.':'Bars count multiplicity. Odd crosses; even touches. Arrows show the sides of the axis near each zero, and the labels at the tips show end behaviour. Use the derivative chart below for increasing and decreasing intervals.'));
  return fig;
 }
 function drawPoly(e){
@@ -672,18 +683,63 @@ function drawPoly(e){
  guide.append(tableFor('End behaviour',['As x approaches','−∞','+∞'],[['f(x) approaches',end.left,end.right]]));
  if([...zeros,...crit].some(r=>r.approximate))guide.append(node('p','Approximate boundaries are shown rounded; the intervals use the unrounded roots.'));
 }
+function drawRational(a){
+ const {rn,rd,zeros,holes,poles,long}=a;
+ const boundaries=[
+  ...rootLabels(rn,zeros).map(z=>({...z,kind:'zero'})),
+  ...rootLabels(a.d,holes).map(z=>({...z,kind:'hole'})),
+  ...rootLabels(rd,poles).map(z=>({...z,kind:'pole'}))
+ ].sort((u,v)=>u.x-v.x);
+ R.checkSeparations(boundaries.map(z=>z.x));
+ const all=[-Infinity,...boundaries.map(z=>z.x),Infinity];
+ const signs=all.slice(0,-1).map((lo,i)=>{
+  if(isZ(rn))return 0;
+  const x=R.midpoint(lo,all[i+1]),s=R.signAt(rn,x)*R.signAt(rd,x);
+  return s||null;
+ });
+ const horizontal=long.quot.length===1?long.quot[0]:null;
+ const end=horizontal?{left:qs(horizontal).replaceAll('-','−'),right:qs(horizontal).replaceAll('-','−')}:R.infinity(a);
+ guide.append(torpedo(rn,boundaries,signs,end,true));
+ guide.append(intervalTable('Rational function sign',['Sign of f(x)','Graph'],boundaries,[
+  signs.map(signLabel),
+  signs.map(s=>s===null?'Unresolved':s>0?'Above the x-axis':s<0?'Below the x-axis':'On the x-axis')
+ ]));
+ const calc=a.derivatives??R.derivativeData(a);
+ for(const second of [false,true]){
+  const info=second?calc.second:calc.first, symbol=second?'″':'′', name=second?'Second derivative sign':'First derivative sign';
+  if(info.error){guide.append(node('h3',name),node('p','Could not resolve reliably. '+info.error));continue}
+  const equation=node('p');equation.className='iroc-guide-derivative';
+  const top=mathPolynomial(info.numerator),bottom=mn('msup',mrow(mn('mo','('),mathPolynomial(rd),mn('mo',')')),mval(second?3:2));
+  equation.append(math(mn('mi','f'),mn('mo',symbol),mn('mo','('),mn('mi','x'),mn('mo',')'),mn('mo','='),isZ(info.numerator)||rd.length===1&&qs(rd[0])==='1'?top:mn('mfrac',top,bottom)));
+  guide.append(equation);
+  const points=rootLabels(info.numerator,info.roots);
+  const split=[...boundaries.filter(r=>r.kind!=='zero'),...points].sort((u,v)=>u.x-v.x);
+  const trend=s=>s===null?'Unresolved':second?(s>0?'Concave up':s<0?'Concave down':'Zero concavity'):(s>0?'Increasing ↗':s<0?'Decreasing ↘':'Constant');
+  const list=info.identically?Array(split.length+1).fill(0):info.intervals.map(t=>t.sign||null);
+  guide.append(intervalTable(name,['Sign of f'+symbol+'(x)',second?'Concavity':'Behaviour of f'],split,[list.map(signLabel),list.map(trend)]));
+  if(!second){
+   if(points.length)guide.append(tableFor('Critical points',['x','f(x)','f′ sign, left → right','What happens'],points.map(r=>[math(...(r.approximate?[mn('mo','≈')]:[]),r.display()),'≈ '+round(r.y),signLabel(r.left||null)+' → '+signLabel(r.right||null),!r.left||!r.right?'Unresolved':r.left===r.right?'Flattens; no turn':r.left<0?'Local minimum; turns up':'Local maximum; turns down'])));
+   else guide.append(node('p',info.identically?'The derivative is zero throughout the domain; there are no isolated critical points.':'No critical points in the domain.'));
+  }
+ }
+ if(boundaries.some(r=>r.kind!=='zero'))guide.append(node('p','Holes and vertical asymptotes split the intervals, but are not critical points because they are outside the domain.'));
+ const endValue=(side)=>horizontal?math(term(horizontal)):end[side];
+ guide.append(tableFor('End behaviour',['As x approaches','−∞','+∞'],[['f(x) approaches',endValue('left'),endValue('right')]]));
+}
+
 let guideKey='';
-function updateGuide(e, graphRow){
+function updateGuide(e, graphRow, rationalData=null){
  const trig=Object.hasOwn(trigFamilies,e.family), polyMode=e.family==='polynomial'||Object.hasOwn(polynomialFamilies,e.family);
  // Keep graph in quiz; these completed answer tables are for Explore only.
  const explore=document.documentElement.dataset.fplQuizAnswers==='explore';
- guide.hidden=!(explore&&(trig||polyMode));
+ const rational=families.has(e.family);
+ guide.hidden=!(explore&&(trig||polyMode||rational&&rationalData));
  if(guide.hidden)return;
  if(guide.previousElementSibling!==graphRow)graphRow.after(guide);
- const key=polyKey(e)+'|'+e.angleUnit+'|'+(mountNode.querySelector('#function-line')?.form?.dataset.fplApplied||'');
+ const key=(rational?signature(e):polyKey(e))+'|'+e.angleUnit+'|'+(mountNode.querySelector('#function-line')?.form?.dataset.fplApplied||'');
  if(guideKey===key)return;
- guideKey=key;const h=node('h2',trig?'Exact trig values':'Polynomial signs and turning points');h.id='iroc-feature-title';guide.replaceChildren(h);
- try{trig?drawTrig(e):drawPoly(e)}catch(err){guide.replaceChildren(h,node('p','The function is still on the graph. These tables could not be completed: '+err.message))}
+ guideKey=key;const h=node('h2',trig?'Exact trig values':rational?'Rational torpedo and derivative tables':'Polynomial signs and turning points');h.id='iroc-feature-title';guide.replaceChildren(h);
+ try{trig?drawTrig(e):rational?drawRational(rationalData):drawPoly(e)}catch(err){guide.replaceChildren(h,node('p','The function is still on the graph. These tables could not be completed: '+err.message))}
 }
 
 function update(){
@@ -692,9 +748,8 @@ function update(){
  if(!card)return;
  const e=JSON.parse(svg.dataset.fplState);
  const graphRow=card.closest('.lab-investigation')??card;
- updateGuide(e,graphRow);
- if(families.has(e.family)&&panel.previousElementSibling!==graphRow)graphRow.after(panel);
  if(!families.has(e.family)){
+  updateGuide(e,graphRow);
   panel.hidden=true;data=null;stateKey='';layer?.remove();layer=null;drawKey='';return;
  }
  const entry=mountNode.querySelector('#function-line')?.form;
@@ -712,6 +767,9 @@ function update(){
     set('analysis-error','The function is still on the graph. Its detailed rational analysis could not be resolved: '+err.message);
   }
  }
+ updateGuide(e,graphRow,data);
+ const anchor=guide.hidden?graphRow:guide;
+ if(panel.previousElementSibling!==anchor)anchor.after(panel);
  renderGraph(svg,e);
 }
 function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}

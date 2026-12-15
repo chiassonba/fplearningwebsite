@@ -19,3 +19,5 @@
 .torpedo-shell{stroke-width:1.3;opacity:.65}
 .torpedo-bar,.torpedo-arrow{stroke-width:2.1}
 #iroc-feature-guide thead th:not(:first-child){text-align:center}
+.torpedo-hole,.torpedo-pole{fill:none;stroke:currentColor;stroke-width:2}
+.torpedo-pole{stroke-dasharray:4 3}
