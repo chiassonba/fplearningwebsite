@@ -33,13 +33,13 @@
 <p class="badge" id="deckHint"></p>
 <div id="sounds" class="sounds" role="group" aria-label="Letter sounds"></div>
 <p id="status" class="status" role="status" aria-atomic="true"></p>
-<div class="toolbar"><button type="button" id="quiz-listen" hidden>Hear the word</button><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
+<div class="toolbar"><button type="button" id="practice-hear">Hear the word</button><button type="button" id="quiz-listen" hidden>Hear the word</button><button type="button" id="step">Next sound</button><button type="button" class="primary" id="blend">Slide together</button><button type="button" id="pictureButton" hidden>Show picture</button><button type="button" id="next">Skip to next</button></div>
 <div id="blend-quiz" hidden><h3 id="blend-quiz-question">Which picture matches the word you just read?</h3><div id="blend-quiz-choices" class="blend-quiz-choices" role="group" aria-labelledby="blend-quiz-question"></div></div>
 <div id="reward" class="picture" hidden><div class="art" id="art" role="img"></div><strong id="printed"></strong><button type="button" id="hear">Hear the whole word</button><p class="voice-note" id="voiceNote" role="status"></p></div>
 </div>
 <details class="controls" id="blend-adult"><summary>Grown-up cue and optional word voice</summary>
 <p>Point to each tile and model its sound, not its letter name. Hold a sound you can stretch, like /m/ or /f/. Keep quick sounds like /t/ and /p/ short, without adding an extra “uh”. Then sweep your finger across and say the word smoothly.</p><p id="adult"></p>
-<p class="soft">The device reads the whole word only. It does not try to say individual sounds.</p>
+<p class="soft">Hear the word reads the letter names, then says the word. It does not play individual letter sounds.</p>
 <div class="toolbar"><label>Voice speed <select id="speed"><option value="1">Steady</option><option value=".86">Slow</option><option value=".72">Slower</option></select></label></div>
 </details>
 </section>
@@ -144,9 +144,9 @@ function draw(){
  $('cue').textContent=exploring?'Try these sounds any way you like':'Tap the sounds, then try the whole word';
  $('deckHint').textContent=d===5?'Two consonants can sit together. Keep both sounds.':decks[d].title+' as in '+decks[d].example;
  $('adult').textContent='Today’s word: '+spelling.toLowerCase()+' ('+meaning+').';
- $('voiceNote').textContent='';note(exploring?'Tap any letter and say its sound.':'Tap the first letter and say its sound. After you show the picture, you can hear the whole word.');
+ $('voiceNote').textContent='';note(exploring?'Tap any letter and say its sound.':'Tap the first letter and say its sound, or tap Hear the word to hear it spelled and read.');
  quizListen=quiz&&tally.position%2===0&&FPLLiteracyVoice.has(spelling);
- $('quiz-listen').hidden=!quizListen;$('sounds').hidden=quizListen;$('step').hidden=quizListen;$('blend').hidden=quizListen;
+ $('practice-hear').hidden=quiz;$('quiz-listen').hidden=!quizListen;$('sounds').hidden=quizListen;$('step').hidden=quizListen;$('blend').hidden=quizListen;
  if(quiz)$('blend-adult').open=false;
  if(quizListen){
   blended=true; $('cue').textContent='Listen, then choose the picture';
@@ -221,11 +221,17 @@ $('sameEnd').onclick=()=>{
  const choices=fresh.length?fresh:matches;
  if(choices.length){selectWord(choices[Math.floor(Math.random()*choices.length)]);draw();}
 };
-$('hear').onclick=$('quiz-listen').onclick=async()=>{
+$('practice-hear').onclick=$('hear').onclick=$('quiz-listen').onclick=async(event)=>{
+  const practice=event.currentTarget.id==='practice-hear';
  const current=word()[0], voice=globalThis.FPLLiteracyVoice;
  $('voiceNote').textContent='';
- try{if(!voice)throw Error('Clip unavailable');await voice.play(current,Number($('speed').value));}
- catch{if(word()[0]===current){const text='Audio didn’t play. Ask a grown-up to read the cue.';if(quizListen)note(text);else $('voiceNote').textContent=text;}}
+ try{
+   if(!voice)throw Error('Clip unavailable');
+   const rate=Number($('speed').value);
+   if(practice)await voice.spell(current,rate);
+   else await voice.play(current,rate);
+  }
+ catch{if(word()[0]===current){const text='Audio didn’t play. Ask a grown-up to read the cue.';if(practice||quizListen)note(text);else $('voiceNote').textContent=text;}}
 };
 window.addEventListener('pagehide',stopVoice);
 nextWord();draw();
