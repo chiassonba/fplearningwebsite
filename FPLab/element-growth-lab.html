@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Element Growth Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<style>
+:root{color-scheme:dark;--mint:#8be5cf;--ink:#f2f7ff;--dim:#c4d3e7;--line:#405472;--panel:#142236;--dark:#0b1422;--s:#ffd48a;--p:#ffa8bc;--d:#bfafff;--f:#81e5ee}*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0a1420d9,#0a1420ea),url("./fplab-assets/background.webp") center/cover fixed;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{width:min(76rem,100%);padding:1rem clamp(.65rem,3vw,2rem) 2.5rem;margin:auto}header{border-top:3px solid var(--mint);padding:.65rem 0 1rem}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:.14em 0}h2{font-size:1.1rem;margin:0 0 .4rem}p{margin:.35rem 0}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}.muted,small{color:var(--dim)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.85rem;padding:clamp(.65rem,2vw,1.1rem);min-width:0}.top{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-areas:"animation spins" "table table";gap:.85rem}.animation-panel{grid-area:animation}.spin-panel{grid-area:spins}.table-panel{grid-area:table}.stage{background:#08121f;border:1px solid #344865;border-radius:.65rem;overflow:hidden;position:relative}canvas{display:block;width:100%;height:auto;aspect-ratio:620/330}.atomline{display:flex;gap:.8rem;align-items:center;min-height:5.05rem}.symbol{font-size:2.6rem;min-width:1.42em;color:var(--mint);font-weight:800;line-height:1}.atomline h2{font-size:1.36rem;margin:0}.info{min-height:3.65rem}.bar{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.bar button,.bar select{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:.42rem;background:#233951;color:var(--ink);padding:.34rem .64rem}.bar button{cursor:pointer}.bar .primary{background:var(--mint);color:#0c2324;font-weight:800}.bar button:disabled{opacity:.48;cursor:default}.range{display:flex;gap:.55rem;align-items:center;width:100%}.range input{width:100%;min-width:0;accent-color:var(--mint)}.range output{white-space:nowrap;font-variant-numeric:tabular-nums}a{color:var(--mint)}:focus-visible{outline:3px solid #fff0b4;outline-offset:2px}.key{display:flex;flex-wrap:wrap;gap:.45rem}.tag{font-size:.85rem;font-weight:720;border-radius:.3rem;border:1px solid var(--tone);color:var(--tone);padding:.12rem .45rem}[data-block=s]{--tone:var(--s)}[data-block=p]{--tone:var(--p)}[data-block=d]{--tone:var(--d)}[data-block=f]{--tone:var(--f)}.scroll-table{overflow-x:auto;margin-top:.55rem}.ptable{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));grid-template-rows:repeat(7,2.65rem) .45rem repeat(2,2.65rem);gap:.2rem;min-width:44rem;padding:.25rem}.tile{background:#19283d;border:1px solid #4c607c;border-top:3px solid var(--tone);border-radius:.3rem;color:var(--ink);cursor:pointer;line-height:1.1;font:700 1rem system-ui;padding:0;text-align:center;min-width:0}.tile small{display:block;font-size:.63rem}.tile[data-visited=true]{background:color-mix(in srgb,var(--tone) 20%,#172438)}.tile[aria-current=step]{color:#101721;background:var(--tone);outline:2px solid white;outline-offset:1px}.tile[aria-current=step] small{color:#101721}.series{align-self:center;text-align:right;font-size:.67rem;color:var(--dim)}.config{font:1.17rem/1.7 "Cambria Math",Georgia,serif;min-height:1.7em;overflow-wrap:anywhere}.config strong{color:#ffe4a4}.spin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.23rem .6rem}.spin-row{display:flex;gap:.19rem;align-items:center;flex-wrap:wrap;border-inline-start:2px solid #4c607c;padding:.12rem .16rem .12rem .25rem;min-height:1.9rem}.spin-row.changed{border-color:#ffe4a4;background:#22334a}.spin-row b{min-width:2.3ch;font-size:.83rem;color:var(--tone)}.box{display:inline-grid;place-content:center;min-width:1.75rem;height:1.48rem;padding:.05rem;border:1px solid #758aa7;border-radius:.19rem;font:700 .86rem/1 system-ui}.box.new{border-color:#ffe4a4;color:#ffe4a4}.focus-spin{display:flex;align-items:center;gap:.37rem;flex-wrap:wrap;margin:.28rem 0;color:var(--dim);font-size:.85rem}.focus-spin[hidden]{display:none}.close{margin-top:.65rem}.foot{color:var(--dim);font-size:.86rem;margin-top:.75rem}.foot summary{cursor:pointer;color:var(--mint)}.delta{color:#ffe4a4;font-weight:700}.hide-visually{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}@media(max-width:770px){.top{grid-template-columns:1fr;grid-template-areas:"animation" "table" "spins"}.info{min-height:0}}@media(max-width:550px){.spin-list{grid-template-columns:1fr}.ptable{grid-template-rows:repeat(7,2.75rem) .4rem repeat(2,2.75rem)}}
+.fpl-applet-masthead{width:min(76rem,100%);margin:.65rem auto 0;padding:0 clamp(.65rem,3vw,2rem)}
+@media(min-width:1040px){.top{grid-template-columns:minmax(0, .91fr) minmax(0,1.09fr);grid-template-areas:"animation table" "spins table";align-items:start}.ptable{min-width:0;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,2.12rem) .25rem repeat(2,2.12rem);gap:.14rem}.tile{font-size:.77rem}.tile small{font-size:.56rem}}
+</style></head><body>
+<div class="fpl-applet-masthead"><a href="./index.html" class="fpl-applet-index">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<main><header><p class="eyebrow">FPLaboratory / Chemistry</p><h1>Element Growth Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="muted">Build the periodic table one electron at a time. Watch which subshell fills and when the arrangement changes.</p></header>
+<div class="top">
+<section class="panel animation-panel" aria-labelledby="stageTitle">
+<div class="atomline"><div id="symbol" class="symbol" aria-hidden="true">—</div><div><p id="count" class="eyebrow">Ready to begin</p><h2 id="stageTitle">Before hydrogen</h2></div></div>
+<div class="stage"><canvas id="scene" width="620" height="330" aria-hidden="true"></canvas></div>
+<div class="info"><p id="orbital" class="delta">Press Play or Next to add the first electron.</p><p id="changes" class="muted"></p><div id="focusSpin" class="focus-spin" hidden></div></div>
+<div class="bar" aria-label="Playback controls"><button type="button" id="play" class="primary">Play</button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="reset">Restart</button><label for="speed">Pace</label><select id="speed"><option value="1.55">Slow</option><option value="1" selected>Normal</option><option value="0.64">Fast</option></select></div>
+<div class="range"><label for="step" class="hide-visually">Atomic number</label><input id="step" type="range" min="0" max="118" value="0"><output id="progress" for="step">0 / 118</output></div>
+</section>
+<section class="panel spin-panel" aria-labelledby="spinTitle"><h2 id="spinTitle">Electron configuration &amp; spin</h2><p id="config" class="config">No electrons yet.</p><p class="muted">Each box is an orbital. Arrows show spin: ↑ and ↓. Electrons occupy separate boxes of a subshell before pairing.</p><div id="spin" class="spin-list" aria-label="Orbital boxes for the selected element"></div></section>
+<section class="panel table-panel" aria-labelledby="tableTitle"><h2 id="tableTitle">Periodic table</h2><div class="key" aria-label="Periodic table blocks"><span class="tag" data-block="s">s block</span><span class="tag" data-block="p">p block</span><span class="tag" data-block="d">d block</span><span class="tag" data-block="f">f block</span></div><p class="muted">The outlined tile is the current element. Select any tile to jump there. On small screens, swipe the table sideways.</p><div id="scroller" class="scroll-table" tabindex="0" aria-label="Scrollable periodic table"><div id="ptable" class="ptable"></div></div></section>
+</div><p id="announce" class="hide-visually" role="status"></p>
+<details class="foot"><summary>What this animation shows</summary><p>Each step compares neighbouring neutral ground-state atoms. Both the proton count and electron count increase; adding an electron to the same atom would make an ion, not a new element. The incoming streak is a visual cue, not a physical trajectory. The cloud illustrates the changing subshell’s angular shape, not the whole atom, an exact radius, or fixed paths. Equivalent orbital boxes can be drawn in a different order.</p><p>Block colours follow periodic-table placement (helium has 1s²). At some steps, populations in more than one subshell change. Configurations for elements 104–118 are marked as predicted. Data follows the <a href="./electron-cloud.html">Electron Cloud Explorer</a> and its <a href="https://www.nist.gov/system/files/documents/2024/06/25/NIST_periodictable_June24_iupac.pdf">NIST periodic-table reference</a>.</p></details>
+</main>
+<script>
+'use strict';
+// Element names and neutral-state exceptions from the FPLab Electron Cloud Explorer.
+const elements=[["H","Hydrogen"],["He","Helium"],["Li","Lithium"],["Be","Beryllium"],["B","Boron"],["C","Carbon"],["N","Nitrogen"],["O","Oxygen"],["F","Fluorine"],["Ne","Neon"],["Na","Sodium"],["Mg","Magnesium"],["Al","Aluminium"],["Si","Silicon"],["P","Phosphorus"],["S","Sulphur"],["Cl","Chlorine"],["Ar","Argon"],["K","Potassium"],["Ca","Calcium"],["Sc","Scandium"],["Ti","Titanium"],["V","Vanadium"],["Cr","Chromium"],["Mn","Manganese"],["Fe","Iron"],["Co","Cobalt"],["Ni","Nickel"],["Cu","Copper"],["Zn","Zinc"],["Ga","Gallium"],["Ge","Germanium"],["As","Arsenic"],["Se","Selenium"],["Br","Bromine"],["Kr","Krypton"],["Rb","Rubidium"],["Sr","Strontium"],["Y","Yttrium"],["Zr","Zirconium"],["Nb","Niobium"],["Mo","Molybdenum"],["Tc","Technetium"],["Ru","Ruthenium"],["Rh","Rhodium"],["Pd","Palladium"],["Ag","Silver"],["Cd","Cadmium"],["In","Indium"],["Sn","Tin"],["Sb","Antimony"],["Te","Tellurium"],["I","Iodine"],["Xe","Xenon"],["Cs","Caesium"],["Ba","Barium"],["La","Lanthanum"],["Ce","Cerium"],["Pr","Praseodymium"],["Nd","Neodymium"],["Pm","Promethium"],["Sm","Samarium"],["Eu","Europium"],["Gd","Gadolinium"],["Tb","Terbium"],["Dy","Dysprosium"],["Ho","Holmium"],["Er","Erbium"],["Tm","Thulium"],["Yb","Ytterbium"],["Lu","Lutetium"],["Hf","Hafnium"],["Ta","Tantalum"],["W","Tungsten"],["Re","Rhenium"],["Os","Osmium"],["Ir","Iridium"],["Pt","Platinum"],["Au","Gold"],["Hg","Mercury"],["Tl","Thallium"],["Pb","Lead"],["Bi","Bismuth"],["Po","Polonium"],["At","Astatine"],["Rn","Radon"],["Fr","Francium"],["Ra","Radium"],["Ac","Actinium"],["Th","Thorium"],["Pa","Protactinium"],["U","Uranium"],["Np","Neptunium"],["Pu","Plutonium"],["Am","Americium"],["Cm","Curium"],["Bk","Berkelium"],["Cf","Californium"],["Es","Einsteinium"],["Fm","Fermium"],["Md","Mendelevium"],["No","Nobelium"],["Lr","Lawrencium"],["Rf","Rutherfordium"],["Db","Dubnium"],["Sg","Seaborgium"],["Bh","Bohrium"],["Hs","Hassium"],["Mt","Meitnerium"],["Ds","Darmstadtium"],["Rg","Roentgenium"],["Cn","Copernicium"],["Nh","Nihonium"],["Fl","Flerovium"],["Mc","Moscovium"],["Lv","Livermorium"],["Ts","Tennessine"],["Og","Oganesson"]];
+const keys='1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p'.split(' ');
+const exceptions={24:{'3d':5,'4s':1},29:{'3d':10,'4s':1},41:{'4d':4,'5s':1},42:{'4d':5,'5s':1},44:{'4d':7,'5s':1},45:{'4d':8,'5s':1},46:{'4d':10,'5s':0},47:{'4d':10,'5s':1},57:{'4f':0,'5d':1},58:{'4f':1,'5d':1},64:{'4f':7,'5d':1},78:{'5d':9,'6s':1},79:{'5d':10,'6s':1},89:{'5f':0,'6d':1},90:{'5f':0,'6d':2},91:{'5f':2,'6d':1},92:{'5f':3,'6d':1},93:{'5f':4,'6d':1},96:{'5f':7,'6d':1},103:{'5f':14,'6d':0,'7p':1},110:{'6d':9,'7s':1},111:{'6d':10,'7s':1}};
+const cap={s:2,p:6,d:10,f:14};
+const $=id=>document.getElementById(id);
+function countsFor(z){
+  let left=z;
+  return Object.fromEntries(keys.map(k=>{
+    const simple=Math.min(left,cap[k[1]]);left-=simple;return [k,exceptions[z]?.[k]??simple];
+  }));
+}
+const populations=Array.from({length:119},(_,z)=>countsFor(z));
+const states=populations.map((counts,z)=>{
+  const prior=populations[Math.max(0,z-1)];
+  const delta=keys.filter(k=>counts[k]!==prior[k]).map(k=>({k,before:prior[k],after:counts[k]}));
+  const focus=delta.filter(v=>v.after>v.before).sort((a,b)=>(b.after-b.before)-(a.after-a.before))[0]?.k;
+  return {counts,delta,focus};
+});
+const rows=[
+ [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],
+ [3,4,0,0,0,0,0,0,0,0,0,0,5,6,7,8,9,10],
+ [11,12,0,0,0,0,0,0,0,0,0,0,13,14,15,16,17,18],
+ Array.from({length:18},(_,i)=>19+i),Array.from({length:18},(_,i)=>37+i),
+ [55,56,0,...Array.from({length:15},(_,i)=>72+i)],
+ [87,88,0,...Array.from({length:15},(_,i)=>104+i)]
+];
+const tiles=new Map();
+function tile(z,r,c,block){const el=document.createElement('button'); const [symbol,name]=elements[z-1];el.type='button';el.className='tile';el.dataset.block=block;el.style.gridArea=r+' / '+c;el.setAttribute('aria-label',z+' '+name+', '+block+' block');el.title=name+' · '+block+' block';el.innerHTML='<small>'+z+'</small>'+symbol;el.onclick=()=>{pause(true);select(z);};$('ptable').append(el);tiles.set(z,el);}
+rows.forEach((row,r)=>row.forEach((z,c)=>{if(z)tile(z,r+1,c+1,c<2||z===2?'s':c>=12?'p':'d');}));
+[57,89].forEach((start,j)=>{const label=document.createElement('span');label.textContent=j?'Actinides':'Lanthanides';label.className='series';label.style.gridArea=(9+j)+' / 1 / span 1 / span 3';$('ptable').append(label);for(let i=0;i<15;i++)tile(start+i,9+j,i+4,'f');});
+let z=0,playing=false,timer=0,frame=0,flight=null;
+const ctx=$('scene').getContext('2d');const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const palette={s:[255,207,121],p:[255,138,174],d:[180,155,255],f:[103,224,243]};
+const clouds=new Map(); let seed=0;
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
+function cloud(k,slot){
+  const id=k+':'+slot;
+  if(clouds.has(id))return clouds.get(id);
+  const family=k[1], n=Number(k[0]);seed=6187+n*197+slot*121+family.charCodeAt(0);
+  const pts=[];
+  for(let attempts=0;pts.length<2600&&attempts<50000;attempts++){
+    const Z=rand()*2-1,t=rand()*Math.PI*2,R=Math.sqrt(1-Z*Z),X=R*Math.cos(t),Y=R*Math.sin(t);
+    const [x,y,w]=slot%3===0?[X,Y,Z]:slot%3===1?[Z,X,Y]:[Y,Z,X];
+    const a=family==='s'?1:family==='p'?x:family==='d'?(slot===4?(3*w*w-1)/2:slot===3?x*x-y*y:2*x*y):slot%2?x*(5*w*w-1)*0.8:4*x*y*w;
+    if(rand()>a*a)continue;
+    // Radial spread is illustrative, not an atomic-radius prediction.
+    const radius=Math.min(1.5,-Math.log(Math.max(.001,rand()*rand()*rand()))*.18)*(64+n*10);
+    const u=X*.93+Z*.36,v=Y*.90-Z*.32;
+    pts.push([310+u*radius,165+v*radius,0.20+0.4*rand(),.65+rand()*1.65]);
+  }
+  clouds.set(id,pts);return pts;
+}
+function paintCloud(at,opacity,scale){
+  const {focus,counts}=states[at];if(!focus||opacity<=0)return;
+  const family=focus[1], slots=cap[family]/2, slot=(counts[focus]-1)%slots;
+  const rgb=palette[family].join(',');
+  ctx.save();ctx.globalAlpha=opacity;ctx.translate(310,165);ctx.scale(scale,scale);ctx.translate(-310,-165);
+  const halo=ctx.createRadialGradient(310,165,2,310,165,115);halo.addColorStop(0,'rgba('+rgb+',.20)');halo.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=halo;ctx.fillRect(172,27,276,276);
+  for(const [x,y,alpha,size] of cloud(focus,slot)){ctx.fillStyle='rgba('+rgb+','+alpha.toFixed(2)+')';ctx.fillRect(x,y,size,size);}
+  ctx.restore();
+}
+function draw(from=z,to=z,mix=1,incoming=null,arrival=0){
+  if(!ctx)return;
+  ctx.clearRect(0,0,620,330);ctx.strokeStyle='#365069';ctx.lineWidth=1;ctx.setLineDash([3,7]);
+  ctx.beginPath();ctx.moveTo(30,165);ctx.lineTo(590,165);ctx.stroke();ctx.setLineDash([]);
+  if(from===to){paintCloud(to,1,1);}else{paintCloud(from,1-mix,1+.07*mix);paintCloud(to,mix,.82+.18*mix);}
+  if(to||from){ctx.fillStyle='#fff3cd';ctx.beginPath();ctx.arc(310,165,3+arrival*8,0,Math.PI*2);ctx.fill();}
+  if(incoming){const {x,y,dir}=incoming;const trail=ctx.createLinearGradient(x-dir*66,y,x,y);trail.addColorStop(0,'#d8fcff00');trail.addColorStop(1,'#d8fcff');ctx.strokeStyle=trail;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-dir*66,y);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle='#ecfbff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
+}
+const configurationOrder=keys.slice().sort((a,b)=>Number(a[0])-Number(b[0])||'spdf'.indexOf(a[1])-'spdf'.indexOf(b[1]));
+function render(announce=false){
+  const [symbol,name]=elements[z-1]||['—','Before hydrogen'];
+  const {counts,focus,delta}=states[z];
+  $('symbol').textContent=symbol;$('stageTitle').textContent=name;$('count').textContent=z?(z===1?'1 proton · 1 electron':z+' protons · '+z+' electrons')+(z>=104?' · predicted configuration':''):'Ready to begin';
+  $('orbital').textContent=focus?(delta.length>1?'Subshells rearrange · cloud: ':'Changing subshell · cloud: ')+focus+' ('+counts[focus]+' of '+cap[focus[1]]+' electrons)':'Press Play or Next to add the first electron.';
+  $('changes').textContent=delta.length?delta.map(({k,before,after})=>k+': '+before+' → '+after).join('   ·   '):'';
+  $('config').innerHTML=configurationOrder.filter(k=>counts[k]).map(k=>{const t=k+'<sup>'+counts[k]+'</sup>';return delta.some(d=>d.k===k)?'<strong>'+t+'</strong>':t;}).join(' ')||'No electrons yet.';
+  function spinRow(k){
+    const count=counts[k],slots=cap[k[1]]/2,prior=delta.find(v=>v.k===k)?.before??count;
+    const arrows=(n,i)=>(n>i?'↑':'')+(n>slots+i?'↓':'');
+    const boxes=Array.from({length:slots},(_,i)=>{const a=arrows(count,i), label=a==='↑↓'?'spin up and spin down':a?'spin up':'empty';return '<span class="box'+(a!==arrows(prior,i)?' new':'')+'" role="img" aria-label="'+k+' orbital '+(i+1)+': '+label+'">'+a+'</span>';}).join('');
+    return '<div class="spin-row'+(count!==prior?' changed':'')+'" data-block="'+k[1]+'"><b>'+k+'</b>'+boxes+'</div>';
+  }
+  $('spin').innerHTML=configurationOrder.filter(k=>counts[k]||delta.some(v=>v.k===k)).map(spinRow).join('');
+  $('focusSpin').hidden=!focus;
+  $('focusSpin').innerHTML=focus?'<span>Changing spin boxes</span>'+spinRow(focus):'';
+  for(const [n,el] of tiles){el.dataset.visited=n<=z;if(n===z)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');}
+  const active=tiles.get(z), sc=$('scroller');if(active){const rect=active.getBoundingClientRect(), viewport=sc.getBoundingClientRect();if(rect.left<viewport.left||rect.right>viewport.right)sc.scrollLeft+=rect.left-viewport.left-(sc.clientWidth-active.offsetWidth)/2;}
+  $('step').value=z;$('step').setAttribute('aria-valuetext',z?z+' '+name:'Before hydrogen');$('progress').textContent=z+' / 118';
+  if(announce)$('announce').textContent=name+(z?'. '+z+' electrons. '+$('changes').textContent:'');controls();
+}
+function controls(){$('play').textContent=playing?'Pause':z===118?'Replay':'Play';$('next').disabled=!!flight||z>=118;$('prev').disabled=z===0&&!flight;}
+function select(n,announce=true){z=n;render(announce);draw();}
+function pause(cancel=false){playing=false;clearTimeout(timer);if(cancel&&flight){cancelAnimationFrame(frame);flight=null;draw();}controls();}
+function advance(){
+  if(flight||z>=118)return;
+  const from=z,target=z+1,dir=target%2?1:-1;
+  const pace=Number($('speed').value),duration=760*pace;
+  const finish=()=>{flight=null;draw();if(playing&&z<118)timer=setTimeout(advance,420*pace);else if(playing)pause();else controls();};
+  if(reduced.matches||!ctx){select(target,!playing);finish();return;}
+  const start=performance.now();flight={dir};controls();
+  function tick(now){
+    const u=Math.min(1,(now-start)/duration);
+    if(u<.55){const f=u/.55;draw(from,from,1,{x:310-dir*285*(1-f),y:165+(dir>0?1:-1)*56*(1-f),dir});}
+    else{if(z!==target){z=target;render(!playing);}const f=(u-.55)/.45;draw(from,target,f,null,Math.max(0,1-3*f));}
+    if(u<1)frame=requestAnimationFrame(tick);else finish();
+  }
+  frame=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(playing){pause();return;}if(z===118&&!flight)select(0,false);playing=true;controls();if(!flight)advance();};
+$('next').onclick=()=>{pause();advance();};
+$('prev').onclick=()=>{pause(true);select(Math.max(0,z-1));};
+$('reset').onclick=()=>{pause(true);select(0);};
+$('step').oninput=e=>{const n=Number(e.target.value);pause(true);select(n);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});
+select(0,false);
+</script></body></html>
