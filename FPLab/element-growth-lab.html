@@ -4,7 +4,7 @@
 <link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
 <style>
-:root{color-scheme:dark;--mint:#8be5cf;--ink:#f2f7ff;--dim:#c4d3e7;--line:#405472;--panel:#142236;--dark:#0b1422;--s:#ffd48a;--p:#ffa8bc;--d:#bfafff;--f:#81e5ee}*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0a1420d9,#0a1420ea),url("./fplab-assets/background.webp") center/cover fixed;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{width:min(76rem,100%);padding:1rem clamp(.65rem,3vw,2rem) 2.5rem;margin:auto}header{border-top:3px solid var(--mint);padding:.65rem 0 1rem}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:.14em 0}h2{font-size:1.1rem;margin:0 0 .4rem}p{margin:.35rem 0}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}.muted,small{color:var(--dim)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.85rem;padding:clamp(.65rem,2vw,1.1rem);min-width:0}.top{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-areas:"animation spins" "table table";gap:.85rem}.animation-panel{grid-area:animation}.spin-panel{grid-area:spins}.table-panel{grid-area:table}.stage{background:#08121f;border:1px solid #344865;border-radius:.65rem;overflow:hidden;position:relative}canvas{display:block;width:100%;height:auto;aspect-ratio:620/330}.atomline{display:flex;gap:.8rem;align-items:center;min-height:5.05rem}.symbol{font-size:2.6rem;min-width:1.42em;color:var(--mint);font-weight:800;line-height:1}.atomline h2{font-size:1.36rem;margin:0}.info{min-height:3.65rem}.bar{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.bar button,.bar select{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:.42rem;background:#233951;color:var(--ink);padding:.34rem .64rem}.bar button{cursor:pointer}.bar .primary{background:var(--mint);color:#0c2324;font-weight:800}.bar button:disabled{opacity:.48;cursor:default}.range{display:flex;gap:.55rem;align-items:center;width:100%}.range input{width:100%;min-width:0;accent-color:var(--mint)}.range output{white-space:nowrap;font-variant-numeric:tabular-nums}a{color:var(--mint)}:focus-visible{outline:3px solid #fff0b4;outline-offset:2px}.key{display:flex;flex-wrap:wrap;gap:.45rem}.tag{font-size:.85rem;font-weight:720;border-radius:.3rem;border:1px solid var(--tone);color:var(--tone);padding:.12rem .45rem}[data-block=s]{--tone:var(--s)}[data-block=p]{--tone:var(--p)}[data-block=d]{--tone:var(--d)}[data-block=f]{--tone:var(--f)}.scroll-table{overflow-x:auto;margin-top:.55rem}.ptable{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));grid-template-rows:repeat(7,2.65rem) .45rem repeat(2,2.65rem);gap:.2rem;min-width:44rem;padding:.25rem}.tile{background:#19283d;border:1px solid #4c607c;border-top:3px solid var(--tone);border-radius:.3rem;color:var(--ink);cursor:pointer;line-height:1.1;font:700 1rem system-ui;padding:0;text-align:center;min-width:0}.tile small{display:block;font-size:.63rem}.tile[data-visited=true]{background:color-mix(in srgb,var(--tone) 20%,#172438)}.tile[aria-current=step]{color:#101721;background:var(--tone);outline:2px solid white;outline-offset:1px}.tile[aria-current=step] small{color:#101721}.series{align-self:center;text-align:right;font-size:.67rem;color:var(--dim)}.config{font:1.17rem/1.7 "Cambria Math",Georgia,serif;min-height:1.7em;overflow-wrap:anywhere}.config strong{color:#ffe4a4}.spin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.23rem .6rem}.spin-row{display:flex;gap:.19rem;align-items:center;flex-wrap:wrap;border-inline-start:2px solid #4c607c;padding:.12rem .16rem .12rem .25rem;min-height:1.9rem}.spin-row.changed{border-color:#ffe4a4;background:#22334a}.spin-row b{min-width:2.3ch;font-size:.83rem;color:var(--tone)}.box{display:inline-grid;place-content:center;min-width:1.75rem;height:1.48rem;padding:.05rem;border:1px solid #758aa7;border-radius:.19rem;font:700 .86rem/1 system-ui}.box.new{border-color:#ffe4a4;color:#ffe4a4}.focus-spin{display:flex;align-items:center;gap:.37rem;flex-wrap:wrap;margin:.28rem 0;color:var(--dim);font-size:.85rem}.focus-spin[hidden]{display:none}.close{margin-top:.65rem}.foot{color:var(--dim);font-size:.86rem;margin-top:.75rem}.foot summary{cursor:pointer;color:var(--mint)}.delta{color:#ffe4a4;font-weight:700}.hide-visually{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}@media(max-width:770px){.top{grid-template-columns:1fr;grid-template-areas:"animation" "table" "spins"}.info{min-height:0}}@media(max-width:550px){.spin-list{grid-template-columns:1fr}.ptable{grid-template-rows:repeat(7,2.75rem) .4rem repeat(2,2.75rem)}}
+:root{color-scheme:dark;--mint:#8be5cf;--ink:#f2f7ff;--dim:#c4d3e7;--line:#405472;--panel:#142236;--dark:#0b1422;--s:#ffd48a;--p:#ffa8bc;--d:#bfafff;--f:#81e5ee}*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0a1420d9,#0a1420ea),url("./fplab-assets/background.webp") center/cover fixed;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{width:min(76rem,100%);padding:1rem clamp(.65rem,3vw,2rem) 2.5rem;margin:auto}header{border-top:3px solid var(--mint);padding:.65rem 0 1rem}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:.14em 0}h2{font-size:1.1rem;margin:0 0 .4rem}p{margin:.35rem 0}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}.muted,small{color:var(--dim)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:.85rem;padding:clamp(.65rem,2vw,1.1rem);min-width:0}.top{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);grid-template-areas:"animation spins" "table table";gap:.85rem}.animation-panel{grid-area:animation}.spin-panel{grid-area:spins}.table-panel{grid-area:table}.stage{background:#08121f;border:1px solid #344865;border-radius:.65rem;overflow:hidden;position:relative}canvas{display:block;width:100%;height:auto;aspect-ratio:620/330}.atomline{display:flex;gap:.8rem;align-items:center;min-height:5.05rem}.symbol{font-size:2.6rem;min-width:1.42em;color:var(--mint);font-weight:800;line-height:1}.atomline h2{font-size:1.36rem;margin:0}.info{min-height:3.65rem}.bar{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.55rem 0}.bar button,.bar select{font:inherit;min-height:42px;border:1px solid var(--line);border-radius:.42rem;background:#233951;color:var(--ink);padding:.34rem .64rem}.bar button{cursor:pointer}.bar .primary{background:var(--mint);color:#0c2324;font-weight:800}.bar button:disabled{opacity:.48;cursor:default}.range{display:flex;gap:.55rem;align-items:center;width:100%}.range input{width:100%;min-width:0;accent-color:var(--mint)}.range output{white-space:nowrap;font-variant-numeric:tabular-nums}a{color:var(--mint)}:focus-visible{outline:3px solid #fff0b4;outline-offset:2px}.key{display:flex;flex-wrap:wrap;gap:.45rem}.tag{font-size:.85rem;font-weight:720;border-radius:.3rem;border:1px solid var(--tone);color:var(--tone);padding:.12rem .45rem}[data-block=s]{--tone:var(--s)}[data-block=p]{--tone:var(--p)}[data-block=d]{--tone:var(--d)}[data-block=f]{--tone:var(--f)}.scroll-table{overflow-x:auto;margin-top:.55rem}.ptable{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));grid-template-rows:repeat(7,2.65rem) .45rem repeat(2,2.65rem);gap:.2rem;min-width:44rem;padding:.25rem}.tile{background:#19283d;border:1px solid #4c607c;border-top:3px solid var(--tone);border-radius:.3rem;color:var(--ink);cursor:pointer;line-height:1.1;font:700 1rem system-ui;padding:0;text-align:center;min-width:0}.tile small{display:block;font-size:.63rem}.tile[data-visited=true]{background:color-mix(in srgb,var(--tone) 20%,#172438)}.tile[aria-current=step]{color:#101721;background:var(--tone);outline:2px solid white;outline-offset:1px}.tile[aria-current=step] small{color:#101721}.series{align-self:center;text-align:right;font-size:.67rem;color:var(--dim)}.config{font:1.17rem/1.7 "Cambria Math",Georgia,serif;min-height:1.7em;overflow-wrap:anywhere}.config strong{color:#ffe4a4}.spin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.23rem .6rem}.spin-row{display:flex;gap:.19rem;align-items:center;flex-wrap:wrap;border-inline-start:2px solid #4c607c;padding:.12rem .16rem .12rem .25rem;min-height:1.9rem}.spin-row.changed{border-color:#ffe4a4;background:#22334a}.spin-row b{min-width:2.3ch;font-size:.83rem;color:var(--tone)}.box{display:inline-grid;place-content:center;min-width:1.75rem;height:1.48rem;padding:.05rem;border:1px solid #758aa7;border-radius:.19rem;font:700 .86rem/1 system-ui}.shape-tools[hidden]{display:none}.phase-key{display:inline-flex;gap:.55rem;font-size:.8rem}.phase-key span:first-child{color:#add3ff}.phase-key span:last-child{color:#ff9eb6}.spin-arrow{display:block;width:.72rem;height:1.05rem;flex:none;overflow:visible}.spin-glyphs{display:inline-flex;justify-content:center;align-items:center;gap:1px;vertical-align:-.2em}.box.new{border-color:#ffe4a4;color:#ffe4a4}.focus-spin{display:flex;align-items:center;gap:.37rem;flex-wrap:wrap;margin:.28rem 0;color:var(--dim);font-size:.85rem}.focus-spin[hidden]{display:none}.close{margin-top:.65rem}.foot{color:var(--dim);font-size:.86rem;margin-top:.75rem}.foot summary{cursor:pointer;color:var(--mint)}.delta{color:#ffe4a4;font-weight:700}.hide-visually{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}@media(max-width:770px){.top{grid-template-columns:1fr;grid-template-areas:"animation" "table" "spins"}.info{min-height:0}}@media(max-width:550px){.spin-list{grid-template-columns:1fr}.ptable{grid-template-rows:repeat(7,2.75rem) .4rem repeat(2,2.75rem)}}
 .fpl-applet-masthead{width:min(76rem,100%);margin:.65rem auto 0;padding:0 clamp(.65rem,3vw,2rem)}
 @media(min-width:1040px){.top{grid-template-columns:minmax(0, .91fr) minmax(0,1.09fr);grid-template-areas:"animation table" "spins table";align-items:start}.ptable{min-width:0;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,2.12rem) .25rem repeat(2,2.12rem);gap:.14rem}.tile{font-size:.77rem}.tile small{font-size:.56rem}}
 </style></head><body>
@@ -16,12 +16,12 @@
 <div class="stage"><canvas id="scene" width="620" height="330" aria-hidden="true"></canvas></div>
 <div class="info"><p id="orbital" class="delta">Press Play or Next to add the first electron.</p><p id="changes" class="muted"></p><div id="focusSpin" class="focus-spin" hidden></div></div>
 <div class="bar" aria-label="Playback controls"><button type="button" id="play" class="primary">Play</button><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="reset">Restart</button><label for="speed">Pace</label><select id="speed"><option value="1.55">Slow</option><option value="1" selected>Normal</option><option value="0.64">Fast</option></select></div>
-<div class="range"><label for="step" class="hide-visually">Atomic number</label><input id="step" type="range" min="0" max="118" value="0"><output id="progress" for="step">0 / 118</output></div>
+<div class="bar shape-tools" id="shapeTools" hidden><label for="orientation">Orbital view</label> <select id="orientation"></select> <span class="phase-key"><span>+ phase</span><span>− phase</span></span></div><div class="range"><label for="step" class="hide-visually">Atomic number</label><input id="step" type="range" min="0" max="118" value="0"><output id="progress" for="step">0 / 118</output></div>
 </section>
-<section class="panel spin-panel" aria-labelledby="spinTitle"><h2 id="spinTitle">Electron configuration &amp; spin</h2><p id="config" class="config">No electrons yet.</p><p class="muted">Each box is an orbital. Arrows show spin: ↑ and ↓. Electrons occupy separate boxes of a subshell before pairing.</p><div id="spin" class="spin-list" aria-label="Orbital boxes for the selected element"></div></section>
+<section class="panel spin-panel" aria-labelledby="spinTitle"><h2 id="spinTitle">Electron configuration &amp; spin</h2><p id="config" class="config">No electrons yet.</p><p class="muted">Each box is an orbital. Arrows show spin: <span id="spinLegend" class="spin-glyphs" aria-label="spin up and spin down"></span>. Electrons occupy separate boxes of a subshell before pairing.</p><div id="spin" class="spin-list" aria-label="Orbital boxes for the selected element"></div></section>
 <section class="panel table-panel" aria-labelledby="tableTitle"><h2 id="tableTitle">Periodic table</h2><div class="key" aria-label="Periodic table blocks"><span class="tag" data-block="s">s block</span><span class="tag" data-block="p">p block</span><span class="tag" data-block="d">d block</span><span class="tag" data-block="f">f block</span></div><p class="muted">The outlined tile is the current element. Select any tile to jump there. On small screens, swipe the table sideways.</p><div id="scroller" class="scroll-table" tabindex="0" aria-label="Scrollable periodic table"><div id="ptable" class="ptable"></div></div></section>
 </div><p id="announce" class="hide-visually" role="status"></p>
-<details class="foot"><summary>What this animation shows</summary><p>Each step compares neighbouring neutral ground-state atoms. Both the proton count and electron count increase; adding an electron to the same atom would make an ion, not a new element. The incoming streak is a visual cue, not a physical trajectory. The cloud illustrates the changing subshell’s angular shape, not the whole atom, an exact radius, or fixed paths. Equivalent orbital boxes can be drawn in a different order.</p><p>Block colours follow periodic-table placement (helium has 1s²). At some steps, populations in more than one subshell change. Configurations for elements 104–118 are marked as predicted. Data follows the <a href="./electron-cloud.html">Electron Cloud Explorer</a> and its <a href="https://www.nist.gov/system/files/documents/2024/06/25/NIST_periodictable_June24_iupac.pdf">NIST periodic-table reference</a>.</p></details>
+<details class="foot"><summary>What this animation shows</summary><p>Each step compares neighbouring neutral ground-state atoms. Both the proton count and electron count increase; adding an electron to the same atom would make an ion, not a new element. The incoming streak is a visual cue, not a physical trajectory. The cloud is a model of one orbital’s shape in the labelled plane, not the total density of the subshell or the whole atom. The colours show the sign of the orbital wavefunction, not electric charge or electron spin. Dotted texture and radius are illustrative. Equivalent orbital boxes can be drawn in a different order.</p><p>Block colours follow periodic-table placement (helium has 1s²). At some steps, populations in more than one subshell change. Configurations for elements 104–118 are marked as predicted. Data follows the <a href="./electron-cloud.html">Electron Cloud Explorer</a> and its <a href="https://www.nist.gov/system/files/documents/2024/06/25/NIST_periodictable_June24_iupac.pdf">NIST periodic-table reference</a>.</p></details>
 </main>
 <script>
 'use strict';
@@ -58,55 +58,101 @@ rows.forEach((row,r)=>row.forEach((z,c)=>{if(z)tile(z,r+1,c+1,c<2||z===2?'s':c>=
 [57,89].forEach((start,j)=>{const label=document.createElement('span');label.textContent=j?'Actinides':'Lanthanides';label.className='series';label.style.gridArea=(9+j)+' / 1 / span 1 / span 3';$('ptable').append(label);for(let i=0;i<15;i++)tile(start+i,9+j,i+4,'f');});
 let z=0,playing=false,timer=0,frame=0,flight=null;
 const ctx=$('scene').getContext('2d');const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const palette={s:[255,207,121],p:[255,138,174],d:[180,155,255],f:[103,224,243]};
-const clouds=new Map(); let seed=0;
-function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
-function cloud(k,slot){
-  const id=k+':'+slot;
-  if(clouds.has(id))return clouds.get(id);
-  const family=k[1], n=Number(k[0]);seed=6187+n*197+slot*121+family.charCodeAt(0);
-  const pts=[];
-  for(let attempts=0;pts.length<2600&&attempts<50000;attempts++){
-    const Z=rand()*2-1,t=rand()*Math.PI*2,R=Math.sqrt(1-Z*Z),X=R*Math.cos(t),Y=R*Math.sin(t);
-    const [x,y,w]=slot%3===0?[X,Y,Z]:slot%3===1?[Z,X,Y]:[Y,Z,X];
-    const a=family==='s'?1:family==='p'?x:family==='d'?(slot===4?(3*w*w-1)/2:slot===3?x*x-y*y:2*x*y):slot%2?x*(5*w*w-1)*0.8:4*x*y*w;
-    if(rand()>a*a)continue;
-    // Radial spread is illustrative, not an atomic-radius prediction.
-    const radius=Math.min(1.5,-Math.log(Math.max(.001,rand()*rand()*rand()))*.18)*(64+n*10);
-    const u=X*.93+Z*.36,v=Y*.90-Z*.32;
-    pts.push([310+u*radius,165+v*radius,0.20+0.4*rand(),.65+rand()*1.65]);
+// Real angular factors in named planes; falloff is deliberately illustrative.
+const orbitalFamilies={
+ s:[['s','s','x','z',()=>1]],
+ p:[['px','pₓ','x','z',x=>x],['py','pᵧ','y','z',y=>y],['pz','p_z','x','z',(_,z)=>z]],
+ d:[['dxz','dₓz','x','z',(x,z)=>2*x*z],['dxy','dₓᵧ','x','y',(x,y)=>2*x*y],['dyz','dᵧz','y','z',(y,z)=>2*y*z],['dx2','d(x²−y²)','x','y',(x,y)=>x*x-y*y],['dz2','d(z²)','x','z',(_,z)=>(3*z*z-1)/2]],
+ f:[['f3x','f(x(x²−3y²))','x','y',(x,y)=>x*(x*x-3*y*y)],['f3y','f(y(3x²−y²))','x','y',(x,y)=>y*(3*x*x-y*y)],['fxyz','f(xyz)','x = y','z',(u,z)=>u*u*z/2],['f2z','f(z(x²−y²))','x','z',(x,z)=>z*x*x],['f1x','f(xz² type)','x','z',(x,z)=>x*(5*z*z-1)],['f1y','f(yz² type)','y','z',(y,z)=>y*(5*z*z-1)],['fz','f(z³ type)','x','z',(_,z)=>(5*z*z*z-3*z)/2]]
+};
+let orientation='';
+const sprites=new Map();
+const phasePos=[119,177,255],phaseNeg=[255,118,149];
+function chosen(family,preferred){return orbitalFamilies[family].find(o=>o[0]===preferred)||orbitalFamilies[family][0];}
+function sprite(spec,n){
+  const [id,,, ,fn]=spec,key=id+':'+n;
+  if(sprites.has(key))return sprites.get(key);
+  const cvs=document.createElement('canvas');cvs.width=340;cvs.height=330;
+  const c=cvs.getContext('2d'),cx=170,cy=165, radius=110+Math.min(n,6)*5;
+  const max=Math.max(...Array.from({length:360},(_,j)=>{const a=j*Math.PI/180;return Math.abs(fn(Math.cos(a),Math.sin(a)));}));
+  const value=a=>fn(Math.cos(a),Math.sin(a))/max;
+  const edge=a=>radius*Math.pow(Math.abs(value(a)),.74);
+  const point=(angle,r)=>[cx+r*Math.cos(angle),cy-r*Math.sin(angle)];
+  const colour=(sign)=>sign<0?phaseNeg:phasePos;
+  const segments=[];
+  let active=null;
+  // Start on a zero when there is one so a lobe is not split at the angular seam.
+  let origin=0,min=Infinity;
+  for(let j=0;j<720;j++){const a=j*Math.PI/360,b=Math.abs(value(a));if(b<min){min=b;origin=a;}}
+  for(let i=0;i<=720;i++){
+    const a=origin+i*Math.PI/360, amp=value(a),sgn=Math.sign(amp);
+    if(Math.abs(amp)<.004){if(active?.pts.length>2)segments.push(active);active=null;continue;}
+    if(!active||active.sgn!==sgn){if(active?.pts.length>2)segments.push(active);active={sgn,pts:[]};}
+    active.pts.push(point(a,edge(a)));
   }
-  clouds.set(id,pts);return pts;
+  if(active?.pts.length>2)segments.push(active);
+  for(const {sgn,pts} of segments){
+    const tint=colour(sgn).join(',');
+    const glow=c.createRadialGradient(cx,cy,2,cx,cy,radius);
+    glow.addColorStop(0,'rgba('+tint+',.06)');glow.addColorStop(.62,'rgba('+tint+',.29)');glow.addColorStop(1,'rgba('+tint+',.12)');
+    c.beginPath();
+    if(id==='s')c.moveTo(...pts[0]);else c.moveTo(cx,cy);
+    for(const pt of pts)c.lineTo(...pt);
+    c.closePath();c.fillStyle=glow;c.fill();c.strokeStyle='rgba('+tint+',.72)';c.lineWidth=1.25;c.stroke();
+  }
+  let seed=12783+n*313+id.charCodeAt(id.length-1)*193;
+  const random=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
+  for(let attempts=0,total=0;attempts<12000&&total<2400;attempts++){
+    const a=random()*Math.PI*2,amp=value(a);
+    if(random()>Math.pow(Math.abs(amp),.8))continue;
+    const [x,y]=point(a,edge(a)*Math.pow(random(),.40));
+    const tone=colour(amp).join(','),alpha=(.16+random()*.65).toFixed(2),size=.6+random()*1.9;
+    c.fillStyle='rgba('+tone+','+alpha+')';c.fillRect(x,y,size,size);total++;
+  }
+  if(sprites.size>=15)sprites.delete(sprites.keys().next().value);
+  sprites.set(key,cvs);return cvs;
 }
-function paintCloud(at,opacity,scale){
-  const {focus,counts}=states[at];if(!focus||opacity<=0)return;
-  const family=focus[1], slots=cap[family]/2, slot=(counts[focus]-1)%slots;
-  const rgb=palette[family].join(',');
-  ctx.save();ctx.globalAlpha=opacity;ctx.translate(310,165);ctx.scale(scale,scale);ctx.translate(-310,-165);
-  const halo=ctx.createRadialGradient(310,165,2,310,165,115);halo.addColorStop(0,'rgba('+rgb+',.20)');halo.addColorStop(1,'rgba('+rgb+',0)');ctx.fillStyle=halo;ctx.fillRect(172,27,276,276);
-  for(const [x,y,alpha,size] of cloud(focus,slot)){ctx.fillStyle='rgba('+rgb+','+alpha.toFixed(2)+')';ctx.fillRect(x,y,size,size);}
-  ctx.restore();
+function paintCloud(at,opacity,scale,override=''){
+  const {focus}=states[at];if(!focus||opacity<=0)return;
+  const spec=chosen(focus[1],override);
+  ctx.save();ctx.globalAlpha=opacity;ctx.translate(310,165);ctx.scale(scale,scale);
+  ctx.drawImage(sprite(spec,Number(focus[0])),-170,-165);ctx.restore();
 }
 function draw(from=z,to=z,mix=1,incoming=null,arrival=0){
   if(!ctx)return;
-  ctx.clearRect(0,0,620,330);ctx.strokeStyle='#365069';ctx.lineWidth=1;ctx.setLineDash([3,7]);
-  ctx.beginPath();ctx.moveTo(30,165);ctx.lineTo(590,165);ctx.stroke();ctx.setLineDash([]);
-  if(from===to){paintCloud(to,1,1);}else{paintCloud(from,1-mix,1+.07*mix);paintCloud(to,mix,.82+.18*mix);}
+  ctx.clearRect(0,0,620,330);
+  const displayed=mix>=.5?to:from,focus=states[displayed].focus;
+  const spec=focus?chosen(focus[1],from===to?orientation:''):null;
+  if(spec){
+    ctx.strokeStyle='#68849e';ctx.lineWidth=1;ctx.setLineDash([4,6]);
+    ctx.beginPath();ctx.moveTo(118,165);ctx.lineTo(495,165);ctx.moveTo(310,303);ctx.lineTo(310,24);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#d0e1f2';ctx.font='700 17px system-ui';ctx.fillText('+'+spec[2],505,171);ctx.fillText('+'+spec[3],321,29);
+  }
+  if(from===to){paintCloud(to,1,1,orientation);}else{paintCloud(from,1-mix,1+.07*mix);paintCloud(to,mix,.82+.18*mix);}
   if(to||from){ctx.fillStyle='#fff3cd';ctx.beginPath();ctx.arc(310,165,3+arrival*8,0,Math.PI*2);ctx.fill();}
   if(incoming){const {x,y,dir}=incoming;const trail=ctx.createLinearGradient(x-dir*66,y,x,y);trail.addColorStop(0,'#d8fcff00');trail.addColorStop(1,'#d8fcff');ctx.strokeStyle=trail;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-dir*66,y);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle='#ecfbff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
 }
 const configurationOrder=keys.slice().sort((a,b)=>Number(a[0])-Number(b[0])||'spdf'.indexOf(a[1])-'spdf'.indexOf(b[1]));
+function arrowSVG(direction){
+  const points=direction==='↑'?'M6 14V2 M2 6L6 2L10 6':'M6 2V14 M2 10L6 14L10 10';
+  return '<svg class="spin-arrow" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="'+points+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+$('spinLegend').innerHTML=arrowSVG('↑')+arrowSVG('↓');
 function render(announce=false){
   const [symbol,name]=elements[z-1]||['—','Before hydrogen'];
   const {counts,focus,delta}=states[z];
   $('symbol').textContent=symbol;$('stageTitle').textContent=name;$('count').textContent=z?(z===1?'1 proton · 1 electron':z+' protons · '+z+' electrons')+(z>=104?' · predicted configuration':''):'Ready to begin';
   $('orbital').textContent=focus?(delta.length>1?'Subshells rearrange · cloud: ':'Changing subshell · cloud: ')+focus+' ('+counts[focus]+' of '+cap[focus[1]]+' electrons)':'Press Play or Next to add the first electron.';
+  $('shapeTools').hidden=!focus;
+  const options=focus?orbitalFamilies[focus[1]]:[];
+  $('orientation').replaceChildren(...options.map(([id,label,x,y])=>new Option(label+' · '+x+', '+y+' plane',id)));
+  $('orientation').value=options.find(o=>o[0]===orientation)?.[0]||options[0]?.[0]||'';
   $('changes').textContent=delta.length?delta.map(({k,before,after})=>k+': '+before+' → '+after).join('   ·   '):'';
   $('config').innerHTML=configurationOrder.filter(k=>counts[k]).map(k=>{const t=k+'<sup>'+counts[k]+'</sup>';return delta.some(d=>d.k===k)?'<strong>'+t+'</strong>':t;}).join(' ')||'No electrons yet.';
   function spinRow(k){
     const count=counts[k],slots=cap[k[1]]/2,prior=delta.find(v=>v.k===k)?.before??count;
     const arrows=(n,i)=>(n>i?'↑':'')+(n>slots+i?'↓':'');
-    const boxes=Array.from({length:slots},(_,i)=>{const a=arrows(count,i), label=a==='↑↓'?'spin up and spin down':a?'spin up':'empty';return '<span class="box'+(a!==arrows(prior,i)?' new':'')+'" role="img" aria-label="'+k+' orbital '+(i+1)+': '+label+'">'+a+'</span>';}).join('');
+    const boxes=Array.from({length:slots},(_,i)=>{const a=arrows(count,i), label=a==='↑↓'?'spin up and spin down':a?'spin up':'empty';return '<span class="box'+(a!==arrows(prior,i)?' new':'')+'" role="img" aria-label="'+k+' orbital '+(i+1)+': '+label+'"><span class="spin-glyphs">'+[...a].map(arrowSVG).join('')+'</span></span>';}).join('');
     return '<div class="spin-row'+(count!==prior?' changed':'')+'" data-block="'+k[1]+'"><b>'+k+'</b>'+boxes+'</div>';
   }
   $('spin').innerHTML=configurationOrder.filter(k=>counts[k]||delta.some(v=>v.k===k)).map(spinRow).join('');
@@ -117,8 +163,8 @@ function render(announce=false){
   $('step').value=z;$('step').setAttribute('aria-valuetext',z?z+' '+name:'Before hydrogen');$('progress').textContent=z+' / 118';
   if(announce)$('announce').textContent=name+(z?'. '+z+' electrons. '+$('changes').textContent:'');controls();
 }
-function controls(){$('play').textContent=playing?'Pause':z===118?'Replay':'Play';$('next').disabled=!!flight||z>=118;$('prev').disabled=z===0&&!flight;}
-function select(n,announce=true){z=n;render(announce);draw();}
+function controls(){$('orientation').disabled=!!flight;$('play').textContent=playing?'Pause':z===118?'Replay':'Play';$('next').disabled=!!flight||z>=118;$('prev').disabled=z===0&&!flight;}
+function select(n,announce=true){orientation='';z=n;render(announce);draw();}
 function pause(cancel=false){playing=false;clearTimeout(timer);if(cancel&&flight){cancelAnimationFrame(frame);flight=null;draw();}controls();}
 function advance(){
   if(flight||z>=118)return;
@@ -130,7 +176,7 @@ function advance(){
   function tick(now){
     const u=Math.min(1,(now-start)/duration);
     if(u<.55){const f=u/.55;draw(from,from,1,{x:310-dir*285*(1-f),y:165+(dir>0?1:-1)*56*(1-f),dir});}
-    else{if(z!==target){z=target;render(!playing);}const f=(u-.55)/.45;draw(from,target,f,null,Math.max(0,1-3*f));}
+    else{if(z!==target){orientation='';z=target;render(!playing);}const f=(u-.55)/.45;draw(from,target,f,null,Math.max(0,1-3*f));}
     if(u<1)frame=requestAnimationFrame(tick);else finish();
   }
   frame=requestAnimationFrame(tick);
@@ -139,6 +185,7 @@ $('play').onclick=()=>{if(playing){pause();return;}if(z===118&&!flight)select(0,
 $('next').onclick=()=>{pause();advance();};
 $('prev').onclick=()=>{pause(true);select(Math.max(0,z-1));};
 $('reset').onclick=()=>{pause(true);select(0);};
+$('orientation').onchange=e=>{pause(true);orientation=e.target.value;draw();};
 $('step').oninput=e=>{const n=Number(e.target.value);pause(true);select(n);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});
 select(0,false);
