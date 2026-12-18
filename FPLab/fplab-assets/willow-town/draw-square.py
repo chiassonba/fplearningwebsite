@@ -233,66 +233,101 @@ def house(x,y,w,kind):
     for a in [x+7,x+w-18]:
       box(a,y-9,12,3,'#91603d')
       for k in [1,4,8,10]:flower(a+k,y-11,R.choice(['#f7d38f','#e88b8c','#eee4bf']))
-def kitchen_open():
-    # Cutaway: the walls, floor and props use the exterior's own floor grid.
-    # Walkway stays open in the middle; all props hug the side or back walls.
-    x,y=47,35
-    box(x-1,y+10,56,30,'#527446')
-    box(x,y+6,53,33,'#574437')
-    box(x+1,y+8,51,29,'#af8055')
-    for col in range(16):
-      a=x+2+col*3
-      box(a,y+8,2,27,['#cea171','#d6ad7b','#bf8d60'][(col*5)%3])
-      if col%3==1:box(a,y+13,2,1,'#a87951')
-      if col%3==2:box(a,y+26,2,1,'#a47857')
-    # Cut edges read as timber beams rather than black rails.
-    box(x,y+2,53,8,'#6d5141');box(x+1,y+3,51,2,'#e0b17a')
-    box(x+2,y+5,49,4,'#8a6248')
-    for a in [x,x+51]:
-      box(a,y+9,2,29,'#6b4c3b');box(a,y+10,1,25,'#c79966')
-    # Hearth and tiled inset.
-    box(x+4,y+10,13,11,'#62594c');box(x+5,y+11,11,7,'#a49176')
-    box(x+6,y+12,9,6,'#705749');box(x+7,y+13,7,4,'#432f32')
-    box(x+9,y+15,4,2,'#de7850');box(x+10,y+14,2,2,'#ffd079')
-    box(x+5,y+19,11,2,'#c5a57b')
-    # Pantry and jars, a work table, and a woven rag rug.
-    box(x+39,y+9,10,13,'#6b4a38');box(x+40,y+10,8,10,'#b58458')
-    for a,c in [(41,'#8aab8c'),(44,'#d28c67'),(46,'#e0bd81')]:box(x+a,y+12,2,3,c)
-    box(x+40,y+16,8,1,'#775642');box(x+41,y+18,6,1,'#d7a772')
-    box(x+4,y+25,13,8,'#744d37');box(x+5,y+25,11,5,'#d1a374')
-    box(x+6,y+26,9,1,'#e2c095');box(x+8,y+27,4,2,'#a87747')
-    box(x+10,y+26,3,2,'#c47c52');box(x+11,y+26,1,1,'#f6be80')
-    box(x+21,y+24,11,10,'#7f7060');box(x+22,y+24,9,9,'#669388')
-    for dy in [26,28,30]:box(x+23,y+dy,7,1,'#a4b7a0')
-    for a in [x+20,x+32]:box(a,y+26,1,6,'#d9c9a1')
-    # Low front wall with the door threshold held open.
-    box(x,y+35,21,4,'#714d3c');box(x+30,y+35,23,4,'#714d3c')
-    box(x+1,y+35,19,1,'#d6a069');box(x+31,y+35,21,1,'#d6a069')
-    box(x+21,y+35,9,4,'#d9bc87');box(x+20,y+39,11,2,'#aa8c62')
+# Sam’s kitchen really occupies this footprint on the same pixel grid as
+# the streets. The transparent roof cutaway is drawn over a matching crop.
+def big_kitchen(opened):
+    x, top, w, bottom, door = 44, 23, 190, 87, 139
+    poly([(43,37),(231,34),(240,91),(235,94),(45,93),(38,88)],'#6b8b51')
+    box(x,top+6,w,bottom-top-6,'#705344')
+    box(x+3,top+9,w-6,bottom-top-12,'#b88a61')
+    for u in range(x+5,x+w-3):
+      plank=(u-x)//5
+      box(u,top+10,1,bottom-top-14,
+          '#986e54' if u%5==0 else ['#dbb384','#d0a77a','#c99c70'][plank%3])
+      if u%9==0:
+        box(u,top+18+plank%12,1,2,'#c29668')
+        box(u,top+40-plank%8,1,1,'#e4bb8c')
+    for u in [47,229]:
+      box(u,top+8,2,bottom-top-11,'#815c45')
+      box(u,top+8,1,bottom-top-13,'#cf9e6f')
+    box(47,32,184,3,'#e2b888')
+    box(47,34,184,1,'#805c49')
+    # Threshold and its continuation into the plaza.
+    box(door-10,bottom-3,21,9,'#6e5440')
+    box(door-9,bottom-2,19,5,'#d2b18b')
+    box(door-8,bottom+3,17,2,'#bc9a76')
+    box(door-9,bottom+5,19,1,'#e4c69a')
+    if not opened:
+      # Brick foundation, timber frontage, and a broad tiled roof.
+      box(x+1,65,w-2,19,'#a27158')
+      box(x+3,67,w-6,14,'#e4bc8c')
+      box(x+3,80,w-6,2,'#ca976f')
+      for a in (46,89,119,158,190,230):
+        box(a,61,3,24,'#91634c');box(a+1,63,1,20,'#af7f5e')
+      for a in (58,93,170,206):
+        box(a,68,15,11,'#885d4e')
+        box(a+1,69,13,8,'#c9ae87')
+        box(a+3,70,10,6,'#688b88')
+        box(a+3,70,10,1,'#acd1b8')
+        box(a+7,70,1,6,'#d8bc8f')
+        box(a+1,77,13,1,'#e8c69a')
+      box(door-8,66,17,19,'#76503e');box(door-5,68,11,17,'#b98051')
+      box(door-4,69,1,14,'#dba16e');box(door+3,76,2,2,'#f0cb72')
+      poly([(40,61),(47,55),(58,29),(69,20),(209,20),(221,28),(234,56),
+            (239,61),(239,66),(40,66)],'#603e42')
+      colors=['#a85a52','#b96859','#ca775e','#d48768','#b26255']
+      for k,yy in enumerate(range(23,63,4)):
+        l=max(43,64-k*3);r=278-l
+        box(l,yy,r-l,3,colors[k%5])
+        for a in range(l+4+(k%2)*4,r-3,8):
+          box(a,yy+1,6,2,colors[(a*3+k)%5]);box(a+6,yy+2,1,1,'#985044')
+      box(66,20,146,2,'#d1896c');box(42,63,194,2,'#dc8e6d')
+      # Chimney with shadowed bricks and a flared cap.
+      box(67,16,16,25,'#814e4a');box(70,16,10,21,'#b9816b')
+      for yy in (23,29,35):box(70,yy,10,1,'#d9a07b')
+      box(65,15,20,4,'#e0a589');box(66,18,18,1,'#754249')
+      return
+    # Hearth, shelves, counter, and window seats are against the back wall.
+    box(57,34,37,17,'#8b7f6d');box(59,34,33,13,'#a49781')
+    for u in (61,69,78,85):box(u,35,1,11,'#77695a')
+    box(63,38,25,10,'#675348');box(67,41,17,6,'#47373b')
+    poly([(69,46),(71,43),(74,43),(76,39),(78,43),(81,44),(81,46)],'#e68157')
+    box(75,44,4,2,'#ffca72');box(55,50,41,3,'#c2b498')
+    for side in (103,174):
+      box(side,36,45,12,'#916345');box(side+2,36,41,10,'#c99562')
+      box(side+2,43,41,2,'#a9744b')
+      for u in (side+7,side+15,side+23,side+32):
+        box(u,38,3,4,['#ad6860','#7d9790','#e7bd79'][(u+side)%3])
+    box(50,59,10,18,'#8d6247');box(51,59,8,15,'#bc8d5d')
+    box(218,60,9,16,'#855d46');box(219,61,7,12,'#bd8e63')
+    # A flat woven runner leaves the whole centre free to walk across.
+    box(104,58,70,19,'#927460')
+    box(106,59,66,17,'#77988b');box(109,60,60,15,'#81a698')
+    for v in range(62,75,4):
+      for u in range(111,169,4):box(u+(v%3),v,2,1,'#b4bfaa')
+    for u in range(105,175,4):box(u,77,1,2,'#e1caaa')
+    # Retain the same exterior door placement and outline during cutaway.
+    for a,b in [(45,door-11),(door+11,233)]:
+      box(a,bottom-6,b-a+1,6,'#795845')
+      box(a+1,bottom-6,b-a-1,2,'#cf9d70')
+      box(a+1,bottom-4,b-a-1,1,'#a77752')
 
-# Render the cutaway from the same exterior art and random seed.
 inside_kitchen='--kitchen' in sys.argv
-before_kitchen=im.copy() if inside_kitchen else None
-house(48,73,51,0)
-if inside_kitchen:
-    bounds=(42,15,116,83)
-    im.paste(before_kitchen.crop(bounds),bounds)
-    kitchen_open()
-bellhouse(160,64)
-garden_house(220,73)
-for x,y in [(42,70),(108,72),(119,67),(200,66),(211,70),(299,68),(2,100),(303,103),(107,151),(213,153),(294,143),(114,187),(310,181)]:bush(x,y,R.randrange(3))
+big_kitchen(inside_kitchen)
+bellhouse(266,70)
+for x,y in [(39,95),(95,94),(113,96),(198,94),(216,91),(299,68),(2,100),(303,103),(107,151),(213,153),(294,143),(114,187),(310,181)]:bush(x,y,R.randrange(3))
 def fence(x,y,n):
     box(x,y,8*n,2,'#b68b56');box(x,y+5,8*n,1,'#ae7a47')
     for i in range(n+1):
       a=x+8*i;box(a,y-3,3,11,'#815a3d');box(a,y-3,2,8,'#d6a76b');box(a+1,y-4,1,1,'#ead095')
-for x,y,n in [(41,85,2),(94,85,2),(206,92,2),(283,98,2),(87,146,2),(287,153,2)]:fence(x,y,n)
+for x,y,n in [(40,99,2),(89,98,2),(206,93,2),(283,98,2),(87,146,2),(287,153,2)]:fence(x,y,n)
 def planter(x,y):
     box(x,y+3,15,5,'#8e6848');box(x,y+3,15,1,'#c19b68');box(x+1,y+2,13,1,'#547643')
     for u in [2,5,9,12]:flower(x+u,y,R.choice(['#f2b783','#f3da91','#e58488','#f6e6b5']))
-for x,y in [(213,76),(228,79),(273,81),(290,81)]:
+for x,y in [(243,76),(259,78),(273,77),(290,77)]:
     box(x-1,y,10,3,'#725b42');box(x,y-1,8,2,'#b4925e')
     for dx in [1,3,6]:flower(x+dx,y-3,'#f3ce84')
-for x,y in [(115,108),(193,108),(108,144),(192,144),(126,83),(177,83),(93,156),(54,137),(211,151)]:planter(x,y)
+for x,y in [(115,108),(193,108),(108,144),(192,144),(112,97),(171,97),(93,156),(54,137),(211,151)]:planter(x,y)
 # The square's landmark is low and away from its main east/west crossing.
 def fountain(x,y):
     blob(x-13,y-8,28,15,'#ad9675');blob(x-12,y-10,25,15,'#6e7770');blob(x-11,y-11,23,13,'#c1c5a9')
@@ -311,7 +346,7 @@ def stall(x,y):
 stall(257,171)
 for x,y in [(0,193),(15,204),(68,208),(90,200),(110,201),(130,204),(150,209),(235,203),(250,207),(288,203),(307,199),(322,180)]:
     tree(x,y,R.randrange(3))
-for x,y in [(28,92),(95,91),(118,77),(202,91),(245,92),(279,100),(88,162),(91,156),(78,177),(125,171),(185,168),(215,165),(266,141),(298,154),(15,133),(309,132)]:
+for x,y in [(28,92),(95,91),(119,94),(202,91),(245,92),(279,100),(88,162),(91,156),(78,177),(125,171),(185,168),(215,165),(266,141),(298,154),(15,133),(309,132)]:
     for dx,dy in [(0,0),(4,-2),(6,3),(-4,3)]:
       flower(x+dx,y+dy,R.choice(['#f4d98e','#efd7a3','#f1a7a0','#fff0cb']))
 # Add one tile here and one placement in squareTiles to grow the world.
