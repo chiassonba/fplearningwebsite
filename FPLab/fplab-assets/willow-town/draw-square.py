@@ -25,10 +25,52 @@ for _ in range(450):
     if R.random()<.7: tuft(x,y,R.choice(['#90b86b','#759e54','#92b971']))
     else: box(x,y,2,1,'#9dbe76')
 
-# Roads are quiet, readable ground. The plaza has a distinct stone tile.
-road=[(-2,118),(41,118),(71,116),(104,118),(147,117),(180,117),(214,119),(249,117),(285,117),(322,119)]
-for p in [road,[(69,116),(69,69)],[(160,119),(160,58)],[(248,118),(248,151)]]:
-    line(p,'#6e9250',25);line(p,'#b39863',22);line(p,'#dab584',19);line(p,'#e7c699',15)
+# Each trail is an irregular footprint, not a layered stroke. Junctions
+# share one soil mask, so their inside corners cannot leave double borders.
+trail_shapes = [
+ [(-2,106),(11,107),(18,108),(26,108),(33,107),(41,107),(50,105),(58,103),(67,103),(75,105),(84,107),(91,109),(101,109),(115,108),(126,107),(189,107),(201,106),(209,105),(216,105),(227,108),(234,110),(244,111),(256,108),(263,107),(270,104),(279,103),(289,103),(300,106),(307,107),(322,107),(322,128),(311,128),(300,129),(293,128),(282,126),(273,126),(266,129),(257,132),(249,133),(242,132),(233,129),(225,128),(215,127),(204,128),(191,129),(127,129),(115,130),(102,130),(94,131),(87,130),(78,128),(68,126),(59,125),(51,125),(42,126),(34,128),(27,130),(19,131),(10,130),(-2,128)],
+ [(64,72),(74,72),(75,78),(74,83),(76,89),(78,94),(79,101),(83,107),(80,114),(61,115),(57,112),(59,106),(62,101),(62,96),(61,91),(63,86),(62,80)],
+ [(154,61),(166,61),(166,68),(168,73),(169,79),(170,87),(174,96),(177,104),(148,105),(147,100),(151,94),(153,88),(153,84),(152,79),(153,73)],
+ [(237,122),(260,122),(259,128),(258,133),(257,138),(261,143),(265,146),(271,148),(275,151),(278,157),(276,163),(265,164),(262,160),(258,157),(251,154),(246,150),(243,144),(240,139),(239,134),(238,129)],
+]
+def trail_terrain():
+    from PIL import ImageFilter
+    path=Image.new('L',im.size)
+    pd=ImageDraw.Draw(path)
+    for p in trail_shapes: pd.polygon(p,fill=255)
+    rng=random.Random(1229)
+    # Little cuts along the verge take bites out of the dirt, like grass regrowth.
+    edge1=path.filter(ImageFilter.MinFilter(3))
+    for y in range(1,199):
+      for x in range(1,319):
+        if path.getpixel((x,y)) and not edge1.getpixel((x,y)) and rng.random()<.12:
+          pd.rectangle((x,y,x+rng.randrange(1,3),y+rng.randrange(0,2)),fill=0)
+    edge1=path.filter(ImageFilter.MinFilter(3))
+    edge3=path.filter(ImageFilter.MinFilter(5))
+    verge=path.filter(ImageFilter.MaxFilter(5))
+    for y in range(60,166):
+      for x in range(320):
+        pos=(x,y)
+        if not path.getpixel(pos):
+          if verge.getpixel(pos) and rng.random()<.37:
+            box(x,y,1,1,rng.choice(['#8d9b60','#9b9e63','#a6a773']))
+          continue
+        if not edge1.getpixel(pos): c=rng.choice(['#a29666','#b5a072','#b5a072','#c0ab7a','#c6ad7d'])
+        elif not edge3.getpixel(pos): c=rng.choice(['#c9af7e','#cfb181','#d4b788','#d4b788','#c7aa75'])
+        else: c='#dabd8d'
+        box(x,y,1,1,c)
+    # Short, sparse grain clusters so footpaths still read as scenery under NPCs.
+    for _ in range(620):
+      x,y=rng.randrange(320),rng.randrange(64,166)
+      if edge1.getpixel((x,y)) and (x+3>=320 or edge1.getpixel((x+3,y))):
+        c=rng.choice(['#ceb185','#d2b68a','#e4c99a','#e6cb9d','#d4b58a'])
+        box(x,y,rng.choice([1,1,2,2,3]),1,c)
+        if rng.random()<.25 and edge1.getpixel((x,y+1)):box(x,y+1,1,1,c)
+    # A few inset stone pairs at well worn joins, not a repeating road texture.
+    for x,y in [(13,122),(35,110),(58,117),(77,123),(99,114),(155,83),(164,91),(208,114),(227,121),(247,126),(249,141),(261,151),(280,116),(305,120)]:
+      box(x,y+1,4,2,'#a48f71');box(x+1,y,3,2,'#c3b396');box(x+1,y,2,1,'#e4cfaa')
+      if rng.random()<.5:box(x+6,y+2,2,1,'#b09978')
+trail_terrain()
 def plaza():
     outline=[(112,97),(125,97),(125,91),(194,91),(194,95),(206,95),(206,106),(212,106),(212,134),(203,134),(203,143),(190,143),(190,148),(133,148),(133,144),(120,144),(120,138),(109,138),(109,106),(112,106)]
     poly([(x+2,y+3) for x,y in outline],'#8f8d57');poly(outline,'#a48d69')
@@ -40,10 +82,6 @@ def plaza():
           box(x,y,7,4,R.choice(['#dec9a9','#d3c2a7','#d7bc9d','#c5ae92']))
           if R.random()<.6:box(x+1,y,4,1,'#e4d0b1')
 plaza()
-for _ in range(320):
-    x,y=R.randrange(320),R.randrange(200)
-    if im.getpixel((x,y)) in [(231,198,153),(218,181,132)]:
-        box(x,y,R.choice([1,1,2,3]),1,R.choice(['#d2ae80','#eed4a6','#cca97a']))
 def pond(x,y):
     shape=[(-26,-8),(-22,-8),(-22,-12),(-12,-12),(-12,-15),(14,-15),(14,-12),(24,-12),(24,-8),(30,-8),(30,5),(25,5),(25,10),(14,10),(14,13),(-15,13),(-15,9),(-26,9),(-26,5),(-30,5),(-30,-5),(-26,-5)]
     for k,c in [(1.15,'#699453'),(1.07,'#b8bd7d'),(1,'#487c68'),(.91,'#65ae9f'),(.76,'#559c97')]: poly([(x+int(a*k),y+int(b*k)) for a,b in shape],c)
