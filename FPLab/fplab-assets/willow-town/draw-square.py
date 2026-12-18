@@ -34,7 +34,7 @@ trail_shapes = [
  [(237,122),(260,122),(259,128),(258,133),(257,138),(261,143),(265,146),(271,148),(275,151),(278,157),(276,163),(265,164),(262,160),(258,157),(251,154),(246,150),(243,144),(240,139),(239,134),(238,129)],
  [(180,144),(199,143),(202,150),(200,159),(204,167),(211,177),(212,188),(211,201),(186,201),(186,191),(185,181),(180,172),(176,161),(176,151)],
 ]
-def trail_terrain():
+def trail_terrain(only_in_trail=False):
     from PIL import ImageFilter
     path=Image.new('L',im.size)
     pd=ImageDraw.Draw(path)
@@ -69,6 +69,7 @@ def trail_terrain():
         if rng.random()<.25 and edge1.getpixel((x,y+1)):box(x,y+1,1,1,c)
     # A few inset stone pairs at well worn joins, not a repeating road texture.
     for x,y in [(13,122),(35,110),(58,117),(77,123),(99,114),(155,83),(164,91),(208,114),(227,121),(247,126),(249,141),(261,151),(280,116),(305,120)]:
+      if only_in_trail and not path.getpixel((x,y)):continue
       box(x,y+1,4,2,'#a48f71');box(x+1,y,3,2,'#c3b396');box(x+1,y,2,1,'#e4cfaa')
       if rng.random()<.5:box(x+6,y+2,2,1,'#b09978')
 trail_terrain()
@@ -317,13 +318,13 @@ for x,y in [(28,92),(95,91),(118,77),(202,91),(245,92),(279,100),(88,162),(91,15
 # Each route polygon reaches the edge on the same span as its neighbour.
 def tile_paths(flag):
     return {
-      '--meadow':[
+      '--castle':[
         [(-2,106),(12,106),(30,103),(48,103),(69,97),(83,96),(106,103),(133,105),(156,99),(183,88),(202,88),(226,97),(249,98),(272,92),(303,94),(320,93),(320,117),(303,116),(275,115),(251,121),(226,120),(202,111),(184,112),(158,123),(135,128),(106,124),(83,119),(70,120),(49,125),(28,126),(12,129),(-2,130)],
         [(120,117),(144,118),(145,136),(152,150),(157,164),(155,178),(154,202),(130,202),(131,179),(135,165),(130,154),(124,142)]],
-      '--bank':[
+      '--beach':[
         [(186,-2),(211,-2),(211,20),(219,39),(215,57),(204,69),(209,87),(224,101),(241,104),(266,101),(286,104),(305,106),(322,105),(322,129),(302,129),(286,127),(268,125),(242,129),(225,126),(205,114),(190,97),(182,78),(179,67),(188,52),(193,38),(188,21)],
         [(87,121),(102,112),(119,104),(143,101),(175,95),(195,89),(204,109),(179,119),(149,123),(128,127),(112,135),(97,147)]],
-      '--field':[
+      '--forest':[
         [(130,-2),(154,-2),(156,17),(163,44),(158,66),(143,79),(144,97),(151,112),(177,115),(201,112),(218,120),(235,136),(249,145),(247,161),(227,160),(215,151),(203,139),(178,138),(152,137),(132,128),(120,116),(116,100),(120,77),(136,58),(139,40),(132,19)],
         [(-2,105),(17,107),(36,103),(62,104),(76,110),(95,113),(124,104),(139,111),(141,129),(108,136),(89,136),(75,131),(59,126),(38,125),(18,130),(-2,129)]]
     }[flag]
@@ -333,35 +334,170 @@ def standing_stone(x,y):
     poly([(x-8,y-1),(x-8,y-15),(x-5,y-20),(x+5,y-21),(x+7,y-15),(x+8,y-2)],'#8e9c8a')
     box(x-6,y-17,3,14,'#b6bba0');box(x-3,y-6,8,2,'#6d806d')
     box(x-5,y-3,6,2,'#75a160');box(x+2,y-10,4,1,'#acb89f')
+# Terrain footprints use the same coordinates as the artwork. Export them
+# alongside the PNGs so navigation never needs a second copy of a shoreline.
+import json
+shoreline = [(0,136),(30,145),(54,152),(81,155),(108,160),(131,164),
+             (159,173),(185,176),(211,173),(242,160),(270,158),(288,165),(301,182),(311,200),(320,216)]
+sandline = [(0,91),(35,98),(60,112),(88,118),(115,126),(146,134),
+            (175,132),(201,122),(227,113),(253,110),(280,112),(300,122),(320,139)]
+forest_trees = [(14,46),(44,40),(72,48),(96,40),(104,69),(26,71),(54,68),
+                (192,36),(224,45),(258,37),(287,45),(311,39),(277,71),(309,83),
+                (43,162),(78,169),(109,170),(14,185),(47,193),(88,194),(120,192),
+                (170,190),(208,192),(247,192),(278,178),(309,165),(311,112)]
+castle_trees = [(13,38),(42,46),(61,39),(277,44),(305,45),(305,78),
+                (16,180),(45,184),(77,182),(226,184),(259,177),(301,185)]
+castle_walls = [(80,12,231,47),(80,42,105,100),(206,42,231,100),
+                (98,89,137,100),(176,89,218,100),(146,61,164,70)]
+beach_props = [(84,131,98,138),(106,141,120,147),(263,120,280,127)]
+
+def coast_shape(edge,dy=0):
+    return [(x,y+dy) for x,y in edge]+[(320,202),(0,202)]
+
+def beach_water():
+    poly(coast_shape(sandline),'#d4b779')
+    poly(coast_shape(sandline,3),'#ead2a0')
+    poly(coast_shape(shoreline,-8),'#d5b490')
+    poly(coast_shape(shoreline,-4),'#c7b48c')
+    poly(coast_shape(shoreline,-1),'#d5e0b0')
+    poly(coast_shape(shoreline,1),'#7ebbb0')
+    poly(coast_shape(shoreline,6),'#519b9f')
+    poly(coast_shape(shoreline,14),'#3d808c')
+    for i in range(420):
+      x=R.randrange(320);y=R.randrange(96,200)
+      c=im.getpixel((x,y))
+      if c==(61,128,140):
+        box(x,y,R.randrange(1,6),1,R.choice(['#478c94','#468792','#579b9d']))
+      elif c==(81,155,159):
+        box(x,y,R.randrange(1,4),1,R.choice(['#6baea9','#a0c9b1']))
+      elif c==(234,210,160):
+        box(x,y,R.randrange(1,3),1,R.choice(['#e1c492','#eedcad','#d8bc88']))
+
+def beach_parasol(x,y,colours):
+    blob(x-10,y-3,24,9,'#c8ad7a')
+    box(x,y-21,2,23,'#795941')
+    poly([(x-17,y-12),(x-10,y-20),(x-3,y-23),(x+6,y-23),(x+13,y-19),(x+18,y-12)],'#9c5e51')
+    poly([(x-15,y-13),(x-9,y-19),(x-3,y-22),(x+2,y-22),(x-3,y-13)],colours[0])
+    poly([(x-2,y-13),(x+3,y-22),(x+8,y-19),(x+11,y-13)],colours[1])
+    poly([(x+12,y-13),(x+9,y-19),(x+13,y-16),(x+16,y-13)],colours[0])
+    box(x-13,y-12,28,2,colours[1])
+    box(x+4,y+2,11,3,'#b98964')
+    box(x+4,y+2,11,1,'#f4dfaa')
+
+def masonry(x,y,w,h):
+    box(x,y,w,h,'#454b55')
+    box(x+2,y+2,w-4,h-5,'#abaea9')
+    box(x+2,y+h-5,w-4,3,'#727d7c')
+    for yy in range(y+4,y+h-5,4):
+      box(x+2,yy,w-4,1,'#87918e')
+      for xx in range(x+3+(yy%8),x+w-4,11):
+        box(xx,yy,1,4,'#87918e')
+        box(xx+1,yy+1,R.randrange(2,6),1,R.choice(['#bcc0b3','#cbd0c0','#9ca6a2']))
+    box(x+2,y+2,w-4,1,'#d3d6bf')
+
+def tower(x,y,w):
+    masonry(x,y-48,w,48)
+    box(x+3,y-50,w-6,7,'#798887')
+    for xx in range(x,x+w-5,9):
+      box(xx,y-55,7,10,'#4e5760')
+      box(xx+1,y-54,5,7,'#c2c7ba')
+      box(xx+1,y-54,5,1,'#d6ddc7')
+    mid=x+w//2
+    box(mid-3,y-33,6,11,'#424851');box(mid-2,y-33,4,2,'#676a6b')
+    box(mid-3,y-34,6,1,'#b0b9ac')
+    box(mid-1,y-19,2,10,'#ded1a3')
+    poly([(mid-7,y-19),(mid+7,y-19),(mid+7,y-8),(mid,y-4),(mid-7,y-8)],'#585878')
+    box(mid-1,y-17,2,9,'#efc97a');box(mid-3,y-14,6,2,'#efc97a')
+
+def castle():
+    # Open curtain wall: the path goes straight through the arch into the yard.
+    poly([(85,41),(225,41),(221,96),(177,104),(133,103),(93,95)],'#9da987')
+    poly([(95,45),(216,45),(215,90),(172,98),(138,98),(97,90)],'#c1bba0')
+    for _ in range(135):
+      x=R.randrange(105,205);y=R.randrange(47,94)
+      box(x,y,R.randrange(2,7),1,R.choice(['#aba78f','#d7ceb2','#cec7ad']))
+    masonry(87,13,139,32)
+    for x in range(91,224,11):
+      box(x,9,7,7,'#555f64');box(x+1,10,5,4,'#c4cabb')
+    masonry(84,39,22,48);masonry(206,39,22,48)
+    masonry(99,82,39,19);masonry(176,82,36,19)
+    for x in [112,123,181,192]:
+      box(x,78,7,8,'#59676a');box(x+1,79,5,5,'#c6cbb6')
+    tower(76,101,28);tower(207,101,28)
+    # Raised arch over the playable entry. The path remains visible under it.
+    poly([(136,85),(138,72),(144,67),(168,67),(175,72),(178,85),
+          (170,85),(169,77),(165,73),(147,73),(143,78),(142,85)],'#5b6569')
+    poly([(139,82),(141,74),(146,69),(167,69),(172,74),(175,82),
+          (172,82),(171,76),(166,71),(147,71),(143,76),(142,82)],'#bec4b1')
+    box(153,43,10,10,'#707e7b');box(156,42,4,8,'#b6d4be')
+    box(155,44,1,5,'#e1e4be')
+    for x in (101,221):
+      box(x,27,1,13,'#705a4d')
+      poly([(x+1,27),(x+10,29),(x+14,28),(x+14,34),(x+7,34),(x+1,32)],'#c27173')
+
 def extra_tile(flag):
     global im,d,R,trail_shapes
-    R=random.Random({'--meadow':321,'--bank':481,'--field':613}[flag])
+    R=random.Random({'--castle':321,'--beach':481,'--forest':613}[flag])
     im=Image.new('RGB',(320,200),'#88ae59');d=ImageDraw.Draw(im)
     for _ in range(116):
         blob(R.randrange(-12,320),R.randrange(-8,200),R.randrange(10,31),R.randrange(7,16),R.choice(['#85ae60','#80a85a','#86af61','#8ab464','#81ab5d']))
     for _ in range(420):
         tuft(R.randrange(320),R.randrange(200),R.choice(['#90b86b','#759e54','#92b971']))
+    if flag=='--forest':
+      # Pools of woodland shade under the stands, with a sunlit path.
+      for x,y,w,h in [(-6,13,121,62),(176,9,143,58),(250,20,89,77),(-11,137,142,72),(150,164,175,60)]:
+        blob(x,y,w,h,'#729951')
+        for _ in range(25):
+          a=R.randrange(max(0,x+5),min(319,x+w-6));b=R.randrange(y+6,min(198,y+h-6))
+          tuft(a,b,R.choice(['#7ba258','#82a75c','#6b924f']))
     trail_shapes=tile_paths(flag)
-    trail_terrain()
-    if flag=='--meadow':
-      for x,y in [(23,32),(52,37),(89,29),(129,30),(173,29),(208,33),(247,36),(291,31),(305,65),(212,182),(247,185),(280,184)]:
+    if flag=='--castle':
+      trail_shapes=[trail_shapes[0],[(134,100),(173,95),(164,123),(164,147),(174,168),(166,182),(154,201),(130,201),(140,176),(149,165),(139,148),(138,125)]]
+    if flag=='--beach':beach_water()
+    trail_terrain(only_in_trail=True)
+    if flag=='--castle':
+      for x,y in castle_trees:tree(x,y,R.randrange(3))
+      castle()
+      for x,y in [(109,125),(116,129),(188,126),(195,131),(238,69),(264,149),(163,166)]:
+        flower(x,y,R.choice(['#efaf7d','#efdb93','#eab2bc']))
+    elif flag=='--beach':
+      for x,y in [(13,36),(48,38),(79,35),(117,33),(145,32),(166,33),(234,34),(261,36),(296,35)]:
         tree(x,y,R.randrange(3))
-      for x,y in [(60,145),(69,144),(80,145),(103,157),(183,51),(190,52),(196,50),(297,135)]:
-        for dx,dy in [(-2,1),(3,4),(4,-3)]:flower(x+dx,y+dy,R.choice(['#efaf7d','#efdb93','#eab2bc']))
-      standing_stone(187,53)
-    elif flag=='--bank':
-      for x,y in [(13,36),(48,38),(79,35),(117,33),(145,32),(166,33),(234,34),(261,36),(296,35),(28,182),(65,185),(101,181),(240,185),(275,181),(302,175)]:
-        tree(x,y,R.randrange(3))
-      pond(53,140)
-      for x,y in [(92,151),(116,152),(150,126),(245,149),(274,147)]:bush(x,y,2)
+      for x,y in [(25,101),(65,111),(126,124),(205,133),(227,143),(289,119)]:
+        for dx,dy in [(0,0),(4,3),(8,0)]:tuft(x+dx,y+dy,'#9a9d65')
+      for x,y in [(64,137),(75,147),(107,155),(124,151),(150,155),(173,161),(199,163),(239,149),(299,130)]:
+        box(x,y+1,5,1,'#bf986f');poly([(x,y),(x+1,y-2),(x+4,y-2),(x+5,y),(x+3,y+1),(x+1,y+1)],'#f3e1b9')
+        box(x+2,y-1,1,2,'#e3b192')
+      for x,y,colors in [(90,135,('#d67d71','#fff0c3')),(112,145,('#7fa9a7','#fff0c3')),(270,124,('#d78871','#f7d094'))]:
+        beach_parasol(x,y,colors)
+      # A little driftwood and a stranded toy boat, not another menu.
+      poly([(173,157),(183,155),(195,156),(190,160),(178,160)],'#956d53')
+      box(179,156,7,1,'#c39369');box(186,150,1,8,'#694c3e')
+      poly([(186,151),(192,155),(186,155)],'#a56060')
     else:
-      for x,y in [(11,36),(45,33),(77,33),(108,35),(212,32),(247,29),(283,33),(306,36),(304,66),(11,185),(45,188),(84,181),(123,188),(160,185),(207,184),(278,188),(307,185)]:
+      for x,y in forest_trees:
         tree(x,y,R.randrange(3))
-      for x,y in [(169,86),(180,82),(189,89)]:standing_stone(x,y)
-      for x,y in [(217,100),(224,100),(231,103),(266,130),(274,133),(88,155),(90,160),(104,158)]:flower(x,y,'#eddc8f')
+      for x,y in [(115,59),(180,48),(241,64),(281,140),(145,155),(164,170),(35,141),(62,90),(93,142)]:
+        bush(x,y,2)
+      for x,y in [(167,71),(178,66),(188,72)]:
+        standing_stone(x,y)
+      for x,y in [(152,87),(157,88),(167,91),(183,89),(233,143),(249,157),(253,151),(82,134),(90,140)]:
+        box(x,y,1,3,'#e5cf9b');box(x-2,y-1,5,2,'#c87964');box(x-1,y-2,3,1,'#e6a47d')
 
-for flag in ('--meadow','--bank','--field'):
-    if flag in sys.argv:
-        extra_tile(flag)
-        break
-im.save(sys.argv[1] if len(sys.argv)>1 else 'willow-square.png',optimize=True)
+def tile_collision():
+    # Rectangles mark tree trunks, not the whole overhead canopy.
+    trees=lambda entries:[(x-6,y-7,x+7,y+4) for x,y in entries]
+    return {
+      'castle':{'solids':castle_walls+trees(castle_trees)},
+      'beach':{'solids':beach_props+[(5,25,173,40),(222,24,307,37)],'water':coast_shape(shoreline,1)},
+      'forest':{'solids':trees(forest_trees)+[(156,56,198,74)]},
+    }
+
+if '--atlas-data' in sys.argv:
+    print(json.dumps(tile_collision(),separators=(',',':')))
+else:
+    for flag in ('--castle','--beach','--forest'):
+        if flag in sys.argv:
+            extra_tile(flag)
+            break
+    im.save(sys.argv[1] if len(sys.argv)>1 else 'willow-square.png',optimize=True)
