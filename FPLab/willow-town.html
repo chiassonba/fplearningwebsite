@@ -552,24 +552,24 @@ const looks={style:['Short','Curls','Braids','Bun'],hair:['Brown','Black','Gold'
 const spriteFrames={
  south:[
  '......oooooo......','....oHHHHHHHo.....','...oHHhhhHHHHo....','...oHhHHHHHHHo....',
- '..oHHHHhHHHHHHo...','..oHHHSSHHhHHHo...','..oHSSSSSSHSHHo...','..oHSSESSSESsHo...',
- '..ossESSSSESSso...','...oSSuSSSuSso....','....oSSmSSsso.....','.....oSSSSoo......',
- '....oTTTtTTTo.....','...oTTktTTtTTo....','...oSTttttTTso....','...osTttttTTso....',
- '....oTTTTTTTo.....','....oPPPpPPPo.....','....oPPoPPPo......','....oPPoPPPo......',
+ '..oHHHHhHHHHHHo...','..oHHHSSHHhHHHo...','..oHoSSSSSSoHo....','..oHoSESSESoHo....',
+ '...oSuSSSSuSo.....','...oSSSmmSSso.....','....ooSSSSoo......','......oSSo........',
+ '....ooTkktToo.....','...oTtttttTtTo....','...oSTtttttTso....','...osTttttTTso....',
+ '....ooTTTTToo.....','....oPPPpPPPo.....','....oPPoPPPo......','....oPPoPPPo......',
  '...oBBo.oBBBo.....','...oooo.ooooo.....'
  ],
  north:[
  '......oooooo......','....oHHHHHHHo.....','...oHHhhhHHHHo....','...oHhHHHHHHHo....',
  '..oHHHHhHHHHHHo...','..oHHHhHHHHHHHo...','..oHHHHHHHHHHHo...','..oHHHHHHHHHHHo...',
- '..oHHHHHHHHHHHo...','...oHHHHHHHHHo....','....oHHHHHHHo.....','.....oSSSSoo......',
- '....oTTTtTTTo.....','...oTTtttTtTTo....','...oSTttttTTso....','...osTttttTTso....',
- '....oTTTTTTTo.....','....oPPPpPPPo.....','....oPPoPPPo......','....oPPoPPPo......',
+ '..oHHHHHHHHHHHo...','...oHHHHHHHHHo....','....oHHHHHHHo.....','......oSSo........',
+ '....ooTkktToo.....','...oTTtttTtTTo....','...oSTtttttTso....','...osTttttTTso....',
+ '....ooTTTTToo.....','....oPPPpPPPo.....','....oPPoPPPo......','....oPPoPPPo......',
  '...oBBo.oBBBo.....','...oooo.ooooo.....'
  ],
  east:[
  '......oooooo......','....oHHHHHHHo.....','...oHHhhhHHHHo....','...oHhHHHHHHHo....',
- '...oHHhHHHHHHHo...','...oHHHHHHSSSHo...','...oHHHSSSSSSso...','...oHHsSSSSESSo...',
- '...oHHsSSSSESSso..','....oHSHSSuSSo....','.....oHSSSSmSo....','......oSSSSSo.....',
+ '...oHHhHHHHHHHo...','...oHHHHHHSSSHo...','...oHHHSSSSSSso...','...oHHsSSSSESo....',
+ '...oHHsSSSSSSo....','....oHHSSSuSo.....','.....oSSmSSo......','......ooSSo.......',
  '.....oTTTtTTo.....','....oTTtttTTo.....','....oTTsStTTo.....','....oTTSSsTTo.....',
  '.....oTTTTTo......','.....oPPpPPo......','.....oPPPPo.......','.....oPPPPo.......',
  '.....oBBoBBo......','.....ooooooo......'
@@ -582,19 +582,22 @@ function avatar(a,walk=0,direction='south'){
  const hair=palette.hair[a.hair]||palette.hair[0],skin=palette.skin[a.skin]||palette.skin[0],shirt=palette.shirt[a.shirt]||palette.shirt[0];
  const colours={H:hair,h:rgbShift(hair,33),S:skin,s:rgbShift(skin,-33),u:rgbShift(skin,-11),
   T:rgbShift(shirt,-19),t:rgbShift(shirt,17),o:'#392c33',E:'#292735',m:'#9c554f',
-  P:'#455c72',p:'#688297',B:'#785541',k:'#efcc81',A:'#d2a167',a:'#8e5e43',l:'#f3d5a0',
+  P:'#455c72',p:'#688297',B:'#785541',b:'#b78a60',k:'#efcc81',A:'#d2a167',a:'#8e5e43',l:'#f3d5a0',
   C:'#b66652',c:'#e29371',N:'#553b42',n:'#ffe2ad',W:'#ebd1a3',w:'#ae9379',L:'#629b80',d:'#327260'};
  const px=(x,y,c)=>{frames[y][x]=c;};
  const xy=(values,c)=>values.forEach(([x,y])=>px(x,y,c));
  const run=(x,y,s)=>[...s].forEach((c,i)=>px(x+i,y,c));
- // Hair styles alter the silhouette, not just the colour.
- if(a.style===1){
+ // Headwear stays behind the face: these masks never touch an eye.
+ if(a.style===1){ // Soft curls with irregular highlights and a wider crown.
   run(4,0,'oo.oo.oo');run(3,1,'oHhooHhHoHo');xy([[3,4],[14,4],[2,6],[14,6]],'h');
- }else if(a.style===2){
-  run(3,1,'oHHhhhHHHHo');for(const j of (side?[3]:[3,13])){
-   run(j-1,8,'oH');run(j-1,9,'oh');run(j-1,10,'oH');run(j-1,11,'oH');run(j-1,12,'oA');run(j-1,13,'oo');
+  if(!side){run(2,5,'oH');run(13,5,'Ho');}
+ }else if(a.style===2){ // Two braids, with small cloth ties.
+  run(3,1,'oHHhhhHHHHo');
+  if(side){run(2,7,'oH');run(2,8,'oh');run(2,9,'oH');run(2,10,'oH');run(2,11,'oA');run(2,12,'oo');}
+  else{
+   for(const j of [2,13]){run(j,7,'oH');run(j,8,'oh');run(j,9,'oH');run(j,10,'oH');run(j,11,'oA');run(j,12,'oo');}
   }
- }else if(a.style===3){
+ }else if(a.style===3){ // Bun with a distinct silhouette above the part.
   run(9,0,'oHho');run(8,1,'oHHhHo');xy([[11,2],[12,2]],'A');
  }
  if(a.role==='keeper'){ // Jun: terracotta cap and warm work vest
@@ -617,22 +620,57 @@ function avatar(a,walk=0,direction='south'){
   else if(side){run(6,13,'a');run(7,14,'a');run(8,15,'Aa');run(8,16,'alo');}
   else{xy([[5,12],[6,13],[7,14]],'a');run(8,15,'aAo');run(9,16,'lao');}
  }
+ // Original cast silhouettes: a broad apron, orchard coat, rain cape,
+ // and rolled-sleeve town vest. The small details sit away from the face.
+ const body=(rows)=>rows.forEach((r,i)=>{frames[12+i]=[...r.padEnd(18,'.')];});
+ if(a.role==='baker'){
+  if(side)body(['.....oTWWTTo','....oTTWWTTTo','...oTTsWWwTTo','...osSSWWwTTo','....oTTWWWTo','.....oWWWwTo','.....oWWWwTo','.....oPPPPo','.....oBboBbo','.....ooooooo']);
+  else body(['....ooTWWToo','...oTTTWWTTTo','..oTTTWWWTTTTo','..osTTWnWTTsso','..ossTWWWTTsso','...oTTWWwTTTo','....oWWWWWWo','.....oPPPPo','....oBboBBo','....oooooooo']);
+  if(f==='north'){for(let y=13;y<=17;y++)for(let x=0;x<18;x++)if(['W','w','n'].includes(frames[y][x]))px(x,y,'T');run(5,16,'wWWWWWW');}
+ }else if(a.role==='grower'){
+  run(side?5:4,1,'oLhLLdo');run(side?4:3,2,'oLLLddLLoo');
+  if(f!=='north'){xy([[5,2],[6,3],[5,4],[4,3]],'k');px(5,3,'C');}
+  if(side)body(['......oWcWo','.....oCCctTo','....oCCTTSso','....oCCTTSSo','....oCCttTTo','...oCCCTTTTTo','...ooCCTTTToo','.....oPpPPo','.....oBBoBbo','.....ooooooo']);
+  else body(['.....oWccWo','....oCcttcCo','...oCCttttCCo','...oSCcttcCso','...oSCcttcCso','..oCCCcttCCCo','..ooCCCTCCToo','.....oPpPPo','....oBboBbo','....oooooooo']);
+ }else if(a.role==='coast'){
+  if(side)body(['.....okkkTTo','....okkTTTto','...okToTttTo','..okkToTttTTo','..okToTTttTTo','...oToTTTTTTTo','....ooTTTTToo','.....oPpPPo','.....oBboBbo','.....ooooooo']);
+  else body(['....oookkko','....okkkkkkTo','...oTTkktTTTo','..oTTTkotTTTTo','..oTTTkotttTTo','..oTTTTttTTTTTo','..ooooTTTTToooo','.....oPPPPo','....oBboBbo','....oooooooo']);
+ }else if(a.role==='keeper'){
+  if(!side){run(2,3,'oCCCCCCCCCCCCoo');run(2,4,'ooNNNNNNNNNNo');}
+  if(side)body(['.....oTkTTTo','....oTTtTTTo','....oTSSstTo','....oTSSstTo','.....oaAAao','.....oPPPPo','.....oPpPPo','.....oPPPPo','.....oBboBbo','.....ooooooo']);
+  else body(['.....oTkTTo','...ooTTttTToo','...oSTTttTTso','..osSTTttTTsso','...oSTTttTTso','....oaAkAao','....oPPpPPo','....oPPoPPo','...oBbo.oBbo','...oooo.oooo']);
+ }
  if(walk){
+  const one=walk===1;
   if(side){
-   frames[19]=[...(walk===1?'....oPP.PPPo......':'......oPPPo.......')];
-   frames[20]=[...(walk===1?'...oBBo.ooBBo.....':'....oBBoBBBo......')];
-   frames[21]=[...(walk===1?'...oooo.ooooo.....':'....oooooooo......')];
+   frames[18]=[...(one?'....oPP.PPPo......':'.....oPPPPo.......')];
+   frames[19]=[...(one?'....oPP..PPo......':'......oPPPo.......')];
+   frames[20]=[...(one?'...oBbo..oBbo.....':'....oBboBbo.......')];
+   frames[21]=[...(one?'...oooo..oooo.....':'....ooooooo.......')];
+   if(!a.role){px(one?5:7,15,'s');px(one?5:7,16,'S');}
   }else{
-   frames[19]=[...(walk===1?'....oPPo.Po.......':'.....oPoPPPo......')];
-   frames[20]=[...(walk===1?'...oBBo.oBo.......':'....oBo.oBBBo.....')];
-   frames[21]=[...(walk===1?'...oooo.ooo.......':'....ooo.ooooo.....')];
+   frames[18]=[...(one?'....oPPoPPo.......':'.....oPoPPPo......')];
+   frames[19]=[...(one?'....oPPo.Po.......':'.....oPoPPPo......')];
+   frames[20]=[...(one?'...oBbo.oBo.......':'....oBo.oBbBo.....')];
+   frames[21]=[...(one?'...oooo.ooo.......':'....ooo.ooooo.....')];
+   if(!a.role){px(one?4:12,14,'T');px(one?4:12,16,'s');}
   }
+ }else{
+  if(side){px(6,20,'b');px(9,20,'b');}
+  else {px(5,20,'b');px(10,20,'b');}
+ }
+ if(f==='south'){
+  for(let y=6;y<=9;y++)for(let x=5;x<=11;x++)if(frames[y][x]==='E')px(x,y,'S');
+  run(5,7,'SESSSES'); // pupils at x=6 and x=10, with three clear pixels between
+ }else if(side){
+  for(let y=6;y<=9;y++)for(let x=8;x<=13;x++)if(frames[y][x]==='E')px(x,y,'S');
+  px(11,7,'E');
  }
  // Horizontal swatch runs keep the SVG small, even with six neighbours.
  const runs=[];
  for(let y=0;y<frames.length;y++)for(let x=0;x<frames[y].length;){
   const c=frames[y][x];let e=x+1;while(frames[y][e]===c)e++;
-  if(colours[c])runs.push('<rect x="'+(x*3-27)+'" y="'+(y*3-66)+'" width="'+(3*(e-x))+'" height="3" fill="'+colours[c]+'"/>');
+  if(colours[c])runs.push('<rect x="'+(x*3-27)+'" y="'+(y*3-66-(walk===2&&y<14?1:0))+'" width="'+(3*(e-x))+'" height="3" fill="'+colours[c]+'"/>');
   x=e;
  }
  return '<g shape-rendering="crispEdges"><path d="M-18-3h36v6h-36Z" fill="#253b2c" opacity=".28"/><g'+(west?' transform="scale(-1 1)"':'')+'>'+runs.join('')+'</g></g>';
