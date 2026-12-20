@@ -33,6 +33,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {solve,geometry,materials,setups};
   if (typeof document === 'undefined') return;
+  globalThis.FPLRefractionModel = Object.freeze({solve,geometry,materials});
 
   const by = id => document.getElementById(id);
   const svg = by('ref-diagram'), angle = by('ref-angle'), thickness = by('ref-thickness');

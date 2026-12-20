@@ -1,0 +1,108 @@
+<!doctype html>
+<html class="fpl-preview" lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reflection Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
+<link rel="stylesheet" href="./fplab-assets/refraction-lab.css?v=2">
+<script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
+<script defer src="./fplab-assets/refraction-lab.js?v=2"></script>
+<script defer src="./fplab-assets/answer-rounding.js?v=1"></script>
+<script defer src="./fplab-assets/lab-template.js?v=2&amp;reveal=1"></script>
+<script defer src="./fplab-assets/plane-optics-lab.js?v=1"></script>
+</head>
+<body class="fpl-template-page"><main class="template-main refract-main">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p>First Principles Learning · FPLaboratory</p><h1>Reflection Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Bounce light off a plane mirror or trace it through a transparent cell. Then practise either topic or mix both.</p></header>
+<div class="template-row template-toolbar" role="group" aria-label="Learning mode"><button id="lab-explore-mode" type="button" aria-pressed="true">Explore</button><button id="lab-quiz-mode" type="button" aria-pressed="false">Quiz mode</button></div>
+<div id="lab-explore-panel">
+<div class="optics-tabs" role="tablist" aria-label="Explore a topic"><button type="button" id="reflection-tab" role="tab" aria-selected="true" aria-controls="reflection">Reflection</button><button type="button" id="refraction-tab" role="tab" aria-selected="false" aria-controls="refraction" tabindex="-1">Refraction</button></div>
+<section id="reflection" role="tabpanel" aria-labelledby="reflection-tab">
+<div class="ref-layout">
+<section class="panel" aria-labelledby="mirror-controls"><h2 id="mirror-controls">Set up the mirror</h2>
+<div class="ref-fields"><label for="mirror-angle">Incident angle <output id="mirror-angle-value" for="mirror-angle">35.0°</output></label><input type="range" id="mirror-angle" min="0" max="85" step=".5" value="35"></div>
+<div class="ref-actions"><label><input type="checkbox" id="mirror-surface"> Show angles from the mirror surface</label></div>
+<p class="muted">The dashed normal is perpendicular to the mirror. Measure from that line, not from the mirror itself.</p>
+</section>
+<section class="panel" aria-labelledby="mirror-title">
+<div class="fpl-bench-launch"><h2 id="mirror-title">Bounce the beam</h2><button type="button" data-bench-view="mirror-bench" data-bench-title="Bounce the beam" aria-haspopup="dialog" aria-expanded="false">Enlarge diagram</button></div>
+<div id="mirror-bench" data-bench-content><figure class="ref-figure fpl-bench-graphic"><svg id="mirror-diagram" class="plane-diagram" viewBox="0 0 500 265" role="img" aria-label="Incident and reflected rays at a plane mirror"></svg></figure>
+<div class="ref-readouts mirror-readouts"><div class="ref-out"><span>Incident angle</span><strong id="mirror-in"></strong></div><div class="ref-inside"><span>Reflected angle</span><strong id="mirror-out"></strong></div><div><span>Between the rays</span><strong id="mirror-between"></strong></div></div>
+<p class="ref-caption" id="mirror-summary">Same angle, opposite side of the normal.</p></div>
+</section></div>
+<section class="panel"><h2>Law of reflection</h2><p class="ref-math">θ<sub>incident</sub> = θ<sub>reflected</sub></p><p>Try 0°. The ray reflects straight back along the incoming path. Try 45°. The two rays are 90° apart.</p></section>
+</section>
+<section id="refraction" role="tabpanel" aria-labelledby="refraction-tab" hidden>
+<p class="optics-intro">Trace a pulse through both faces of a transparent cell. Compare the incident, inside, and exit angles.</p>
+<div class="ref-layout">
+<section class="panel ref-setup" aria-labelledby="setup-title">
+<h2 id="setup-title">Set up the cell</h2>
+<div class="ref-presets" role="group" aria-label="Example setups"><button type="button" data-setup="glass" aria-pressed="true">Glass in air</button><button type="button" data-setup="water" aria-pressed="false">Water in air</button><button type="button" data-setup="matched" aria-pressed="false">Same index</button><button type="button" data-setup="straight" aria-pressed="false">Straight on</button></div>
+<div class="ref-fields">
+<label for="ref-outside">Medium on both sides</label>
+<select id="ref-outside"><option value="air">Air (n = 1.00)</option><option value="water">Water (n = 1.33)</option></select>
+<label for="ref-material">Cell material</label>
+<select id="ref-material"><option value="water">Water (n = 1.33)</option><option value="acrylic">Acrylic (n = 1.49)</option><option value="glass" selected>Glass (n = 1.50)</option><option value="dense">Dense glass (n = 1.80)</option></select>
+</div>
+<p class="muted ref-small">The cell has two flat, parallel faces. The model treats the cell as one uniform material.</p>
+</section>
+<section class="panel ref-panel" aria-labelledby="bench-heading">
+<div class="fpl-bench-launch"><h2 id="bench-heading">Trace the beam</h2><button type="button" data-bench-view="ref-bench" data-bench-title="Trace the beam" aria-haspopup="dialog" aria-expanded="false">Enlarge diagram</button></div>
+<div id="ref-bench" data-bench-content>
+<div class="ref-actions"><button type="button" id="ref-play" class="ref-primary">Play pulse</button><label><input type="checkbox" id="ref-guides" checked> Compare with straight path</label></div>
+<figure class="ref-figure fpl-bench-graphic"><svg id="ref-diagram" role="img" aria-labelledby="ref-svg-title ref-svg-desc" viewBox="0 0 720 390"></svg></figure>
+<div class="ref-readouts">
+<div class="ref-out"><span>Incident angle</span><strong id="ref-in">45.0°</strong></div>
+<div class="ref-inside"><span>Inside angle</span><strong id="ref-inner">28.1°</strong></div>
+<div class="ref-out"><span>Exit angle</span><strong id="ref-exit">45.0°</strong></div>
+<div><span>Sideways shift</span><strong id="ref-shift"></strong></div>
+</div>
+<div class="ref-fields ref-live-controls"><div>
+<label for="ref-angle">Incident angle <output id="ref-angle-val" for="ref-angle">45.0°</output></label>
+<input id="ref-angle" type="range" min="0" max="70" step=".5" value="45">
+</div><div>
+<label for="ref-thickness">Cell thickness <output id="ref-thickness-val" for="ref-thickness">6.0 cm</output></label>
+<input id="ref-thickness" type="range" min="2" max="9" step=".5" value="6">
+</div></div>
+<p id="ref-summary" class="ref-caption"></p>
+</div>
+</section>
+</div>
+<div class="ref-lessons">
+<section class="panel" aria-labelledby="why-title"><h2 id="why-title">Why the angles match</h2>
+<p>Measure each angle from its <strong>normal</strong>, the dashed line perpendicular to the face. The normals are parallel, so the ray meets the second face at the same angle it had inside the cell.</p>
+<details><summary>Show Snell’s law at both faces</summary>
+<div class="ref-equations">
+<div><h3>1. Into the cell</h3><p class="ref-math">n<sub>outside</sub> sin θ<sub>in</sub> = n<sub>cell</sub> sin θ<sub>inside</sub></p><p id="ref-eq1"></p></div>
+<div><h3>2. Out of the cell</h3><p class="ref-math">n<sub>cell</sub> sin θ<sub>inside</sub> = n<sub>outside</sub> sin θ<sub>out</sub></p><p id="ref-eq2"></p></div>
+</div>
+<p class="ref-math">θ<sub>in</sub> = θ<sub>out</sub></p>
+<p class="muted">The cell term is the same in both equations and the outside index is the same on both sides. The angles can match even when the beam does not return to its original line. The calculation uses unrounded angles; the display rounds to one decimal.</p></details>
+</section>
+<section class="panel" aria-labelledby="try-title"><h2 id="try-title">Try it</h2><p>With Glass in air and the incident angle at 45°, double the thickness from 3 to 6 cm. Which changes: the exit angle, the sideways shift, or both?</p><details><summary>Check your prediction</summary><p>The sideways shift doubles. The exit angle stays at 45.0°. Changing the thickness moves the second face without turning it.</p></details></section>
+</div>
+</section>
+</div>
+<section id="lab-quiz-panel" class="panel" aria-labelledby="lab-practice-heading" hidden>
+<h2 id="lab-practice-heading">Practice</h2>
+<div class="template-row"><label for="optics-topic">Include</label><select id="optics-topic"><option value="both">Both</option><option value="reflection">Reflection</option><option value="refraction">Refraction</option></select><select id="lab-focus" hidden aria-label="Problem type"><option value="mixed" selected>Mixed practice</option></select><button id="lab-next" type="button">New problem</button></div>
+<div class="template-grid"><div><ul id="lab-givens" aria-label="Given information"></ul><h3 id="lab-question"></h3>
+<form id="lab-form" novalidate><div class="template-row"><label id="lab-answer-label" for="lab-response">Your answer</label><input type="text" id="lab-response" inputmode="decimal" autocomplete="off" maxlength="32"><select id="lab-choices" hidden></select><span id="lab-unit"></span><button type="submit">Check answer</button></div><p id="lab-result" role="status"></p></form>
+<details id="lab-solution" hidden><summary>Worked solution</summary><ol id="lab-work"></ol></details></div>
+<figure><div class="template-diagram-heading"><h3>Diagram</h3><button id="lab-enlarge" type="button" aria-haspopup="dialog" aria-controls="lab-viewer">Enlarge diagram</button></div><svg id="lab-figure" viewBox="0 0 460 275" role="img" aria-label="Ray diagram for the current question"></svg><figcaption class="muted">Angles are measured from the normal unless the question says otherwise. The sketch is not a measuring tool.</figcaption></figure></div>
+</section>
+</main>
+<dialog id="lab-viewer" aria-labelledby="lab-viewer-title">
+<div id="lab-viewer-screen">
+<div class="template-viewer-bar"><h2 id="lab-viewer-title">Diagram</h2><div class="template-viewer-actions"><button id="lab-fullscreen" type="button">Full screen</button><button id="lab-viewer-close" type="button">Close</button></div></div>
+<div id="lab-viewer-stage"></div>
+</div>
+</dialog>
+</body>
+</html>
