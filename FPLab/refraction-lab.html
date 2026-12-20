@@ -1,0 +1,68 @@
+<!doctype html>
+<html class="fpl-preview" lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Refraction Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
+<link rel="stylesheet" href="./fplab-assets/refraction-lab.css?v=1">
+<script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
+<script defer src="./fplab-assets/refraction-lab.js?v=1"></script>
+</head>
+<body class="fpl-template-page"><main class="template-main refract-main">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p>First Principles Learning · FPLaboratory</p><h1>Refraction Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Follow a beam into a transparent cell and back out. It changes direction twice. Does it leave at the same angle?</p></header>
+<div class="ref-layout">
+<section class="panel ref-setup" aria-labelledby="setup-title">
+<h2 id="setup-title">Set up the cell</h2>
+<div class="ref-presets" role="group" aria-label="Example setups"><button type="button" data-setup="glass" aria-pressed="true">Glass in air</button><button type="button" data-setup="water" aria-pressed="false">Water in air</button><button type="button" data-setup="matched" aria-pressed="false">Same index</button><button type="button" data-setup="straight" aria-pressed="false">Straight on</button></div>
+<div class="ref-fields">
+<label for="ref-outside">Medium on both sides</label>
+<select id="ref-outside"><option value="air">Air (n = 1.00)</option><option value="water">Water (n = 1.33)</option></select>
+<label for="ref-material">Cell material</label>
+<select id="ref-material"><option value="water">Water (n = 1.33)</option><option value="acrylic">Acrylic (n = 1.49)</option><option value="glass" selected>Glass (n = 1.50)</option><option value="dense">Dense glass (n = 1.80)</option></select>
+</div>
+<p class="muted ref-small">The cell has two flat, parallel faces. The model treats the cell as one uniform material.</p>
+</section>
+<section class="panel ref-panel" aria-labelledby="bench-heading">
+<div class="fpl-bench-launch"><h2 id="bench-heading">Trace the beam</h2><button type="button" data-bench-view="ref-bench" data-bench-title="Trace the beam" aria-haspopup="dialog" aria-expanded="false">Enlarge diagram</button></div>
+<div id="ref-bench" data-bench-content>
+<div class="ref-actions"><button type="button" id="ref-play" class="ref-primary">Play pulse</button><label><input type="checkbox" id="ref-guides" checked> Compare with straight path</label></div>
+<figure class="ref-figure fpl-bench-graphic"><svg id="ref-diagram" role="img" aria-labelledby="ref-svg-title ref-svg-desc" viewBox="0 0 720 390"></svg></figure>
+<div class="ref-readouts">
+<div class="ref-out"><span>Incident angle</span><strong id="ref-in">45.0°</strong></div>
+<div class="ref-inside"><span>Inside angle</span><strong id="ref-inner">28.1°</strong></div>
+<div class="ref-out"><span>Exit angle</span><strong id="ref-exit">45.0°</strong></div>
+<div><span>Sideways shift</span><strong id="ref-shift"></strong></div>
+</div>
+<div class="ref-fields ref-live-controls"><div>
+<label for="ref-angle">Incident angle <output id="ref-angle-val" for="ref-angle">45.0°</output></label>
+<input id="ref-angle" type="range" min="0" max="70" step=".5" value="45">
+</div><div>
+<label for="ref-thickness">Cell thickness <output id="ref-thickness-val" for="ref-thickness">6.0 cm</output></label>
+<input id="ref-thickness" type="range" min="2" max="9" step=".5" value="6">
+</div></div>
+<p id="ref-summary" class="ref-caption"></p>
+</div>
+</section>
+</div>
+<div class="ref-lessons">
+<section class="panel" aria-labelledby="why-title"><h2 id="why-title">Why the angles match</h2>
+<p>Measure each angle from its <strong>normal</strong>, the dashed line perpendicular to the face. The normals are parallel, so the ray meets the second face at the same angle it had inside the cell.</p>
+<details><summary>Show Snell’s law at both faces</summary>
+<div class="ref-equations">
+<div><h3>1. Into the cell</h3><p class="ref-math">n<sub>outside</sub> sin θ<sub>in</sub> = n<sub>cell</sub> sin θ<sub>inside</sub></p><p id="ref-eq1"></p></div>
+<div><h3>2. Out of the cell</h3><p class="ref-math">n<sub>cell</sub> sin θ<sub>inside</sub> = n<sub>outside</sub> sin θ<sub>out</sub></p><p id="ref-eq2"></p></div>
+</div>
+<p class="ref-math">θ<sub>in</sub> = θ<sub>out</sub></p>
+<p class="muted">The cell term is the same in both equations and the outside index is the same on both sides. The angles can match even when the beam does not return to its original line. The calculation uses unrounded angles; the display rounds to one decimal.</p></details>
+</section>
+<section class="panel" aria-labelledby="try-title"><h2 id="try-title">Try it</h2><p>At 45°, double the thickness from 3 to 6 cm. Which changes: the exit angle, the sideways shift, or both?</p><details><summary>Check your prediction</summary><p>The sideways shift doubles. The exit angle stays at 45.0°. Changing the thickness moves the second face without turning it.</p></details><p class="muted ref-small ref-next">Looking for lenses or mirrors? <a href="./ray-optics-bench.html">Open the Ray Optics Bench</a>.</p></section>
+</div>
+</main></body>
+</html>
