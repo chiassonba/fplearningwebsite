@@ -15,6 +15,19 @@ a.fpl-applet-index {
 }
 a.fpl-applet-index:hover { color: #c8fff0 !important; }
 a.fpl-applet-index:focus-visible { outline: 2px solid #8be5cf; outline-offset: 3px; }
+/* The wordmark is a usable, keyboard-accessible home link on every applet. */
+a.fpl-applet-home {
+  display: block !important;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+a.fpl-applet-home:focus-visible { outline: 2px solid #8be5cf; outline-offset: 3px; }
 img.fpl-applet-logo {
   display: block !important;
   width: min(clamp(288px, 48vw, 448px), calc(100vw - 68px)) !important;

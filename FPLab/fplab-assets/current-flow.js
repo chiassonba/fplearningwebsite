@@ -168,7 +168,7 @@
   });
   function frame(now){
     const dt=Math.min(.05,(now-(previous||now))/1000)*state.speed;previous=now;
-    if(!state.paused&&dt>0){update(dt);macroDraw();microDraw();}
+    if(!state.paused&&dt>0&&!document.hidden&&!$('lab-explore-panel').hidden){update(dt);macroDraw();microDraw();}
     requestAnimationFrame(frame);
   }
   resetParticles();sync();requestAnimationFrame(frame);

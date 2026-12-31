@@ -26,13 +26,13 @@ input[type=range]{width:100%;accent-color:var(--mint)}.twocol{display:grid;grid-
 @media(max-width:760px){.twocol{grid-template-columns:1fr}.tier{width:max(80%,var(--w))}.row .field{flex:1 1 10rem}.catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}}
 @media(max-width:360px){.tier{width:100%}.energy{font-size:.85em}}
 </style>
-<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=9">
 <script defer src="./fplab-assets/equation-presentation.js?v=3"></script>
 </head>
 <body><main>
 <div class="fpl-applet-masthead">
   <a href="./index.html#biology" class="fpl-applet-index">FPLaboratory Index</a>
-  <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
+  <a class="fpl-applet-home" href="./index.html" aria-label="Return to FPLaboratory applet index"><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></a>
 </div>
 <header><p class="eyebrow">Biology &middot; Ecology</p><h1>Trophic Pyramids Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="subtle">Grade 10 review · Trace who eats whom, calculate how much energy moves up a chain, and predict what changes when a food source declines.</p><button type="button" id="quizMode" class="fpl-native-quiz primary" aria-controls="quiz" aria-expanded="false">Quiz mode</button></header>
 <section id="quiz" class="card" aria-labelledby="quiz-heading" hidden><h2 id="quiz-heading" tabindex="-1">QUIZ</h2><p class="subtle">Use the food chain and starting values shown below. New quiz problems never change your Explore controls. The <a href="#web-heading" id="quiz-web-link">food web</a> and <a href="#catalog-heading" id="quiz-catalog-link">example browser</a> are below if you need them.</p><label class="field">Quiz habitat <select id="quiz-habitat"><option value="mixed" selected>Mixed habitats</option><option value="land">Land</option><option value="fresh">Freshwater</option><option value="marine">Marine</option></select></label><div class="transfer-rule" aria-label="Energy transfer formula"><math><mrow><msub><mi>E</mi><mtext>next</mtext></msub><mo>=</mo><msub><mi>E</mi><mtext>previous</mtext></msub><mo>×</mo><mfrac><mtext>transfer %</mtext><mn>100</mn></mfrac></mrow></math><p class="subtle">Use the percentage as a number in the fraction (for example, 10 for 10%). Apply the rule once per arrow.</p></div><fieldset style="min-inline-size:0"><legend>Quiz givens (fixed)</legend><div id="question-givens"></div></fieldset><form id="practice" novalidate><p id="question"></p><div id="answers"></div><div class="row"><button class="primary" type="submit">Check answer</button><button type="button" id="next">New question</button><button type="button" id="hideQuiz">Hide quiz</button></div><p id="feedback" role="status" aria-live="polite"></p></form><details id="trophic-solution"><summary>Worked solution</summary><ol id="trophic-work"></ol></details></section>

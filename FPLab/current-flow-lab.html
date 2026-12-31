@@ -6,19 +6,20 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Current Flow Lab | FPLaboratory</title>
 <link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=9">
 <link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
 <link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
 <link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
 <link rel="stylesheet" href="./fplab-assets/current-flow.css?v=1">
 <script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
-<script defer src="./fplab-assets/current-flow.js?v=1"></script>
+<script defer src="./fplab-assets/current-flow.js?v=2"></script>
 </head>
 <body class="fpl-template-page">
 <main class="template-main current-flow">
-<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
-<header><p>Physics · Electricity · Under construction</p><h1>Current Flow Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Explore how a collective flow of charge emerges from the irregular motion of individual charge carriers.</p></header>
-<div class="template-row template-toolbar"><button type="button" id="cf-explore" aria-pressed="true">Explore</button></div>
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><a class="fpl-applet-home" href="./index.html" aria-label="Return to FPLaboratory applet index"><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></a></div>
+<header><p>Physics · Electricity</p><h1>Current Flow Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Explore how a collective flow of charge emerges from the irregular motion of individual charge carriers.</p></header>
+<div class="template-row template-toolbar" role="group" aria-label="Learning mode"><button type="button" id="lab-explore-mode" aria-pressed="true">Explore</button><button type="button" id="lab-quiz-mode" class="fpl-native-quiz" aria-pressed="false">Quiz mode</button></div>
+<div id="lab-explore-panel">
 <section class="panel cf-setup" aria-labelledby="cf-setup">
 <h2 id="cf-setup">Choose a conducting medium</h2>
 <div class="cf-controls">
@@ -67,7 +68,24 @@
 <p>Direction: conventional current follows the net motion of positive charge and is opposite to electron drift in metals.</p></div>
 <details><summary>About this model</summary><p>These are qualitative, deliberately slowed and enlarged teaching animations. The particle trajectories and illustrative streamlines are not a measured or solved electromagnetic field, and no timing, current, voltage or material safety values can be derived from them. The concentration slider changes the representative number of mobile ions, not the direction of the field. This is simulation only; never experiment with electrical sources in real liquids.</p></details>
 </section>
+</div>
+<section id="lab-quiz-panel" class="panel" aria-labelledby="lab-practice-heading" hidden>
+<h2 id="lab-practice-heading">Practice</h2>
+<div class="template-row"><label for="lab-focus">Problem type</label><select id="lab-focus"><option value="mixed" selected>Mixed practice</option></select><button id="lab-next" type="button">New problem</button></div>
+<div class="template-grid"><div><ul id="lab-givens" aria-label="Given information"></ul><h3 id="lab-question"></h3>
+<form id="lab-form" novalidate><div class="template-row"><label id="lab-answer-label" for="lab-response">Your answer</label><input type="text" id="lab-response" inputmode="decimal" autocomplete="off" maxlength="32"><select id="lab-choices" hidden></select><span id="lab-unit"></span><button type="submit">Check answer</button></div><p id="lab-result" role="status"></p></form>
+<details id="lab-solution" hidden><summary>Worked solution</summary><ol id="lab-work"></ol></details></div>
+<figure><div class="template-diagram-heading"><h3>Assigned diagram</h3><button id="lab-enlarge" type="button" aria-haspopup="dialog" aria-controls="lab-viewer">Enlarge diagram</button></div><svg id="lab-figure" viewBox="0 0 460 275" role="img" aria-label="Illustration for this question"></svg><figcaption class="muted">Qualitative illustration, not a scale model.</figcaption></figure></div>
+</section>
 </main>
-<script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1&amp;view-label=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="cf-explore" data-code-label="true"></script>
+<dialog id="lab-viewer" aria-labelledby="lab-viewer-title">
+<div id="lab-viewer-screen"><div class="template-viewer-bar"><h2 id="lab-viewer-title">Diagram</h2><div class="template-viewer-actions"><button id="lab-fullscreen" type="button">Full screen</button><button id="lab-viewer-close" type="button">Close</button></div></div><div id="lab-viewer-stage"></div></div>
+</dialog>
+<script defer src="./fplab-assets/solution-history.js?v=1"></script>
+<script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="lab-quiz-mode" data-code-label="true"></script>
+<script defer src="./fplab-assets/answer-rounding.js?v=1"></script>
+<script defer src="./fplab-assets/lab-template.js?v=2&amp;reveal=1"></script>
+<script defer src="./fplab-assets/current-flow-quiz.js?v=1"></script>
+<script defer src="./fplab-assets/answer-next.js?v=1"></script>
 </body>
 </html>

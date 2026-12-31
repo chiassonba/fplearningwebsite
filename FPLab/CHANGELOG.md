@@ -1,5 +1,11 @@
 # FPLab applets changelog
 
+## 1.6.19 (2026-12-31)
+
+- Promoted the owner-approved Current Flow Lab to Physics. Added mixed application, calculation and theory practice, assigned diagrams, worked solutions and the standard student-code quiz reporting. Explore remains the default.
+- Made the FPLab wordmark a keyboard-accessible home link on every applet and in the reusable applet template, preserving existing index text links.
+- Connected the combined Reflection Lab and the legacy Rational Functions quiz to the standard student-code reporting flow.
+
 ## 1.6.18 (2026-12-31)
 
 - Added the exploration-only Current Flow Lab to Under construction. Compare qualitative current paths, collective electron drift and ionic charge transport; keep the preview out of released categories until owner approval.
