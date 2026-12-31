@@ -22,12 +22,12 @@
   <img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182">
 </div>
 <header><p class="kicker">FPLAB · PHYSICS</p><h1>DC Circuit Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="lead">Practise reading an assigned circuit and calculating resistance, current, voltage and power. Choose 3U for basic circuits or 4U for mixed networks and Kirchhoff’s laws.</p></header>
-<div class="buttons"><button type="button" class="fpl-native-quiz" id="dc-quiz-toggle" aria-pressed="true" aria-controls="dc-quiz">Quiz mode</button></div>
+<div class="buttons" role="group" aria-label="Learning mode"><button type="button" class="fpl-native-quiz" id="dc-explore-toggle" aria-pressed="true" aria-controls="dc-explore">Explore</button><button type="button" class="fpl-native-quiz" id="dc-quiz-toggle" aria-pressed="false" aria-controls="dc-quiz">Quiz mode</button></div>
 <aside class="card" aria-labelledby="dc-formula-title"><h2 id="dc-formula-title">Formula reference</h2>
 <p><strong>Ohm’s law:</strong> V = IR. <strong>Power:</strong> P = VI = I²R.</p>
 <p><strong>Series:</strong> Rₑq = R₁ + R₂ + …; current is the same through every resistor in the series path. <strong>Parallel:</strong> 1/Rₑq = 1/R₁ + 1/R₂ + …; branches share the same voltage.</p>
 <p><strong>Junction:</strong> current in = current out. <strong>Loop:</strong> voltage rises equal voltage drops. V is in volts, I in amperes, R in ohms, and P in watts.</p><p id="dc-kirchhoff-reference" hidden><strong>4U · By junctions and loops:</strong> ΣI<sub>in</sub> = ΣI<sub>out</sub>; ΣΔV = 0 around each closed loop. Assign current directions first. On a shared branch, subtract the mesh current flowing the opposite way. A negative result means the actual current goes opposite to the assigned direction.</p></aside>
-<section class="card" id="dc-quiz" aria-labelledby="dc-quiz-title">
+<section class="card" id="dc-quiz" aria-labelledby="dc-quiz-title" hidden>
 <h2 id="dc-quiz-title" tabindex="-1">Circuit practice</h2>
 <div class="buttons"><label for="dc-level">Course</label><select id="dc-level"><option value="3U">3U</option><option value="4U">4U</option></select><label for="dc-topic">Problem type</label><select id="dc-topic"><option value="mixed">Mixed practice</option><option value="basics">Series and parallel</option><option value="networks" hidden disabled>Mixed networks</option><option value="kirchhoff" hidden disabled>Kirchhoff’s laws</option><option value="meters">Meter readings and placement</option></select><button type="button" id="dc-next">New problem</button></div>
 <div class="cols"><div><p id="dc-question"></p><form id="dc-answer"><label for="dc-response">Your answer <span id="dc-unit"></span></label><div class="buttons"><input type="text" id="dc-response" autocomplete="off" inputmode="decimal"><select id="dc-options" aria-label="Choose a meter answer" hidden></select><button type="submit">Check answer</button></div></form>
@@ -36,8 +36,8 @@
 <div id="dc-quiz-graphic" data-bench-content><div class="fpl-bench-graphic"><svg id="dc-assigned" class="diagram" viewBox="0 0 470 240" aria-label="Assigned circuit" role="img"></svg></div></div>
 <p class="note">S is the supply node and G is the return (0 V). Wiring and meters are ideal; all values are simulated.</p></div></div>
 </section>
-<!-- Parked Explore simulator: template content and scripts stay inactive while the lab is drills-only. -->
-<template id="dc-explore-parked">
+<!-- Existing Explore simulator, restored as the default learning mode. -->
+<div id="dc-explore">
 <div class="cols">
 <section class="card" aria-labelledby="controls-title"><h2 id="controls-title">Build the circuit</h2>
 <div class="group"><strong>Resistor layout</strong><div class="buttons" role="group" aria-label="Circuit layout"><button id="series" type="button" aria-pressed="true">Series</button><button id="parallel" type="button" aria-pressed="false">Parallel</button></div></div>
@@ -307,17 +307,17 @@ $('adv-switch').addEventListener('click',()=>{enabled=!enabled;render();});
 $('adv-reset').addEventListener('click',()=>{enabled=true;supply=12;values=defaults.slice();controls();render();});
 $('adv-hide').addEventListener('click',()=>{opened=!opened;$('adv-readings').hidden=!opened;$('adv-hide').setAttribute('aria-expanded',String(opened));$('adv-hide').textContent=opened?'Hide readings to predict':'Reveal readings';render();});
 for(const id of ['adv-meter','adv-red','adv-black','adv-branch','adv-junction'])$(id).addEventListener('change',render);
-document.querySelector('a[href="#advanced-circuits"]').addEventListener('click',()=>{$('advanced-circuits').open=true;});
+document.querySelector('a[href="#advanced-circuits"]')?.addEventListener('click',()=>{$('advanced-circuits').open=true;});
 if(location.hash==='#advanced-circuits')$('advanced-circuits').open=true;
 choices();controls();render();
 })();
 
 </script>
-</template>
+</div>
 </main>
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1&amp;view-label=1&amp;reveal=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="dc-quiz-toggle" data-code-label="true"></script>
 <script src="./fplab-assets/answer-rounding.js?v=1"></script>
-<script defer src="./fplab-assets/circuit-quiz.js?v=2&amp;rounding=1" data-drills-only="true"></script>
+<script defer src="./fplab-assets/circuit-quiz.js?v=3&amp;rounding=1"></script>
 <script defer src="./fplab-assets/answer-next.js?v=1"></script>
 </body></html>

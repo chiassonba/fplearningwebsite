@@ -1,5 +1,11 @@
 # FPLab applets changelog
 
+## 1.6.18 (2026-12-31)
+
+- Added the exploration-only Current Flow Lab to Under construction. Compare qualitative current paths, collective electron drift and ionic charge transport; keep the preview out of released categories until owner approval.
+- Moved Seasonal Sunlight Geometry from Physics to Earth Science without changing its experiment.
+- Restored Explore as the default for all quiz-enabled applets, retaining manual Quiz switching, student-code behaviour, and existing practice/reporting. Re-enabled the previously parked DC Circuit Explore simulator.
+
 ## 1.6.17 (2026-12-13)
 
 - Double-Slit opens in Quiz mode with conceptual questions, fringe angles and screen positions. It includes MathML equations, a schematic and worked solutions. Explore retains its separate ungraded measurement log.

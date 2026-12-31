@@ -272,4 +272,5 @@ function mode(quiz){
 }
 $('thermal-explore-mode').addEventListener('click',()=>mode(false));
 $('thermal-quiz-mode').addEventListener('click',()=>mode(true));
+mode(false);
 })();

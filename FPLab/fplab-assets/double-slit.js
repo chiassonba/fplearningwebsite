@@ -520,5 +520,5 @@ $('dsq-form').addEventListener('submit',e=>{
   answer:response,correctAnswer:p.expectedText??p.expected,solution:p.steps,
   solutionRevealed:quizExposed,figure:['dsq-geometry','figure']});
 });
-newQuizProblem();switchMode(true);
+newQuizProblem();switchMode(false);
 })();

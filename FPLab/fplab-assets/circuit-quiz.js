@@ -172,11 +172,15 @@ function fresh(){
  $('dc-feedback').textContent='';$('dc-work').open=false;
  $('dc-steps').replaceChildren(...current.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li;}));
 }
-$('dc-quiz-toggle').addEventListener('click',()=>{
- if(drillsOnly){$('dc-quiz-title').focus();return;}
- const open=$('dc-quiz').hidden;$('dc-quiz').hidden=!open;$('dc-quiz-toggle').setAttribute('aria-pressed',String(open));
- if(open&&!current)fresh();
-});
+function setMode(quiz){
+ $('dc-quiz').hidden=!quiz;
+ $('dc-explore').hidden=quiz;
+ $('dc-quiz-toggle').setAttribute('aria-pressed',String(quiz));
+ $('dc-explore-toggle').setAttribute('aria-pressed',String(!quiz));
+ if(quiz&&!current)resetCourse();
+}
+$('dc-quiz-toggle').addEventListener('click',()=>setMode(true));
+$('dc-explore-toggle').addEventListener('click',()=>setMode(false));
 $('dc-next').addEventListener('click',fresh);
 $('dc-topic').addEventListener('change',()=>{deck=[];fresh();});
 function resetCourse(){

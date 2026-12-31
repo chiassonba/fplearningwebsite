@@ -246,5 +246,5 @@ canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setP
 canvas.addEventListener('pointermove',e=>{if(!drag)return;pan((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.009);drag=[e.clientX,e.clientY];});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{drag=null;});
 new ResizeObserver(paint).observe(canvas);
-mode(true,false);
+mode(false,false);
 })();

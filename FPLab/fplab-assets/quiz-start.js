@@ -1,4 +1,4 @@
-/* Open a native lab's existing quiz. Never submits an answer. */
+/* Keep the native lab's default Explore mode and two-button controls. Never submits an answer. */
 (() => {
  'use strict';
  const options=document.currentScript?.dataset;
@@ -9,10 +9,11 @@
   const stateAttr=quiz.hasAttribute('aria-expanded')?'aria-expanded':'aria-pressed';
   const inQuiz=()=>quiz.getAttribute(stateAttr)==='true';
   const alreadyTwo=options.exploreStart&&document.getElementById(options.exploreStart);
+  let exploreButton=alreadyTwo;
   if(!alreadyTwo){
    const explore=document.createElement('button');
    explore.type='button';explore.className='fpl-native-quiz';
-   explore.id='fpl-explore-start';explore.textContent='Explore';
+   explore.id='fpl-explore-start';explore.textContent='Explore';exploreButton=explore;
    let invokingToggle=false;
    const sync=()=>{
     const active=inQuiz();
@@ -34,15 +35,7 @@
    new MutationObserver(sync).observe(quiz,{attributes:true,attributeFilter:[stateAttr],childList:true,characterData:true,subtree:true});
    sync();
   }
-  if(inQuiz())return;
-  const active=document.activeElement, x=window.scrollX,y=window.scrollY;
-  quiz.click();
-  // Native buttons may focus a question when clicked by hand. Don't jump on load.
-  if(document.activeElement!==active){
-   if(active instanceof HTMLElement&&active!==document.body)active.focus({preventScroll:true});
-   else if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
-  }
-  if(!location.hash&&(window.scrollX!==x||window.scrollY!==y))window.scrollTo({left:x,top:y,behavior:'instant'});
+  if(inQuiz()&&exploreButton)exploreButton.click();
  }
  if(document.readyState==='complete')ready();
  else document.addEventListener('DOMContentLoaded',ready,{once:true});

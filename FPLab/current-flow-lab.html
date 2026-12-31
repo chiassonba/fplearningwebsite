@@ -1,0 +1,73 @@
+<!doctype html>
+<html class="fpl-preview" lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Current Flow Lab | FPLaboratory</title>
+<link rel="icon" href="./fplab-assets/favicon-fplab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fplab-assets/applet-header.css?v=8">
+<link rel="stylesheet" href="./fplab-assets/preview-theme.css?v=2">
+<link rel="stylesheet" href="./fplab-assets/lab-template.css?v=3">
+<link rel="stylesheet" href="./fplab-assets/bench-viewer.css?v=1">
+<link rel="stylesheet" href="./fplab-assets/current-flow.css?v=1">
+<script defer src="./fplab-assets/bench-viewer.js?v=1"></script>
+<script defer src="./fplab-assets/current-flow.js?v=1"></script>
+</head>
+<body class="fpl-template-page">
+<main class="template-main current-flow">
+<div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
+<header><p>Physics · Electricity · Under construction</p><h1>Current Flow Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p>Explore how a collective flow of charge emerges from the irregular motion of individual charge carriers.</p></header>
+<div class="template-row template-toolbar"><button type="button" id="cf-explore" aria-pressed="true">Explore</button></div>
+<section class="panel cf-setup" aria-labelledby="cf-setup">
+<h2 id="cf-setup">Choose a conducting medium</h2>
+<div class="cf-controls">
+<div class="cf-material" role="group" aria-label="Conducting medium">
+<button type="button" id="cf-metal" aria-pressed="true">Metal wire</button>
+<button type="button" id="cf-liquid" aria-pressed="false">Electrolyte</button>
+</div>
+<div class="cf-buttons" role="group" aria-label="Animation controls">
+<button type="button" id="cf-field" aria-pressed="false">Apply field</button>
+<button type="button" id="cf-reverse" disabled>Reverse field</button>
+<button type="button" id="cf-pause" aria-pressed="false">Pause</button>
+<button type="button" id="cf-reset">Reset</button>
+</div>
+<div class="cf-controls-row">
+<label for="cf-speed">Animation speed <output id="cf-speed-out" for="cf-speed">0.5×</output><input type="range" id="cf-speed" min="0" max="4" value="1" step="1"></label>
+<label id="cf-salt-label" for="cf-salt" hidden>Dissolved ion concentration <output id="cf-salt-out" for="cf-salt">Moderate</output><input type="range" id="cf-salt" min="0" max="4" value="2" step="1"></label>
+</div>
+<div class="cf-checks"><label><input type="checkbox" id="cf-guides" checked> Show conventional current paths</label><label><input type="checkbox" id="cf-track" checked> Follow one carrier</label></div>
+<p class="cf-status" id="cf-status" role="status">Field off: random microscopic motion, no systematic drift.</p>
+</div>
+</section>
+<div class="cf-grid">
+<section class="panel">
+<div class="fpl-bench-launch"><h2>1. Macroscopic view</h2><button type="button" data-bench-view="cf-macro-bench" data-bench-title="Macroscopic current" aria-haspopup="dialog" aria-expanded="false">Enlarge diagram</button></div>
+<div id="cf-macro-bench" data-bench-content>
+<figure class="cf-figure"><canvas id="cf-macro" width="760" height="380" role="img" aria-label="Conventional current following the shape of a metal wire"></canvas><figcaption id="cf-macro-caption">Current is constrained to the conducting wire. Conventional current follows the direction a positive charge would move.</figcaption></figure>
+<div class="cf-key"><span><i class="cf-arrow-key" aria-hidden="true">→</i> Conventional current</span><span><i class="cf-wave-key" aria-hidden="true"></i> Schematic field response</span></div>
+</div>
+</section>
+<section class="panel">
+<div class="fpl-bench-launch"><h2>2. Microscopic view</h2><button type="button" data-bench-view="cf-micro-bench" data-bench-title="Microscopic charge transport" aria-haspopup="dialog" aria-expanded="false">Enlarge diagram</button></div>
+<div id="cf-micro-bench" data-bench-content>
+<figure class="cf-figure"><canvas id="cf-micro" width="760" height="380" role="img" aria-label="Mobile electrons move randomly among fixed positive metal ions"></canvas><figcaption id="cf-micro-caption">Metal ions occupy lattice sites. Mobile electrons scatter and move randomly, with a small collective drift when a field is applied.</figcaption></figure>
+<div class="cf-key"><span><i class="cf-electron" aria-hidden="true">−</i> <span id="cf-negative-label">Mobile electron</span></span><span><i class="cf-ion" aria-hidden="true">+</i> <span id="cf-positive-label">Fixed metal ion</span></span><span><i class="cf-trail-key" aria-hidden="true"></i> Tracked carrier</span></div>
+</div>
+</section>
+</div>
+<section class="panel cf-learn">
+<h2>What is actually moving?</h2>
+<div class="cf-grid">
+<div><h3>In a metal</h3><p>Conduction electrons already exist throughout the wire. An electric field changes their average motion, so many electrons respond collectively. Individual electrons do not travel in perfectly straight lines; their microscopic motion includes scattering. The electrical disturbance spreads through the circuit far faster than the net electron drift.</p><p>The animation represents this collective response, not a line of electrons knocking each other along like billiard balls.</p></div>
+<div><h3>In an electrolyte</h3><p>Positive and negative dissolved ions move in opposite directions under an electric field. Both contribute to conventional current in the same direction. More mobile ions generally mean higher conductivity for an otherwise comparable solution.</p><p>In an extended conductive medium, current may be distributed across many paths rather than a single straight line.</p></div>
+</div>
+<div class="cf-concept"><strong>Current is the rate at which charge crosses a surface.</strong>
+<math display="block" aria-label="Current equals charge moved divided by elapsed time"><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>Q</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>
+<p>Direction: conventional current follows the net motion of positive charge and is opposite to electron drift in metals.</p></div>
+<details><summary>About this model</summary><p>These are qualitative, deliberately slowed and enlarged teaching animations. The particle trajectories and illustrative streamlines are not a measured or solved electromagnetic field, and no timing, current, voltage or material safety values can be derived from them. The concentration slider changes the representative number of mobile ions, not the direction of the field. This is simulation only; never experiment with electrical sources in real liquids.</p></details>
+</section>
+</main>
+<script defer src="./fplab-assets/progress-number.js?v=lab-code-1&amp;toolbar=1&amp;view-label=1" data-endpoint="https://fplcalendar.onrender.com" data-number-button="cf-explore" data-code-label="true"></script>
+</body>
+</html>

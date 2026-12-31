@@ -28,11 +28,11 @@
 <div class="fpl-applet-masthead"><a class="fpl-applet-index" href="./index.html">FPLaboratory Index</a><img class="fpl-applet-logo" src="./fplab-assets/wordmark-aplusplus.svg" alt="FPLab, A plus plus" width="700" height="182"></div>
 <header><p>Physics · Modern Physics · Under construction</p><h1>Young’s Double-Slit Lab</h1><p class="fpl-motto">From A, B, C to <span class="fpl-motto-math">dy/dt!</span></p><p class="ds-intro">Follow a single incoming wave to the slits, then freeze the two outgoing waves to see where they reinforce or cancel. Then measure bright and dark fringes on a calibrated screen and use the geometry to calculate the angles.</p></header>
 <div class="ds-row ds-mode" role="group" aria-label="Lab mode">
-<button type="button" id="dsq-mode" aria-pressed="true">Quiz</button>
-<button type="button" id="dse-mode" aria-pressed="false">Explore</button>
+<button type="button" id="dsq-mode" aria-pressed="false">Quiz</button>
+<button type="button" id="dse-mode" aria-pressed="true">Explore</button>
 </div>
 <div id="lab-report-code"></div>
-<div id="dsq-panel" class="ds-quiz-grid ds-quiz-layout">
+<div id="dsq-panel" class="ds-quiz-grid ds-quiz-layout" hidden>
 <section class="panel ds-quiz-card" aria-labelledby="dsq-title">
 <h2 id="dsq-title">Double-Slit Quiz</h2>
 <div class="ds-row"><label for="dsq-kind">Question type
@@ -61,7 +61,7 @@
 <p id="dsq-caption" class="ds-note"></p>
 </section>
 </div>
-<p id="dsq-demo-note" class="ds-note">The wave demonstration below uses a separate setup. Its numerical readings are not the answers to the quiz.</p>
+<p id="dsq-demo-note" class="ds-note" hidden>The wave demonstration below uses a separate setup. Its numerical readings are not the answers to the quiz.</p>
 <section class="panel" aria-labelledby="ds-wave-title">
 <h2 id="ds-wave-title">1. Follow the wave through the slits</h2>
 <div class="ds-row"><button id="wave-toggle" type="button" aria-pressed="false">Play waves</button><button id="wave-step" type="button">Advance ⅛ cycle</button><button id="wave-align" type="button">Freeze at a crest</button><label for="wave-spot">Compare where the waves arrive<select id="wave-spot"><option value="0">Centre: bright</option><option value="1">First dark</option><option value="2">First bright off-centre</option><option value="3">Second dark</option></select></label></div>
@@ -72,7 +72,7 @@
 <details open><summary>Compare the waves at the marked point</summary><p class="ds-note">Each row uses the same height scale. Follow the highlighted samples. At a dark spot the two signals add to zero; at a bright spot the sum is twice either signal.</p><canvas id="wave-sum" class="ds-wave" style="aspect-ratio:560/194" aria-label="Signals from slit one, slit two, and their sum at the marked point"></canvas></details>
 <p id="wave-explain" class="ds-note"></p><p class="ds-note">This close-up exaggerates the wavelength and uses a separation of four wavelengths so you can see the wavefronts. It is a teaching diagram, not the ruler for the bench below.</p>
 </section>
-<section class="panel" id="dse-bench" aria-labelledby="ds-bench-title" hidden><h2 id="ds-bench-title">2. Measure on the screen</h2>
+<section class="panel" id="dse-bench" aria-labelledby="ds-bench-title"><h2 id="ds-bench-title">2. Measure on the screen</h2>
 <div class="ds-controls">
 <label for="ds-lambda">Wavelength λ <output id="ds-lambda-out"></output><input id="ds-lambda" type="range" min="380" max="700" step="1" value="633"></label>
 <label for="ds-sep">Slit separation d <output id="ds-sep-out"></output><input id="ds-sep" type="range" min=".04" max=".8" step=".01" value=".25"></label>
@@ -91,7 +91,7 @@
 <div class="ds-scroll" role="region" tabindex="0" aria-label="Theoretical fringe positions"><table class="ds-table"><thead><tr><th scope="col">Select</th><th scope="col">Fringe</th><th scope="col">Screen y (mm)</th></tr></thead><tbody id="ds-fringes"></tbody></table></div></details>
 <details id="ds-log-detail"><summary>Measurement log</summary><p class="ds-note">The log keeps the latest 80 readings. The last two are compared automatically if the wavelength, separation and screen distance match. Each row records whether the worked solution was open or had been revealed when you recorded that reading.</p><p id="ds-pair" role="status"></p><div class="ds-scroll" role="region" tabindex="0" aria-label="Recorded measurements"><table class="ds-table"><thead><tr><th scope="col">Reading</th><th scope="col">Fringe</th><th scope="col">y (mm)</th><th scope="col">θ (°)</th><th scope="col">λ (nm)</th><th scope="col">d (mm)</th><th scope="col">L (m)</th><th scope="col">Worked solution</th></tr></thead><tbody id="ds-log"></tbody></table></div><div class="ds-row"><button id="ds-clear" type="button">Clear log</button></div></details>
 </section>
-<details id="ds-solution" class="panel ds-solution" hidden><summary id="ds-work-title">3. Calculate the angle and path difference <span class="ds-pill" id="ds-reveal-state">Not Revealed</span></summary>
+<details id="ds-solution" class="panel ds-solution"><summary id="ds-work-title">3. Calculate the angle and path difference <span class="ds-pill" id="ds-reveal-state">Not Revealed</span></summary>
 <p class="ds-note">Opening this worked solution marks it as revealed for the selected fringe. Earlier readings stay as recorded.</p>
 <div class="template-grid"><div class="ds-model"><svg id="ds-geometry" class="ds-geometry" viewBox="0 0 520 240" role="img"></svg><p class="ds-note">Angle θ is measured from the centre line. The slit separation and the angle are exaggerated on this diagram; the marked values are the calculated ones.</p></div>
 <div><div id="ds-work" class="ds-math"></div><p id="ds-approx" class="ds-note"></p></div></div>
@@ -104,5 +104,5 @@
 <script defer src="./fplab-assets/solution-history.js?v=1"></script>
 <script defer src="./fplab-assets/progress-number.js?v=receiver-2" data-endpoint="https://fplcalendar.onrender.com" data-code-label="true" data-number-host="lab-report-code"></script>
 <script src="./fplab-assets/answer-rounding.js?v=1"></script>
-<script defer src="./fplab-assets/double-slit.js?v=6&amp;rounding=1"></script>
+<script defer src="./fplab-assets/double-slit.js?v=7&amp;rounding=1"></script>
 </body></html>
